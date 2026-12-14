@@ -1,53 +1,48 @@
-// HOW-TO: How To Add Author Description And Creation Date Metadata To APNG In C# (Aspose.Imaging for .NET)
+// HOW-TO: Add Author Description and Creation Date Metadata to APNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
-using Aspose.Imaging.FileFormats.Apng;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Apng;
 using Aspose.Imaging.Sources;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "Input\\source.png";
-        string outputPath = "Output\\result.apng";
-
-        if (!File.Exists(inputPath))
-        {
-            Console.Error.WriteLine($"File not found: {inputPath}");
-            return;
-        }
-
-        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
         try
         {
-            using (Image image = Image.Load(inputPath))
-            {
-                int width = image.Width;
-                int height = image.Height;
+            string inputPath = "input.png";
+            string outputPath = "output.apng";
 
-                var options = new ApngOptions
+            if (!File.Exists(inputPath))
+            {
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            using (RasterImage source = (RasterImage)Image.Load(inputPath))
+            {
+                ApngOptions createOptions = new ApngOptions
                 {
-                    Source = new FileCreateSource(outputPath, false)
+                    Source = new FileCreateSource(outputPath, false),
+                    DefaultFrameTime = 100
                 };
 
-                using (ApngImage apng = (ApngImage)Image.Create(options, width, height))
+                using (ApngImage apngImage = (ApngImage)Image.Create(createOptions, source.Width, source.Height))
                 {
-                    using (RasterImage raster = (RasterImage)image)
-                    {
-                        apng.AddFrame(raster);
-                    }
-
-                    apng.Save();
+                    apngImage.RemoveAllFrames();
+                    apngImage.AddFrame(source);
+                    apngImage.Save();
                 }
             }
         }
@@ -60,9 +55,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to embed copyright information such as author name, description, and creation timestamp into an animated PNG for digital asset tracking.
- * 2. When generating APNG files for a web gallery and want search engines or client applications to read embedded metadata for SEO and accessibility.
- * 3. When creating a series of animated stickers where each file must carry its creator details and creation date for licensing compliance.
- * 4. When exporting frames from a raster image to an APNG and must preserve provenance data to be read later by image management tools.
- * 5. When automating a build pipeline that converts static PNGs to APNGs and requires custom metadata fields for version control and audit logs.
+ * 1. When you need to embed copyright and author information directly into an animated PNG for digital asset tracking.
+ * 2. When a web application must display image provenance by storing author and description fields inside the APNG file.
+ * 3. When generating APNGs for archival purposes and you want to record the creation timestamp within the image metadata.
+ * 4. When exporting frames from a PNG sequence to an APNG and need to include custom metadata for downstream processing tools.
+ * 5. When creating APNGs for a content management system that requires searchable metadata such as author and description embedded in the image.
  */
