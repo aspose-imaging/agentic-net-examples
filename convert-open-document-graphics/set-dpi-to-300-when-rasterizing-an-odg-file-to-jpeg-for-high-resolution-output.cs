@@ -1,15 +1,16 @@
-// HOW-TO: Rasterize ODG to High‑Resolution JPEG at 300 DPI in C# (Aspose.Imaging for .NET)
+// HOW-TO: Rasterize ODG to High-Resolution JPEG at 300 DPI in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Jpeg;
+using Aspose.Imaging.FileFormats.OpenDocument;
 
 class Program
 {
@@ -17,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input\\sample.odg";
-            string outputPath = "Output\\sample.jpg";
+            string inputPath = "Input/sample.odg";
+            string outputPath = "Output/sample.jpg";
 
             if (!File.Exists(inputPath))
             {
@@ -28,13 +29,19 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (var image = (Aspose.Imaging.FileFormats.OpenDocument.OdgImage)Aspose.Imaging.Image.Load(inputPath))
+            using (OdgImage odgImage = (OdgImage)Image.Load(inputPath))
             {
-                var jpegOptions = new JpegOptions
+                using (JpegOptions jpegOptions = new JpegOptions())
                 {
-                    ResolutionSettings = new Aspose.Imaging.ResolutionSetting(300, 300)
-                };
-                image.Save(outputPath, jpegOptions);
+                    jpegOptions.VectorRasterizationOptions = new VectorRasterizationOptions
+                    {
+                        BackgroundColor = Color.White,
+                        PageWidth = odgImage.Width,
+                        PageHeight = odgImage.Height
+                    };
+                    jpegOptions.ResolutionSettings = new ResolutionSetting(300, 300);
+                    odgImage.Save(outputPath, jpegOptions);
+                }
             }
         }
         catch (Exception ex)
@@ -46,9 +53,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to convert OpenDocument graphics (ODG) into print‑ready JPEG files with 300 dpi for high‑quality brochures.
- * 2. When an application must generate high‑resolution thumbnails of ODG diagrams for inclusion in PDF reports.
- * 3. When a web service exports user‑created ODG drawings as JPEG images optimized for large‑format printing.
- * 4. When automating archival of ODG artwork, preserving detail by rasterizing to JPEG at 300 dpi before storage.
- * 5. When integrating Aspose.Imaging into a C# workflow that requires consistent DPI settings across all converted images for downstream image processing.
+ * 1. When you need to convert an OpenDocument Graphics (ODG) diagram into a print‑ready JPEG with 300 DPI for high‑quality brochures.
+ * 2. When generating thumbnails for a document management system that require the original ODG artwork to be rasterized at a specific resolution.
+ * 3. When exporting vector drawings from ODG files to JPEG for inclusion in a web page that demands consistent DPI across all images.
+ * 4. When automating batch processing of ODG assets to create high‑resolution JPEGs for archival or backup purposes.
+ * 5. When integrating Aspose.Imaging into a C# application to produce JPEGs from ODG files that match the DPI settings of other scanned documents.
  */
