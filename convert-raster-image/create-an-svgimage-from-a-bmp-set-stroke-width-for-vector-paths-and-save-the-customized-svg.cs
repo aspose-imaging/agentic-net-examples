@@ -1,24 +1,25 @@
-// HOW-TO: Convert BMP Image to Scalable SVG with Custom Page Size in C# (Aspose.Imaging for .NET)
+// HOW-TO: Create SVG from BMP with Custom Stroke Width in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "Input\\sample.bmp";
+        string outputPath = "Output\\result.svg";
+
         try
         {
-            string inputPath = "Input\\image.bmp";
-            string outputPath = "Output\\custom.svg";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -27,19 +28,23 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Aspose.Imaging.Image bmp = Aspose.Imaging.Image.Load(inputPath))
+            using (Image bmpImage = Image.Load(inputPath))
             {
-                var options = new SvgOptions
+                SvgOptions svgOptions = new SvgOptions();
+                using (Image svgImage = Image.Create(svgOptions, bmpImage.Width, bmpImage.Height))
                 {
-                    VectorRasterizationOptions = new SvgRasterizationOptions
-                    {
-                        BackgroundColor = Aspose.Imaging.Color.White,
-                        PageWidth = bmp.Width,
-                        PageHeight = bmp.Height
-                    }
-                };
+                    Pen pen = new Pen(Color.Black);
+                    pen.Width = 5;
 
-                bmp.Save(outputPath, options);
+                    Graphics graphics = new Graphics(svgImage);
+                    graphics.Clear(Color.White);
+                    graphics.DrawRectangle(pen, new Rectangle(0, 0, bmpImage.Width, bmpImage.Height));
+
+                    RasterImage raster = (RasterImage)bmpImage;
+                    graphics.DrawImage(raster, new Point(0, 0));
+
+                    svgImage.Save(outputPath);
+                }
             }
         }
         catch (Exception ex)
@@ -51,9 +56,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to embed a legacy BMP graphic into a web page as a resolution‑independent SVG without losing its original dimensions.
- * 2. When an automated pipeline must transform scanned bitmap assets into vector‑friendly SVG files for further editing in design tools.
- * 3. When you want to generate white‑background SVG placeholders from BMP icons for responsive UI layouts in a C# application.
- * 4. When a reporting system requires converting bitmap charts into scalable SVGs to ensure crisp printing at any size.
- * 5. When a batch process has to create SVG versions of BMP files while preserving their width and height for consistent layout rendering.
+ * 1. When you need to convert a bitmap logo into a scalable SVG while adding a thick border for printing.
+ * 2. When you want to generate vector graphics from raster images for web pages and control the outline thickness programmatically.
+ * 3. When an application must embed a BMP inside an SVG file and ensure the surrounding rectangle has a specific pen width for consistent styling.
+ * 4. When you are automating batch processing of BMP assets to SVG format and need to apply a uniform stroke to each image.
+ * 5. When you require a C# solution that loads a BMP, draws it onto a white canvas, adds a customizable border, and saves the result as an SVG file.
  */
