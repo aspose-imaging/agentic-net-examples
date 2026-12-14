@@ -3,24 +3,23 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Svg;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
+        string inputPath = "Input/input.png";
+        string outputPath = "Output/resized.svg";
+
         try
         {
-            string inputPath = "input.png";
-            string outputPath = "output/output.svg";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -29,14 +28,19 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image image = Image.Load(inputPath))
+            using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                int newWidth = image.Width / 2;
-                int newHeight = image.Height / 2;
+                if (!image.IsCached) image.CacheData();
+
+                int newWidth = image.Width * 2;
+                int newHeight = image.Height * 2;
+
                 image.Resize(newWidth, newHeight, ResizeType.LanczosResample);
 
-                var svgOptions = new SvgOptions();
-                image.Save(outputPath, svgOptions);
+                using (SvgOptions options = new SvgOptions())
+                {
+                    image.Save(outputPath, options);
+                }
             }
         }
         catch (Exception ex)
@@ -48,9 +52,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a smaller, high‑quality vector version of a PNG for responsive web design.
- * 2. When converting raster logos to scalable SVGs while preserving detail through Lanczos resampling.
- * 3. When preparing thumbnail images for a mobile app and storing them as SVG to reduce file size.
- * 4. When automating batch processing of PNG assets to create SVG icons at half the original resolution.
- * 5. When integrating image optimization into a C# backend that requires both resizing and format conversion to SVG.
+ * 1. When a web application needs to enlarge a raster PNG logo while preserving sharp edges and then deliver it as a scalable SVG for responsive design.
+ * 2. When an e‑commerce platform wants to generate high‑resolution product thumbnails from original PNGs and store them as SVG files to reduce bandwidth.
+ * 3. When a desktop tool converts user‑uploaded PNG icons into vector SVGs after doubling their size for better clarity on high‑DPI monitors.
+ * 4. When a reporting system programmatically resizes chart images saved as PNG and saves them as SVG to allow infinite scaling in PDF exports.
+ * 5. When a migration script upgrades legacy PNG assets by applying Lanczos resampling for quality and converting them to SVG for modern web standards.
  */
