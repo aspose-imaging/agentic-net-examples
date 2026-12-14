@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,7 +12,7 @@ using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Png;
 
-namespace ImageConversion
+namespace DicomToPngConverter
 {
     class Program
     {
@@ -29,15 +29,16 @@ namespace ImageConversion
                     return;
                 }
 
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? string.Empty);
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
 
                 using (Image image = Image.Load(inputPath))
                 {
-                    var options = new PngOptions
+                    var pngOptions = new PngOptions
                     {
                         ColorType = PngColorType.Truecolor
                     };
-                    image.Save(outputPath, options);
+
+                    image.Save(outputPath, pngOptions);
                 }
             }
             catch (Exception ex)
@@ -50,9 +51,9 @@ namespace ImageConversion
 
 /*
  * Real-World Use Cases:
- * 1. When a medical imaging application needs to export DICOM scans as high‑fidelity PNG files for web viewers, preserving the full color palette.
- * 2. When a radiology workflow requires converting DICOM images to truecolor PNGs before embedding them into patient reports or EMR systems.
- * 3. When a developer wants to generate lossless PNG thumbnails from DICOM files while ensuring no color information is reduced by the conversion.
- * 4. When integrating Aspose.Imaging into a C# service that transforms DICOM data into truecolor PNGs for archival or machine‑learning preprocessing.
- * 5. When a desktop tool must batch‑process DICOM files into PNG format with the truecolor color type to maintain diagnostic image quality.
+ * 1. When a medical imaging application needs to export DICOM scans as high‑fidelity PNG files for web viewing or reporting.
+ * 2. When a radiology workflow requires preserving the full color depth of color DICOM images during conversion to PNG for archival.
+ * 3. When a developer builds a C# tool that batch‑processes DICOM files and saves them as truecolor PNGs to integrate with non‑medical image viewers.
+ * 4. When a healthcare system must generate PNG thumbnails from DICOM studies while keeping accurate color information for diagnostic review.
+ * 5. When an electronic health record (EHR) integration needs to convert DICOM images to PNG format without losing color details for patient portals.
  */
