@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-12-09
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -15,11 +15,11 @@ class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "Input/input.png";
+        string outputPath = "Output/output.pdf";
+
         try
         {
-            string inputPath = "Input/input.png";
-            string outputPath = "Output/output.pdf";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -28,22 +28,19 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image image = Image.Load(inputPath))
+            using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                RasterImage raster = (RasterImage)image;
-                if (!raster.IsCached)
-                {
-                    raster.CacheData();
-                }
+                if (!image.IsCached) image.CacheData();
 
-                int newWidth = raster.Width / 2;
-                int newHeight = raster.Height / 2;
-                raster.Resize(newWidth, newHeight);
+                int newWidth = image.Width / 2;
+                int newHeight = image.Height / 2;
+                image.Resize(newWidth, newHeight, ResizeType.NearestNeighbourResample);
 
-                raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.MedianFilterOptions(3));
+                var medianOptions = new Aspose.Imaging.ImageFilters.FilterOptions.MedianFilterOptions(3);
+                image.Filter(image.Bounds, medianOptions);
 
-                PdfOptions pdfOptions = new PdfOptions();
-                raster.Save(outputPath, pdfOptions);
+                var pdfOptions = new PdfOptions();
+                image.Save(outputPath, pdfOptions);
             }
         }
         catch (Exception ex)
@@ -55,9 +52,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a smaller, noise‑reduced PDF version of a high‑resolution PNG for faster web preview.
- * 2. When an application must batch‑process uploaded PNG screenshots, halve their dimensions, remove speckle noise, and archive them as PDFs.
- * 3. When creating printable PDF documents from PNG assets while preserving image quality by applying a median filter before conversion.
- * 4. When a reporting tool requires converting large PNG charts into compact PDF files with reduced size and smoothed edges.
- * 5. When automating the preparation of PNG‑based UI mockups for client review, resizing them and exporting to PDF with noise reduction.
+ * 1. When you must shrink a large PNG image for a printable PDF brochure and want to remove noise before conversion, this code resizes the image, applies a median filter, and saves it as PDF.
+ * 2. When generating PDF invoices that include scanned PNG logos, you can downscale the logo, smooth out artifacts with a median filter, and embed it directly into the PDF using C#.
+ * 3. When preparing archival PDFs from PNG screenshots, the code reduces the screenshot size, denoises it, and converts it to a compact PDF document.
+ * 4. When creating e‑books that contain PNG illustrations, you can automatically resize the illustrations, apply a median filter to improve clarity, and convert them to PDF pages in a .NET application.
+ * 5. When building a batch image‑to‑PDF conversion tool that must standardize image dimensions and reduce visual noise, this snippet handles PNG loading, half‑size resizing, median filtering, and PDF output.
  */
