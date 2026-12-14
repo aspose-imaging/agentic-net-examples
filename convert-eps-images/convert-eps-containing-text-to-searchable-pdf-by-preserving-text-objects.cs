@@ -1,24 +1,25 @@
-// HOW-TO: Convert EPS With Text To Searchable PDF In C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert EPS with Text to Searchable PDF Using Aspose.Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Eps;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            string inputPath = "input.eps";
-            string outputPath = "output/output.pdf";
+            string inputPath = "Input/sample.eps";
+            string outputPath = "Output/sample.pdf";
 
             if (!File.Exists(inputPath))
             {
@@ -28,10 +29,12 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image image = Image.Load(inputPath))
+            using (EpsImage epsImage = (EpsImage)Image.Load(inputPath))
             {
-                var pdfOptions = new PdfOptions();
-                image.Save(outputPath, pdfOptions);
+                using (PdfOptions pdfOptions = new PdfOptions())
+                {
+                    epsImage.Save(outputPath, pdfOptions);
+                }
             }
         }
         catch (Exception ex)
@@ -43,9 +46,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to archive vector graphics from Illustrator as searchable PDFs while keeping the original text selectable.
- * 2. When a document management system must convert incoming EPS files to PDF for full‑text indexing and retrieval.
- * 3. When generating printable reports that include EPS logos and want the resulting PDF to allow users to copy or search the embedded text.
- * 4. When automating a batch workflow that transforms EPS artwork into PDF files for compliance audits without rasterizing the text.
- * 5. When integrating Aspose.Imaging in a C# application to preserve text objects while converting design assets to searchable PDF format.
+ * 1. When a publishing system receives vector EPS artwork that contains selectable text and must generate searchable PDF files for archiving or distribution.
+ * 2. When an e‑learning platform needs to transform instructor‑provided EPS diagrams into PDF handouts while keeping the embedded text searchable for students.
+ * 3. When a legal document workflow converts EPS‑based scanned contracts into PDF so that the text can be indexed by OCR‑free search tools.
+ * 4. When a print‑to‑digital service automates batch conversion of EPS logos and brochures into searchable PDFs for online catalogs.
+ * 5. When a document management application imports EPS assets and requires PDF output that preserves text objects for later text extraction or annotation.
  */
