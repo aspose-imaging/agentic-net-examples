@@ -1,9 +1,9 @@
-// HOW-TO: Convert CMX Image To JPEG With Quality 90 In C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert CMX to JPEG with 90 Quality Using Aspose.Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,44 +11,45 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
-class Program
+namespace ConvertCmxToJpeg
 {
-    static void Main()
+    class Program
     {
-        try
+        static void Main()
         {
-            string inputPath = "input.cmx";
-            string outputPath = "output/output.jpg";
-
-            if (!File.Exists(inputPath))
+            try
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+                string inputPath = "input.cmx";
+                string outputPath = "output\\output.jpg";
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (Image image = Image.Load(inputPath))
-            {
-                JpegOptions jpegOptions = new JpegOptions
+                if (!File.Exists(inputPath))
                 {
-                    Quality = 90
-                };
-                image.Save(outputPath, jpegOptions);
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
+                }
+
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                using (Image image = Image.Load(inputPath))
+                {
+                    JpegOptions options = new JpegOptions();
+                    options.Quality = 90;
+                    image.Save(outputPath, options);
+                }
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Error: {ex.Message}");
+            }
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display legacy CorelDRAW CMX drawings on a website that only supports JPEG images, you can convert the CMX file to a JPEG with a specific quality setting using Aspose.Imaging in C#.
- * 2. When generating thumbnails for a document management system, you may convert high‑resolution CMX files to compressed JPEGs at quality 90 to balance visual fidelity and file size.
- * 3. When building an automated migration tool that moves old CMX assets to a modern image repository, you can programmatically load each CMX and save it as a JPEG with controlled compression using C#.
- * 4. When creating a server‑side API that receives CMX uploads and returns JPEG previews, the code demonstrates how to load the CMX, set JpegOptions, and stream the JPEG back to the client.
- * 5. When preparing print‑ready assets for a digital publishing workflow that requires JPEG output, you can use this snippet to ensure the JPEGs are saved with a consistent quality of 90 across all converted files.
+ * 1. When a developer needs to display legacy CorelDRAW CMX artwork on a website, they can convert the CMX file to a JPEG with controlled quality.
+ * 2. When an automated pipeline must generate thumbnail previews of CMX drawings for a digital asset management system, this code creates JPEGs at a specific compression level.
+ * 3. When a desktop application imports CMX files and saves them as high‑quality JPEGs for printing or sharing, the JpegOptions quality setting ensures consistent output.
+ * 4. When a batch job processes a folder of CMX files and stores the results in a separate directory, the code guarantees each image is saved as a JPEG with 90 % quality.
+ * 5. When integrating Aspose.Imaging into a C# service that converts user‑uploaded CMX files to JPEG for email attachments, the example shows how to set the desired JPEG quality.
  */
