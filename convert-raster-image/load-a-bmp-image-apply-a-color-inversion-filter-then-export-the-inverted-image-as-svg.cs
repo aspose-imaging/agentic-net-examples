@@ -3,51 +3,60 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.Sources;
 using Aspose.Imaging.FileFormats.Svg;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
-        string inputPath = "input/input.bmp";
-        string outputPath = "output/output.svg";
-
-        if (!File.Exists(inputPath))
-        {
-            Console.Error.WriteLine($"File not found: {inputPath}");
-            return;
-        }
-
-        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
         try
         {
+            // Hardcoded input and output paths
+            string inputPath = "input.bmp";
+            string outputPath = "output.svg";
+
+            // Verify input file exists
+            if (!File.Exists(inputPath))
+            {
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
+
+            // Ensure output directory exists
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            // Load BMP image
             using (Image image = Image.Load(inputPath))
             {
+                // Cast to RasterImage for pixel manipulation
                 RasterImage raster = (RasterImage)image;
-                int[] pixels = raster.LoadArgb32Pixels(raster.Bounds);
-                for (int i = 0; i < pixels.Length; i++)
+
+                // Invert colors pixel by pixel
+                for (int y = 0; y < raster.Height; y++)
                 {
-                    int pixel = pixels[i];
-                    int a = (pixel >> 24) & 0xFF;
-                    int r = (pixel >> 16) & 0xFF;
-                    int g = (pixel >> 8) & 0xFF;
-                    int b = pixel & 0xFF;
-                    r = 255 - r;
-                    g = 255 - g;
-                    b = 255 - b;
-                    pixels[i] = (a << 24) | (r << 16) | (g << 8) | b;
+                    for (int x = 0; x < raster.Width; x++)
+                    {
+                        var color = raster.GetPixel(x, y);
+                        int a = color.A;
+                        int r = 255 - color.R;
+                        int g = 255 - color.G;
+                        int b = 255 - color.B;
+                        var inverted = Color.FromArgb(a, r, g, b);
+                        raster.SetPixel(x, y, inverted);
+                    }
                 }
-                raster.SaveArgb32Pixels(raster.Bounds, pixels);
-                SvgOptions svgOptions = new SvgOptions();
-                image.Save(outputPath, svgOptions);
+
+                // Save as SVG
+                var svgOptions = new SvgOptions();
+                raster.Save(outputPath, svgOptions);
             }
         }
         catch (Exception ex)
@@ -59,9 +68,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a negative‑style version of a legacy BMP graphic for web display as scalable SVG.
- * 2. When converting scanned BMP assets into vector‑compatible SVG files while applying a full color inversion for branding purposes.
- * 3. When automating a batch process that reads BMP images, inverts their colors, and saves the result as SVG for responsive UI components.
- * 4. When creating artistic effects by programmatically flipping the RGB values of a BMP and exporting the result to an SVG for further editing.
- * 5. When integrating Aspose.Imaging into a C# application to transform bitmap icons into inverted SVG icons for high‑resolution displays.
+ * 1. When you need to convert a legacy BMP graphic into a scalable SVG while applying a negative‑image effect for branding or visual emphasis.
+ * 2. When generating SVG assets from bitmap icons and you want to automatically invert their colors to match a dark‑mode UI theme.
+ * 3. When processing scanned documents stored as BMP and you require a color‑inverted vector version for printing on transparent media.
+ * 4. When creating artistic filter pipelines in C# that transform raster images into vector formats with custom pixel‑level adjustments like color inversion.
+ * 5. When building a batch conversion tool that reads BMP files, applies a negative filter, and outputs lightweight SVG files for web delivery.
  */
