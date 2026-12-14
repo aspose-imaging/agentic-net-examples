@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,49 +11,51 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
-class Program
+namespace EPSToPSDSizeComparison
 {
-    static void Main()
+    class Program
     {
-        string inputPath = "input.eps";
-        string outputPath = "output.psd";
-
-        try
+        static void Main()
         {
-            if (!File.Exists(inputPath))
+            try
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
+                string inputPath = "input.eps";
+                string outputPath = "output.psd";
+
+                if (!File.Exists(inputPath))
+                {
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
+                }
+
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                using (Image image = Image.Load(inputPath))
+                {
+                    var options = new PsdOptions();
+                    image.Save(outputPath, options);
+                }
+
+                long epsSize = new FileInfo(inputPath).Length;
+                long psdSize = new FileInfo(outputPath).Length;
+
+                Console.WriteLine($"EPS size: {epsSize} bytes");
+                Console.WriteLine($"PSD size: {psdSize} bytes");
+                Console.WriteLine($"Size difference: {psdSize - epsSize} bytes");
             }
-
-            var outputDir = Path.GetDirectoryName(outputPath);
-            Directory.CreateDirectory(outputDir ?? string.Empty);
-
-            using (Image image = Image.Load(inputPath))
+            catch (Exception ex)
             {
-                var options = new PsdOptions();
-                image.Save(outputPath, options);
+                Console.Error.WriteLine($"Error: {ex.Message}");
             }
-
-            long epsSize = new FileInfo(inputPath).Length;
-            long psdSize = new FileInfo(outputPath).Length;
-
-            Console.WriteLine($"EPS size: {epsSize} bytes");
-            Console.WriteLine($"PSD size: {psdSize} bytes");
-            Console.WriteLine($"Size difference: {psdSize - epsSize} bytes");
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to evaluate whether converting vector EPS artwork to layered PSD reduces or increases storage requirements for a digital asset library.
- * 2. When you want to programmatically verify the size impact of converting print‑ready EPS files to Photoshop PSD files before archiving them.
- * 3. When you are building a C# tool that decides which image format to store based on file‑size thresholds after conversion.
- * 4. When you must generate a report showing size differences between original EPS graphics and their PSD equivalents for budgeting server space.
- * 5. When you need to automate a quality‑control check that ensures PSD exports from EPS do not exceed a specified byte limit.
+ * 1. When a developer needs to evaluate whether converting vector EPS artwork to layered PSD files will increase storage requirements for a digital asset management system.
+ * 2. When a migration script must verify that saved PSD versions of EPS designs stay within allocated disk quotas before bulk uploading to a cloud repository.
+ * 3. When a build pipeline wants to log the size difference between original EPS logos and their PSD counterparts to decide if compression or alternative formats are needed.
+ * 4. When an application audits image assets to ensure that converting EPS to PSD does not exceed the maximum file size limits of a printing workflow.
+ * 5. When a developer is creating a report on the impact of format conversion on file size for budgeting storage costs in a media production environment.
  */
