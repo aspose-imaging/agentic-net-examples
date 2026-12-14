@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,44 +11,47 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
-class Program
+namespace CdrToJpgConverter
 {
-    static void Main()
+    class Program
     {
-        const string inputPath = "input.cdr";
-        const string outputPath = "output.jpg";
-
-        try
+        static void Main()
         {
+            string inputPath = "input.cdr";
+            string outputPath = "output.jpg";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (Image image = Image.Load(inputPath))
+            try
             {
-                var jpegOptions = new JpegOptions
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+
+                using (Image image = Image.Load(inputPath))
                 {
-                    Quality = 90
-                };
-                image.Save(outputPath, jpegOptions);
+                    var jpegOptions = new JpegOptions
+                    {
+                        Quality = 90
+                    };
+                    image.Save(outputPath, jpegOptions);
+                }
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Error: {ex.Message}");
+            }
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate web‑ready JPEG thumbnails from CorelDRAW files while controlling compression to preserve visual fidelity.
- * 2. When an automated batch process must convert customer‑submitted CDR designs to JPEGs with a specific quality setting for printing previews.
- * 3. When integrating Aspose.Imaging into a C# application to export vector artwork as JPEGs with a guaranteed 90 % quality level.
- * 4. When a server‑side service has to validate the existence of a CDR file, convert it, and store the JPEG in a designated folder with consistent compression.
- * 5. When you want to handle errors gracefully while converting CDR to JPEG, ensuring the output uses the JpegOptions Quality property to meet branding guidelines.
+ * 1. When you need to generate web‑ready JPEG thumbnails from CorelDRAW files while preserving visual fidelity by setting a specific compression quality.
+ * 2. When an automated batch process must convert customer‑supplied CDR designs to JPEGs for email attachments with a consistent 90 % quality setting.
+ * 3. When a desktop application imports CDR artwork and saves it as JPEG for printing previews, requiring control over the JPEG quality to avoid artifacts.
+ * 4. When a server‑side service receives CDR files and needs to store them as JPEGs in a database, using a fixed quality level to balance size and image clarity.
+ * 5. When migrating legacy CorelDRAW assets to a JPEG‑based digital asset management system and you want to ensure each exported image uses a predefined quality parameter.
  */
