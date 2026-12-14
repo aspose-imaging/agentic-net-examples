@@ -1,25 +1,26 @@
-// HOW-TO: Extract First Frame From Animated APNG and Save As PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Extract First Frame From Animated APNG and Save as PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Apng;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "Input\\animation.apng";
-        string outputPath = "Output\\firstframe.png";
-
         try
         {
+            string inputPath = "input.apng";
+            string outputPath = "output/output.png";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -30,21 +31,20 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                var apngImage = image as Aspose.Imaging.FileFormats.Apng.ApngImage;
-                if (apngImage == null)
+                ApngImage apng = image as ApngImage;
+                if (apng != null && apng.PageCount > 0)
                 {
-                    Console.Error.WriteLine("Input file is not an APNG image.");
-                    return;
+                    using (RasterImage firstFrame = (RasterImage)apng.Pages[0])
+                    {
+                        PngOptions pngOptions = new PngOptions();
+                        firstFrame.Save(outputPath, pngOptions);
+                    }
                 }
-
-                if (apngImage.PageCount == 0)
+                else
                 {
-                    Console.Error.WriteLine("APNG contains no frames.");
-                    return;
+                    PngOptions pngOptions = new PngOptions();
+                    image.Save(outputPath, pngOptions);
                 }
-
-                var firstFrame = (Aspose.Imaging.FileFormats.Apng.ApngFrame)apngImage.Pages[0];
-                firstFrame.Save(outputPath, new PngOptions());
             }
         }
         catch (Exception ex)
@@ -56,9 +56,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a thumbnail for an animated PNG by using its first frame as a static PNG preview in a C# web application.
- * 2. When you want to extract the initial frame of an APNG to use as a fallback image for browsers that do not support animation.
- * 3. When you are creating a PDF or report that requires a non‑animated PNG representation of an APNG asset and need to programmatically save the first frame.
- * 4. When you need to compare the first frame of multiple APNG files for quality control by converting each to a static PNG with Aspose.Imaging in C#.
- * 5. When you are building a content‑management system that stores only a single preview image for each animated PNG and must extract and save that preview automatically.
+ * 1. When you need to generate a thumbnail from an animated APNG for a web gallery, you can extract the first frame and save it as a static PNG.
+ * 2. When an email client only supports static images, you can convert an animated APNG attachment to a single‑frame PNG before embedding it.
+ * 3. When processing user‑uploaded APNG files for a content‑management system, extracting the first frame lets you create a preview image without preserving animation.
+ * 4. When generating PDF reports that require non‑animated graphics, you can convert the APNG’s initial frame to a PNG for inclusion.
+ * 5. When optimizing storage by discarding animation, you can use Aspose.Imaging to keep only the first frame of an APNG as a PNG file.
  */
