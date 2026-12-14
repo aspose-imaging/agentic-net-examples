@@ -1,9 +1,9 @@
-// HOW-TO: Convert OTG Image to JPEG and Transmit Over TCP in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert OTG to JPEG and Stream Over TCP in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -20,45 +20,41 @@ namespace OtgToJpegNetwork
         {
             try
             {
-                // Hardcoded paths and network settings
                 string inputPath = "input.otg";
                 string outputPath = "output.jpg";
                 string host = "localhost";
-                int port = 12345;
+                int port = 5000;
 
-                // Validate input file existence
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
 
-                // Ensure output directory exists
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                // Load OTG image
                 using (Image image = Image.Load(inputPath))
                 {
-                    // Prepare JPEG options
-                    var jpegOptions = new JpegOptions();
-
-                    // Save to memory stream
-                    using (MemoryStream memoryStream = new MemoryStream())
+                    JpegOptions jpegOptions = new JpegOptions
                     {
-                        image.Save(memoryStream, jpegOptions);
-                        byte[] jpegBytes = memoryStream.ToArray();
+                        Quality = 90
+                    };
 
-                        // Save to file
-                        File.WriteAllBytes(outputPath, jpegBytes);
+                    // Save to file
+                    image.Save(outputPath, jpegOptions);
 
-                        // Send JPEG bytes over network
+                    // Save to memory stream for network transmission
+                    using (MemoryStream ms = new MemoryStream())
+                    {
+                        image.Save(ms, jpegOptions);
+                        byte[] jpegData = ms.ToArray();
+
                         using (TcpClient client = new TcpClient())
                         {
                             client.Connect(host, port);
                             using (NetworkStream networkStream = client.GetStream())
                             {
-                                networkStream.Write(jpegBytes, 0, jpegBytes.Length);
-                                networkStream.Flush();
+                                networkStream.Write(jpegData, 0, jpegData.Length);
                             }
                         }
                     }
@@ -74,9 +70,9 @@ namespace OtgToJpegNetwork
 
 /*
  * Real-World Use Cases:
- * 1. When you need to read a proprietary OTG graphic from a device, convert it to a standard JPEG, and store it locally for later viewing.
- * 2. When a server application must receive an OTG file, transform it into a compressed JPEG, and forward the image to another service over a TCP connection.
- * 3. When building a real‑time imaging pipeline that captures OTG screenshots, converts them to JPEG to reduce size, and streams them to a remote monitoring console.
- * 4. When integrating legacy OTG assets into a web‑based gallery, you can convert each file to JPEG and send the bytes through a socket to a client application.
- * 5. When automating batch processing that reads OTG files, creates JPEG thumbnails, saves them to disk, and pushes the thumbnails to a networked printer or display device.
+ * 1. When a server needs to receive vector graphics (OTG) from a client, convert them to a compressed JPEG for web display, and forward the image to another service over a TCP connection.
+ * 2. When building a desktop application that archives design files by saving them as JPEG thumbnails and simultaneously pushes the thumbnails to a remote image‑processing pipeline.
+ * 3. When implementing a real‑time reporting tool that captures OTG charts, converts them to JPEG, and streams the result to a dashboard client through a socket.
+ * 4. When creating a batch job that reads OTG files from a folder, generates JPEG files for archival, and sends each JPEG to a network printer or image server via TCP.
+ * 5. When developing a cloud‑based service that accepts OTG uploads, converts them to JPEG for storage efficiency, and transmits the JPEG bytes to a downstream microservice using a network stream.
  */
