@@ -1,9 +1,9 @@
-// HOW-TO: Convert ODG to BMP With 150 DPI Resolution In C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert ODG to BMP with 150 DPI Resolution in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -30,11 +30,11 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                var options = new BmpOptions
+                using (BmpOptions options = new BmpOptions())
                 {
-                    ResolutionSettings = new ResolutionSetting(150, 150)
-                };
-                image.Save(outputPath, options);
+                    options.ResolutionSettings = new ResolutionSetting(150, 150);
+                    image.Save(outputPath, options);
+                }
             }
         }
         catch (Exception ex)
@@ -46,9 +46,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to embed a LibreOffice Draw diagram into a Windows application that only accepts BMP images at a specific print quality.
- * 2. When generating thumbnails for archival documents and must ensure each BMP is rendered at 150 DPI for consistent sizing.
- * 3. When automating a batch process that converts ODG vector files to raster BMPs for legacy systems that cannot read ODG.
- * 4. When preparing graphics for a printing workflow that requires BMP files with a defined 150 DPI resolution to match other assets.
- * 5. When creating a server‑side service that receives ODG uploads and returns BMP files with a set DPI for downstream image analysis.
+ * 1. When you need to embed an OpenDocument graphic into a Windows application that only supports BMP files and requires a specific 150 DPI resolution for accurate sizing.
+ * 2. When generating printable thumbnails from ODG diagrams and must control the DPI to match the target printer’s settings.
+ * 3. When converting vector‑based ODG assets to raster BMP for legacy systems while preserving a defined resolution for consistent layout.
+ * 4. When automating a batch process that extracts ODG illustrations from a document repository and saves them as BMP images at 150 DPI for use in reports.
+ * 5. When creating a C# service that receives ODG uploads, converts them to BMP, and sets a custom DPI to ensure proper scaling in downstream image‑processing pipelines.
  */
