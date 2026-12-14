@@ -1,9 +1,9 @@
-// HOW-TO: Convert BMP to SVG with Embedded CSS Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert BMP Images to SVG with Embedded Custom CSS in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,43 +18,57 @@ class Program
         try
         {
             // Hardcoded input and output paths
-            string inputPath = "input.bmp";
-            string outputPath = "output.svg";
-
-            // Verify input file exists
-            if (!File.Exists(inputPath))
+            string[] inputPaths = new string[]
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+                "input1.bmp",
+                "input2.bmp"
+            };
 
-            // Ensure output directory exists
-            string outputDir = Path.GetDirectoryName(outputPath);
-            if (string.IsNullOrEmpty(outputDir))
-                outputDir = ".";
-            Directory.CreateDirectory(outputDir);
-
-            // Load BMP and convert to SVG
-            using (Image image = Image.Load(inputPath))
+            string[] outputPaths = new string[]
             {
-                var svgOptions = new SvgOptions();
-                image.Save(outputPath, svgOptions);
-            }
+                "output1.svg",
+                "output2.svg"
+            };
 
-            // Embed custom CSS stylesheet into the SVG
-            string cssContent = @"
-                /* Custom CSS */
-                svg { background-color: #ffffff; }
-                path { stroke: #000000; stroke-width: 1; }
+            // Custom CSS to embed
+            string customCss = @"
+                /* Custom stylesheet */
+                .myClass { fill: red; stroke: black; stroke-width: 1; }
             ";
 
-            string svgText = File.ReadAllText(outputPath);
-            int insertPos = svgText.IndexOf('>');
-            if (insertPos != -1)
+            for (int i = 0; i < inputPaths.Length; i++)
             {
-                string styleElement = $"<style type=\"text/css\"><![CDATA[{cssContent}]]></style>";
-                svgText = svgText.Insert(insertPos + 1, styleElement);
-                File.WriteAllText(outputPath, svgText);
+                string inputPath = inputPaths[i];
+                string outputPath = outputPaths[i];
+
+                // Verify input file exists
+                if (!File.Exists(inputPath))
+                {
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
+                }
+
+                // Ensure output directory exists
+                string outputDir = Path.GetDirectoryName(outputPath);
+                Directory.CreateDirectory(outputDir);
+
+                // Load BMP image
+                using (Image image = Image.Load(inputPath))
+                {
+                    // Save as SVG
+                    var svgOptions = new SvgOptions();
+                    image.Save(outputPath, svgOptions);
+                }
+
+                // Embed CSS into the generated SVG
+                string svgContent = File.ReadAllText(outputPath);
+                int insertPos = svgContent.IndexOf('>') + 1; // after the opening <svg ...> tag
+                if (insertPos > 0 && insertPos < svgContent.Length)
+                {
+                    string styleElement = $"<style type=\"text/css\"><![CDATA[{customCss}]]></style>";
+                    svgContent = svgContent.Insert(insertPos, styleElement);
+                    File.WriteAllText(outputPath, svgContent);
+                }
             }
         }
         catch (Exception ex)
@@ -66,9 +80,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate scalable vector graphics from legacy BMP assets and apply a custom style sheet for consistent branding in a C# web application.
- * 2. When automating batch conversion of raster images to SVG for responsive UI designs while embedding CSS to control colors and stroke widths.
- * 3. When preparing printable diagrams from BMP files and want the SVG output to include CSS that sets background and line styles without editing the file manually.
- * 4. When integrating image conversion into a .NET service that supplies SVG icons with predefined styling for use in client‑side JavaScript visualizations.
- * 5. When migrating a desktop application’s bitmap icons to vector format and need to embed CSS directly in the SVG to ensure proper rendering across different browsers.
+ * 1. When you need to turn legacy BMP icons into scalable SVG files that include a brand‑specific stylesheet for consistent colors in a web application.
+ * 2. When you want to batch‑process product photos stored as BMP and generate SVG versions with embedded CSS to apply hover effects without editing each file manually.
+ * 3. When you are creating an interactive dashboard and must convert BMP diagrams to SVG while inserting a custom style sheet to match the dashboard’s theme.
+ * 4. When you automate the migration of scanned technical drawings from BMP to SVG and need the CSS embedded so the drawings render with predefined line colors and fills.
+ * 5. When you develop a C# service that prepares SVG assets for a mobile app and must embed a CSS block to control fill and stroke properties across all generated vectors.
  */
