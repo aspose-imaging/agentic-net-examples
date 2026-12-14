@@ -1,9 +1,9 @@
-// HOW-TO: Convert Single‑Page CDR to Layered PSD in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert Single Page CDR to Layered PSD in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -16,11 +16,11 @@ class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "Input\\sample.cdr";
+        string outputPath = "Output\\sample.psd";
+
         try
         {
-            string inputPath = Path.Combine("Input", "sample.cdr");
-            string outputPath = Path.Combine("Output", "sample.psd");
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -31,14 +31,21 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                using (var psdOptions = new PsdOptions())
+                var psdOptions = new PsdOptions
                 {
-                    psdOptions.VectorizationOptions = new PsdVectorizationOptions
+                    VectorRasterizationOptions = new VectorRasterizationOptions
+                    {
+                        BackgroundColor = Color.White,
+                        PageWidth = image.Width,
+                        PageHeight = image.Height
+                    },
+                    VectorizationOptions = new PsdVectorizationOptions
                     {
                         VectorDataCompositionMode = VectorDataCompositionMode.SeparateLayers
-                    };
-                    image.Save(outputPath, psdOptions);
-                }
+                    }
+                };
+
+                image.Save(outputPath, psdOptions);
             }
         }
         catch (Exception ex)
@@ -50,9 +57,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a design workflow requires converting a CorelDRAW CDR file into a Photoshop PSD while keeping each vector object on its own layer for further editing in C#.
- * 2. When an automated build process needs to generate layered PSD assets from single‑page CDR source files using Aspose.Imaging in a .NET application.
- * 3. When a web service must accept user‑uploaded CDR graphics and return a PSD that preserves the original layers for downstream compositing.
- * 4. When migrating legacy CorelDRAW artwork to a Photoshop‑based pipeline and you need a programmatic way to retain layer structure in C#.
- * 5. When creating a batch conversion tool that transforms multiple single‑page CDR files into PSDs with separate layers for use in digital publishing.
+ * 1. When you need to programmatically convert a CorelDRAW CDR file into an editable Photoshop PSD while preserving each vector element as a separate layer.
+ * 2. When a design workflow requires batch processing of single‑page CDR drawings into PSDs for further editing in Adobe Photoshop using C#.
+ * 3. When an application must generate PSD files from user‑uploaded CDR files and keep the original layer structure for collaborative design reviews.
+ * 4. When you want to automate the migration of legacy CorelDRAW assets to Photoshop format without flattening the artwork, using Aspose.Imaging in .NET.
+ * 5. When a server‑side service needs to render a CDR page to a PSD with a white background and exact dimensions for printing or web publishing.
  */
