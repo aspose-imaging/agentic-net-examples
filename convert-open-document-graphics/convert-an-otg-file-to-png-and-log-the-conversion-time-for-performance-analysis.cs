@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -29,7 +29,7 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            var stopwatch = Stopwatch.StartNew();
+            Stopwatch stopwatch = Stopwatch.StartNew();
 
             using (Image image = Image.Load(inputPath))
             {
@@ -38,7 +38,7 @@ class Program
             }
 
             stopwatch.Stop();
-            Console.WriteLine($"Conversion time: {stopwatch.ElapsedMilliseconds} ms");
+            Console.WriteLine($"Conversion completed in {stopwatch.Elapsed.TotalMilliseconds} ms.");
         }
         catch (Exception ex)
         {
@@ -49,9 +49,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert legacy OTG design files to PNG thumbnails while tracking how long each conversion takes for performance tuning.
- * 2. When building an automated pipeline that processes incoming OTG assets and logs conversion speed to identify bottlenecks.
- * 3. When creating a web service that serves PNG previews of OTG diagrams and requires timing metrics to meet SLA requirements.
- * 4. When migrating a large archive of OTG files to a web‑friendly format and want to record conversion times for reporting.
- * 5. When profiling the Aspose.Imaging library on different hardware to compare OTG‑to‑PNG conversion performance in a C# application.
+ * 1. When you need to batch‑process OTG vector graphics from a design tool and store them as PNG thumbnails for web preview while tracking performance.
+ * 2. When you want to integrate OTG to PNG conversion into a C# backend service and log the elapsed milliseconds for monitoring scalability.
+ * 3. When you are migrating legacy OTG assets to a PNG format for compatibility with image libraries and need to benchmark the conversion speed.
+ * 4. When you develop a desktop utility that converts user‑selected OTG files to PNG and displays the conversion time to help users understand processing overhead.
+ * 5. When you automate image preparation in a CI pipeline, converting OTG files to PNG and recording the time taken to ensure build time stays within limits.
  */
