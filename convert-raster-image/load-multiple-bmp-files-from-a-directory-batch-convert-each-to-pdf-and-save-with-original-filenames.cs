@@ -1,9 +1,9 @@
-// HOW-TO: Batch Convert Multiple BMP Images to PDF in C# with Aspose.Imaging (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert BMP Images to PDF Files in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -15,37 +15,37 @@ namespace BatchBmpToPdf
 {
     class Program
     {
-        static void Main()
+        static void Main(string[] args)
         {
             try
             {
                 // Hardcoded input and output directories
-                string inputDirectory = "InputBmpFiles";
-                string outputDirectory = "OutputPdfFiles";
+                string inputDirectory = @"C:\Images\Input";
+                string outputDirectory = @"C:\Images\Output";
 
                 // Get all BMP files in the input directory
                 string[] bmpFiles = Directory.GetFiles(inputDirectory, "*.bmp");
 
                 foreach (string inputPath in bmpFiles)
                 {
-                    // Verify the input file exists
+                    // Verify input file exists
                     if (!File.Exists(inputPath))
                     {
                         Console.Error.WriteLine($"File not found: {inputPath}");
                         return;
                     }
 
-                    // Build the output PDF path with the same filename (different extension)
-                    string outputPath = Path.Combine(
-                        outputDirectory,
-                        Path.GetFileNameWithoutExtension(inputPath) + ".pdf");
-
-                    // Ensure the output directory exists
-                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                    // Load the BMP image and save as PDF
+                    // Load BMP image
                     using (Image image = Image.Load(inputPath))
                     {
+                        // Prepare output path with same filename but .pdf extension
+                        string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
+                        string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".pdf");
+
+                        // Ensure output directory exists
+                        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                        // Save as PDF
                         image.Save(outputPath, new PdfOptions());
                     }
                 }
@@ -60,9 +60,9 @@ namespace BatchBmpToPdf
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically transform a folder of legacy BMP scans into searchable PDF documents for archiving.
- * 2. When a desktop application must generate PDF reports from user‑uploaded BMP graphics without manual file handling.
- * 3. When a server‑side service processes incoming BMP assets in bulk and stores them as PDFs for downstream workflow.
- * 4. When you want to preserve the original filenames while converting BMP pictures to PDF for consistent naming conventions.
- * 5. When you require a simple C# script that iterates through a directory, creates missing output folders, and saves each BMP as a PDF using Aspose.Imaging.
+ * 1. When you need to automatically generate PDF versions of all BMP scans stored in a folder for easy sharing or printing.
+ * 2. When you want to archive legacy BMP graphics as PDFs to reduce file size while keeping the original visual quality.
+ * 3. When a C# application must transform user‑uploaded BMP pictures into PDF attachments for email or document workflows.
+ * 4. When a scheduled batch job has to convert daily BMP screenshots into PDFs for compliance logging or record keeping.
+ * 5. When you are building a tool that consolidates multiple BMP assets into PDF files for batch printing or distribution.
  */
