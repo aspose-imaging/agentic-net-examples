@@ -1,9 +1,9 @@
-// HOW-TO: Resize BMP Image to Half Size and Convert to SVG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Resize BMP Image to Half Size and Save as SVG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -16,43 +16,31 @@ class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.bmp";
+        string outputPath = "output.svg";
+
         try
         {
-            string inputPath = "Input\\image.bmp";
-            string outputPath = "Output\\image.svg";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            string outputDir = Path.GetDirectoryName(outputPath) ?? ".";
+            Directory.CreateDirectory(outputDir);
 
-            using (Image image = Image.Load(inputPath))
+            using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                RasterImage raster = (RasterImage)image;
-                if (!raster.IsCached)
-                {
-                    raster.CacheData();
-                }
+                if (!image.IsCached)
+                    image.CacheData();
 
-                int newWidth = raster.Width / 2;
-                int newHeight = raster.Height / 2;
+                int newWidth = image.Width / 2;
+                int newHeight = image.Height / 2;
+                image.Resize(newWidth, newHeight, ResizeType.NearestNeighbourResample);
 
-                raster.Resize(newWidth, newHeight, ResizeType.NearestNeighbourResample);
-
-                SvgOptions svgOptions = new SvgOptions
-                {
-                    VectorRasterizationOptions = new SvgRasterizationOptions
-                    {
-                        BackgroundColor = Color.White,
-                        PageWidth = newWidth,
-                        PageHeight = newHeight
-                    }
-                };
-
-                raster.Save(outputPath, svgOptions);
+                SvgOptions options = new SvgOptions();
+                image.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -64,9 +52,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate scalable vector graphics from a large BMP thumbnail for web display.
- * 2. When you want to reduce the file size of a bitmap by halving its dimensions before embedding it in an SVG document.
- * 3. When creating responsive UI icons that must scale without loss, converting resized BMPs to SVG ensures crisp rendering on any screen.
- * 4. When automating a batch process that prepares legacy BMP assets for modern vector‑based reporting tools.
- * 5. When integrating image processing into a C# application that must output SVG files for further editing in design software.
+ * 1. When you need to generate a smaller, scalable version of a legacy BMP graphic for responsive web design, you can resize it and convert it to SVG with this code.
+ * 2. When preparing icons from high‑resolution BMP files for mobile apps, halving the dimensions and exporting to SVG reduces file size while keeping crisp vector rendering.
+ * 3. When automating batch processing of scanned BMP assets to create lightweight vector thumbnails for a product catalog, this snippet resizes and saves each image as SVG.
+ * 4. When integrating legacy BMP diagrams into a modern UI that requires vector graphics, you can programmatically shrink the bitmap and convert it to SVG for seamless scaling.
+ * 5. When building a .NET service that receives BMP uploads and must return a half‑size SVG for downstream analytics or printing pipelines, this code performs the required transformation.
  */
