@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,68 +17,39 @@ namespace CmxToJpegConverter
     {
         static void Main()
         {
+            string inputPath = "input.cmx";
+            string outputPath = "output/output.jpg";
+            string configPath = "config.txt";
+
             try
             {
-                // Hardcoded paths
-                string inputPath = "input.cmx";
-                string outputPath = "output.jpg";
-                string configPath = "config.txt";
-
-                // Validate input file existence
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
 
-                // Validate config file existence
-                if (!File.Exists(configPath))
-                {
-                    Console.Error.WriteLine($"File not found: {configPath}");
-                    return;
-                }
-
-                // Read quality setting from config file (expects a line like: Quality=85)
                 int quality = 90; // default quality
-                try
+                if (File.Exists(configPath))
                 {
-                    foreach (var line in File.ReadAllLines(configPath))
+                    string text = File.ReadAllText(configPath);
+                    if (int.TryParse(text.Trim(), out int parsedQuality))
                     {
-                        var trimmed = line.Trim();
-                        if (trimmed.StartsWith("Quality=", StringComparison.OrdinalIgnoreCase))
-                        {
-                            var valuePart = trimmed.Substring("Quality=".Length);
-                            if (int.TryParse(valuePart, out int parsed))
-                            {
-                                quality = parsed;
-                            }
-                            break;
-                        }
+                        quality = parsedQuality;
                     }
                 }
-                catch (Exception ex)
-                {
-                    Console.Error.WriteLine($"Error reading config: {ex.Message}");
-                    return;
-                }
 
-                // Ensure output directory exists
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                // Load CMX image
+                var jpegOptions = new JpegOptions
+                {
+                    Quality = quality
+                };
+
                 using (Image image = Image.Load(inputPath))
                 {
-                    // Set JPEG options with custom quality
-                    JpegOptions jpegOptions = new JpegOptions
-                    {
-                        Quality = quality
-                    };
-
-                    // Save as JPEG
                     image.Save(outputPath, jpegOptions);
                 }
-
-                Console.WriteLine($"Conversion completed: {outputPath}");
             }
             catch (Exception ex)
             {
@@ -90,9 +61,9 @@ namespace CmxToJpegConverter
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate web‑ready JPEG previews from legacy CMX drawings while allowing the compression quality to be adjusted via a configuration file.
- * 2. When an automated build pipeline must convert CMX design files to JPEG for documentation, with the JPEG quality controlled centrally without recompiling code.
- * 3. When a desktop application lets users upload CMX files and saves them as JPEG images using a user‑defined quality level stored in a settings file.
- * 4. When migrating a legacy CAD archive to a modern image format and you want to fine‑tune JPEG output size by reading the desired quality from a config file.
- * 5. When integrating Aspose.Imaging into a service that processes incoming CMX files and outputs JPEGs, and the service’s admin can change the compression quality without changing the source code.
+ * 1. When a desktop publishing workflow needs to generate web‑ready JPEG previews from legacy CMX files while allowing the image quality to be adjusted via a configuration file.
+ * 2. When an automated build script must convert CMX assets to JPEG for inclusion in a mobile app, using a configurable quality value to balance file size and visual fidelity.
+ * 3. When a document management system imports CMX drawings and stores them as JPEG thumbnails, reading the desired compression level from a settings file.
+ * 4. When a batch conversion tool processes a folder of CMX diagrams and saves them as JPEG images, letting end‑users change the output quality without recompiling the code.
+ * 5. When a legacy graphics pipeline needs to replace CMX files with JPEGs for faster loading in a web portal, and the quality parameter must be read from an external config to meet different client requirements.
  */
