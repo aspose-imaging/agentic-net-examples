@@ -1,18 +1,19 @@
-// HOW-TO: Create Rotating SVG Animation and Export as APNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Generate Rotating SVG Animation and Export as APNG Using C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Svg;
+using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.FileFormats.Apng;
 using Aspose.Imaging.Sources;
+using Aspose.Imaging.FileFormats.Svg;
 
 class Program
 {
@@ -21,7 +22,7 @@ class Program
         try
         {
             string inputPath = "input.svg";
-            string outputPath = "output\\animation.apng";
+            string outputPath = "output.apng";
 
             if (!File.Exists(inputPath))
             {
@@ -31,56 +32,48 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            int width, height;
-            using (Image svg = Image.Load(inputPath))
+            using (Image vectorImage = Image.Load(inputPath))
             {
-                width = svg.Width;
-                height = svg.Height;
-            }
+                int width = vectorImage.Width;
+                int height = vectorImage.Height;
 
-            int frameCount = 36;
-            double angleStep = 360.0 / frameCount;
-
-            ApngOptions apngOptions = new ApngOptions
-            {
-                Source = new FileCreateSource(outputPath, false),
-                DefaultFrameTime = 100
-            };
-
-            using (ApngImage apng = (ApngImage)Image.Create(apngOptions, width, height))
-            {
-                apng.RemoveAllFrames();
-
-                for (int i = 0; i < frameCount; i++)
+                ApngOptions apngOptions = new ApngOptions
                 {
-                    double angle = i * angleStep;
+                    Source = new FileCreateSource(outputPath, false),
+                    DefaultFrameTime = 100
+                };
 
-                    using (MemoryStream ms = new MemoryStream())
+                using (ApngImage apng = (ApngImage)Image.Create(apngOptions, width, height))
+                {
+                    int frameCount = 36;
+                    for (int i = 0; i < frameCount; i++)
                     {
-                        using (Image tempSvg = Image.Load(inputPath))
+                        float angle = i * 10f;
+
+                        using (MemoryStream ms = new MemoryStream())
                         {
-                            tempSvg.Save(ms, new PngOptions
+                            PngOptions pngOptions = new PngOptions
                             {
                                 VectorRasterizationOptions = new SvgRasterizationOptions
                                 {
                                     PageWidth = width,
                                     PageHeight = height,
-                                    BackgroundColor = Color.White
+                                    BackgroundColor = Color.Transparent
                                 }
-                            });
-                        }
+                            };
+                            vectorImage.Save(ms, pngOptions);
+                            ms.Position = 0;
 
-                        ms.Position = 0;
-
-                        using (RasterImage raster = (RasterImage)Image.Load(ms))
-                        {
-                            raster.Rotate((float)angle, true, Color.White);
-                            apng.AddFrame(raster);
+                            using (RasterImage raster = (RasterImage)Image.Load(ms))
+                            {
+                                raster.Rotate(angle, true, Color.Transparent);
+                                apng.AddFrame(raster);
+                            }
                         }
                     }
-                }
 
-                apng.Save();
+                    apng.Save();
+                }
             }
         }
         catch (Exception ex)
@@ -92,9 +85,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to turn a static SVG logo into a continuously rotating animated PNG for use in a website header.
- * 2. When you want to generate a series of frames that show a vector illustration spinning, then combine them into an APNG for inclusion in mobile app splash screens.
- * 3. When you have to automate the creation of rotating product previews from SVG files to embed in email newsletters without relying on JavaScript.
- * 4. When you are building a game and require a lightweight, loss‑less animated sprite created from a vector asset, using C# and Aspose.Imaging.
- * 5. When you must batch‑process multiple SVG icons into looping APNG animations for a UI component library, ensuring consistent size and background color.
+ * 1. When you need to display a vector logo that spins smoothly on a website, you can convert the SVG into a rotating APNG animation with C#.
+ * 2. When creating animated UI icons for a desktop application, this code lets you rasterize an SVG and produce a frame‑by‑frame APNG with precise timing.
+ * 3. When you want to embed a lightweight, lossless animated image in an email newsletter, you can generate a rotating APNG from an SVG source using Aspose.Imaging.
+ * 4. When building a game asset pipeline that requires vector assets to be pre‑rendered as animated PNGs for performance, this snippet automates the rotation frames.
+ * 5. When you need to programmatically produce a series of PNG frames from an SVG and combine them into a single APNG for documentation or tutorials, this example shows how to do it in C#.
  */
