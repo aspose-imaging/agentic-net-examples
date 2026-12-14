@@ -3,14 +3,13 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -19,22 +18,23 @@ class Program
         string inputPath = "input.svg";
         string outputPath = "output.png";
 
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
         try
         {
-            if (!File.Exists(inputPath))
-            {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+            SvgRasterizationOptions rasterOptions = new SvgRasterizationOptions();
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            PngOptions pngOptions = new PngOptions();
+            pngOptions.VectorRasterizationOptions = rasterOptions;
 
             using (Image image = Image.Load(inputPath))
             {
-                var pngOptions = new PngOptions();
-                var rasterOptions = new SvgRasterizationOptions();
-                pngOptions.VectorRasterizationOptions = rasterOptions;
-
                 image.Save(outputPath, pngOptions);
             }
         }
@@ -47,9 +47,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a web application must generate pixel‑perfect PNG thumbnails from user‑uploaded SVG logos for display on high‑resolution screens.
- * 2. When an e‑commerce platform needs to convert scalable product illustrations into PNG assets while preserving fine line details for print‑ready catalogs.
- * 3. When a reporting tool creates PDF reports that embed PNG images derived from SVG charts, requiring high‑quality rasterization to avoid visual artifacts.
- * 4. When a desktop utility batch‑processes a library of SVG icons into PNG files for use in a Windows application that does not support vector graphics.
- * 5. When a mobile app pre‑renders SVG assets to PNG at runtime to improve rendering performance on devices with limited SVG support.
+ * 1. When you need to generate pixel‑perfect PNG thumbnails from scalable SVG logos for a web storefront.
+ * 2. When you must render complex SVG diagrams as high‑resolution PNGs for inclusion in PDF reports.
+ * 3. When an application requires converting user‑uploaded SVG icons to PNG assets while preserving sharp edges.
+ * 4. When a batch process creates print‑ready PNG images from SVG artwork with maximum visual fidelity.
+ * 5. When you want to display SVG illustrations on devices that only support raster formats by rasterizing them at high quality in C#.
  */
