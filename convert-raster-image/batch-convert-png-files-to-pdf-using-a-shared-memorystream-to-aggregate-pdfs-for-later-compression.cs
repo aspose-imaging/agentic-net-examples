@@ -1,9 +1,9 @@
-// HOW-TO: Batch Convert PNG Images to Individual PDFs and Combine into One PDF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert Multiple PNG Images to a Single PDF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,44 +18,41 @@ class Program
         try
         {
             // Hardcoded paths
-            string inputFolder = @"C:\Images\InputPngs";
-            string outputFolder = @"C:\Images\OutputPdfs";
-            string aggregatedPdfPath = @"C:\Images\Aggregated\combined.pdf";
+            string inputFolder = "input";
+            string outputFile = "output/combined.pdf";
 
-            // Ensure output directories exist
-            Directory.CreateDirectory(outputFolder);
-            Directory.CreateDirectory(Path.GetDirectoryName(aggregatedPdfPath));
+            // Ensure output directory exists
+            Directory.CreateDirectory(Path.GetDirectoryName(outputFile));
 
-            // Shared memory stream for aggregating PDFs
+            // Shared memory stream to aggregate PDFs
             using (MemoryStream aggregatedStream = new MemoryStream())
             {
-                // Process each PNG file in the input folder
-                foreach (string pngPath in Directory.GetFiles(inputFolder, "*.png"))
+                // Get all PNG files in the input folder
+                string[] pngFiles = Directory.GetFiles(inputFolder, "*.png");
+
+                foreach (string pngPath in pngFiles)
                 {
+                    // Verify input file exists
                     if (!File.Exists(pngPath))
                     {
                         Console.Error.WriteLine($"File not found: {pngPath}");
                         return;
                     }
 
+                    // Load PNG image
                     using (Image image = Image.Load(pngPath))
                     {
-                        // Save individual PDF
-                        string pdfFileName = Path.GetFileNameWithoutExtension(pngPath) + ".pdf";
-                        string pdfPath = Path.Combine(outputFolder, pdfFileName);
-                        Directory.CreateDirectory(Path.GetDirectoryName(pdfPath));
-
+                        // Set PDF options
                         PdfOptions pdfOptions = new PdfOptions();
-                        image.Save(pdfPath, pdfOptions);
 
-                        // Append PDF to the shared memory stream
+                        // Save each PNG as PDF into the shared memory stream
                         image.Save(aggregatedStream, pdfOptions);
                     }
                 }
 
-                // Write the aggregated PDF stream to disk
+                // Write the aggregated PDF stream to the output file
                 aggregatedStream.Position = 0;
-                using (FileStream fileStream = new FileStream(aggregatedPdfPath, FileMode.Create, FileAccess.Write))
+                using (FileStream fileStream = new FileStream(outputFile, FileMode.Create, FileAccess.Write))
                 {
                     aggregatedStream.CopyTo(fileStream);
                 }
@@ -70,9 +67,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate separate PDF reports from a folder of PNG scans and store them for later distribution.
- * 2. When you want to create a single combined PDF document from multiple PNG receipts for easy archiving.
- * 3. When an application must convert user‑uploaded PNG screenshots into PDFs and then merge them into one file before sending to a web service.
- * 4. When a batch processing job has to produce both individual PDF files and a consolidated PDF for compliance documentation.
- * 5. When you are building a .NET utility that consolidates PNG product images into a single PDF catalog while also keeping each image as its own PDF file.
+ * 1. When you need to combine a folder of scanned PNG receipts into one PDF report for easy emailing.
+ * 2. When an application must generate a single PDF portfolio from multiple product PNG images for client download.
+ * 3. When a server-side service aggregates user-uploaded PNG screenshots into a PDF document before archiving.
+ * 4. When you want to create a printable PDF handbook from a collection of PNG diagrams without writing temporary files.
+ * 5. When a batch job must merge PNG assets into a PDF stream that can later be compressed or encrypted.
  */
