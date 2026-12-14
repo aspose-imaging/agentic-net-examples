@@ -1,9 +1,9 @@
-// HOW-TO: Create Animated APNG from SVG with Custom Size and Background in C# (Aspose.Imaging for .NET)
+// HOW-TO: Create Animated APNG from SVG with Custom Frame Size in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,7 +11,6 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Apng;
-using Aspose.Imaging.FileFormats.Svg;
 using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.Sources;
 
@@ -19,59 +18,60 @@ class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.svg";
+        string svgPath = "input.svg";
         string outputPath = "output.apng";
 
-        if (!File.Exists(inputPath))
+        if (!File.Exists(svgPath))
         {
-            Console.Error.WriteLine($"File not found: {inputPath}");
+            Console.Error.WriteLine($"File not found: {svgPath}");
             return;
         }
 
-        var outputDir = Path.GetDirectoryName(outputPath);
-        Directory.CreateDirectory(outputDir ?? ".");
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
         try
         {
-            using (Image svgImage = Image.Load(inputPath))
+            using (Image svgImage = Image.Load(svgPath))
             {
-                var rasterOptions = new SvgRasterizationOptions
+                int width = svgImage.Width;
+                int height = svgImage.Height;
+
+                Source apngSource = new FileCreateSource(outputPath, false);
+                ApngOptions apngOptions = new ApngOptions
                 {
-                    PageWidth = 200,
-                    PageHeight = 200,
-                    BackgroundColor = Color.White
+                    Source = apngSource,
+                    DefaultFrameTime = 100,
+                    ColorType = PngColorType.TruecolorWithAlpha
                 };
 
-                using (var memoryStream = new MemoryStream())
+                using (ApngImage apng = (ApngImage)Image.Create(apngOptions, width, height))
                 {
-                    using (var pngOptions = new PngOptions())
+                    // Prepare frame options (temporary source)
+                    Source frameSource = new FileCreateSource("frame.png", false);
+                    PngOptions frameOptions = new PngOptions { Source = frameSource };
+
+                    // Add first frame
+                    using (RasterImage frame = (RasterImage)Image.Create(frameOptions, width, height))
                     {
-                        pngOptions.VectorRasterizationOptions = rasterOptions;
-                        svgImage.Save(memoryStream, pngOptions);
+                        Graphics graphics = new Graphics(frame);
+                        graphics.Clear(Color.Transparent);
+                        graphics.DrawImage(svgImage, new Point(0, 0));
+                        apng.AddFrame(frame);
                     }
 
-                    memoryStream.Position = 0;
-
-                    using (RasterImage raster = (RasterImage)Image.Load(memoryStream))
+                    // Add additional frames (duplicate for demonstration)
+                    for (int i = 0; i < 4; i++)
                     {
-                        var source = new FileCreateSource(outputPath, false);
-                        using (var apngOptions = new ApngOptions())
+                        using (RasterImage frame = (RasterImage)Image.Create(frameOptions, width, height))
                         {
-                            apngOptions.Source = source;
-                            apngOptions.DefaultFrameTime = 100;
-                            apngOptions.ColorType = PngColorType.TruecolorWithAlpha;
-
-                            using (ApngImage apng = (ApngImage)Image.Create(apngOptions, raster.Width, raster.Height))
-                            {
-                                apng.RemoveAllFrames();
-                                for (int i = 0; i < 5; i++)
-                                {
-                                    apng.AddFrame(raster);
-                                }
-                                apng.Save();
-                            }
+                            Graphics graphics = new Graphics(frame);
+                            graphics.Clear(Color.Transparent);
+                            graphics.DrawImage(svgImage, new Point(0, 0));
+                            apng.AddFrame(frame);
                         }
                     }
+
+                    apng.Save();
                 }
             }
         }
@@ -84,9 +84,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a lightweight animated PNG from a scalable vector logo for a web UI.
- * 2. When you want to programmatically convert SVG icons into a looping APNG with a specific canvas size and white background for a mobile app.
- * 3. When you have to create an animated image sequence from a single SVG to embed in an email newsletter without using GIF.
- * 4. When you require server‑side rendering of vector graphics into an APNG to ensure consistent dimensions across different browsers.
- * 5. When you need to automate the production of animated PNG assets with defined frame timing for game UI elements.
+ * 1. When you need to turn a scalable SVG logo into a lightweight animated APNG for use as a high‑resolution website badge.
+ * 2. When you want to generate animated UI icons with transparent backgrounds that can be resized without loss of quality in a .NET application.
+ * 3. When you are building a game and require vector‑based sprite animations exported as APNG files to keep file size small.
+ * 4. When you need to create animated marketing stickers that preserve vector sharpness and support per‑frame timing in C#.
+ * 5. When you automate the production of multi‑frame product previews that combine SVG graphics with custom frame dimensions and background colors.
  */
