@@ -3,12 +3,14 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Png;
 
 class Program
 {
@@ -16,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = "input/input.otg";
-            string outputPath = "output/output.png";
+            string inputPath = "input.otg";
+            string outputPath = "output.png";
 
             if (!File.Exists(inputPath))
             {
@@ -27,16 +29,30 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Aspose.Imaging.RasterImage image = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                if (!image.IsCached)
-                    image.CacheData();
+                if (image is RasterImage raster)
+                {
+                    if (!raster.IsCached) raster.CacheData();
+                    Aspose.Imaging.Rectangle cropRect = new Aspose.Imaging.Rectangle(50, 50, 200, 200);
+                    raster.Crop(cropRect);
+                    raster.Save(outputPath, new PngOptions());
+                }
+                else
+                {
+                    string tempPath = Path.Combine(Path.GetDirectoryName(outputPath), "temp.png");
+                    image.Save(tempPath, new PngOptions());
 
-                var cropRect = new Aspose.Imaging.Rectangle(50, 50, 200, 200);
-                image.Crop(cropRect);
+                    using (RasterImage tempRaster = (RasterImage)Image.Load(tempPath))
+                    {
+                        if (!tempRaster.IsCached) tempRaster.CacheData();
+                        Aspose.Imaging.Rectangle cropRect = new Aspose.Imaging.Rectangle(50, 50, 200, 200);
+                        tempRaster.Crop(cropRect);
+                        tempRaster.Save(outputPath, new PngOptions());
+                    }
 
-                var pngOptions = new PngOptions();
-                image.Save(outputPath, pngOptions);
+                    if (File.Exists(tempPath)) File.Delete(tempPath);
+                }
             }
         }
         catch (Exception ex)
@@ -48,9 +64,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to extract a specific part of an OTG map and deliver it as a lightweight PNG for web display.
- * 2. When converting legacy OTG graphics from a design tool into PNG thumbnails for a mobile app.
- * 3. When preprocessing scanned OTG documents by cropping out margins before archiving them as PNG files.
- * 4. When generating region‑specific PNG assets from a large OTG sprite sheet for a game engine.
- * 5. When automating a batch job that reads OTG files, crops a fixed area, and saves the result in PNG format for further analysis.
+ * 1. When you need to extract a specific part of an OTG design and deliver it as a PNG thumbnail for a web preview.
+ * 2. When a CAD workflow requires converting vector OTG drawings to raster PNGs after trimming unnecessary margins.
+ * 3. When generating cropped PNG assets from OTG files for inclusion in mobile app UI components.
+ * 4. When automating batch processing of OTG files to produce fixed‑size PNG snapshots for documentation.
+ * 5. When handling mixed OTG content (raster or vector) and ensuring a consistent PNG output after cropping a region.
  */
