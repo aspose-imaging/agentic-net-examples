@@ -1,15 +1,14 @@
-// HOW-TO: How To Load SVG And Save As PNG With Error Handling In C# (Aspose.Imaging for .NET)
+// HOW-TO: How To Load SVG and Save As PNG with Error Handling in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
-using Aspose.Imaging.ImageOptions;
 
 class Program
 {
@@ -26,24 +25,11 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            Image image;
-            try
+            using (Image image = Image.Load(inputPath))
             {
-                image = Image.Load(inputPath);
-            }
-            catch (Exception loadEx)
-            {
-                Console.Error.WriteLine($"Failed to load SVG: {loadEx.Message}");
-                Console.Error.WriteLine(loadEx.StackTrace);
-                return;
-            }
-
-            using (image)
-            {
-                var options = new PngOptions();
-                image.Save(outputPath, options);
+                image.Save(outputPath);
             }
         }
         catch (Exception ex)
@@ -55,9 +41,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert user‑uploaded SVG graphics to PNG thumbnails while ensuring missing files or corrupted SVGs are logged for debugging.
- * 2. When an automated batch process must create PNG assets from SVG sources and gracefully handle load failures without crashing the application.
- * 3. When a web service receives SVG input, validates its existence, and must return a PNG response while capturing any parsing errors for support tickets.
- * 4. When integrating Aspose.Imaging into a CI pipeline to verify that SVG assets can be rendered as PNG and any exceptions are recorded for build diagnostics.
- * 5. When building a desktop tool that reads SVG icons, saves them as PNG for Windows compatibility, and provides detailed error messages if the SVG cannot be processed.
+ * 1. When you need to convert user‑uploaded SVG graphics to PNG thumbnails in a web service while safely handling missing files and runtime errors.
+ * 2. When an automated batch job must process a folder of SVG assets, create the necessary output directories, and log any conversion failures for later review.
+ * 3. When a desktop application allows users to open vector drawings and export them as raster images, providing clear error messages if the SVG cannot be read.
+ * 4. When integrating Aspose.Imaging into a CI pipeline that validates SVG files by attempting to render them to PNG and captures exceptions for reporting.
+ * 5. When building a microservice that receives SVG payloads, converts them to PNG for downstream consumption, and records detailed error information for troubleshooting.
  */
