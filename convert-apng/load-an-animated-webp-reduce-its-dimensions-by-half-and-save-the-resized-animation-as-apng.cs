@@ -1,9 +1,9 @@
-// HOW-TO: Resize Animated WebP to Half Size and Convert to APNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Resize Animated WebP to Half Size and Save as APNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -14,12 +14,12 @@ using Aspose.Imaging.ImageOptions;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string inputPath = "Input/animated.webp";
-            string outputPath = "Output/resized.apng";
+            string inputPath = "input/input.webp";
+            string outputPath = "output/output.apng";
 
             if (!File.Exists(inputPath))
             {
@@ -29,16 +29,15 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image img = Image.Load(inputPath))
+            using (var webpImage = (WebPImage)Image.Load(inputPath))
             {
-                WebPImage webp = (WebPImage)img;
-                int newWidth = webp.Width / 2;
-                int newHeight = webp.Height / 2;
+                int newWidth = webpImage.Width / 2;
+                int newHeight = webpImage.Height / 2;
 
-                webp.Resize(newWidth, newHeight, ResizeType.HighQualityResample);
+                webpImage.Resize(newWidth, newHeight);
 
-                ApngOptions apngOptions = new ApngOptions();
-                webp.Save(outputPath, apngOptions);
+                var apngOptions = new ApngOptions();
+                webpImage.Save(outputPath, apngOptions);
             }
         }
         catch (Exception ex)
@@ -50,9 +49,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display a smaller animated image on a mobile app, you can resize an animated WebP and convert it to APNG for better compatibility.
- * 2. When optimizing web page load times, developers can shrink animated WebP assets and output them as APNG to serve browsers that prefer PNG animation.
- * 3. When creating animated stickers for messaging platforms that only accept APNG, you can take an existing animated WebP, halve its dimensions, and save it as APNG.
- * 4. When preparing assets for an email newsletter that does not support WebP, you can resize the animation and convert it to APNG to ensure it displays correctly.
- * 5. When building a game UI that requires low‑resolution animated icons, you can programmatically reduce the size of a WebP animation and export it as APNG for use in the engine.
+ * 1. When you need to shrink an animated WebP banner for faster mobile loading and deliver it as an APNG to browsers that support PNG animation.
+ * 2. When converting user‑generated animated WebP stickers to smaller APNG files for inclusion in a chat application that only accepts PNG.
+ * 3. When optimizing animated assets for a game by reducing WebP dimensions by 50 % and storing them as APNG to maintain compatibility with the game engine.
+ * 4. When creating thumbnail previews of animated WebP files and exporting them as APNG sequences for use in a content management system.
+ * 5. When processing a batch of animated WebP images in a .NET service, resizing them to half size and saving them as APNG to meet a client’s size‑restriction policy.
  */
