@@ -3,17 +3,17 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
-using Aspose.Imaging.ImageOptions;
 using System.Xml;
 using System.Xml.Schema;
+using Aspose.Imaging;
+using Aspose.Imaging.ImageOptions;
 
-namespace OtgToSvgValidator
+namespace SvgValidator
 {
     class Program
     {
@@ -22,8 +22,7 @@ namespace OtgToSvgValidator
             try
             {
                 string inputPath = "input.otg";
-                string svgPath = "output.svg";
-                string schemaPath = "svg.xsd";
+                string outputPath = "output.svg";
 
                 if (!File.Exists(inputPath))
                 {
@@ -31,18 +30,12 @@ namespace OtgToSvgValidator
                     return;
                 }
 
-                Directory.CreateDirectory(Path.GetDirectoryName(svgPath));
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? string.Empty);
 
                 using (Image image = Image.Load(inputPath))
                 {
                     var options = new SvgOptions();
-                    image.Save(svgPath, options);
-                }
-
-                if (!File.Exists(schemaPath))
-                {
-                    Console.Error.WriteLine($"File not found: {schemaPath}");
-                    return;
+                    image.Save(outputPath, options);
                 }
 
                 bool isValid = true;
@@ -50,14 +43,16 @@ namespace OtgToSvgValidator
                 {
                     ValidationType = ValidationType.Schema
                 };
-                settings.Schemas.Add(null, schemaPath);
+                settings.ValidationFlags |= XmlSchemaValidationFlags.ProcessInlineSchema;
+                settings.ValidationFlags |= XmlSchemaValidationFlags.ProcessSchemaLocation;
                 settings.ValidationEventHandler += (sender, e) =>
                 {
                     isValid = false;
                     Console.Error.WriteLine($"Validation {e.Severity}: {e.Message}");
                 };
+                settings.Schemas.Add(null, "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.xsd");
 
-                using (var reader = XmlReader.Create(svgPath, settings))
+                using (var reader = XmlReader.Create(outputPath, settings))
                 {
                     while (reader.Read()) { }
                 }
@@ -81,9 +76,9 @@ namespace OtgToSvgValidator
 
 /*
  * Real-World Use Cases:
- * 1. When you need to ensure that an OTG file exported from a graphics editor produces standards‑compliant SVG for web publishing.
- * 2. When an automated build pipeline must convert proprietary OTG drawings to SVG and verify they conform to the official SVG XML schema before deployment.
- * 3. When a SaaS service accepts user‑uploaded OTG files and must validate the generated SVG to prevent malformed markup that could break browsers.
- * 4. When performing batch processing of legacy OTG assets to SVG and need to catch schema violations early to maintain data quality.
- * 5. When integrating Aspose.Imaging into a C# application that generates SVG reports and you must guarantee the output passes XML schema validation for downstream tools.
+ * 1. When you need to ensure an OTG file exported from a vector graphics editor produces a standards‑compliant SVG for web display.
+ * 2. When a server‑side C# service must convert proprietary OTG diagrams to SVG and verify they meet the W3C SVG 1.1 schema before storing them.
+ * 3. When automated tests require checking that generated SVG files from batch OTG conversions are free of schema errors to prevent rendering issues in browsers.
+ * 4. When integrating Aspose.Imaging into a CI pipeline to validate that every SVG output from OTG sources passes XML schema validation before deployment.
+ * 5. When a desktop application needs to convert user‑uploaded OTG files to SVG and reject files that do not conform to the official SVG XML schema.
  */
