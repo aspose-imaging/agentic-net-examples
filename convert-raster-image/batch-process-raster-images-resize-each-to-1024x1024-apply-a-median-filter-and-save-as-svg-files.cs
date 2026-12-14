@@ -3,13 +3,16 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using System.Linq;
+using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Svg;
 
 class Program
 {
@@ -32,24 +35,18 @@ class Program
                     return;
                 }
 
-                using (Image img = Image.Load(inputPath))
+                string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".svg");
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                using (RasterImage image = (RasterImage)Image.Load(inputPath))
                 {
-                    RasterImage raster = img as RasterImage;
-                    if (raster == null)
-                    {
-                        Console.Error.WriteLine($"Not a raster image: {inputPath}");
-                        continue;
-                    }
+                    if (!image.IsCached)
+                        image.CacheData();
 
-                    if (!raster.IsCached)
-                        raster.CacheData();
+                    image.Resize(1024, 1024, ResizeType.NearestNeighbourResample);
+                    image.Filter(image.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.MedianFilterOptions(3));
 
-                    raster.Resize(1024, 1024);
-                    raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.MedianFilterOptions(3));
-
-                    string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".svg");
-                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-                    raster.Save(outputPath, new SvgOptions());
+                    image.Save(outputPath, new SvgOptions());
                 }
             }
         }
@@ -62,9 +59,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically prepare a large set of photos for web display by resizing them to a uniform 1024 × 1024 resolution, reducing noise with a median filter, and delivering them as scalable SVG files.
- * 2. When a content‑management system must ingest raster scans, clean them, and store them in a vector‑friendly format for responsive design.
- * 3. When an e‑commerce platform wants to generate lightweight, resolution‑independent product thumbnails from high‑resolution JPEG or PNG uploads.
- * 4. When a digital‑archiving workflow requires batch conversion of scanned documents into SVG while applying noise reduction to improve OCR accuracy.
- * 5. When a game‑asset pipeline needs to standardize texture sizes, remove speckle noise, and export them as SVG for UI scaling across devices.
+ * 1. When you need to automatically resize a folder of JPEG or PNG photos to a uniform 1024×1024 size, reduce noise with a median filter, and output them as scalable SVG files for web display.
+ * 2. When preparing product thumbnails for an e‑commerce site, you can batch process raw images, apply a median filter to smooth edges, and convert them to SVG to keep file size low while preserving quality.
+ * 3. When migrating legacy raster assets to a vector‑friendly format, this code lets you resize each image, clean up speckles with a median filter, and save the result as SVG for responsive design.
+ * 4. When building a C# desktop tool that must process user‑uploaded scans, you can use the snippet to standardize dimensions, denoise the scans, and store them as SVG for later annotation.
+ * 5. When creating a CI pipeline that validates and converts UI mockup screenshots into SVG icons, the script batch‑processes the images, applies a median filter for consistency, and outputs SVGs ready for version control.
  */
