@@ -1,53 +1,53 @@
-// HOW-TO: Measure EPS to PDF Conversion Time with Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Measure EPS to PNG Conversion Time With Aspose.Imaging In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using System.Diagnostics;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Png;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string inputDirectory = Path.Combine(Directory.GetCurrentDirectory(), "Input");
-            string outputDirectory = Path.Combine(Directory.GetCurrentDirectory(), "Output");
+            string[] inputPaths = { "input1.eps", "input2.eps" };
+            string outputDirectory = "output";
 
-            Directory.CreateDirectory(inputDirectory);
-            Directory.CreateDirectory(outputDirectory);
-
-            string[] epsFiles = Directory.GetFiles(inputDirectory, "*.eps");
-            foreach (string epsPath in epsFiles)
+            foreach (string inputPath in inputPaths)
             {
-                if (!File.Exists(epsPath))
+                if (!File.Exists(inputPath))
                 {
-                    Console.Error.WriteLine($"File not found: {epsPath}");
+                    Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
 
-                string fileName = Path.GetFileNameWithoutExtension(epsPath);
-                string outputPath = Path.Combine(outputDirectory, fileName + ".pdf");
+                string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".png");
+
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                var stopwatch = new System.Diagnostics.Stopwatch();
-                stopwatch.Start();
+                Stopwatch stopwatch = Stopwatch.StartNew();
 
-                using (var epsImage = (Aspose.Imaging.FileFormats.Eps.EpsImage)Aspose.Imaging.Image.Load(epsPath))
+                using (Image image = Image.Load(inputPath))
                 {
-                    using (var pdfOptions = new PdfOptions())
+                    PngOptions pngOptions = new PngOptions
                     {
-                        epsImage.Save(outputPath, pdfOptions);
-                    }
+                        ColorType = PngColorType.Grayscale
+                    };
+                    image.Save(outputPath, pngOptions);
                 }
 
                 stopwatch.Stop();
-                Console.WriteLine($"Converted {fileName}.eps to PDF in {stopwatch.ElapsedMilliseconds} ms");
+
+                Console.WriteLine($"Converted {inputPath} to {outputPath} in {stopwatch.ElapsedMilliseconds} ms");
             }
         }
         catch (Exception ex)
@@ -59,9 +59,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to benchmark how long batch converting EPS artwork to PDF takes in a C# application.
- * 2. When you want to log conversion performance for each EPS file to identify slow files in an automated publishing pipeline.
- * 3. When you are optimizing server resources and need precise timing data for EPS‑to‑PDF transformations using Aspose.Imaging.
- * 4. When you must generate a performance report for converting vector EPS graphics to PDF in a .NET batch job.
- * 5. When you are troubleshooting latency issues in a document conversion service and need per‑file timing metrics.
+ * 1. When you need to benchmark how long converting a batch of EPS files to grayscale PNG takes in a C# application.
+ * 2. When you want to log conversion durations for each EPS file to identify performance bottlenecks in an automated image processing pipeline.
+ * 3. When you are comparing the speed of different image options, such as grayscale versus color, for EPS to PNG conversion using Aspose.Imaging.
+ * 4. When you need to record conversion times to generate reports for SLA compliance in a document‑to‑web workflow.
+ * 5. When you are profiling the impact of hardware or server configuration on EPS to PNG conversion performance in a .NET environment.
  */
