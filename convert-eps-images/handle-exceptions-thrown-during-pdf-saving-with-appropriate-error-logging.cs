@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -15,22 +15,24 @@ class Program
 {
     static void Main()
     {
-        string inputPath = "input.png";
-        string outputPath = "output.pdf";
-
         try
         {
+            string inputPath = "input.png";
+            string outputPath = "output/output.pdf";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using var image = Image.Load(inputPath);
-            var pdfOptions = new PdfOptions();
-            image.Save(outputPath, pdfOptions);
+            using (Image image = Image.Load(inputPath))
+            {
+                var pdfOptions = new PdfOptions();
+                image.Save(outputPath, pdfOptions);
+            }
         }
         catch (Exception ex)
         {
@@ -41,9 +43,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to programmatically turn user‑uploaded PNG images into PDF reports while ensuring missing files are detected and logged.
- * 2. When an automated batch job must generate PDFs from PNG assets and create the output folder if it does not exist.
- * 3. When a web service converts incoming PNG screenshots to PDF documents and must return clear error messages if the conversion fails.
- * 4. When integrating Aspose.Imaging into a desktop application that saves edited PNGs as PDFs and requires graceful handling of I/O exceptions.
- * 5. When building a CI pipeline that validates image assets by converting them to PDF and logs any failures for debugging.
+ * 1. When an application needs to turn user‑uploaded PNG files into PDF reports while safely handling missing files or write errors.
+ * 2. When a batch job processes a folder of PNG images and must create PDFs in an output directory, logging any failures for later review.
+ * 3. When generating PDF invoices that embed company logos stored as PNG, the code ensures errors are captured without crashing the service.
+ * 4. When archiving scanned PNG documents as PDF files, the routine creates the target folder and records any I/O exceptions for audit trails.
+ * 5. When exporting PNG charts to PDF for email attachments, the program logs errors such as permission issues to help troubleshoot delivery problems.
  */
