@@ -1,9 +1,9 @@
-// HOW-TO: Batch Convert PNG Images to SVG Files in C# with Aspose.Imaging (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert Multiple PNG Images to SVG Files in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,7 +11,7 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
-namespace BatchPngToSvg
+namespace BatchConvertPngToSvg
 {
     class Program
     {
@@ -19,14 +19,12 @@ namespace BatchPngToSvg
         {
             try
             {
-                string inputFolder = "input";
-                string outputFolder = "output";
+                string inputFolder = @"C:\InputPngs";
+                string outputFolder = @"C:\OutputSvgs";
 
-                // Ensure the output folder exists
-                Directory.CreateDirectory(outputFolder);
+                string[] pngFiles = Directory.GetFiles(inputFolder, "*.png");
 
-                string[] pngFiles = Directory.GetFiles(inputFolder, "*.png", SearchOption.TopDirectoryOnly);
-                foreach (var pngPath in pngFiles)
+                foreach (string pngPath in pngFiles)
                 {
                     if (!File.Exists(pngPath))
                     {
@@ -36,10 +34,9 @@ namespace BatchPngToSvg
 
                     string outputPath = Path.Combine(outputFolder, Path.GetFileNameWithoutExtension(pngPath) + ".svg");
 
-                    // Ensure the directory for the output file exists
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                    using (var image = Image.Load(pngPath))
+                    using (Image image = Image.Load(pngPath))
                     {
                         var options = new SvgOptions();
                         image.Save(outputPath, options);
@@ -56,9 +53,9 @@ namespace BatchPngToSvg
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate scalable vector graphics from a collection of PNG icons for a web UI, preserving each original filename.
- * 2. When automating the conversion of product photos stored as PNGs into SVGs for responsive design without manually renaming files.
- * 3. When preparing a set of raster diagrams for printing at any resolution by batch converting them to SVG using C#.
- * 4. When migrating legacy PNG assets to vector format for a mobile app and you want the process to run on a server with Aspose.Imaging.
- * 5. When creating an automated build step that transforms all PNG assets in a folder into SVGs and saves them to a designated output directory.
+ * 1. When you need to generate scalable vector graphics from a collection of raster PNG assets for responsive web design, this code converts each file while keeping the original names.
+ * 2. When automating the preparation of icons for a mobile app, the script batch processes PNG icons into SVG format and saves them to a designated resources folder.
+ * 3. When migrating legacy product catalog images to a vector format for print scalability, the program loads each PNG, converts it to SVG, and stores the results with matching filenames.
+ * 4. When integrating an image pipeline that requires SVG output for downstream SVG editing tools, this C# routine reads all PNG files in a folder, converts them using Aspose.Imaging, and writes the SVGs to an output directory.
+ * 5. When setting up a CI/CD step that ensures all UI assets are available in both raster and vector forms, the code batch converts the PNG assets to SVG while preserving the folder structure and filenames.
  */
