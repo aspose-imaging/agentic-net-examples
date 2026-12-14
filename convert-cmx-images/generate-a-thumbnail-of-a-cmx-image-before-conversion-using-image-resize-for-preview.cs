@@ -1,16 +1,17 @@
-// HOW-TO: Create PNG Thumbnail of CMX Image and Convert to JPEG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Generate PNG Thumbnail of CMX Image and Convert to JPG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Cmx;
+using Aspose.Imaging.FileFormats.Png;
+using Aspose.Imaging.FileFormats.Jpeg;
 
 class Program
 {
@@ -18,9 +19,9 @@ class Program
     {
         try
         {
-            string inputPath = "input.cmx";
-            string thumbnailPath = "preview/thumbnail.png";
-            string outputPath = "output/output.jpg";
+            string inputPath = Path.Combine("Input", "sample.cmx");
+            string thumbnailPath = Path.Combine("Output", "sample_thumbnail.png");
+            string outputPath = Path.Combine("Output", "sample_converted.jpg");
 
             if (!File.Exists(inputPath))
             {
@@ -31,19 +32,23 @@ class Program
             Directory.CreateDirectory(Path.GetDirectoryName(thumbnailPath));
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            // Create thumbnail preview
-            using (CmxImage cmx = (CmxImage)Image.Load(inputPath))
+            using (Image cmxImage = Image.Load(inputPath))
             {
-                int thumbWidth = 200;
-                int thumbHeight = 200;
-                cmx.Resize(thumbWidth, thumbHeight);
-                cmx.Save(thumbnailPath, new PngOptions());
-            }
+                // Create thumbnail
+                using (Image thumbnail = Image.Load(inputPath))
+                {
+                    thumbnail.Resize(150, 150);
+                    using (PngOptions pngOptions = new PngOptions())
+                    {
+                        thumbnail.Save(thumbnailPath, pngOptions);
+                    }
+                }
 
-            // Convert original CMX to JPEG
-            using (CmxImage original = (CmxImage)Image.Load(inputPath))
-            {
-                original.Save(outputPath, new JpegOptions());
+                // Convert original CMX to JPG
+                using (JpegOptions jpegOptions = new JpegOptions())
+                {
+                    cmxImage.Save(outputPath, jpegOptions);
+                }
             }
         }
         catch (Exception ex)
@@ -55,9 +60,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display a small PNG preview of a large CMX drawing in a web gallery before users download the full file.
- * 2. When a document management system must generate 200 × 200 pixel thumbnails for CMX files to show alongside other image formats.
- * 3. When converting legacy CMX drawings to JPEG for compatibility with standard viewers while also providing a quick PNG preview.
- * 4. When building a desktop application that lets users browse CMX files and see a low‑resolution thumbnail without loading the full‑resolution image.
- * 5. When automating a batch job that creates PNG thumbnails for CMX assets and then archives the original drawings as JPEGs.
+ * 1. When you need to show a small preview of a CMX drawing in a web gallery before letting users download the full‑size image.
+ * 2. When an application must create a lightweight PNG thumbnail for faster UI rendering while still keeping the original CMX content for later conversion to JPEG.
+ * 3. When you want to batch‑process legacy CMX files, generating preview thumbnails and converting them to a more widely supported JPG format for downstream systems.
+ * 4. When a document management system stores CMX files but requires a PNG preview for thumbnails and a JPEG version for email attachments.
+ * 5. When a reporting tool needs to display a small image of a CMX diagram alongside other data, then archive the full‑resolution JPEG for long‑term storage.
  */
