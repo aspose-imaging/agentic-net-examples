@@ -1,16 +1,15 @@
-// HOW-TO: Batch Resize and Sharpen PNG Images to PDF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Resize PNG to 640x480, Sharpen, and Convert to PDF C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-12-10
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
 {
@@ -18,9 +17,8 @@ class Program
     {
         try
         {
-            string baseDir = Directory.GetCurrentDirectory();
-            string inputDirectory = Path.Combine(baseDir, "Input");
-            string outputDirectory = Path.Combine(baseDir, "Output");
+            string inputDirectory = "Input";
+            string outputDirectory = "Output";
 
             if (!Directory.Exists(inputDirectory))
             {
@@ -34,18 +32,22 @@ class Program
                 Directory.CreateDirectory(outputDirectory);
             }
 
-            string[] files = Directory.GetFiles(inputDirectory, "*.png");
+            string[] files = Directory.GetFiles(inputDirectory, "*.*");
 
-            foreach (string inputPath in files)
+            foreach (var inputPath in files)
             {
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
+                }
+
+                if (!Path.GetExtension(inputPath).Equals(".png", StringComparison.OrdinalIgnoreCase))
+                {
                     continue;
                 }
 
-                string outputFileName = Path.GetFileNameWithoutExtension(inputPath) + ".pdf";
-                string outputPath = Path.Combine(outputDirectory, outputFileName);
+                string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".pdf");
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                 using (RasterImage image = (RasterImage)Image.Load(inputPath))
@@ -53,7 +55,7 @@ class Program
                     if (!image.IsCached)
                         image.CacheData();
 
-                    image.Resize(640, 480, ResizeType.NearestNeighbourResample);
+                    image.Resize(640, 480);
                     image.Filter(image.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.SharpenFilterOptions());
 
                     using (PdfOptions pdfOptions = new PdfOptions())
@@ -72,9 +74,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert a folder of high‑resolution PNG screenshots into uniformly sized PDF pages for documentation, this code automates the process.
- * 2. When preparing product catalog images, you can batch resize PNG photos to 640×480, sharpen them for clarity, and output a single PDF per image using C#.
- * 3. When generating printable PDFs from scanned PNG receipts, the routine ensures each page has the correct dimensions and enhanced readability.
- * 4. When building an automated report that embeds PNG charts, the code resizes and sharpens each chart before embedding it as a PDF for consistent layout.
- * 5. When migrating legacy PNG assets to a PDF archive, the script batch processes the files, applies a sharpening filter to improve visual quality, and stores them in a searchable PDF format.
+ * 1. When you need to generate printable PDFs from a folder of high‑resolution PNG screenshots, automatically scaling them to a standard 640×480 size and enhancing details with a sharpening filter.
+ * 2. When an e‑learning platform requires all uploaded PNG diagrams to be uniformly resized and sharpened before bundling them into PDF handouts.
+ * 3. When a batch job must convert product‑photo PNG assets into PDF catalog pages, ensuring each image fits a fixed layout and appears crisp.
+ * 4. When a document‑automation script has to process thousands of PNG scans, reduce their dimensions, improve clarity, and store the results as PDFs for archival.
+ * 5. When a Windows service needs to monitor an input directory, apply a 640×480 resize and sharpening to each new PNG, and output a PDF version for downstream workflow.
  */
