@@ -1,9 +1,9 @@
-// HOW-TO: Batch Convert WebP Images to APNG with Uniform Frame Delay in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert WebP Images to APNG with Fixed Frame Delay in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,6 +11,7 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Webp;
+using Aspose.Imaging.FileFormats.Apng;
 using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.Sources;
 
@@ -43,30 +44,36 @@ class Program
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
-                    continue;
+                    return;
                 }
 
                 string fileName = Path.GetFileNameWithoutExtension(inputPath);
-                string outputPath = Path.Combine(outputDirectory, fileName + ".png");
+                string outputPath = Path.Combine(outputDirectory, fileName + ".apng");
 
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                 using (WebPImage webp = (WebPImage)Image.Load(inputPath))
                 {
-                    int width = webp.Width;
-                    int height = webp.Height;
-
-                    ApngOptions options = new ApngOptions
+                    ApngOptions apngOptions = new ApngOptions
                     {
                         Source = new FileCreateSource(outputPath, false),
-                        DefaultFrameTime = 100u,
+                        DefaultFrameTime = 100,
                         ColorType = PngColorType.TruecolorWithAlpha
                     };
 
-                    using (Aspose.Imaging.FileFormats.Apng.ApngImage apng = (Aspose.Imaging.FileFormats.Apng.ApngImage)Image.Create(options, width, height))
+                    using (ApngImage apng = (ApngImage)Image.Create(apngOptions, webp.Width, webp.Height))
                     {
-                        apng.RemoveAllFrames();
-                        apng.AddFrame(webp);
+                        foreach (var page in webp.Pages)
+                        {
+                            if (page is WebPFrameBlock frameBlock)
+                            {
+                                using (RasterImage frame = (RasterImage)frameBlock)
+                                {
+                                    apng.AddFrame(frame);
+                                }
+                            }
+                        }
+
                         apng.Save();
                     }
                 }
@@ -81,9 +88,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically transform a collection of WebP animation files into APNG format for web deployment while ensuring each frame displays for the same duration, this code provides a ready‑to‑use solution.
- * 2. If your application must generate animated PNGs from user‑uploaded WebP stickers or emojis and you want a consistent frame timing across all output files, the sample shows how to achieve it in bulk.
- * 3. For a CI/CD pipeline that prepares assets for a mobile game, you can use this script to convert dozens of WebP spritesheets into APNGs with a fixed delay, simplifying asset management.
- * 4. When migrating a legacy image library that stores animated WebP files to a format supported by older browsers, the code lets you batch‑process the folder and produce APNGs with a uniform frame rate.
- * 5. If you are building a server‑side service that receives WebP animations and must return APNGs with a standardized playback speed, this example demonstrates the necessary Aspose.Imaging calls in C#.
+ * 1. When you need to transform a collection of animated WebP assets into APNG files for browsers that only support PNG animation, while ensuring each frame displays for the same duration.
+ * 2. When a game developer wants to preprocess sprite animations stored as WebP into APNG format with a uniform frame time before packaging them into the game assets pipeline.
+ * 3. When an e‑learning platform must convert user‑uploaded WebP tutorials into APNGs to embed them in HTML5 slides, guaranteeing consistent playback speed across all slides.
+ * 4. When a marketing team automates the generation of APNG banners from a folder of WebP designs, applying a fixed delay to keep the animation timing identical for all banners.
+ * 5. When a CI/CD build script needs to batch‑convert WebP icons to APNG with a set frame delay to meet a client’s specification for animated UI elements.
  */
