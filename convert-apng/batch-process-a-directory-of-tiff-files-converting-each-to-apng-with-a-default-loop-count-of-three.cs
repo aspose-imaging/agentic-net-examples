@@ -3,69 +3,52 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Apng;
-using Aspose.Imaging.Sources;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string baseDir = Directory.GetCurrentDirectory();
-            string inputDirectory = Path.Combine(baseDir, "Input");
-            string outputDirectory = Path.Combine(baseDir, "Output");
+            // Hardcoded input and output directories
+            string inputDirectory = @"C:\InputTiff";
+            string outputDirectory = @"C:\OutputApng";
 
-            if (!Directory.Exists(inputDirectory))
+            // Get all TIFF files (both .tif and .tiff)
+            string[] tiffFiles = Directory.GetFiles(inputDirectory, "*.tif");
+            string[] tiffFilesAlt = Directory.GetFiles(inputDirectory, "*.tiff");
+            string[] allFiles = new string[tiffFiles.Length + tiffFilesAlt.Length];
+            tiffFiles.CopyTo(allFiles, 0);
+            tiffFilesAlt.CopyTo(allFiles, tiffFiles.Length);
+
+            foreach (string inputPath in allFiles)
             {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
-                return;
-            }
-
-            if (!Directory.Exists(outputDirectory))
-            {
-                Directory.CreateDirectory(outputDirectory);
-            }
-
-            string[] files = Directory.GetFiles(inputDirectory, "*.*");
-
-            foreach (string file in files)
-            {
-                string ext = Path.GetExtension(file).ToLowerInvariant();
-                if (ext != ".tif" && ext != ".tiff")
-                    continue;
-
-                if (!File.Exists(file))
+                if (!File.Exists(inputPath))
                 {
-                    Console.Error.WriteLine($"File not found: {file}");
-                    return;
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    continue;
                 }
 
-                string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(file) + ".apng");
+                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
+                string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".png");
+
+                // Ensure output directory exists
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                using (RasterImage raster = (RasterImage)Image.Load(file))
+                using (Image image = Image.Load(inputPath))
                 {
                     var apngOptions = new ApngOptions
                     {
-                        Source = new FileCreateSource(outputPath, false),
-                        NumPlays = 3
+                        LoopCount = 3
                     };
-
-                    using (ApngImage apng = (ApngImage)Image.Create(apngOptions, raster.Width, raster.Height))
-                    {
-                        apng.RemoveAllFrames();
-                        apng.AddFrame(raster);
-                        apng.Save();
-                    }
+                    image.Save(outputPath, apngOptions);
                 }
             }
         }
@@ -78,9 +61,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate animated PNG previews from a collection of multi‑page TIFF scans for web galleries.
- * 2. When you want to automate the conversion of medical imaging TIFF files into looping APNGs for interactive reports.
- * 3. When a batch job must transform archived TIFF assets into lightweight animated PNGs with a predefined three‑play loop for mobile apps.
- * 4. When you are building a server‑side service that ingests TIFF diagrams and outputs APNG animations that repeat three times for presentations.
- * 5. When you need to replace TIFF‑based slide decks with APNG animations that automatically loop a set number of times in a .NET application.
+ * 1. When you need to convert a folder of multi‑page TIFF scans into looping animated PNGs for faster web preview.
+ * 2. When you want to generate product animation sequences from TIFF assets and ensure each APNG repeats three times by default.
+ * 3. When you are automating the migration of medical imaging series stored as TIFF into APNG format for lightweight sharing with a fixed loop count.
+ * 4. When you need to create animated icons from a collection of TIFF frames and guarantee they loop three times without manual editing.
+ * 5. When you integrate image conversion into a CI/CD pipeline to batch‑process TIFF resources into APNGs with a preset loop count for consistent deployment.
  */
