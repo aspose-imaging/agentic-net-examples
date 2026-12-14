@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,16 +11,15 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Dicom;
-using Aspose.Imaging.Sources;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string inputPath = "Input/sample.dcm";
-            string outputPath = "Output/sample.png";
+            string inputPath = "input.dcm";
+            string outputPath = "output.png";
 
             if (!File.Exists(inputPath))
             {
@@ -30,18 +29,15 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (DicomImage dicom = (DicomImage)Image.Load(inputPath))
+            using (DicomImage dicomImage = (DicomImage)Image.Load(inputPath))
             {
-                using (PngOptions pngOptions = new PngOptions())
+                PngOptions pngOptions = new PngOptions();
+                if (dicomImage.ExifData != null)
                 {
-                    if (dicom.ExifData != null)
-                    {
-                        pngOptions.ExifData = dicom.ExifData;
-                    }
-
-                    pngOptions.Source = new FileCreateSource(outputPath, false);
-                    dicom.Save(outputPath, pngOptions);
+                    pngOptions.ExifData = dicomImage.ExifData;
                 }
+
+                dicomImage.Save(outputPath, pngOptions);
             }
         }
         catch (Exception ex)
@@ -53,9 +49,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a hospital needs to share radiology images with clinicians who use standard image viewers, preserving the original DICOM EXIF metadata in PNG ensures patient and study information remains traceable.
- * 2. When a research team exports DICOM scans to PNG for inclusion in publications, keeping the EXIF data allows them to reference acquisition parameters directly from the image file.
- * 3. When a PACS integration converts DICOM files to PNG for web‑based dashboards, embedding the original metadata supports audit trails and regulatory compliance.
- * 4. When a developer builds a mobile app that displays medical images as PNG, copying the DICOM EXIF data enables the app to show patient ID and study date without loading the full DICOM file.
- * 5. When an AI pipeline preprocesses DICOM images into PNG for model training, retaining the EXIF metadata helps label the data set with modality and acquisition details for downstream analysis.
+ * 1. When a medical imaging system needs to export DICOM scans as PNG files for web viewing while keeping patient or study metadata for audit trails.
+ * 2. When a radiology workflow requires converting DICOM images to a format compatible with standard image editors, ensuring the original EXIF tags are retained for traceability.
+ * 3. When a healthcare application generates thumbnails of DICOM studies in PNG format and must embed the original metadata so downstream processes can link back to the source file.
+ * 4. When a research project extracts visual data from DICOM files and shares them as PNGs with collaborators, preserving metadata to maintain data provenance.
+ * 5. When a PACS integration exports diagnostic images to PNG for reporting tools and needs the EXIF information to be included for compliance and record‑keeping.
  */
