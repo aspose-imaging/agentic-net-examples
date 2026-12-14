@@ -3,71 +3,69 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Dicom;
 
-namespace DicomBatchConverter
+class Program
 {
-    class Program
+    static void Main(string[] args)
     {
-        static void Main()
+        try
         {
-            try
+            string baseDir = Directory.GetCurrentDirectory();
+            string inputDirectory = Path.Combine(baseDir, "Input");
+            string outputDirectory = Path.Combine(baseDir, "Output");
+
+            if (!Directory.Exists(inputDirectory))
             {
-                // Hardcoded input and output directories
-                string inputDirectory = @"C:\DICOMInput";
-                string outputDirectory = @"C:\PNGOutput";
+                Directory.CreateDirectory(inputDirectory);
+                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
+                return;
+            }
 
-                // Ensure output base directory exists
+            if (!Directory.Exists(outputDirectory))
+            {
                 Directory.CreateDirectory(outputDirectory);
+            }
 
-                // Get all DICOM files in the input directory
-                string[] dicomFiles = Directory.GetFiles(inputDirectory, "*.dcm", SearchOption.TopDirectoryOnly);
+            string[] files = Directory.GetFiles(inputDirectory, "*.dcm");
 
-                foreach (string inputPath in dicomFiles)
+            foreach (string inputPath in files)
+            {
+                if (!File.Exists(inputPath))
                 {
-                    // Verify input file exists
-                    if (!File.Exists(inputPath))
-                    {
-                        Console.Error.WriteLine($"File not found: {inputPath}");
-                        return;
-                    }
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
+                }
 
-                    // Prepare output path preserving original filename
-                    string outputFileName = Path.GetFileNameWithoutExtension(inputPath) + ".png";
-                    string outputPath = Path.Combine(outputDirectory, outputFileName);
+                string fileName = Path.GetFileNameWithoutExtension(inputPath);
+                string outputPath = Path.Combine(outputDirectory, fileName + ".png");
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                    // Ensure the directory for the output file exists
-                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                    // Load DICOM image and save as PNG
-                    using (Image image = Image.Load(inputPath))
-                    {
-                        var pngOptions = new PngOptions();
-                        image.Save(outputPath, pngOptions);
-                    }
-
-                    Console.WriteLine($"Converted: {inputPath} -> {outputPath}");
+                using (DicomImage image = (DicomImage)Image.Load(inputPath))
+                {
+                    image.Save(outputPath, new PngOptions());
                 }
             }
-            catch (Exception ex)
-            {
-                Console.Error.WriteLine($"Error: {ex.Message}");
-            }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When a hospital needs to export a folder of DICOM scans to PNG for quick viewing in web browsers.
- * 2. When a research lab wants to create thumbnail PNG images from a batch of DICOM files for inclusion in a publication.
- * 3. When a medical imaging system must archive DICOM studies as lossless PNG files while keeping the original study identifiers in the filenames.
- * 4. When a developer integrates Aspose.Imaging into a C# application to automate conversion of incoming DICOM images to PNG for downstream AI analysis.
- * 5. When a radiology department requires a script to convert daily DICOM uploads to PNG without altering the original file names for easy cross‑reference.
+ * 1. When a medical imaging application needs to export a series of DICOM scans to PNG for viewing in standard image viewers.
+ * 2. When a radiology research project requires converting large batches of DICOM files to PNG for inclusion in publications or presentations.
+ * 3. When a hospital PACS system must generate thumbnail previews of DICOM studies by saving them as PNG files with the original study names.
+ * 4. When a developer builds a web service that accepts DICOM uploads and stores them as PNG for faster client‑side rendering.
+ * 5. When an automated pipeline has to archive DICOM images as lossless PNGs while keeping the original filenames for traceability.
  */
