@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,41 +17,27 @@ namespace CdrToPngConverter
     {
         static void Main()
         {
-            string inputPath = "input.cdr";
-            string outputPath = "output.png";
-
             try
             {
+                string inputPath = "input.cdr";
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
 
-                // Ensure output directory exists
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                // Read CDR file into byte array
                 byte[] cdrBytes = File.ReadAllBytes(inputPath);
 
-                // Load image from byte array
-                using (var imageStream = new MemoryStream(cdrBytes))
-                using (Image image = Image.Load(imageStream))
+                using (MemoryStream inputStream = new MemoryStream(cdrBytes))
+                using (Image image = Image.Load(inputStream))
+                using (MemoryStream outputStream = new MemoryStream())
                 {
-                    // Prepare PNG options
-                    var pngOptions = new PngOptions();
+                    PngOptions pngOptions = new PngOptions();
+                    image.Save(outputStream, pngOptions);
 
-                    // Save to memory stream
-                    using (var outputStream = new MemoryStream())
-                    {
-                        image.Save(outputStream, pngOptions);
-
-                        // Optionally write the PNG to a file
-                        File.WriteAllBytes(outputPath, outputStream.ToArray());
-
-                        // At this point, outputStream contains the PNG data
-                        // It can be used further as needed
-                    }
+                    string outputPath = "output.png";
+                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? string.Empty);
+                    File.WriteAllBytes(outputPath, outputStream.ToArray());
                 }
             }
             catch (Exception ex)
@@ -64,9 +50,9 @@ namespace CdrToPngConverter
 
 /*
  * Real-World Use Cases:
- * 1. When you need to render a CorelDRAW (CDR) drawing directly in a web application without creating temporary files on disk.
- * 2. When an API requires a PNG image as a byte stream, and the source graphic is stored as a CDR file in a database.
- * 3. When building a batch conversion service that reads CDR files as blobs, converts them to PNG, and returns the result via a memory stream for thumbnail generation.
- * 4. When you want to embed a CDR illustration into a PDF by first converting it to PNG in memory to avoid file‑system I/O.
- * 5. When running image processing in a serverless function or container where writing to the file system is restricted, and you must convert CDR data to PNG on the fly.
+ * 1. When a desktop application receives a CorelDRAW (.cdr) file as a byte[] from a web service and needs to display it as a PNG without writing intermediate files.
+ * 2. When an automated batch job processes uploaded CDR documents stored in a database BLOB column and must generate PNG thumbnails for a preview gallery.
+ * 3. When a cloud function converts user‑submitted CDR images into PNG streams for further processing by an image‑recognition API.
+ * 4. When a document management system archives CDR files and requires on‑the‑fly conversion to PNG for quick visual indexing.
+ * 5. When a mobile backend receives CDR data over a network, converts it to PNG in memory, and streams it back to the client to reduce I/O latency.
  */
