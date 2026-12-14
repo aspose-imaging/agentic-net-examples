@@ -1,23 +1,26 @@
-// HOW-TO: How to Safely Convert EPS to PNG with Error Handling in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert EPS to Grayscale PNG and SVG with Error Handling in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Png;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string inputPath = "Input\\sample.eps";
-            string outputPath = "Output\\output.png";
+            string inputPath = "input.eps";
+            string outputPngPath = "output\\output.png";
+            string outputSvgPath = "output\\output.svg";
 
             if (!File.Exists(inputPath))
             {
@@ -25,12 +28,30 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPngPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(outputSvgPath));
 
-            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
+            Image image;
+            try
             {
-                image.Save(outputPath, new PngOptions());
+                image = Image.Load(inputPath);
             }
+            catch (Exception loadEx)
+            {
+                Console.Error.WriteLine($"Error loading EPS: {loadEx.Message}");
+                return;
+            }
+
+            var pngOptions = new PngOptions
+            {
+                ColorType = PngColorType.Grayscale
+            };
+            image.Save(outputPngPath, pngOptions);
+
+            var svgOptions = new SvgOptions();
+            image.Save(outputSvgPath, svgOptions);
+
+            image.Dispose();
         }
         catch (Exception ex)
         {
@@ -41,9 +62,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert a vector EPS file to a raster PNG in a .NET application while ensuring the program doesn’t crash if the file is missing or corrupted.
- * 2. When you want to validate the existence of an input EPS before processing and automatically create the output folder for the resulting PNG.
- * 3. When you are building a batch image conversion service that must log friendly error messages instead of exposing stack traces to end users.
- * 4. When you integrate Aspose.Imaging into a C# backend that processes user‑uploaded EPS files and must handle loading failures gracefully.
- * 5. When you develop a desktop utility that converts design assets to web‑ready PNGs and needs robust try‑catch handling for unexpected I/O issues.
+ * 1. When you need to safely convert a vector EPS file to a grayscale PNG for printing while ensuring missing files are reported.
+ * 2. When you want to generate an SVG version of an EPS artwork for web display and need to handle load failures gracefully.
+ * 3. When your application must create output directories automatically before saving converted images from EPS sources.
+ * 4. When you need to catch and log any exceptions during image processing to prevent crashes in a C# service.
+ * 5. When you require both raster (PNG) and vector (SVG) outputs from a single EPS input in a .NET batch conversion tool.
  */
