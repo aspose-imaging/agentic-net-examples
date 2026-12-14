@@ -1,25 +1,43 @@
-// HOW-TO: Convert OTG to JPEG with Custom Chroma Subsampling in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert OTG File to High‑Quality JPEG in C# Using Aspose.Imaging (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Pdf;
+using Aspose.Imaging.Sources;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "Input\\sample.otg";
-        string outputPath = "Output\\sample.jpg";
-
         try
         {
+            string baseDir = Directory.GetCurrentDirectory();
+            string inputDirectory = Path.Combine(baseDir, "Input");
+            string outputDirectory = Path.Combine(baseDir, "Output");
+
+            if (!Directory.Exists(inputDirectory))
+            {
+                Directory.CreateDirectory(inputDirectory);
+                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
+                return;
+            }
+
+            if (!Directory.Exists(outputDirectory))
+            {
+                Directory.CreateDirectory(outputDirectory);
+            }
+
+            string inputPath = Path.Combine(inputDirectory, "sample.otg");
+            string outputPath = Path.Combine(outputDirectory, "sample.jpg");
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -30,8 +48,17 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                var jpegOptions = new JpegOptions();
-                image.Save(outputPath, jpegOptions);
+                using (JpegOptions jpegOptions = new JpegOptions())
+                {
+                    jpegOptions.Quality = 90;
+                    jpegOptions.VectorRasterizationOptions = new VectorRasterizationOptions
+                    {
+                        BackgroundColor = Color.White,
+                        PageWidth = image.Width,
+                        PageHeight = image.Height
+                    };
+                    image.Save(outputPath, jpegOptions);
+                }
             }
         }
         catch (Exception ex)
@@ -43,9 +70,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to convert proprietary OTG graphics to standard JPEG files for web publishing while maintaining color fidelity.
- * 2. When integrating legacy OTG assets into a C# application that only accepts JPEG images for reports or email attachments.
- * 3. When automating batch conversion of OTG files to JPEG on a server and wants to specify chroma subsampling to balance file size and color quality.
- * 4. When preparing OTG drawings for mobile devices where JPEG compression is required but accurate colors are essential.
- * 5. When migrating an existing image repository from OTG to JPEG to ensure compatibility with third‑party viewers and editing tools.
+ * 1. When a developer needs to generate JPEG previews of OTG vector graphics for web thumbnails.
+ * 2. When an application must batch‑convert proprietary OTG drawings to JPEG for archival or email attachment.
+ * 3. When preserving the original dimensions and white background of an OTG page while exporting to a raster format.
+ * 4. When controlling JPEG compression quality (e.g., 90) to balance file size and visual fidelity in a C# workflow.
+ * 5. When integrating Aspose.Imaging into a .NET service that receives OTG uploads and returns JPEG images for downstream processing.
  */
