@@ -1,59 +1,67 @@
-// HOW-TO: Batch Apply Median Filter to Raster Images and Save as SVG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Apply Median Filter to Images and Save as SVG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Svg;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputFolder = "input";
-        string outputFolder = "output";
-
         try
         {
-            if (!Directory.Exists(inputFolder))
+            string inputDirectory = "Input";
+            string outputDirectory = "Output";
+
+            if (!Directory.Exists(inputDirectory))
             {
-                Directory.CreateDirectory(inputFolder);
-                Console.WriteLine($"Input directory created at: {inputFolder}. Add files and rerun.");
+                Directory.CreateDirectory(inputDirectory);
+                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
                 return;
             }
 
-            if (!Directory.Exists(outputFolder))
+            if (!Directory.Exists(outputDirectory))
             {
-                Directory.CreateDirectory(outputFolder);
+                Directory.CreateDirectory(outputDirectory);
             }
 
-            var files = Directory.GetFiles(inputFolder);
-            foreach (var file in files)
+            string[] files = Directory.GetFiles(inputDirectory, "*.*");
+
+            foreach (string inputPath in files)
             {
-                if (!File.Exists(file))
+                if (!File.Exists(inputPath))
                 {
-                    Console.Error.WriteLine($"File not found: {file}");
+                    Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
 
-                string outputPath = Path.Combine(outputFolder, Path.GetFileNameWithoutExtension(file) + ".svg");
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(file))
+                using (Image image = Image.Load(inputPath))
                 {
-                    var raster = image as Aspose.Imaging.RasterImage;
-                    if (raster == null)
+                    if (image is RasterImage raster)
                     {
-                        Console.Error.WriteLine($"Not a raster image: {file}");
-                        continue;
-                    }
+                        raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.MedianFilterOptions(3));
 
-                    raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.MedianFilterOptions(3));
-                    raster.Save(outputPath, new SvgOptions());
+                        string outputFileName = Path.GetFileNameWithoutExtension(inputPath) + ".svg";
+                        string outputPath = Path.Combine(outputDirectory, outputFileName);
+                        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                        using (SvgOptions svgOptions = new SvgOptions())
+                        {
+                            raster.Save(outputPath, svgOptions);
+                        }
+                    }
+                    else
+                    {
+                        Console.Error.WriteLine($"Skipping non-raster image: {inputPath}");
+                    }
                 }
             }
         }
@@ -66,9 +74,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to clean up noise in a collection of photos before converting them to scalable vector graphics for web display.
- * 2. When you want to automate processing of scanned documents, applying a median filter to improve readability and then export each page as an SVG file.
- * 3. When you are preparing a batch of raster icons for inclusion in a UI library and require a uniform smoothing filter before vectorizing them.
- * 4. When you must integrate image preprocessing into a C# pipeline that reads images from a folder, applies noise reduction, and outputs SVGs for further editing in design tools.
- * 5. When you are building a server‑side service that receives raster uploads, denoises them with a median filter, and returns lightweight SVG representations for responsive applications.
+ * 1. When you need to clean up noise in a large set of photos before converting them to scalable vector graphics for web display.
+ * 2. When an automated pipeline must process scanned documents, apply a median filter to improve readability, and output them as SVG files for further editing.
+ * 3. When a graphics application requires batch conversion of bitmap icons to SVG while preserving edge quality by smoothing with a median filter.
+ * 4. When you want to integrate Aspose.Imaging into a C# service that receives various raster formats, denoises them uniformly, and stores the results as SVG for responsive UI rendering.
+ * 5. When a data‑visualization tool must preprocess satellite imagery with a median filter and export each layer as SVG for overlay on interactive maps.
  */
