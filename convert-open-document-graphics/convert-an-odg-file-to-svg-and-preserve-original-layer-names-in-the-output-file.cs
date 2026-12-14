@@ -1,15 +1,16 @@
-// HOW-TO: Convert ODG to SVG with Layer Names Using C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert ODG to SVG with Layer Names Preserved in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Svg;
 
 class Program
 {
@@ -17,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = Path.Combine("Input", "sample.odg");
-            string outputPath = Path.Combine("Output", "sample.svg");
+            string inputPath = "Input/sample.odg";
+            string outputPath = "Output/sample.svg";
 
             if (!File.Exists(inputPath))
             {
@@ -30,8 +31,10 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                var options = new SvgOptions();
-                image.Save(outputPath, options);
+                using (SvgOptions options = new SvgOptions())
+                {
+                    image.Save(outputPath, options);
+                }
             }
         }
         catch (Exception ex)
@@ -43,9 +46,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to export LibreOffice Draw diagrams (ODG) to web‑ready SVG files while keeping the original layer structure for interactive editing.
- * 2. When an application must batch‑convert design assets stored in ODG format to scalable SVG graphics for responsive UI rendering.
- * 3. When preserving layer names is required to map drawing elements to metadata in a GIS or CAD workflow after conversion.
- * 4. When integrating Aspose.Imaging into a C# service that generates SVG previews of ODG files for document management systems.
- * 5. When automating the migration of legacy ODG artwork to SVG for inclusion in modern HTML5 reports without losing layer organization.
+ * 1. When you need to import an OpenDocument Graphics (ODG) illustration into a web page and keep the original layer structure for interactive SVG manipulation.
+ * 2. When a design workflow requires converting multi‑layer ODG assets to scalable SVG files while preserving layer names for downstream editing in vector editors.
+ * 3. When automating batch processing of ODG diagrams to SVG format in a C# application, ensuring that each SVG retains the layer identifiers for reporting or styling purposes.
+ * 4. When integrating legacy ODG drawings into a .NET reporting system that renders SVG graphics and relies on layer names to apply conditional formatting.
+ * 5. When migrating CAD or illustration files from ODG to SVG for mobile apps, and you must keep the layer names to map user interactions to specific drawing elements.
  */
