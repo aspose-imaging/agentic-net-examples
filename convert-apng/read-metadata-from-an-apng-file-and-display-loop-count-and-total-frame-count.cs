@@ -1,37 +1,45 @@
-// HOW-TO: Read APNG Loop Count and Frame Count in C# (Aspose.Imaging for .NET)
+// HOW-TO: How To Get Total Frame Count From An APNG In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
-using Aspose.Imaging.FileFormats.Apng;
+using Aspose.Imaging.ImageOptions;
 
 class Program
 {
     static void Main(string[] args)
     {
         string inputPath = "input.apng";
-
-        if (!File.Exists(inputPath))
-        {
-            Console.Error.WriteLine($"File not found: {inputPath}");
-            return;
-        }
+        string outputPath = "output.txt";
 
         try
         {
-            using (ApngImage apng = (ApngImage)Image.Load(inputPath))
+            if (!File.Exists(inputPath))
             {
-                int loopCount = apng.NumPlays;
-                int frameCount = apng.PageCount;
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
 
-                Console.WriteLine($"Loop count: {loopCount}");
-                Console.WriteLine($"Total frames: {frameCount}");
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            using (Image image = Image.Load(inputPath))
+            {
+                var apngImage = image as Aspose.Imaging.FileFormats.Apng.ApngImage;
+                if (apngImage == null)
+                {
+                    Console.Error.WriteLine("The file is not a valid APNG image.");
+                    return;
+                }
+
+                int frameCount = apngImage.PageCount;
+
+                Console.WriteLine($"Total frame count: {frameCount}");
             }
         }
         catch (Exception ex)
@@ -43,9 +51,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to retrieve the NumPlays (loop count) of an APNG file to decide how many times the animation should repeat in a C# application.
- * 2. When you want to log or display the total number of frames (PageCount) in an APNG for debugging or analytics purposes.
- * 3. When building a media library that stores animation metadata such as loop count and frame count for each APNG using Aspose.Imaging for .NET.
- * 4. When validating an uploaded APNG to ensure it meets required animation parameters before further processing or conversion.
- * 5. When creating a user interface that shows the animation length and repeat behavior of an APNG based on its metadata.
+ * 1. When you need to determine how many animation frames an APNG contains before processing or exporting it.
+ * 2. When building a media catalog that lists the frame count of each animated PNG for preview generation.
+ * 3. When validating that an uploaded APNG meets a maximum frame limit in a C# web application.
+ * 4. When creating a reporting tool that logs the number of frames in animation assets for quality assurance.
+ * 5. When extracting metadata to decide whether to convert an APNG to a static image based on its frame count.
  */
