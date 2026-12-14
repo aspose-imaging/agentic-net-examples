@@ -1,15 +1,17 @@
-// HOW-TO: Create PDF from EPS with Embedded Thumbnail Preview in C# (Aspose.Imaging for .NET)
+// HOW-TO: Create PDF from EPS with Thumbnail Preview Using Aspose.Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Pdf;
+using Aspose.Imaging.FileFormats.Eps;
 
 class Program
 {
@@ -17,8 +19,8 @@ class Program
     {
         try
         {
-            string inputPath = Path.Combine("Input", "sample.eps");
-            string outputPath = Path.Combine("Output", "sample.pdf");
+            string inputPath = "Input\\sample.eps";
+            string outputPath = "Output\\result.pdf";
 
             if (!File.Exists(inputPath))
             {
@@ -28,28 +30,22 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image epsImage = Image.Load(inputPath))
+            using (EpsImage epsImage = (EpsImage)Image.Load(inputPath))
             {
-                int width = epsImage.Width;
-                int height = epsImage.Height;
-
-                int thumbWidth = 200;
-                int thumbHeight = (int)((double)height / width * thumbWidth);
-
                 using (PdfOptions pdfOptions = new PdfOptions())
                 {
                     var thumbOptions = new VectorRasterizationOptions
                     {
                         BackgroundColor = Color.White,
-                        PageWidth = thumbWidth,
-                        PageHeight = thumbHeight
+                        PageWidth = 200,
+                        PageHeight = 200
                     };
 
                     var fullOptions = new VectorRasterizationOptions
                     {
                         BackgroundColor = Color.White,
-                        PageWidth = width,
-                        PageHeight = height
+                        PageWidth = epsImage.Width,
+                        PageHeight = epsImage.Height
                     };
 
                     pdfOptions.MultiPageOptions = new MultiPageOptions
@@ -70,9 +66,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a web application needs to display a small preview of an EPS artwork before the user downloads the full‑size PDF, this code generates a thumbnail page followed by the full‑resolution page.
- * 2. When an automated document pipeline converts legacy EPS files to searchable PDFs and wants the first page to act as a quick visual index, the snippet creates a multi‑page PDF with a scaled‑down preview.
- * 3. When a desktop publishing tool must embed a low‑resolution preview of a vector logo inside a PDF for faster loading on low‑bandwidth devices, this example rasterizes the EPS at two sizes and saves them together.
- * 4. When a batch job processes a folder of EPS graphics and needs each output PDF to contain a thumbnail for thumbnail‑viewers or file explorers, the code demonstrates how to set page dimensions and background color using Aspose.Imaging.
- * 5. When integrating Aspose.Imaging into a C# service that converts customer‑uploaded EPS files to PDFs while providing an immediate preview image in the same document, this sample shows the required options and error handling.
+ * 1. When you need to generate a PDF from an EPS logo and include a small thumbnail for quick preview in document browsers.
+ * 2. When a web application must display a low‑resolution preview of a large vector illustration before downloading the full‑size PDF.
+ * 3. When an automated reporting system converts EPS charts to multi‑page PDFs and wants the first page to act as a thumbnail index.
+ * 4. When a digital asset management workflow requires embedding both a preview image and the original vector content in a single PDF file.
+ * 5. When a desktop utility creates searchable PDFs from EPS files and needs a fast‑loading preview for users with limited bandwidth.
  */
