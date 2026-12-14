@@ -1,64 +1,77 @@
-// HOW-TO: How To Disable Anti-Aliasing When Converting Svg To Png In C# (Aspose.Imaging for .NET)
+// HOW-TO: How To Disable AntiAliasing When Converting SVG To PNG In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using System.Drawing.Drawing2D;
+using Aspose.Imaging.FileFormats.Svg;
 
-namespace SvgToPngConverter
+public class Program
 {
-    class Program
+    public static void Main(string[] args)
     {
-        static void Main()
+        try
         {
-            try
+            string baseDir = Directory.GetCurrentDirectory();
+            string inputDirectory = Path.Combine(baseDir, "Input");
+            string outputDirectory = Path.Combine(baseDir, "Output");
+
+            if (!Directory.Exists(inputDirectory))
             {
-                string inputPath = "input.svg";
-                string outputPath = "output.png";
-
-                if (!File.Exists(inputPath))
-                {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
-                }
-
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
-
-                using (Image image = Image.Load(inputPath))
-                {
-                    var rasterizationOptions = new SvgRasterizationOptions
-                    {
-                        SmoothingMode = SmoothingMode.None
-                    };
-
-                    var pngOptions = new PngOptions
-                    {
-                        VectorRasterizationOptions = rasterizationOptions
-                    };
-
-                    image.Save(outputPath, pngOptions);
-                }
+                Directory.CreateDirectory(inputDirectory);
+                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
+                return;
             }
-            catch (Exception ex)
+
+            if (!Directory.Exists(outputDirectory))
             {
-                Console.Error.WriteLine($"Error: {ex.Message}");
+                Directory.CreateDirectory(outputDirectory);
             }
+
+            string inputPath = Path.Combine(inputDirectory, "sample.svg");
+            string outputPath = Path.Combine(outputDirectory, "sample.png");
+
+            if (!File.Exists(inputPath))
+            {
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
+            {
+                var pngOptions = new PngOptions
+                {
+                    VectorRasterizationOptions = new SvgRasterizationOptions
+                    {
+                        BackgroundColor = Aspose.Imaging.Color.White,
+                        PageWidth = image.Width,
+                        PageHeight = image.Height,
+                        SmoothingMode = Aspose.Imaging.SmoothingMode.None
+                    }
+                };
+
+                image.Save(outputPath, pngOptions);
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When generating thumbnails from vector graphics and need faster rendering by turning off smoothing.
- * 2. When processing large batches of SVG files on a server and want to reduce CPU usage during PNG conversion.
- * 3. When creating pixel-perfect screenshots of SVG diagrams for technical documentation where anti-aliasing would blur fine lines.
- * 4. When integrating SVG to PNG conversion into a game asset pipeline that requires crisp edges without smoothing.
- * 5. When developing a web service that returns PNG previews of user‑uploaded SVGs and must deliver results quickly.
+ * 1. When you need to generate fast PNG thumbnails from SVG icons without smoothing for a web dashboard.
+ * 2. When rendering large batches of vector graphics to raster images on a server and want to reduce CPU usage.
+ * 3. When creating pixel‑perfect screenshots of SVG diagrams for documentation where anti‑aliasing would blur fine lines.
+ * 4. When exporting SVG charts to PNG for printing where a crisp, non‑blurred output is required.
+ * 5. When integrating Aspose.Imaging into a C# application that processes user‑uploaded SVG files and must save them as PNG quickly.
  */
