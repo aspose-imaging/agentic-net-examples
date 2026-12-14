@@ -1,15 +1,16 @@
-// HOW-TO: Sharpen PNG and Convert to PDF in Memory Stream C# (Aspose.Imaging for .NET)
+// HOW-TO: Sharpen PNG Image and Convert to PDF in Memory Stream C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging.FileFormats.Pdf;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
 {
@@ -17,7 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = "input.png";
+            string inputPath = "Input/sample.png";
+            string outputPath = "Output/output.pdf";
 
             if (!File.Exists(inputPath))
             {
@@ -25,15 +27,18 @@ class Program
                 return;
             }
 
-            using (Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(inputPath))
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            using (Image image = Image.Load(inputPath))
             {
+                RasterImage raster = (RasterImage)image;
                 raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.SharpenFilterOptions());
 
                 using (MemoryStream ms = new MemoryStream())
                 {
                     PdfOptions pdfOptions = new PdfOptions();
                     raster.Save(ms, pdfOptions);
-                    Console.WriteLine($"PDF saved to memory stream, length: {ms.Length}");
+                    Console.WriteLine($"PDF saved to memory stream, size: {ms.Length} bytes.");
                 }
             }
         }
@@ -46,9 +51,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to enhance a scanned PNG screenshot before embedding it into a PDF report generated on the fly.
- * 2. When an e‑commerce platform wants to sharpen product PNG images and deliver them as PDF receipts without writing temporary files to disk.
- * 3. When a document‑generation service must apply a sharpening filter to user‑uploaded PNG logos and stream the resulting PDF directly to a web client.
- * 4. When a batch job processes PNG assets, improves their clarity, and stores the PDFs in a memory buffer for further encryption or compression.
- * 5. When a Windows desktop application requires converting edited PNG graphics to PDF for printing, using a MemoryStream to avoid intermediate file I/O.
+ * 1. When you need to enhance a scanned PNG diagram with a sharpening filter before embedding it into a PDF report generated on the fly.
+ * 2. When an application must convert user‑uploaded PNG photos to high‑quality PDF files without writing intermediate files to disk.
+ * 3. When a web service creates PDF invoices that include sharpened PNG logos stored in memory for faster response times.
+ * 4. When automating batch processing to improve the clarity of PNG screenshots and package them as PDFs for archival purposes.
+ * 5. When integrating Aspose.Imaging in a C# workflow to apply image filters and stream the resulting PDF directly to another API or client.
  */
