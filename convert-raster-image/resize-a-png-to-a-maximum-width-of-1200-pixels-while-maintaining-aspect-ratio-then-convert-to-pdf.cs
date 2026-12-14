@@ -3,62 +3,62 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Pdf;
 
-class Program
+namespace ImagingNet
 {
-    static void Main(string[] args)
+    class Program
     {
-        try
+        static void Main(string[] args)
         {
-            string inputPath = "Input/input.png";
-            string outputPath = "Output/output.pdf";
-
-            if (!File.Exists(inputPath))
+            try
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+                string inputPath = "input.png";
+                string outputPath = "output/output.pdf";
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (Aspose.Imaging.RasterImage image = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(inputPath))
-            {
-                if (!image.IsCached)
-                    image.CacheData();
-
-                int originalWidth = image.Width;
-                int originalHeight = image.Height;
-
-                if (originalWidth > 1200)
+                if (!File.Exists(inputPath))
                 {
-                    int newWidth = 1200;
-                    int newHeight = (int)Math.Round((double)originalHeight * newWidth / originalWidth);
-                    image.Resize(newWidth, newHeight, Aspose.Imaging.ResizeType.LanczosResample);
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
                 }
 
-                PdfOptions pdfOptions = new PdfOptions();
-                image.Save(outputPath, pdfOptions);
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                using (RasterImage image = (RasterImage)Image.Load(inputPath))
+                {
+                    if (!image.IsCached) image.CacheData();
+
+                    if (image.Width > 1200)
+                    {
+                        int newWidth = 1200;
+                        int newHeight = (int)((double)image.Height * newWidth / image.Width);
+                        image.Resize(newWidth, newHeight, ResizeType.NearestNeighbourResample);
+                    }
+
+                    PdfOptions pdfOptions = new PdfOptions();
+                    image.Save(outputPath, pdfOptions);
+                }
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Error: {ex.Message}");
+            }
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a PDF brochure from high‑resolution PNG graphics while ensuring the file fits within a 1200‑pixel width for faster loading.
- * 2. When an e‑commerce site must downsize product PNG images before embedding them in PDF invoices to keep email attachments small.
- * 3. When a reporting tool converts user‑uploaded PNG charts into PDFs, preserving the original aspect ratio and limiting width to 1200 pixels.
- * 4. When a document‑automation workflow requires converting PNG logos to PDF format with consistent dimensions for print‑ready files.
- * 5. When a mobile app backend processes PNG screenshots, resizes them to a maximum width and stores them as PDFs for archival purposes.
+ * 1. When a web application needs to generate printable PDF reports from user‑uploaded PNG screenshots while ensuring the images do not exceed 1200 px in width.
+ * 2. When an e‑commerce platform must shrink large product PNG images to a web‑friendly size before embedding them in PDF catalogs.
+ * 3. When a document‑automation script has to batch‑process PNG assets, resize them to a consistent width, and bundle them into PDF invoices.
+ * 4. When a mobile backend service receives high‑resolution PNG photos and must reduce their dimensions for PDF email attachments without distorting the aspect ratio.
+ * 5. When a desktop utility converts PNG graphics to PDF for archival purposes, automatically scaling down any image wider than 1200 pixels.
  */
