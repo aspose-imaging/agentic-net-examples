@@ -1,9 +1,9 @@
-// HOW-TO: Convert ODG File To PNG In MemoryStream Using Aspose.Imaging C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert ODG File To PNG In Memory Using Aspose.Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -29,20 +29,21 @@ namespace OdgToPngConverter
                     return;
                 }
 
-                // Load the ODG file
+                // Load the ODG image
                 using (Image image = Image.Load(inputPath))
                 {
-                    // Prepare PNG options
-                    var pngOptions = new PngOptions();
-
-                    // Convert to PNG and write to a MemoryStream
-                    using (var memoryStream = new MemoryStream())
+                    // Prepare a memory stream for the PNG output
+                    using (MemoryStream outputStream = new MemoryStream())
                     {
-                        image.Save(memoryStream, pngOptions);
+                        // Save the image as PNG into the memory stream
+                        image.Save(outputStream, new PngOptions());
 
-                        // Optionally, you can use the MemoryStream here.
-                        // For demonstration, we output the size of the generated PNG.
-                        Console.WriteLine($"PNG data size: {memoryStream.Length} bytes");
+                        // Optionally, reset the stream position for further reading
+                        outputStream.Position = 0;
+
+                        // At this point, outputStream contains the PNG data.
+                        // For demonstration, you could write its length:
+                        Console.WriteLine($"PNG data size: {outputStream.Length} bytes");
                     }
                 }
             }
@@ -56,9 +57,9 @@ namespace OdgToPngConverter
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a PNG thumbnail of an ODG diagram on the server without writing temporary files to disk.
- * 2. When a web service must return a converted PNG image directly from an uploaded ODG file as a byte array.
- * 3. When you are building a Windows application that stores converted PNG data in a database for later retrieval.
- * 4. When you want to stream a PNG version of an ODG document to a client browser in an ASP.NET response.
- * 5. When you need to validate the size of a PNG conversion of an ODG file before saving it to cloud storage.
+ * 1. When you need to generate a PNG preview of an ODG drawing without writing a temporary file to disk.
+ * 2. When you are building a web API that receives ODG uploads and returns the image as a PNG stream.
+ * 3. When you want to embed ODG graphics into a PDF or email by first converting them to PNG in memory.
+ * 4. When you are processing a batch of ODG files in a background service and need the PNG data for further analysis.
+ * 5. When you need to display ODG content in a Windows Forms or WPF application that only supports PNG images.
  */
