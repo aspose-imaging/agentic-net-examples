@@ -1,9 +1,9 @@
-// HOW-TO: Convert ODG Vector File to SVG in C# with Aspose.Imaging (Aspose.Imaging for .NET)
+// HOW-TO: Convert ODG Vector Graphic to SVG Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -43,9 +43,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display OpenDocument graphics on the web without rasterizing them.
- * 2. When you want to integrate ODG diagrams into a responsive HTML page as scalable SVG.
- * 3. When you are building a batch conversion tool that preserves vector quality for print‑ready assets.
- * 4. When you need to programmatically extract vector shapes from ODG files for further manipulation in a C# application.
- * 5. When you are migrating legacy ODG assets to a modern SVG workflow while keeping file size low.
+ * 1. When you need to display OpenDocument graphics on a web page that only supports SVG.
+ * 2. When you want to integrate ODG files into a mobile app that renders scalable vector images.
+ * 3. When you are migrating legacy design assets from ODG to a format compatible with modern browsers.
+ * 4. When you need to batch‑convert ODG diagrams to SVG for inclusion in PDF reports.
+ * 5. When you require loss‑less vector conversion to preserve editability of shapes for further processing.
  */
