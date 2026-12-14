@@ -1,9 +1,9 @@
-// HOW-TO: Add Custom Metadata To PDF After EPS Conversion In C# (Aspose.Imaging for .NET)
+// HOW-TO: Add Custom Metadata When Converting EPS to PDF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input/sample.eps";
-            string outputPath = "Output/result.pdf";
+            string inputPath = "Input\\sample.eps";
+            string outputPath = "Output\\result.pdf";
 
             if (!File.Exists(inputPath))
             {
@@ -33,9 +33,10 @@ class Program
             {
                 using (PdfOptions pdfOptions = new PdfOptions())
                 {
-                    pdfOptions.PdfDocumentInfo = new PdfDocumentInfo();
-                    pdfOptions.PdfDocumentInfo.Title = "Document Tracking ID: 12345";
-
+                    pdfOptions.PdfDocumentInfo = new PdfDocumentInfo
+                    {
+                        Title = "DocumentTrackingID:12345"
+                    };
                     image.Save(outputPath, pdfOptions);
                 }
             }
@@ -49,9 +50,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert vector EPS artwork to a searchable PDF while embedding a tracking identifier in the document’s title metadata.
- * 2. When generating PDF reports from design files and you must include custom metadata for compliance auditing using C# and Aspose.Imaging.
- * 3. When automating a workflow that archives engineering drawings as PDFs and requires a unique document ID stored in the PDF metadata for later retrieval.
- * 4. When building a document management system that converts incoming EPS files to PDFs and adds title information to support indexing and search.
- * 5. When integrating third‑party graphics into a .NET application and you want to preserve branding or version data by setting PDF metadata during the conversion process.
+ * 1. When you need to embed a tracking identifier into a PDF generated from an EPS file for audit trails.
+ * 2. When automating a workflow that converts vector EPS graphics to searchable PDFs while preserving custom document information.
+ * 3. When generating PDF reports from design assets and want to include title metadata for downstream indexing systems.
+ * 4. When building a batch conversion tool that adds unique IDs to PDFs for compliance and version control.
+ * 5. When integrating Aspose.Imaging in a C# application to convert EPS to PDF and set PDF document properties for document management.
  */
