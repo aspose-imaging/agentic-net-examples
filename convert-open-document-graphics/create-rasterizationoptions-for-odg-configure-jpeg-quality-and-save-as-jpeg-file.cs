@@ -1,16 +1,15 @@
-// HOW-TO: Convert ODG to JPEG With Custom Quality In C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert ODG to JPEG with Custom Quality and Rasterization in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Jpeg;
 
 class Program
 {
@@ -18,8 +17,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input/sample.odg";
-            string outputPath = "Output/sample.jpg";
+            string inputPath = "Input/input.odg";
+            string outputPath = "Output/output.jpg";
 
             if (!File.Exists(inputPath))
             {
@@ -31,9 +30,15 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                var jpegOptions = new JpegOptions
+                JpegOptions jpegOptions = new JpegOptions
                 {
-                    Quality = 90
+                    Quality = 90,
+                    VectorRasterizationOptions = new OdgRasterizationOptions
+                    {
+                        BackgroundColor = Color.White,
+                        PageWidth = image.Width,
+                        PageHeight = image.Height
+                    }
                 };
 
                 image.Save(outputPath, jpegOptions);
@@ -48,9 +53,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate web‑friendly JPEG thumbnails from OpenDocument graphics (ODG) files in a C# application.
- * 2. When you must preserve visual fidelity while reducing file size by setting a specific JPEG quality during ODG conversion.
- * 3. When an automated reporting system creates JPEG images from ODG diagrams for email attachments or PDFs.
- * 4. When a batch‑processing service converts a library of ODG illustrations to JPEG for use in mobile apps.
- * 5. When you integrate Aspose.Imaging into a .NET workflow to rasterize vector ODG files and output them as high‑quality JPEGs.
+ * 1. When you need to generate a high‑quality JPEG preview of an OpenDocument Graphic (ODG) file for web thumbnails.
+ * 2. When an application must batch‑convert ODG drawings to JPEGs while preserving background color and page dimensions.
+ * 3. When you want to control JPEG compression level (e.g., 90%) during conversion of vector ODG files to raster images in C#.
+ * 4. When integrating Aspose.Imaging into a document‑management system to render ODG diagrams as JPEGs for email attachments.
+ * 5. When creating printable JPEG versions of ODG charts with a white background for inclusion in reports.
  */
