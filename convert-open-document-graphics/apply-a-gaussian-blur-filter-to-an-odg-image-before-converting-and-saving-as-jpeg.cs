@@ -1,26 +1,28 @@
-// HOW-TO: Apply Gaussian Blur to ODG and Save as JPEG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Gaussian Blur to ODG and Convert to JPEG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Jpeg;
-using Aspose.Imaging.Sources;
+using Aspose.Imaging.FileFormats.Png;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.odg";
-        string outputPath = "output.jpg";
-
         try
         {
+            string inputPath = Path.Combine("Input", "sample.odg");
+            string outputPath = Path.Combine("Output", "sample.jpg");
+            string tempPngPath = Path.Combine("Output", "temp.png");
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -28,20 +30,28 @@ class Program
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(tempPngPath));
 
-            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
+            using (Image vectorImage = Image.Load(inputPath))
             {
-                Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)image;
+                PngOptions pngOptions = new PngOptions();
+                pngOptions.VectorRasterizationOptions = new VectorRasterizationOptions
+                {
+                    BackgroundColor = Color.White,
+                    PageWidth = vectorImage.Width,
+                    PageHeight = vectorImage.Height
+                };
+                vectorImage.Save(tempPngPath, pngOptions);
+            }
 
-                var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 2.0);
+            using (RasterImage raster = (RasterImage)Image.Load(tempPngPath))
+            {
+                var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions();
+                blurOptions.Radius = 5;
+                blurOptions.Sigma = 2.0;
                 raster.Filter(raster.Bounds, blurOptions);
 
-                var jpegOptions = new JpegOptions
-                {
-                    Quality = 90,
-                    Source = new FileCreateSource(outputPath, false)
-                };
-
+                JpegOptions jpegOptions = new JpegOptions();
                 raster.Save(outputPath, jpegOptions);
             }
         }
@@ -54,9 +64,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to soften the edges of a vector‑based ODG diagram before delivering it as a compressed JPEG for web preview.
- * 2. When an application must automatically blur confidential details in an ODG drawing and store the result as a JPEG for archival.
- * 3. When generating thumbnail previews of OpenDocument graphics with a subtle blur effect to reduce visual noise in a C# reporting tool.
- * 4. When converting ODG artwork to JPEG with a specific quality level while applying a Gaussian blur to achieve a smoother appearance on mobile devices.
- * 5. When batch‑processing ODG files in a .NET service to create blurred JPEG versions for use in email newsletters or social media posts.
+ * 1. When you need to soften the edges of an OpenDocument graphics (ODG) illustration before delivering it as a JPEG for web publishing.
+ * 2. When a batch process must rasterize vector ODG files, apply a blur effect, and store the results as compressed JPEGs for email attachments.
+ * 3. When generating preview thumbnails of ODG drawings with a subtle blur to hide sensitive details while keeping the file size low.
+ * 4. When integrating Aspose.Imaging into a C# application that requires converting blurred ODG artwork into JPEG for use in reports or PDFs.
+ * 5. When automating the preparation of ODG‑based marketing assets by applying a Gaussian blur and saving them as JPEGs for social‑media platforms.
  */
