@@ -3,46 +3,46 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.Brushes;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.odg";
+        string outputPath = "output.png";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
         try
         {
-            string inputPath = "input.odg";
-            string outputPath = "output/output.png";
-
-            if (!File.Exists(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+                Graphics graphics = new Graphics(image);
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
-            {
-                Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)image;
-
-                Aspose.Imaging.Graphics graphics = new Aspose.Imaging.Graphics(raster);
-
+                string watermarkText = "Sample Watermark";
                 Aspose.Imaging.Font font = new Aspose.Imaging.Font("Arial", 48);
-                using (SolidBrush brush = new SolidBrush(Aspose.Imaging.Color.Yellow))
+                using (SolidBrush brush = new SolidBrush(Color.Yellow))
                 {
-                    graphics.DrawString("Sample Watermark", font, brush, new Aspose.Imaging.Point(10, 10));
+                    PointF location = new PointF(image.Width - 300, image.Height - 60);
+                    graphics.DrawString(watermarkText, font, brush, location);
                 }
 
-                PngOptions pngOptions = new PngOptions();
-                raster.Save(outputPath, pngOptions);
+                PngOptions options = new PngOptions();
+                image.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -54,9 +54,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a PNG preview of an OpenDocument Graphic (ODG) file and embed a copyright notice directly onto the image in a .NET application.
- * 2. When an automated reporting system must convert ODG diagrams to PNG format and add a company logo or text watermark before publishing online.
- * 3. When a document management workflow requires batch processing of ODG assets into watermarked PNG thumbnails for faster web display.
- * 4. When a desktop C# tool has to protect confidential ODG drawings by overlaying a warning label and saving them as PNG files.
- * 5. When a cloud service processes user‑uploaded ODG files, adds a promotional text overlay, and stores the resulting PNG for download.
+ * 1. When a developer needs to generate web‑ready PNG previews of OpenDocument graphics (ODG) files while embedding a copyright notice.
+ * 2. When an automated report system must batch‑process ODG diagrams and add a company logo or disclaimer as a watermark before publishing.
+ * 3. When a document management workflow requires converting user‑uploaded ODG drawings to PNG thumbnails with identifying text for easy searching.
+ * 4. When a SaaS platform wants to protect exported graphics by overlaying a dynamic watermark on the PNG version of an ODG file.
+ * 5. When a desktop application needs to programmatically add a watermark to ODG artwork and save it as a high‑resolution PNG for printing or sharing.
  */
