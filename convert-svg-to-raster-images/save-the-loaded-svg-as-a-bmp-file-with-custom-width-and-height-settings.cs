@@ -1,15 +1,16 @@
-// HOW-TO: Convert SVG to BMP with Specific Width and Height in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert SVG to BMP with Custom Width and Height in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Svg;
 
 class Program
 {
@@ -18,7 +19,7 @@ class Program
         try
         {
             string inputPath = "input.svg";
-            string outputPath = "output/output.bmp";
+            string outputPath = "output.bmp";
 
             if (!File.Exists(inputPath))
             {
@@ -26,21 +27,26 @@ class Program
                 return;
             }
 
+            // Ensure output directory exists
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            var rasterizationOptions = new SvgRasterizationOptions
-            {
-                PageWidth = 800,
-                PageHeight = 600
-            };
-
-            var bmpOptions = new BmpOptions
-            {
-                VectorRasterizationOptions = rasterizationOptions
-            };
-
+            // Load SVG image
             using (Image image = Image.Load(inputPath))
             {
+                // Set rasterization options with custom size
+                var rasterizationOptions = new SvgRasterizationOptions
+                {
+                    PageWidth = 800,   // custom width
+                    PageHeight = 600   // custom height
+                };
+
+                // Set BMP options and associate rasterization options
+                var bmpOptions = new BmpOptions
+                {
+                    VectorRasterizationOptions = rasterizationOptions
+                };
+
+                // Save as BMP
                 image.Save(outputPath, bmpOptions);
             }
         }
@@ -53,9 +59,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a bitmap thumbnail of an SVG logo at a fixed 800×600 size for a Windows desktop application.
- * 2. When you must convert scalable vector graphics to BMP format for legacy systems that only accept raster images with specific dimensions.
- * 3. When you are creating printable assets and require the SVG to be rasterized to a BMP with exact width and height to match a layout template.
- * 4. When you need to batch‑process SVG icons and save them as BMP files with uniform size for use in a game engine that does not support SVG.
- * 5. When you want to embed a vector illustration into a document that only supports BMP, ensuring the image is rendered at the desired resolution using Aspose.Imaging in C#.
+ * 1. When you need to generate a bitmap thumbnail of an SVG diagram at a specific resolution for a Windows desktop application.
+ * 2. When you must embed scalable vector graphics into a legacy system that only accepts BMP files and requires exact width and height dimensions.
+ * 3. When creating print‑ready raster images from SVG logos with predetermined pixel sizes for batch processing in a C# automation pipeline.
+ * 4. When converting user‑uploaded SVG icons to BMP format for compatibility with older image viewers while controlling the output size.
+ * 5. When preparing SVG assets for game development where textures must be BMP files with fixed dimensions to meet engine specifications.
  */
