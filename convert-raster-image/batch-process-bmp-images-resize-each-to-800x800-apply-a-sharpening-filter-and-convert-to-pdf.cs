@@ -3,13 +3,15 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Pdf;
+using Aspose.Imaging.FileFormats.Bmp;
 
 class Program
 {
@@ -40,27 +42,19 @@ class Program
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
-                    continue;
+                    return;
                 }
 
                 string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
                 string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".pdf");
+
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                using (Image image = Image.Load(inputPath))
+                using (RasterImage raster = (RasterImage)Image.Load(inputPath))
                 {
-                    RasterImage raster = image as RasterImage;
-                    if (raster == null)
-                    {
-                        Console.Error.WriteLine($"Not a raster image: {inputPath}");
-                        continue;
-                    }
-
-                    image.Resize(800, 800);
+                    raster.Resize(800, 800, ResizeType.NearestNeighbourResample);
                     raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.SharpenFilterOptions());
-
-                    PdfOptions pdfOptions = new PdfOptions();
-                    image.Save(outputPath, pdfOptions);
+                    raster.Save(outputPath, new PdfOptions());
                 }
             }
         }
@@ -73,9 +67,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically prepare a collection of scanned BMP photos for printing by resizing them to a standard 800×800 size, enhancing details with a sharpen filter, and packaging each as a PDF document.
- * 2. When a legacy system stores scanned forms as BMP files and you must generate PDF reports with consistent dimensions and improved readability.
- * 3. When creating a batch workflow that converts product catalog images from BMP to PDF while ensuring all pages have the same size and sharper visual quality for online publishing.
- * 4. When processing large numbers of BMP screenshots for documentation, you want to standardize their size, apply sharpening to clarify text, and output them as PDFs for easy distribution.
- * 5. When integrating image processing into a C# application that must take user‑uploaded BMP files, resize them to a thumbnail size, enhance edges, and store the result as PDF files for archival.
+ * 1. When you need to automatically process a folder of BMP scans, resize them to a standard 800×800 size, enhance details with sharpening, and generate a single‑page PDF for each file.
+ * 2. When preparing legacy BMP assets for a web portal that only accepts PDF documents, you can batch‑convert them while ensuring consistent dimensions and improved visual clarity.
+ * 3. When creating printable PDFs from a collection of BMP photographs, the code resizes the images to fit a predefined layout and applies a sharpening filter to compensate for any loss of detail.
+ * 4. When integrating an image‑to‑PDF workflow into a C# backend service, this snippet handles bulk BMP files, normalizes their size, sharpens them, and saves them as PDFs without manual intervention.
+ * 5. When archiving scanned BMP documents, you can use the routine to standardize image size, enhance readability, and store the results as compact PDF files for easier distribution and storage.
  */
