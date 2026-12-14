@@ -1,26 +1,25 @@
-// HOW-TO: Export CorelDRAW CDR to PSD With Layer Groups Preserved in C# (Aspose.Imaging for .NET)
+// HOW-TO: Export CorelDRAW CDR to PSD with Layer Groups Preserved in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Cdr;
 using Aspose.Imaging.FileFormats.Psd;
 
-public class Program
+class Program
 {
-    public static void Main(string[] args)
+    static void Main(string[] args)
     {
         try
         {
-            string inputPath = "input.cdr";
-            string outputPath = "output.psd";
+            string inputPath = "Input\\sample.cdr";
+            string outputPath = "Output\\sample.psd";
 
             if (!File.Exists(inputPath))
             {
@@ -28,18 +27,24 @@ public class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (CdrImage cdr = (CdrImage)Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                var psdOptions = new PsdOptions
+                using (PsdOptions options = new PsdOptions())
                 {
-                    VectorizationOptions = new PsdVectorizationOptions
+                    options.VectorRasterizationOptions = new VectorRasterizationOptions
+                    {
+                        BackgroundColor = Color.White,
+                        PageWidth = image.Width,
+                        PageHeight = image.Height
+                    };
+                    options.VectorizationOptions = new PsdVectorizationOptions
                     {
                         VectorDataCompositionMode = VectorDataCompositionMode.SeparateLayers
-                    }
-                };
-                cdr.Save(outputPath, psdOptions);
+                    };
+                    image.Save(outputPath, options);
+                }
             }
         }
         catch (Exception ex)
@@ -51,9 +56,9 @@ public class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a designer needs to move a CorelDRAW illustration into Photoshop for pixel‑perfect editing while keeping the original layer groups intact.
- * 2. When an automated build pipeline must batch‑convert multiple CDR assets to PSD files so downstream tools can manipulate each layer separately.
- * 3. When a web application accepts user‑uploaded CDR files and must generate PSD versions that retain vector layers for further editing in Photoshop.
- * 4. When migrating legacy CorelDRAW assets to a new branding workflow, preserving layer hierarchy ensures minimal re‑creation effort in Photoshop.
- * 5. When creating print‑ready PDFs from PSD files, keeping the original CDR layers helps maintain editability for color‑separation and spot‑color adjustments.
+ * 1. When a design workflow requires converting CorelDRAW illustrations to Photoshop files while keeping each original layer group editable.
+ * 2. When automating batch processing of CDR assets for a publishing pipeline that needs PSD output with separate layers for further editing.
+ * 3. When integrating a .NET application with Aspose.Imaging to preserve vector data from CDR files during export to PSD for graphic designers.
+ * 4. When creating a server‑side service that transforms client‑uploaded CDR files into layered PSDs for online proofing tools.
+ * 5. When migrating legacy CorelDRAW projects to Photoshop without flattening the artwork, ensuring layer composition remains intact.
  */
