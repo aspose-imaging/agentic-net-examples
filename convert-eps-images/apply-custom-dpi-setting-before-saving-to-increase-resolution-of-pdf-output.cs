@@ -3,52 +3,54 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Pdf;
 
-class Program
+namespace ImagingNet
 {
-    static void Main(string[] args)
+    class Program
     {
-        try
+        static void Main(string[] args)
         {
-            string inputPath = Path.Combine("Input", "sample.jpg");
-            string outputPath = Path.Combine("Output", "output.pdf");
-
-            if (!File.Exists(inputPath))
+            try
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+                string inputPath = "Input\\sample.jpg";
+                string outputPath = "Output\\sample.pdf";
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
-            {
-                using (PdfOptions pdfOptions = new PdfOptions())
+                if (!File.Exists(inputPath))
                 {
-                    pdfOptions.ResolutionSettings = new Aspose.Imaging.ResolutionSetting(300, 300);
-                    image.Save(outputPath, pdfOptions);
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
+                }
+
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                using (Image image = Image.Load(inputPath))
+                {
+                    PdfOptions options = new PdfOptions();
+                    options.ResolutionSettings = new ResolutionSetting(300, 300);
+                    image.Save(outputPath, options);
                 }
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Error: {ex.Message}");
+            }
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a high‑resolution PDF from a JPEG for professional printing, you can set a custom DPI before saving.
- * 2. When creating PDF documents for archival standards that require 300 dpi images, this code ensures the output meets the specification.
- * 3. When a web service must convert user‑uploaded photos to PDFs with consistent resolution for downstream processing, the DPI setting guarantees uniform quality.
- * 4. When integrating Aspose.Imaging into a C# application that produces PDFs for e‑signatures, adjusting the DPI helps maintain legibility of scanned signatures.
- * 5. When automating batch conversion of marketing assets from JPEG to PDF and need each PDF to have the same high‑resolution settings, this approach provides a reliable solution.
+ * 1. When you need to generate a high‑resolution PDF from a JPEG for printing or archival purposes.
+ * 2. When you must ensure the PDF meets a specific DPI requirement for compliance with publishing standards.
+ * 3. When you are building an automated image‑to‑PDF conversion service that must preserve image clarity.
+ * 4. When you want to embed a raster image into a PDF with a defined resolution to avoid pixelation on zoom.
+ * 5. When you are processing scanned photos in a C# application and need the output PDF to have 300 DPI for OCR accuracy.
  */
