@@ -1,9 +1,9 @@
-// HOW-TO: Batch Convert Multiple CorelDRAW CDR Files to PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert CorelDRAW CDR Files To PNG In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -19,29 +19,33 @@ namespace BatchCdrToPng
         {
             try
             {
-                string inputDirectory = "C:\\InputCdr";
-                string outputDirectory = "C:\\OutputPng";
+                string inputDirectory = "C:\\CdrInput";
+                string outputDirectory = "C:\\PngOutput";
 
-                // Ensure the base output directory exists
                 Directory.CreateDirectory(outputDirectory);
 
                 string[] cdrFiles = Directory.GetFiles(inputDirectory, "*.cdr", SearchOption.TopDirectoryOnly);
-                foreach (string cdrFile in cdrFiles)
+
+                foreach (string inputPath in cdrFiles)
                 {
-                    if (!File.Exists(cdrFile))
+                    if (!File.Exists(inputPath))
                     {
-                        Console.Error.WriteLine($"File not found: {cdrFile}");
+                        Console.Error.WriteLine($"File not found: {inputPath}");
                         return;
                     }
 
-                    string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(cdrFile) + ".png");
+                    string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
+                    string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".png");
+
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                    using (Image image = Image.Load(cdrFile))
+                    using (Image image = Image.Load(inputPath))
                     {
-                        var pngOptions = new PngOptions();
-                        image.Save(outputPath, pngOptions);
+                        PngOptions options = new PngOptions();
+                        image.Save(outputPath, options);
                     }
+
+                    Console.WriteLine($"Converted: {inputPath} -> {outputPath}");
                 }
             }
             catch (Exception ex)
@@ -54,9 +58,9 @@ namespace BatchCdrToPng
 
 /*
  * Real-World Use Cases:
- * 1. When a design team needs to automatically generate web‑ready PNG previews of dozens of CorelDRAW CDR drawings stored in a folder.
- * 2. When a build script must convert exported CDR assets to PNG for inclusion in a mobile app’s image resources.
- * 3. When a server‑side service processes user‑uploaded CDR files and saves them as PNG thumbnails for a document management system.
- * 4. When a migration project requires batch conversion of legacy CDR artwork to PNG without manual opening of each file.
- * 5. When an automated reporting tool iterates through a directory of CDR diagrams and creates PNG images for embedding in PDF reports.
+ * 1. When you need to automatically convert a folder of CorelDRAW drawings into web‑ready PNG images for a publishing pipeline.
+ * 2. When you want to generate thumbnails from multiple CDR files to display in a file‑browser or gallery application.
+ * 3. When a migration project requires bulk exporting legacy CDR assets to PNG so they can be used in a .NET reporting system.
+ * 4. When an automated build script must transform design assets stored as CDR into PNG for inclusion in documentation PDFs.
+ * 5. When a server‑side service processes user‑uploaded CDR files and needs to return PNG previews without manual intervention.
  */
