@@ -1,25 +1,25 @@
-// HOW-TO: Crop a Region from an ODG Image and Save as PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Crop Margins From ODG Image And Save As PNG In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.Sources;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
+        string inputPath = "input.odg";
+        string outputPath = "output\\cropped.png";
+
         try
         {
-            string inputPath = "input.odg";
-            string outputPath = "output.png";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -28,22 +28,25 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                if (image is Aspose.Imaging.RasterImage raster)
+                RasterImage raster = image as RasterImage;
+                if (raster == null)
                 {
-                    if (!raster.IsCached)
-                        raster.CacheData();
-
-                    var cropRect = new Aspose.Imaging.Rectangle(100, 100, 200, 200);
-                    raster.Crop(cropRect);
+                    Console.Error.WriteLine("Loaded image is not a raster image.");
+                    return;
                 }
 
-                var pngOptions = new PngOptions
-                {
-                    Source = new FileCreateSource(outputPath, false)
-                };
-                image.Save(outputPath, pngOptions);
+                // Define crop margins (left, right, top, bottom)
+                int left = 10;
+                int right = 10;
+                int top = 10;
+                int bottom = 10;
+
+                raster.Crop(left, right, top, bottom);
+
+                PngOptions pngOptions = new PngOptions();
+                raster.Save(outputPath, pngOptions);
             }
         }
         catch (Exception ex)
@@ -55,9 +58,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to extract a specific part of an ODG diagram and deliver it as a lightweight PNG for web display.
- * 2. When converting legacy OpenDocument graphics into PNG thumbnails while trimming unnecessary margins.
- * 3. When generating cropped PNG assets from ODG files for inclusion in mobile applications.
- * 4. When automating batch processing to isolate a region of ODG illustrations and store the result in PNG format for reporting.
- * 5. When integrating Aspose.Imaging in a C# service that prepares cropped PNG previews of user‑uploaded ODG drawings.
+ * 1. When you need to extract a specific area from an OpenDocument Graphic (ODG) file and deliver it as a PNG for web thumbnails.
+ * 2. When you must remove unwanted borders from a scanned ODG diagram before embedding it in a PDF report.
+ * 3. When an application processes user‑uploaded ODG drawings and must provide a cropped PNG preview for a UI gallery.
+ * 4. When automating batch conversion of ODG assets, cropping consistent margins to match a design system’s layout guidelines.
+ * 5. When integrating legacy ODG graphics into a C# desktop app that requires PNG images with precise cropping for accurate rendering.
  */
