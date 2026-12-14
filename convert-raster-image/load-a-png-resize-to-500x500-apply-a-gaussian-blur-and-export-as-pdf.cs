@@ -3,39 +3,43 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-12-10
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "Input\\image.png";
-        string outputPath = "Output\\result.pdf";
-
-        if (!File.Exists(inputPath))
-        {
-            Console.Error.WriteLine($"File not found: {inputPath}");
-            return;
-        }
-
-        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+        string inputPath = "input.png";
+        string outputPath = "output/output.pdf";
 
         try
         {
-            using (Image image = Image.Load(inputPath))
+            if (!File.Exists(inputPath))
             {
-                RasterImage raster = (RasterImage)image;
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
+            {
+                if (!raster.IsCached)
+                    raster.CacheData();
+
                 raster.Resize(500, 500);
-                var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.5f);
+
+                var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions();
                 raster.Filter(raster.Bounds, blurOptions);
-                var pdfOptions = new PdfOptions();
-                raster.Save(outputPath, pdfOptions);
+
+                raster.Save(outputPath, new PdfOptions());
             }
         }
         catch (Exception ex)
@@ -47,9 +51,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a blurred thumbnail PDF from a high‑resolution PNG for a web catalog.
- * 2. When you must convert user‑uploaded PNG images into uniformly sized PDF previews with a soft focus effect.
- * 3. When creating printable PDF brochures that require all PNG graphics to be resized to 500 × 500 pixels and have a subtle Gaussian blur applied.
- * 4. When automating a batch process that standardizes PNG assets, applies a blur for watermarking, and outputs them as PDF files for archival.
- * 5. When integrating image processing into a C# application to transform PNG logos into PDF assets with consistent dimensions and a smooth blur for UI placeholders.
+ * 1. When you need to generate a blurred thumbnail PDF from a high‑resolution PNG for a product catalog.
+ * 2. When a web service must convert user‑uploaded PNG logos into 500×500 PDF watermarks with a soft focus effect.
+ * 3. When automating the creation of printable PDF brochures that require PNG images to be uniformly sized and gently blurred.
+ * 4. When preparing PDF reports that embed PNG charts resized to a standard dimension and softened to reduce visual noise.
+ * 5. When building a batch job that processes PNG assets, applies a Gaussian blur, and outputs them as PDF files for archival purposes.
  */
