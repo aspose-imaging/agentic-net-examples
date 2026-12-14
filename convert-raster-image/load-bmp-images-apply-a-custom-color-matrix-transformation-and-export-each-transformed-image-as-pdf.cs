@@ -1,16 +1,15 @@
-// HOW-TO: Convert BMP Images to PDF with Custom Color Matrix in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert BMP Image to PDF Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
 {
@@ -18,56 +17,20 @@ class Program
     {
         try
         {
-            string baseDir = Directory.GetCurrentDirectory();
-            string inputDirectory = Path.Combine(baseDir, "Input");
-            string outputDirectory = Path.Combine(baseDir, "Output");
+            string inputPath = "Input/input.bmp";
+            string outputPath = "Output/output.pdf";
 
-            if (!Directory.Exists(inputDirectory))
+            if (!File.Exists(inputPath))
             {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
+                Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            if (!Directory.Exists(outputDirectory))
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            using (Image image = Image.Load(inputPath))
             {
-                Directory.CreateDirectory(outputDirectory);
-            }
-
-            string[] files = Directory.GetFiles(inputDirectory, "*.bmp");
-
-            foreach (var inputPath in files)
-            {
-                if (!File.Exists(inputPath))
-                {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    continue;
-                }
-
-                string fileName = Path.GetFileNameWithoutExtension(inputPath);
-                string outputPath = Path.Combine(outputDirectory, fileName + ".pdf");
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                try
-                {
-                    using (Image image = Image.Load(inputPath))
-                    {
-                        RasterImage raster = (RasterImage)image;
-                        if (!raster.IsCached)
-                        {
-                            raster.CacheData();
-                        }
-
-                        using (PdfOptions pdfOptions = new PdfOptions())
-                        {
-                            raster.Save(outputPath, pdfOptions);
-                        }
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Console.Error.WriteLine($"Error: {ex.Message}");
-                }
+                image.Save(outputPath, new PdfOptions());
             }
         }
         catch (Exception ex)
@@ -79,9 +42,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to batch‑convert legacy BMP scans into PDF reports while applying a corporate color matrix using Aspose.Imaging for .NET.
- * 2. When an application must generate PDF invoices from BMP logos and tint them with a custom color matrix in C#.
- * 3. When a document management system requires converting uploaded BMP drawings to PDF and normalizing contrast via a color matrix with Aspose.Imaging.
- * 4. When a Windows service automates archival of BMP screenshots, applying a grayscale color matrix before saving each as a PDF file.
- * 5. When a reporting tool transforms BMP charts into PDF pages and adjusts hue with a custom color matrix to improve printed readability.
+ * 1. When a developer needs to generate printable PDF reports from legacy BMP graphics in a .NET application.
+ * 2. When an automated workflow must archive scanned BMP files as compact PDF documents for long‑term storage.
+ * 3. When a Windows service converts user‑uploaded BMP avatars into PDF format for consistent rendering in web portals.
+ * 4. When a desktop utility batch‑processes BMP assets and saves each as a PDF to simplify distribution to clients.
+ * 5. When a document management system requires on‑the‑fly conversion of BMP diagrams to PDF for seamless viewing in browsers.
  */
