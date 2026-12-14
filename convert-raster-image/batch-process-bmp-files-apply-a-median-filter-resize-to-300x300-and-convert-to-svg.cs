@@ -3,13 +3,15 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-12-10
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.ImageFilters.FilterOptions;
+using Aspose.Imaging.FileFormats.Svg;
 
 class Program
 {
@@ -17,44 +19,40 @@ class Program
     {
         try
         {
-            string baseDir = Directory.GetCurrentDirectory();
-            string inputDirectory = Path.Combine(baseDir, "Input");
-            string outputDirectory = Path.Combine(baseDir, "Output");
+            string inputDir = "Input";
+            string outputDir = "Output";
 
-            if (!Directory.Exists(inputDirectory))
+            if (!Directory.Exists(inputDir))
             {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
+                Directory.CreateDirectory(inputDir);
+                Console.WriteLine($"Input directory created at: {inputDir}. Add files and rerun.");
                 return;
             }
 
-            if (!Directory.Exists(outputDirectory))
+            Directory.CreateDirectory(outputDir);
+
+            string[] bmpFiles = Directory.GetFiles(inputDir, "*.bmp");
+
+            foreach (string inputPath in bmpFiles)
             {
-                Directory.CreateDirectory(outputDirectory);
-            }
-
-            string[] files = Directory.GetFiles(inputDirectory, "*.*");
-
-            foreach (var inputPath in files)
-            {
-                if (!inputPath.EndsWith(".bmp", StringComparison.OrdinalIgnoreCase))
-                    continue;
-
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
 
-                string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".svg");
+                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
+                string outputPath = Path.Combine(outputDir, fileNameWithoutExt + ".svg");
+
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                using (Image image = Image.Load(inputPath))
+                using (RasterImage image = (RasterImage)Image.Load(inputPath))
                 {
-                    RasterImage raster = (RasterImage)image;
-                    raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.MedianFilterOptions(3));
-                    raster.Resize(300, 300);
-                    raster.Save(outputPath, new SvgOptions());
+                    var medianOptions = new MedianFilterOptions(3);
+                    image.Filter(image.Bounds, medianOptions);
+                    image.Resize(300, 300);
+                    var svgOptions = new SvgOptions();
+                    image.Save(outputPath, svgOptions);
                 }
             }
         }
@@ -67,9 +65,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to clean up noisy BMP scans, downsize them to 300 × 300 thumbnails, and store them as scalable SVG icons for a web catalog.
- * 2. When automating the migration of legacy BMP assets to vector format while applying a median filter to reduce speckle noise before resizing for mobile displays.
- * 3. When generating a batch of 300 × 300 SVG graphics from a folder of BMP screenshots for use in a responsive UI that requires vector images.
- * 4. When preprocessing BMP maps with a median filter to smooth artifacts, resizing them, and converting to SVG for integration into GIS applications.
- * 5. When creating an automated pipeline that reads BMP files, applies noise reduction, resizes them uniformly, and outputs SVG files for print‑ready vector artwork.
+ * 1. When you need to clean up noisy BMP scans, shrink them to a uniform thumbnail size, and store them as scalable SVG files for a web gallery.
+ * 2. When a legacy application outputs BMP images that must be pre‑processed with a median filter and resized before being embedded in vector‑based reports.
+ * 3. When you are automating the migration of a large collection of BMP assets to SVG while applying noise reduction and standardizing dimensions for responsive design.
+ * 4. When you want to generate lightweight SVG icons from batch BMP screenshots, applying a median filter to improve visual quality and resizing them to 300 × 300 pixels.
+ * 5. When a CI pipeline requires converting multiple BMP files to SVG with consistent size and noise reduction using Aspose.Imaging in C#.
  */
