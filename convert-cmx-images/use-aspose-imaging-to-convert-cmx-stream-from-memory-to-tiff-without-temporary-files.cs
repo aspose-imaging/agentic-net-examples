@@ -3,25 +3,23 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Cmx;
-using Aspose.Imaging.FileFormats.Tiff;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string inputPath = Path.Combine("Input", "sample.cmx");
-            string outputPath = Path.Combine("Output", "output.tiff");
+            string inputPath = "input.cmx";
+            string outputPath = "output.tiff";
 
             if (!File.Exists(inputPath))
             {
@@ -29,17 +27,18 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
 
-            byte[] data = File.ReadAllBytes(inputPath);
-            using (var ms = new MemoryStream(data))
+            using (FileStream fileStream = File.OpenRead(inputPath))
+            using (MemoryStream memoryStream = new MemoryStream())
             {
-                using (Image image = Image.Load(ms))
+                fileStream.CopyTo(memoryStream);
+                memoryStream.Position = 0;
+
+                using (Image image = Image.Load(memoryStream))
                 {
-                    using (var tiffOptions = new TiffOptions(TiffExpectedFormat.Default))
-                    {
-                        image.Save(outputPath, tiffOptions);
-                    }
+                    var tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
+                    image.Save(outputPath, tiffOptions);
                 }
             }
         }
@@ -52,9 +51,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a CAD application needs to render CMX drawings as high‑resolution TIFF images directly from a byte array without creating intermediate files.
- * 2. When a web service receives CMX data over an API and must return a TIFF preview to the client while keeping the conversion entirely in memory.
- * 3. When a batch job processes archived CMX files stored in a database BLOB column and saves the results as TIFF for archival or printing purposes.
- * 4. When an automated document workflow converts CMX design files to TIFF for OCR or indexing without consuming disk space for temporary images.
- * 5. When a desktop utility converts user‑selected CMX files to TIFF on the fly, using Aspose.Imaging to avoid file‑system permissions issues.
+ * 1. When a .NET application receives a CMX file from a web service and must generate a TIFF for archival without writing intermediate files to disk.
+ * 2. When processing batch uploads of Corel Metafile (CMX) images in a cloud function and you need to stream‑convert each to TIFF for downstream OCR processing.
+ * 3. When building a document‑management system that stores images in a database as binary data and you need to render those CMX blobs as TIFFs for preview.
+ * 4. When creating a Windows service that monitors a folder, reads CMX files into memory, and saves them as TIFFs to comply with a client’s print‑ready format requirements.
+ * 5. When developing a mobile‑friendly API that accepts CMX streams from clients and returns TIFF responses while minimizing I/O overhead on the server.
  */
