@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,41 +11,44 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
-class Program
+namespace CdrToJpgConverter
 {
-    static void Main()
+    class Program
     {
-        try
+        static void Main()
         {
-            string inputPath = "input.cdr";
-            string outputPath = "output/output.jpg";
-
-            if (!File.Exists(inputPath))
+            try
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
+                string inputPath = "input.cdr";
+                string outputPath = "output.jpg";
+
+                if (!File.Exists(inputPath))
+                {
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
+                }
+
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                using (Image image = Image.Load(inputPath))
+                {
+                    JpegOptions options = new JpegOptions();
+                    image.Save(outputPath, options);
+                }
             }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (Image image = Image.Load(inputPath))
+            catch (Exception ex)
             {
-                var jpegOptions = new JpegOptions();
-                image.Save(outputPath, jpegOptions);
+                Console.Error.WriteLine($"Error: {ex.Message}");
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to batch‑convert CorelDRAW (.cdr) files to JPEGs in a .NET service while ensuring missing files are reported.
- * 2. When an automated image‑processing pipeline must create output folders on the fly before saving converted images.
- * 3. When you want to catch and log any runtime errors (e.g., unsupported features or I/O issues) during CDR‑to‑JPG conversion.
- * 4. When integrating Aspose.Imaging into a Windows console app to transform design assets into web‑ready JPEGs.
- * 5. When deploying a C# utility that validates the source file exists, converts it, and writes a clear error message to the console on failure.
+ * 1. When you need to batch‑convert CorelDRAW (.cdr) files to JPEGs in a C# service while safely handling missing files and runtime errors.
+ * 2. When an automated image‑processing pipeline must ensure the output folder exists before saving converted images to avoid path errors.
+ * 3. When you want to log conversion failures to the console or a log file instead of crashing the application.
+ * 4. When integrating Aspose.Imaging into a desktop application that lets users open .cdr drawings and export them as .jpg thumbnails.
+ * 5. When deploying a scheduled task that processes incoming .cdr assets and must continue running even if individual files cause exceptions.
  */
