@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,56 +11,50 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
-namespace OtgToPdfBatchConverter
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main()
+        try
         {
-            try
+            string inputFolder = "C:\\OTGInput";
+            string outputFolder = "C:\\PDFOutput";
+
+            string[] otgFiles = Directory.GetFiles(inputFolder, "*.otg", SearchOption.TopDirectoryOnly);
+            foreach (string inputPath in otgFiles)
             {
-                string inputFolder = "C:\\OTGInput";
-                string outputFolder = "C:\\OTGOutput";
-
-                // Ensure the base output directory exists
-                Directory.CreateDirectory(outputFolder);
-
-                foreach (string inputPath in Directory.GetFiles(inputFolder, "*.otg"))
+                if (!File.Exists(inputPath))
                 {
-                    if (!File.Exists(inputPath))
-                    {
-                        Console.Error.WriteLine($"File not found: {inputPath}");
-                        return;
-                    }
-
-                    string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
-                    string outputPath = Path.Combine(outputFolder, fileNameWithoutExt + ".pdf");
-
-                    // Ensure the directory for the output file exists
-                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                    using (Image image = Image.Load(inputPath))
-                    {
-                        var pdfOptions = new PdfOptions();
-                        image.Save(outputPath, pdfOptions);
-                    }
-
-                    Console.WriteLine($"Converted: {inputPath} -> {outputPath}");
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
                 }
+
+                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
+                string outputPath = Path.Combine(outputFolder, fileNameWithoutExt + ".pdf");
+
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                using (Image image = Image.Load(inputPath))
+                {
+                    PdfOptions options = new PdfOptions();
+                    image.Save(outputPath, options);
+                }
+
+                Console.WriteLine($"Converted: {inputPath} -> {outputPath}");
             }
-            catch (Exception ex)
-            {
-                Console.Error.WriteLine($"Error: {ex.Message}");
-            }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When a company receives multiple OTG design files from a client and needs to generate PDF proofs for review without opening each file manually.
- * 2. When an automated nightly job must archive all OTG images from a shared directory into PDF format for long‑term storage.
- * 3. When a document management system imports OTG graphics and requires them to be stored as searchable PDFs for compliance reporting.
- * 4. When a Windows service processes incoming OTG scans in a drop folder and converts them to PDFs to be attached to email notifications.
- * 5. When a migration script moves legacy OTG assets to a new PDF‑based workflow, converting each file in a batch to preserve file names and folder structure.
+ * 1. When you need to automatically transform a collection of OTG design drawings into searchable PDF documents for archiving.
+ * 2. When a desktop application must generate PDF reports from multiple OTG files without manual intervention.
+ * 3. When a server‑side service processes uploaded OTG images and stores them as PDFs for downstream workflow.
+ * 4. When you want to migrate legacy OTG assets to PDF format to ensure compatibility with standard document viewers.
+ * 5. When a batch job has to convert OTG files in a folder to PDF while preserving file names and handling missing files gracefully.
  */
