@@ -1,9 +1,9 @@
-// HOW-TO: Convert OTG to SVG While Preserving Vector Data in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert OTG to SVG Preserving Vector Data in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,45 +11,41 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
-namespace ConvertOtgToSvg
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main()
+        try
         {
-            try
+            string inputPath = "input.otg";
+            string outputPath = "output.svg";
+
+            if (!File.Exists(inputPath))
             {
-                string inputPath = "input.otg";
-                string outputPath = "output.svg";
-
-                if (!File.Exists(inputPath))
-                {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
-                }
-
-                string outputDir = Path.GetDirectoryName(outputPath);
-                Directory.CreateDirectory(outputDir ?? string.Empty);
-
-                using (Image image = Image.Load(inputPath))
-                {
-                    var options = new SvgOptions();
-                    image.Save(outputPath, options);
-                }
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
             }
-            catch (Exception ex)
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            using (Image image = Image.Load(inputPath))
             {
-                Console.Error.WriteLine($"Error: {ex.Message}");
+                var options = new SvgOptions();
+                image.Save(outputPath, options);
             }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to export an OTG font file to scalable SVG for web display without losing vector outlines.
- * 2. When integrating a design pipeline that receives OTG assets and must generate SVG icons for responsive UI components.
- * 3. When converting proprietary OTG artwork into SVG to enable editing in vector graphics editors like Adobe Illustrator.
- * 4. When automating batch processing of OTG files on a server to produce SVG files for PDF generation or printing workflows.
- * 5. When building a C# application that reads OTG glyphs and saves them as SVG to embed in HTML emails or documentation.
+ * 1. When a developer needs to import OpenDocument graphics (OTG) into a web application that only supports scalable SVG files.
+ * 2. When a design workflow requires converting vector drawings from OTG to SVG without rasterizing them, to keep them editable in vector editors.
+ * 3. When an automated build process must generate SVG assets from OTG source files for responsive UI rendering.
+ * 4. When a reporting tool must embed high‑quality vector diagrams originally stored as OTG into PDF or HTML reports using SVG.
+ * 5. When a migration script has to batch‑convert legacy OTG assets to SVG for compatibility with modern browsers and mobile devices.
  */
