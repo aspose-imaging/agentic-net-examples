@@ -1,16 +1,16 @@
-// HOW-TO: Resize BMP to 300x300, Apply Median Filter, Export as PDF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Resize BMP to 300x300, Apply Median Filter, Save as PDF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-12-10
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Pdf;
+using Aspose.Imaging.ImageFilters.FilterOptions;
 
 class Program
 {
@@ -18,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = Path.Combine("Input", "input.bmp");
-            string outputPath = Path.Combine("Output", "output.pdf");
+            string inputPath = "input.bmp";
+            string outputPath = "output.pdf";
 
             if (!File.Exists(inputPath))
             {
@@ -27,17 +27,20 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
 
-            using (Image image = Image.Load(inputPath))
+            using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                RasterImage raster = (RasterImage)image;
-                if (!raster.IsCached) raster.CacheData();
+                if (!image.IsCached)
+                    image.CacheData();
 
-                raster.Resize(300, 300);
-                raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.MedianFilterOptions(3));
+                image.Resize(300, 300);
 
-                raster.Save(outputPath, new PdfOptions());
+                MedianFilterOptions medianOptions = new MedianFilterOptions(3);
+                image.Filter(image.Bounds, medianOptions);
+
+                PdfOptions pdfOptions = new PdfOptions();
+                image.Save(outputPath, pdfOptions);
             }
         }
         catch (Exception ex)
@@ -49,9 +52,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert legacy BMP scans into compact PDF documents while standardizing them to a fixed 300 × 300 pixel size.
- * 2. When you want to reduce noise in a BMP image before embedding it in a PDF report by applying a median filter.
- * 3. When an automated workflow must generate printable PDFs from BMP assets that must be uniformly resized for consistent layout.
- * 4. When you are building a document‑generation service that accepts BMP uploads, cleans the image, and returns a PDF for downstream processing.
- * 5. When you need to preprocess BMP graphics for archival, ensuring they are resized, denoised, and stored in a PDF container for long‑term preservation.
+ * 1. When you need to convert a scanned BMP document into a smaller, noise‑reduced PDF for email attachment.
+ * 2. When preparing thumbnail previews of BMP images for a web gallery and want the output in PDF format.
+ * 3. When cleaning up low‑resolution BMP graphics before embedding them into a PDF report.
+ * 4. When automating batch processing to standardize BMP assets to 300 × 300 pixels with median filtering for consistent print quality.
+ * 5. When integrating image preprocessing in a C# application that requires BMP inputs to be resized, denoised, and saved as searchable PDFs.
  */
