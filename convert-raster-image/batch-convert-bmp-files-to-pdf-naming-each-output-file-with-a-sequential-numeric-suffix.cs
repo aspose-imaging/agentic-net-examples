@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -27,30 +27,29 @@ namespace BatchBmpToPdf
                 string[] bmpFiles = Directory.GetFiles(inputDirectory, "*.bmp");
 
                 int counter = 1;
-                foreach (string bmpPath in bmpFiles)
+                foreach (string inputPath in bmpFiles)
                 {
-                    // Verify the input file exists
-                    if (!File.Exists(bmpPath))
+                    // Verify input file exists
+                    if (!File.Exists(inputPath))
                     {
-                        Console.Error.WriteLine($"File not found: {bmpPath}");
-                        continue;
+                        Console.Error.WriteLine($"File not found: {inputPath}");
+                        return;
                     }
 
-                    // Load the BMP image
-                    using (Image image = Image.Load(bmpPath))
+                    // Construct output file path with sequential numeric suffix
+                    string outputFileName = $"output_{counter}.pdf";
+                    string outputPath = Path.Combine(outputDirectory, outputFileName);
+                    counter++;
+
+                    // Ensure output directory exists
+                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                    // Load BMP image and save as PDF
+                    using (Image image = Image.Load(inputPath))
                     {
-                        // Prepare output file path with sequential numeric suffix
-                        string outputPath = Path.Combine(outputDirectory, $"{counter}.pdf");
-
-                        // Ensure the output directory exists
-                        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                        // Save as PDF
                         var pdfOptions = new PdfOptions();
                         image.Save(outputPath, pdfOptions);
                     }
-
-                    counter++;
                 }
             }
             catch (Exception ex)
@@ -63,9 +62,9 @@ namespace BatchBmpToPdf
 
 /*
  * Real-World Use Cases:
- * 1. When you need to archive a large collection of scanned BMP documents as PDF files with simple numeric ordering.
- * 2. When a legacy system generates BMP screenshots and you must package them into PDF reports automatically.
- * 3. When preparing image assets for a printing workflow that requires PDFs named sequentially for batch processing.
- * 4. When migrating BMP graphics from a file server to a PDF‑based document management system without manual renaming.
- * 5. When creating numbered PDF pages from BMP diagrams for inclusion in technical manuals or presentations.
+ * 1. When you need to archive a collection of legacy BMP screenshots as PDF documents with automatically numbered filenames.
+ * 2. When a reporting system must generate PDF pages from multiple BMP charts and store them in a predictable sequence for downstream processing.
+ * 3. When a migration script converts user‑uploaded BMP assets into PDF format while ensuring each file receives a unique incremental name.
+ * 4. When an automated build pipeline creates PDF manuals from BMP diagrams, placing the results in a dedicated output folder.
+ * 5. When a desktop utility processes a folder of scanned BMP images and saves them as PDF files named output_1.pdf, output_2.pdf, etc., for easy reference.
  */
