@@ -1,9 +1,9 @@
-// HOW-TO: Convert OTG to PDF and Set Custom Author Metadata in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert OTG to PDF and Set Author Metadata in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,8 +18,9 @@ class Program
     {
         try
         {
-            string inputPath = Path.Combine("Input", "sample.otg");
-            string outputPath = Path.Combine("Output", "sample.pdf");
+            string baseDir = Directory.GetCurrentDirectory();
+            string inputPath = Path.Combine(baseDir, "Input", "sample.otg");
+            string outputPath = Path.Combine(baseDir, "Output", "sample.pdf");
 
             if (!File.Exists(inputPath))
             {
@@ -30,13 +31,10 @@ class Program
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
             using (Image image = Image.Load(inputPath))
+            using (PdfOptions pdfOptions = new PdfOptions())
             {
-                using (PdfOptions pdfOptions = new PdfOptions())
-                {
-                    pdfOptions.PdfDocumentInfo = new PdfDocumentInfo();
-                    pdfOptions.PdfDocumentInfo.Author = "Custom Author";
-                    image.Save(outputPath, pdfOptions);
-                }
+                pdfOptions.PdfDocumentInfo = new PdfDocumentInfo { Author = "Custom Author" };
+                image.Save(outputPath, pdfOptions);
             }
         }
         catch (Exception ex)
@@ -48,9 +46,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a searchable PDF from an OTG design file while embedding the creator’s name for document tracking.
- * 2. When a publishing workflow requires converting proprietary OTG graphics to PDF format and adding a custom author property for compliance reporting.
- * 3. When automating batch processing of OTG assets to PDF and you must ensure each output file contains consistent author metadata for digital asset management.
- * 4. When integrating Aspose.Imaging into a C# application to export OTG diagrams as PDFs with personalized author information for client‑specific branding.
- * 5. When creating archival PDFs from OTG files and you want to embed the author field to facilitate later retrieval and auditing.
+ * 1. When you need to generate a searchable PDF from an OTG vector graphic while embedding the creator’s name for document tracking.
+ * 2. When automating a batch process that converts design files (OTG) to PDF for client delivery and wants to include a custom author property for compliance.
+ * 3. When integrating Aspose.Imaging into a C# application to export OTG schematics as PDFs with proper metadata for archiving in a document management system.
+ * 4. When building a reporting tool that converts OTG charts to PDF and sets the author field so that the PDF viewer displays the correct contributor.
+ * 5. When creating a workflow that transforms OTG files into PDFs for electronic signatures and needs to embed the signer’s name as the PDF author.
  */
