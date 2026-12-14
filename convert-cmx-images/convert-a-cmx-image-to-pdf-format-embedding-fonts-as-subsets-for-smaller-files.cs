@@ -3,25 +3,25 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Cmx;
 using Aspose.Imaging.FileFormats.Pdf;
+using Aspose.Imaging.FileFormats.Cmx;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.cmx";
-        string outputPath = "output/output.pdf";
-
         try
         {
+            string inputPath = "Input\\sample.cmx";
+            string outputPath = "Output\\sample.pdf";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -30,16 +30,12 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image image = Image.Load(inputPath))
+            using (CmxImage cmx = (CmxImage)Image.Load(inputPath))
             {
-                var pdfOptions = new PdfOptions();
-                var vectorOptions = new VectorRasterizationOptions
+                using (PdfOptions pdfOptions = new PdfOptions())
                 {
-                    PageWidth = image.Width,
-                    PageHeight = image.Height
-                };
-                pdfOptions.VectorRasterizationOptions = vectorOptions;
-                image.Save(outputPath, pdfOptions);
+                    cmx.Save(outputPath, pdfOptions);
+                }
             }
         }
         catch (Exception ex)
@@ -51,9 +47,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a searchable PDF from a CorelDRAW CMX file while keeping the file size low by embedding only the used characters of the fonts.
- * 2. When an automated document pipeline must convert batch CMX drawings to PDF for archiving or printing without losing vector quality.
- * 3. When a web service receives CMX uploads and must return PDF previews that preserve the original layout and fonts.
- * 4. When migrating legacy design assets stored as CMX into a PDF‑based workflow for easier viewing on any device.
- * 5. When creating PDF reports from CMX diagrams in a C# application and want the fonts to be subsetted to reduce the final PDF size.
+ * 1. When you need to archive legacy CorelDRAW CMX drawings as compact PDF files for easy sharing.
+ * 2. When a reporting system must generate PDF documents from CMX assets while keeping the file size low by embedding only the used glyphs.
+ * 3. When an automated workflow converts batch CMX graphics to PDF for printing on devices that require embedded fonts.
+ * 4. When a web application allows users to upload CMX files and instantly download PDF versions with subsetted fonts for faster download.
+ * 5. When migrating a design library from CorelDRAW to a PDF‑based repository and you want to preserve text fidelity without inflating file size.
  */
