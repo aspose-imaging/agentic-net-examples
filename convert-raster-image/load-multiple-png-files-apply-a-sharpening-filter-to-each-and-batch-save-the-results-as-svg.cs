@@ -1,9 +1,9 @@
-// HOW-TO: Batch Sharpen PNG Images and Save as SVG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Sharpen PNG Images and Convert to SVG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -39,18 +39,17 @@ class Program
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
+                    continue;
                 }
+
+                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
+                string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".svg");
+
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                 using (RasterImage raster = (RasterImage)Image.Load(inputPath))
                 {
                     raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.SharpenFilterOptions());
-
-                    string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
-                    string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".svg");
-
-                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
                     raster.Save(outputPath, new SvgOptions());
                 }
             }
@@ -64,9 +63,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically enhance the clarity of a large set of PNG graphics and convert them to scalable SVG files for web publishing using C#.
- * 2. When a desktop application must process user‑uploaded PNG photos, apply a sharpening filter, and store the results as vector SVGs for further editing.
- * 3. When a reporting tool generates charts as PNGs and you want to batch‑convert them to SVG while improving edge definition for high‑resolution printing.
- * 4. When a migration script has to replace legacy PNG assets with sharper, resolution‑independent SVG versions in a .NET project.
- * 5. When an automated build pipeline should optimize PNG icons by sharpening them and output SVG equivalents for responsive UI design.
+ * 1. When you need to enhance the clarity of a collection of PNG graphics before embedding them as scalable SVGs in a web application.
+ * 2. When you want to automate the conversion of product‑catalog PNG images to SVG format while applying a sharpening filter to improve visual quality.
+ * 3. When you are preparing high‑resolution PNG icons for responsive design and require batch processing to sharpen and export them as SVG vectors.
+ * 4. When you must process a folder of scanned PNG diagrams, sharpen the details, and save them as SVG files for easier editing in vector‑based tools.
+ * 5. When you are building a CI pipeline that optimizes PNG assets by sharpening them and converts them to SVG for reduced file size and scalability.
  */
