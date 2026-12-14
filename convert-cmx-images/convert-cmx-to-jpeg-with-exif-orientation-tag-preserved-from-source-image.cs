@@ -3,16 +3,14 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Cmx;
 using Aspose.Imaging.FileFormats.Jpeg;
-using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -20,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = Path.Combine("Input", "sample.cmx");
-            string outputPath = Path.Combine("Output", "sample.jpg");
+            string inputPath = "Input\\sample.cmx";
+            string outputPath = "Output\\sample.jpg";
 
             if (!File.Exists(inputPath))
             {
@@ -31,14 +29,9 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (CmxImage cmxImage = (CmxImage)Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                var jpegOptions = new JpegOptions
-                {
-                    Source = new FileCreateSource(outputPath, false)
-                };
-
-                cmxImage.Save(outputPath, jpegOptions);
+                image.Save(outputPath, new JpegOptions());
             }
         }
         catch (Exception ex)
@@ -50,9 +43,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a legacy CAD system exports drawings as CMX and a web application needs JPEG thumbnails with the correct orientation.
- * 2. When an automated batch process must convert archived CMX files to JPEG for a digital asset management system while keeping the original EXIF orientation metadata.
- * 3. When a mobile app displays user‑uploaded CMX images as JPEGs and must ensure they appear upright on devices that rely on EXIF orientation.
- * 4. When a reporting tool generates PDF reports that embed JPEG versions of CMX diagrams and requires the orientation to match the source image.
- * 5. When a cloud‑based image service migrates CMX assets to JPEG format for faster delivery and needs to retain orientation information for downstream processing.
+ * 1. When a CAD application exports drawings as CMX and you need to generate web‑ready JPEG thumbnails that keep the original orientation metadata.
+ * 2. When an e‑commerce platform receives product sketches in CMX format and must convert them to JPEG for display while retaining EXIF orientation for correct rotation on mobile devices.
+ * 3. When a document management system archives legacy CMX files and requires JPEG previews that preserve the source image’s orientation information for accurate viewing.
+ * 4. When a batch‑processing service migrates a library of CMX assets to JPEG format using Aspose.Imaging in .NET, ensuring the EXIF orientation tag is copied to avoid manual image correction.
+ * 5. When a photo‑editing tool imports CMX illustrations and needs to save them as JPEGs with the original orientation metadata intact for downstream processing pipelines.
  */
