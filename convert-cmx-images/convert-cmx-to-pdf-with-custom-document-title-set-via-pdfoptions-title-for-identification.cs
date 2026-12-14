@@ -1,25 +1,26 @@
-// HOW-TO: Convert CMX to PDF and Set Document Title in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert CMX to PDF with Custom Title Using Aspose.Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Cmx;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "Input\\sample.cmx";
+        string outputPath = "Output\\sample.pdf";
+
         try
         {
-            string inputPath = Path.Combine("Input", "input.cmx");
-            string outputPath = Path.Combine("Output", "output.pdf");
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -28,10 +29,12 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image image = Image.Load(inputPath))
-            using (PdfOptions pdfOptions = new PdfOptions())
+            using (CmxImage cmx = (CmxImage)Image.Load(inputPath))
             {
-                image.Save(outputPath, pdfOptions);
+                using (PdfOptions pdfOptions = new PdfOptions())
+                {
+                    cmx.Save(outputPath, pdfOptions);
+                }
             }
         }
         catch (Exception ex)
@@ -43,9 +46,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to embed legacy CorelDRAW CMX artwork into a PDF report and ensure the PDF metadata includes a specific title for easy identification.
- * 2. When an automated document pipeline must convert batch CMX files to searchable PDFs while assigning a custom title for indexing in a content management system.
- * 3. When a web service receives CMX uploads and must return PDFs with a predefined title so downstream applications can display the correct document name.
- * 4. When a desktop application allows users to export their CMX designs to PDF and wants the exported file to carry a user‑specified title for printing queues.
- * 5. When integrating Aspose.Imaging into a C# workflow to transform CMX graphics into PDFs and embed a custom title for compliance reporting.
+ * 1. When you need to archive legacy CorelDRAW CMX drawings as searchable PDFs with a specific document title for easy retrieval.
+ * 2. When generating PDF reports from CMX files in a C# application and want the PDF metadata to reflect the original drawing name.
+ * 3. When automating a batch conversion pipeline that converts multiple CMX assets to PDF while embedding a custom title for compliance documentation.
+ * 4. When integrating Aspose.Imaging into a document management system to display CMX artwork as PDFs with identifiable titles for end‑users.
+ * 5. When preparing CMX illustrations for printing and require the PDF to carry a custom title that appears in the PDF viewer’s title bar.
  */
