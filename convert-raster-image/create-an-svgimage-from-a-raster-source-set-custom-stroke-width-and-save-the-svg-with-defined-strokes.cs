@@ -1,24 +1,26 @@
-// HOW-TO: Create SVG from PNG with Custom Stroke Width in C# (Aspose.Imaging for .NET)
+// HOW-TO: Create SVG from JPEG with Custom Stroke Width in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging;
+using Aspose.Imaging.FileFormats.Svg;
+using Aspose.Imaging.FileFormats.Svg.Graphics;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.png";
-        string outputPath = "output/output.svg";
-
         try
         {
+            string inputPath = "input.jpg";
+            string outputPath = "output/output.svg";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -27,27 +29,16 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Aspose.Imaging.Image loadedImage = Aspose.Imaging.Image.Load(inputPath))
+            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
             {
-                Aspose.Imaging.RasterImage raster = loadedImage as Aspose.Imaging.RasterImage;
-                if (raster == null)
-                {
-                    Console.Error.WriteLine("Failed to load raster image.");
-                    return;
-                }
+                SvgGraphics2D svgGraphics = new SvgGraphics2D(raster.Width, raster.Height, 96);
+                svgGraphics.DrawImage(raster, new Point(0, 0));
 
-                var svgOptions = new SvgOptions();
-                using (Aspose.Imaging.Image svgImage = Aspose.Imaging.Image.Create(svgOptions, raster.Width, raster.Height))
-                {
-                    Aspose.Imaging.Graphics graphics = new Aspose.Imaging.Graphics(svgImage);
-                    graphics.Clear(Aspose.Imaging.Color.White);
-                    graphics.DrawImage(raster, new Aspose.Imaging.Point(0, 0));
+                Pen pen = new Pen(Color.Black, 2);
+                svgGraphics.DrawRectangle(pen, 0, 0, raster.Width, raster.Height);
 
-                    Aspose.Imaging.Pen pen = new Aspose.Imaging.Pen(Aspose.Imaging.Color.Black, 5);
-                    graphics.DrawRectangle(pen, 0, 0, raster.Width - 1, raster.Height - 1);
-
-                    svgImage.Save(outputPath);
-                }
+                SvgImage svgImage = svgGraphics.EndRecording();
+                svgImage.Save(outputPath);
             }
         }
         catch (Exception ex)
@@ -59,9 +50,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert a PNG logo into a scalable SVG and add a thick black border for consistent branding across different screen sizes.
- * 2. When generating vector graphics for print layouts, you can raster‑to‑SVG conversion with a defined stroke to ensure crisp outlines.
- * 3. When automating batch processing of UI icons, this code creates SVG files with uniform stroke widths for easy theming.
- * 4. When preparing images for responsive web design, you can embed a custom‑width rectangle around the original raster to maintain aspect ratio in SVG.
- * 5. When building a C# tool that adds decorative frames to raster pictures before exporting them as scalable SVG assets.
+ * 1. When you need to embed a raster photograph into an SVG for scalable web graphics while preserving the original resolution.
+ * 2. When you want to generate an SVG file that includes a border around an image with a specific stroke thickness for printing or UI overlays.
+ * 3. When you are converting batch JPEG assets to SVG format to enable vector‑based editing and apply consistent styling programmatically.
+ * 4. When you require a C# solution that draws a raster image onto an SVG canvas and adds custom vector shapes for annotation.
+ * 5. When you need to automate the creation of SVG files with defined stroke properties for use in responsive design or PDF generation.
  */
