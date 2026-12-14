@@ -1,9 +1,9 @@
-// HOW-TO: Convert Multiple EPS Files to PDF in Parallel with C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert Multiple EPS Files to PDF in Parallel Using C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -20,40 +20,40 @@ namespace EpsToPdfConverter
         {
             try
             {
+                // Hardcoded input and output directories
                 string inputDirectory = "input";
                 string outputDirectory = "output";
 
-                if (!Directory.Exists(inputDirectory))
-                {
-                    Console.Error.WriteLine($"Input directory not found: {inputDirectory}");
-                    return;
-                }
-
+                // Get all EPS files in the input directory
                 string[] epsFiles = Directory.GetFiles(inputDirectory, "*.eps");
 
-                Parallel.ForEach(epsFiles, inputPath =>
+                // Process files in parallel
+                Parallel.ForEach(epsFiles, epsPath =>
                 {
-                    if (!File.Exists(inputPath))
+                    // Verify input file exists
+                    if (!File.Exists(epsPath))
                     {
-                        Console.Error.WriteLine($"File not found: {inputPath}");
+                        Console.Error.WriteLine($"File not found: {epsPath}");
                         return;
                     }
 
-                    string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".pdf");
+                    // Determine output PDF path
+                    string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(epsPath) + ".pdf");
+
+                    // Ensure output directory exists
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                    try
+                    // Load EPS and save as PDF
+                    using (Image image = Image.Load(epsPath))
                     {
-                        using (Image image = Image.Load(inputPath))
-                        {
-                            var pdfOptions = new PdfOptions();
-                            image.Save(outputPath, pdfOptions);
-                        }
+                        var pdfOptions = new PdfOptions();
+                        // Example: set PDF compliance if needed
+                        // pdfOptions.Compliance = PdfComplianceVersion.PdfA1b;
+
+                        image.Save(outputPath, pdfOptions);
                     }
-                    catch (Exception ex)
-                    {
-                        Console.Error.WriteLine($"Error processing {inputPath}: {ex.Message}");
-                    }
+
+                    Console.WriteLine($"Converted: {epsPath} -> {outputPath}");
                 });
             }
             catch (Exception ex)
@@ -66,9 +66,9 @@ namespace EpsToPdfConverter
 
 /*
  * Real-World Use Cases:
- * 1. When you need to batch‑convert a folder of EPS vector graphics to PDF documents quickly by leveraging multi‑core CPUs in a C# application.
- * 2. When an automated build or CI pipeline must generate PDF reports from EPS assets without slowing down the overall process.
- * 3. When a web service receives many EPS uploads and must return PDF versions concurrently to improve response time.
- * 4. When a desktop tool processes large design libraries, converting each EPS file to PDF while keeping the UI responsive through parallel execution.
- * 5. When a server‑side batch job has to archive EPS drawings as PDFs and wants to reduce processing time by running conversions in parallel with Aspose.Imaging.
+ * 1. When a batch of vector EPS artwork needs to be turned into PDF documents quickly for printing or archiving.
+ * 2. When an automated build pipeline must generate PDF reports from EPS diagrams without slowing down the process.
+ * 3. When a web service receives many EPS uploads and must deliver PDF previews to users concurrently.
+ * 4. When a desktop utility processes a large folder of EPS logos and saves them as PDFs for client delivery.
+ * 5. When a migration script converts legacy EPS assets to PDF while utilizing multiple CPU cores to reduce conversion time.
  */
