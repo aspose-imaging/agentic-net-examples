@@ -3,14 +3,13 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Svg;
 
 class Program
 {
@@ -18,56 +17,41 @@ class Program
     {
         try
         {
-            string baseDir = Directory.GetCurrentDirectory();
-            string inputDirectory = Path.Combine(baseDir, "Input");
-            string outputDirectory = Path.Combine(baseDir, "Output");
+            string inputDir = "Input";
+            string outputDir = "Output";
 
-            if (!Directory.Exists(inputDirectory))
+            if (!Directory.Exists(inputDir))
             {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add BMP files and rerun.");
+                Directory.CreateDirectory(inputDir);
+                Console.WriteLine($"Input directory created at: {inputDir}. Add BMP files and rerun.");
                 return;
             }
 
-            if (!Directory.Exists(outputDirectory))
+            if (!Directory.Exists(outputDir))
             {
-                Directory.CreateDirectory(outputDirectory);
+                Directory.CreateDirectory(outputDir);
             }
 
-            string[] files = Directory.GetFiles(inputDirectory, "*.bmp");
-            foreach (string inputPath in files)
+            string[] bmpFiles = Directory.GetFiles(inputDir, "*.bmp");
+
+            foreach (string bmpPath in bmpFiles)
             {
-                if (!File.Exists(inputPath))
+                if (!File.Exists(bmpPath))
                 {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
+                    Console.Error.WriteLine($"File not found: {bmpPath}");
+                    continue;
                 }
 
-                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
-                string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".svg");
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                using (Image image = Image.Load(inputPath))
+                using (RasterImage raster = (RasterImage)Image.Load(bmpPath))
                 {
-                    RasterImage raster = (RasterImage)image;
-                    if (!raster.IsCached)
-                    {
-                        raster.CacheData();
-                    }
-
                     raster.Resize(1024, 768);
 
-                    using (SvgOptions options = new SvgOptions())
-                    {
-                        options.VectorRasterizationOptions = new SvgRasterizationOptions
-                        {
-                            PageWidth = raster.Width,
-                            PageHeight = raster.Height,
-                            BackgroundColor = Color.White
-                        };
+                    string fileNameWithoutExt = Path.GetFileNameWithoutExtension(bmpPath);
+                    string svgPath = Path.Combine(outputDir, fileNameWithoutExt + ".svg");
 
-                        raster.Save(outputPath, options);
-                    }
+                    Directory.CreateDirectory(Path.GetDirectoryName(svgPath));
+
+                    raster.Save(svgPath, new SvgOptions());
                 }
             }
         }
@@ -80,9 +64,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically shrink a collection of BMP photos to a standard 1024x768 size before publishing them as scalable SVG graphics.
- * 2. When a legacy system stores screenshots as BMP files and you must batch‑convert them to lightweight SVGs for web display.
- * 3. When preparing assets for a responsive UI, you may resize high‑resolution BMPs and transform them into vector‑compatible SVGs in a single C# routine.
- * 4. When migrating a design library, you can use this code to resize all BMP icons and output them as SVG files for modern browsers.
- * 5. When generating printable diagrams from BMP sources, resizing them to a consistent resolution and converting to SVG ensures crisp scaling without quality loss.
+ * 1. When you need to automatically shrink a collection of legacy BMP screenshots to a standard 1024x768 size before publishing them as scalable SVG graphics.
+ * 2. When a desktop application must prepare user‑uploaded BMP files for web display by resizing them and converting them to lightweight vector SVG format in a single batch operation.
+ * 3. When a migration script has to transform old BMP assets from a file system into SVG files that can be edited in modern design tools without manual processing.
+ * 4. When an automated build pipeline should ensure all BMP icons are uniformly resized and stored as SVGs for consistent rendering across different screen resolutions.
+ * 5. When a reporting tool generates charts as BMP images and you want to convert the batch of charts to scalable SVGs after resizing them to fit a predefined layout.
  */
