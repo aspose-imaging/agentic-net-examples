@@ -1,15 +1,16 @@
-// HOW-TO: Extract Frames from Animated APNG to PNG Files in C# (Aspose.Imaging for .NET)
+// HOW-TO: Extract Frames from Animated APNG to Separate PNG Files in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.FileFormats.Apng;
 
 class Program
@@ -18,8 +19,8 @@ class Program
     {
         try
         {
-            string inputPath = Path.Combine("Input", "animation.apng");
-            string outputDir = "Output";
+            string inputPath = "Input\\animation.apng";
+            string outputDirectory = "Output";
 
             if (!File.Exists(inputPath))
             {
@@ -27,23 +28,20 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(outputDir);
+            Directory.CreateDirectory(outputDirectory);
 
             using (Image image = Image.Load(inputPath))
             {
-                ApngImage apng = image as ApngImage;
-                if (apng == null)
+                ApngImage apng = (ApngImage)image;
+                for (int i = 0; i < apng.PageCount; i++)
                 {
-                    Console.Error.WriteLine("The input file is not an APNG image.");
-                    return;
-                }
-
-                int frameCount = apng.PageCount;
-                for (int i = 0; i < frameCount; i++)
-                {
-                    var frame = (ApngFrame)apng.Pages[i];
-                    string outputPath = Path.Combine(outputDir, $"frame_{i + 1}.png");
-                    frame.Save(outputPath, new PngOptions());
+                    RasterImage frame = (RasterImage)apng.Pages[i];
+                    string outputPath = Path.Combine(outputDirectory, $"frame_{i}.png");
+                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                    using (PngOptions pngOptions = new PngOptions())
+                    {
+                        frame.Save(outputPath, pngOptions);
+                    }
                 }
             }
         }
@@ -56,9 +54,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to break down an animated APNG into individual PNG frames for further editing or analysis.
- * 2. When you want to generate separate image assets from each frame of a sprite animation to use in a game engine.
- * 3. When you must preprocess each frame of an APNG for computer‑vision algorithms that only accept static PNG images.
- * 4. When you are creating thumbnail sequences or GIF alternatives by extracting PNG frames from an APNG animation.
- * 5. When you need to archive or compare individual frames of an APNG for quality‑control or version‑tracking purposes.
+ * 1. When you need to process each frame of an animated APNG individually, such as applying filters, watermarks, or OCR in a C# application.
+ * 2. When you want to generate separate PNG thumbnails for every frame of an APNG to display a preview gallery on a website.
+ * 3. When you must convert an APNG animation into a sequence of PNG images to feed into a video encoder or GIF creator that only accepts static frames.
+ * 4. When you need to extract frames for pixel‑by‑pixel comparison in automated visual regression tests within a .NET CI/CD pipeline.
+ * 5. When you are building a game asset pipeline that requires static PNG sprites extracted from an APNG animation for use in sprite sheets.
  */
