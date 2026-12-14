@@ -1,20 +1,20 @@
-// HOW-TO: Apply Median Filter to ODG Image and Convert to BMP Using C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Median Filter to ODG Image and Save as BMP in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Png;
-using Aspose.Imaging.FileFormats.Bmp;
+using Aspose.Imaging.ImageFilters.FilterOptions;
 
-public class Program
+class Program
 {
-    public static void Main(string[] args)
+    static void Main(string[] args)
     {
         try
         {
@@ -34,38 +34,36 @@ public class Program
                 Directory.CreateDirectory(outputDirectory);
             }
 
-            string[] files = Directory.GetFiles(inputDirectory, "*.*");
-
-            foreach (string filePath in files)
+            string[] files = Directory.GetFiles(inputDirectory, "*.odg");
+            if (files.Length == 0)
             {
-                if (!File.Exists(filePath))
-                {
-                    Console.Error.WriteLine($"File not found: {filePath}");
-                    return;
-                }
+                Console.WriteLine("No ODG files found in input directory.");
+                return;
+            }
 
-                using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(filePath))
+            string inputPath = files[0];
+            string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".bmp");
+
+            if (!File.Exists(inputPath))
+            {
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            using (Image image = Image.Load(inputPath))
+            {
+                using (var ms = new MemoryStream())
                 {
-                    using (MemoryStream ms = new MemoryStream())
+                    var pngOptions = new PngOptions();
+                    image.Save(ms, pngOptions);
+                    ms.Position = 0;
+                    using (RasterImage raster = (RasterImage)Image.Load(ms))
                     {
-                        var pngOptions = new PngOptions();
-                        pngOptions.VectorRasterizationOptions = new VectorRasterizationOptions
-                        {
-                            BackgroundColor = Aspose.Imaging.Color.White,
-                            PageWidth = image.Width,
-                            PageHeight = image.Height
-                        };
-                        image.Save(ms, pngOptions);
-                        ms.Position = 0;
-
-                        using (Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(ms))
-                        {
-                            string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(filePath) + ".bmp");
-                            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                            var bmpOptions = new BmpOptions();
-                            raster.Save(outputPath, bmpOptions);
-                        }
+                        raster.Filter(raster.Bounds, new MedianFilterOptions(3));
+                        var bmpOptions = new BmpOptions();
+                        raster.Save(outputPath, bmpOptions);
                     }
                 }
             }
@@ -79,9 +77,9 @@ public class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to reduce noise in an ODG drawing before exporting it as a BMP for legacy Windows applications.
- * 2. When you must batch‑process multiple ODG files, apply a median smoothing filter, and store the results in BMP format for printing or archival.
- * 3. When a project requires converting vector ODG graphics to raster BMP while preserving a white background and removing speckles using Aspose.Imaging in C#.
- * 4. When integrating image preprocessing into a workflow that receives ODG uploads, applies a median filter to improve visual quality, and then saves the output as BMP for downstream systems.
- * 5. When you want to programmatically load ODG files, rasterize them via PNG options, apply a median filter, and generate BMP files for use in .NET desktop applications.
+ * 1. When you need to remove noise from an ODG drawing before converting it to a BMP file for legacy Windows applications.
+ * 2. When you want to preprocess ODG graphics with a median filter to improve visual quality before embedding them in PDF reports.
+ * 3. When you must batch‑convert ODG files to BMP while automatically smoothing the images for better printing results.
+ * 4. When a desktop application only accepts BMP images and you need to clean up ODG source files to meet that requirement.
+ * 5. When you are building an automated pipeline that converts noisy ODG diagrams to BMP format for use in machine‑vision or OCR systems.
  */
