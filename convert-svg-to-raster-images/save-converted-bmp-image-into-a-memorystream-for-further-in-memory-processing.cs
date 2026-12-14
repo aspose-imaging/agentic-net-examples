@@ -3,13 +3,14 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Bmp;
 
 class Program
 {
@@ -18,7 +19,6 @@ class Program
         try
         {
             string inputPath = Path.Combine("Input", "sample.png");
-            string outputPath = Path.Combine("Output", "converted.bmp");
 
             if (!File.Exists(inputPath))
             {
@@ -26,15 +26,16 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
             using (Image image = Image.Load(inputPath))
             {
-                using (MemoryStream ms = new MemoryStream())
+                using (MemoryStream memoryStream = new MemoryStream())
                 {
                     BmpOptions bmpOptions = new BmpOptions();
-                    image.Save(ms, bmpOptions);
-                    // Further in‑memory processing can be done with the MemoryStream here.
+                    image.Save(memoryStream, bmpOptions);
+
+                    // The BMP image is now in memoryStream for further processing.
+                    // Example: reset position to beginning if needed.
+                    memoryStream.Position = 0;
                 }
             }
         }
@@ -47,9 +48,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert a user‑uploaded PNG to BMP for a legacy system without creating a temporary file on disk.
- * 2. When you want to apply additional image processing or filters directly on the BMP data held in a MemoryStream.
- * 3. When you must send BMP image bytes over a network or API call that expects a stream rather than a file path.
- * 4. When you are generating on‑the‑fly thumbnails and require the BMP image as an in‑memory byte array for further manipulation.
- * 5. When your application runs in a sandboxed or cloud environment where disk I/O is restricted, so all conversion must stay in memory.
+ * 1. When you need to convert a user‑uploaded PNG into BMP for a legacy system that only accepts BMP data stored in a MemoryStream.
+ * 2. When you want to create a BMP thumbnail from an image without writing temporary files to disk, keeping the result in memory for further processing.
+ * 3. When you are building a web API that must return BMP bytes directly in the response, avoiding the overhead of saving intermediate files.
+ * 4. When you have to pass a BMP image to another library or service that requires a Stream input, such as a PDF generator or printer driver.
+ * 5. When you are running batch image transformations in a background service and want to keep intermediate BMP data in memory to improve performance and reduce I/O.
  */
