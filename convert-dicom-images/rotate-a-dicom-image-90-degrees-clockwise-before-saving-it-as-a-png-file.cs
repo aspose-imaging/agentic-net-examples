@@ -3,36 +3,47 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
-using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Dicom;
+using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
+            // Hardcoded input and output paths
             string inputPath = "input.dcm";
             string outputPath = "output.png";
 
+            // Verify input file exists
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
-
-            using (DicomImage dicom = (DicomImage)Image.Load(inputPath))
+            // Ensure output directory exists
+            string outputDir = Path.GetDirectoryName(outputPath);
+            if (string.IsNullOrEmpty(outputDir))
             {
-                dicom.RotateFlip(RotateFlipType.Rotate90FlipNone);
-                dicom.Save(outputPath, new PngOptions());
+                outputDir = Directory.GetCurrentDirectory();
+            }
+            Directory.CreateDirectory(outputDir);
+
+            // Load DICOM image, rotate, and save as PNG
+            using (DicomImage image = (DicomImage)Image.Load(inputPath))
+            {
+                image.RotateFlip(RotateFlipType.Rotate90FlipNone);
+                PngOptions pngOptions = new PngOptions();
+                image.Save(outputPath, pngOptions);
             }
         }
         catch (Exception ex)
@@ -44,9 +55,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a medical imaging application needs to display a DICOM scan in the correct orientation on a web page, developers can rotate the image 90° clockwise and convert it to PNG for browser compatibility.
- * 2. When integrating PACS data into a reporting tool that only accepts PNG files, developers can use this code to reorient and export DICOM images without losing diagnostic details.
- * 3. When building a mobile health app that requires thumbnails of DICOM studies, developers can rotate the original image and save it as a lightweight PNG for faster loading.
- * 4. When automating a batch process that corrects orientation errors caused by scanner settings, developers can apply the rotation and convert each DICOM file to PNG for archival.
- * 5. When creating a documentation workflow that embeds medical images into PDFs, developers can first rotate the DICOM image and save it as PNG to ensure proper alignment and format compatibility.
+ * 1. When a medical imaging application needs to display DICOM scans in a standard viewer that only supports PNG, and the orientation must be corrected by rotating 90° clockwise.
+ * 2. When a radiology workflow requires converting DICOM files to PNG thumbnails for web portals while ensuring the image orientation matches the original patient positioning.
+ * 3. When a developer is building a reporting tool that extracts DICOM images, rotates them for proper layout, and embeds them in PDF reports as PNG.
+ * 4. When integrating DICOM data into a machine‑learning pipeline that expects PNG inputs, and the source images need a 90‑degree clockwise rotation before preprocessing.
+ * 5. When automating batch processing of DICOM studies to generate correctly oriented PNG assets for electronic health record (EHR) systems.
  */
