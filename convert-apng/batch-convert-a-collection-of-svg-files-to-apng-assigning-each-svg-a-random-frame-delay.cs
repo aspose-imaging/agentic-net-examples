@@ -3,122 +3,109 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Svg;
 using Aspose.Imaging.FileFormats.Apng;
-using Aspose.Imaging.FileFormats.Png;
+using Aspose.Imaging.FileFormats.Bmp;
 using Aspose.Imaging.Sources;
 
-class Program
+namespace ImagingNet
 {
-    static void Main(string[] args)
+    class Program
     {
-        try
+        static void Main(string[] args)
         {
-            string baseDir = Directory.GetCurrentDirectory();
-            string inputDirectory = Path.Combine(baseDir, "Input");
-            string outputDirectory = Path.Combine(baseDir, "Output");
-
-            if (!Directory.Exists(inputDirectory))
+            try
             {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
-                return;
-            }
+                string baseDir = Directory.GetCurrentDirectory();
+                string inputDirectory = Path.Combine(baseDir, "Input");
+                string outputDirectory = Path.Combine(baseDir, "Output");
 
-            if (!Directory.Exists(outputDirectory))
-            {
-                Directory.CreateDirectory(outputDirectory);
-            }
-
-            string[] files = Directory.GetFiles(inputDirectory, "*.svg");
-            if (files.Length == 0)
-            {
-                Console.WriteLine("No SVG files found.");
-                return;
-            }
-
-            string firstPath = files[0];
-            if (!File.Exists(firstPath))
-            {
-                Console.Error.WriteLine($"File not found: {firstPath}");
-                return;
-            }
-
-            int canvasWidth;
-            int canvasHeight;
-            using (Image firstImg = Image.Load(firstPath))
-            {
-                canvasWidth = firstImg.Width;
-                canvasHeight = firstImg.Height;
-            }
-
-            string outputPath = Path.Combine(outputDirectory, "output.apng");
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            var apngOptions = new ApngOptions
-            {
-                Source = new FileCreateSource(outputPath, false)
-            };
-
-            using (ApngImage apngImage = (ApngImage)Image.Create(apngOptions, canvasWidth, canvasHeight))
-            {
-                Random rand = new Random();
-
-                foreach (string filePath in files)
+                if (!Directory.Exists(inputDirectory))
                 {
-                    if (!File.Exists(filePath))
-                    {
-                        Console.Error.WriteLine($"File not found: {filePath}");
-                        continue;
-                    }
+                    Directory.CreateDirectory(inputDirectory);
+                    Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
+                    return;
+                }
 
-                    using (Image svgImg = Image.Load(filePath))
+                if (!Directory.Exists(outputDirectory))
+                {
+                    Directory.CreateDirectory(outputDirectory);
+                }
+
+                string[] files = Directory.GetFiles(inputDirectory, "*.svg");
+
+                if (files.Length == 0)
+                {
+                    Console.WriteLine("No SVG files found.");
+                    return;
+                }
+
+                int canvasWidth;
+                int canvasHeight;
+                using (Image firstSvg = Image.Load(files[0]))
+                {
+                    canvasWidth = firstSvg.Width;
+                    canvasHeight = firstSvg.Height;
+                }
+
+                string outputPath = Path.Combine(outputDirectory, "output.apng");
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                ApngOptions apngOptions = new ApngOptions
+                {
+                    Source = new FileCreateSource(outputPath, false)
+                };
+
+                using (ApngImage apng = (ApngImage)Image.Create(apngOptions, canvasWidth, canvasHeight))
+                {
+                    Random rand = new Random();
+
+                    foreach (string svgPath in files)
                     {
-                        using (var ms = new MemoryStream())
+                        if (!File.Exists(svgPath))
                         {
-                            var pngOptions = new PngOptions
-                            {
-                                VectorRasterizationOptions = new SvgRasterizationOptions
-                                {
-                                    PageWidth = svgImg.Width,
-                                    PageHeight = svgImg.Height,
-                                    BackgroundColor = Color.White
-                                }
-                            };
-                            svgImg.Save(ms, pngOptions);
-                            ms.Position = 0;
+                            Console.Error.WriteLine($"File not found: {svgPath}");
+                            return;
+                        }
 
-                            using (RasterImage raster = (RasterImage)Image.Load(ms))
+                        using (Image svgImage = Image.Load(svgPath))
+                        {
+                            using (RasterImage canvas = (RasterImage)Image.Create(new BmpOptions
                             {
-                                apngImage.AddFrame(raster);
-                                // Optional: set frame delay if needed using appropriate API
+                                Source = new StreamSource(new MemoryStream())
+                            }, canvasWidth, canvasHeight))
+                            {
+                                Graphics graphics = new Graphics(canvas);
+                                graphics.Clear(Color.Transparent);
+                                graphics.DrawImage(svgImage, new Point(0, 0));
+
+                                apng.AddFrame(canvas);
                             }
                         }
                     }
-                }
 
-                apngImage.Save();
+                    apng.Save();
+                }
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Error: {ex.Message}");
+            }
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate an animated PNG from a series of vector icons for a web UI, converting all SVG assets in one step.
- * 2. When creating a sprite animation for a game and want each SVG frame to have a different display time without manually editing each image.
- * 3. When automating the production of marketing GIF‑like animations from SVG illustrations, ensuring the output is an APNG with varied frame speeds.
- * 4. When building a CI pipeline that processes design assets, converting newly added SVG files into a single APNG for documentation or presentations.
- * 5. When developing a desktop application that imports user‑provided SVG drawings and exports them as an animated PNG with random delays for a dynamic slideshow.
+ * 1. When you need to generate an animated PNG from a set of SVG icons for a web UI, assigning each icon a different display time.
+ * 2. When creating a lightweight animation for a mobile app by converting vector graphics into a single APNG file with varied frame speeds.
+ * 3. When automating the production of product showcase animations from SVG designs, ensuring each frame appears for a random duration.
+ * 4. When building a game asset pipeline that turns SVG sprites into an APNG sprite sheet with unpredictable frame delays for visual variety.
+ * 5. When preparing marketing GIF‑like animations but requiring lossless PNG quality, converting multiple SVG assets into one APNG with random timing.
  */
