@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,24 +17,8 @@ class Program
     {
         try
         {
-            string baseDir = Directory.GetCurrentDirectory();
-            string inputDirectory = Path.Combine(baseDir, "Input");
-            string outputDirectory = Path.Combine(baseDir, "Output");
-
-            if (!Directory.Exists(inputDirectory))
-            {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
-                return;
-            }
-
-            if (!Directory.Exists(outputDirectory))
-            {
-                Directory.CreateDirectory(outputDirectory);
-            }
-
-            string inputPath = Path.Combine(inputDirectory, "sample.cdr");
-            string outputPath = Path.Combine(outputDirectory, "sample.pdf");
+            string inputPath = Path.Combine("Input", "sample.cdr");
+            string outputPath = Path.Combine("Output", "sample.pdf");
 
             if (!File.Exists(inputPath))
             {
@@ -61,9 +45,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a design workflow requires converting CorelDRAW (.cdr) files to PDF for client delivery, this code ensures the output PDF is saved with version 1.7 for broad viewer compatibility.
- * 2. When an automated document generation service must embed legacy CDR graphics into PDF reports, the snippet provides a reliable .NET way to perform the conversion with the correct PDF version.
- * 3. When a company needs to batch‑process a folder of CDR assets into PDFs that comply with a specific PDF version requirement for a printing press, this example shows how to loop through files using Aspose.Imaging.
- * 4. When a web application allows users to upload CDR drawings and instantly preview them as PDFs, the code demonstrates the server‑side conversion while setting the PDF version to avoid rendering issues.
- * 5. When a compliance audit mandates that all exported PDFs conform to PDF 1.7 standards, developers can use this pattern to convert source CDR files and guarantee the version setting.
+ * 1. When a design studio needs to export CorelDRAW (CDR) artwork to PDF files that must be compatible with PDF 1.7 readers such as Adobe Acrobat 9 or later.
+ * 2. When an automated document pipeline processes batch CDR files and must ensure the generated PDFs meet regulatory standards requiring PDF 1.7.
+ * 3. When a web application allows users to upload CDR drawings and provides a downloadable PDF preview that must render correctly in modern browsers supporting PDF 1.7.
+ * 4. When a legacy system converts vector graphics to PDF and the target environment only accepts PDFs with version 1.7 metadata, requiring explicit setting in Aspose.Imaging.
+ * 5. When a C# service integrates Aspose.Imaging to convert CDR files to PDFs while preserving color profiles and ensuring the output adheres to PDF 1.7 specifications for downstream printing workflows.
  */
