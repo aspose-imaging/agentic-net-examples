@@ -3,12 +3,15 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using System.Linq;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Svg;
 
 class Program
 {
@@ -44,13 +47,11 @@ class Program
 
                 string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
                 string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".svg");
-
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
+                using (Image image = Image.Load(inputPath))
                 {
-                    Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)image;
-
+                    RasterImage raster = (RasterImage)image;
                     var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.0);
                     raster.Filter(raster.Bounds, blurOptions);
 
@@ -68,9 +69,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically soften a collection of PNG icons before embedding them in a vector‑based UI, you can batch blur and convert them to SVG.
- * 2. When preparing assets for responsive web design, you may want to apply a consistent blur effect to all raster images and output scalable SVG files for faster loading.
- * 3. When creating stylized diagrams from scanned PNG sketches, applying a Gaussian blur and converting to SVG helps smooth edges and produce clean vector graphics.
- * 4. When migrating a legacy PNG asset library to a modern vector format while preserving a specific blur effect, this code automates the conversion for every file in a folder.
- * 5. When generating blurred placeholders for lazy‑loaded images, converting the blurred PNGs to SVG ensures they remain lightweight and resolution‑independent.
+ * 1. When you need to automatically soften a large set of PNG icons before turning them into scalable SVG graphics for a web UI.
+ * 2. When a design pipeline requires batch blurring of raster images and their conversion to vector format to reduce file size while preserving visual style.
+ * 3. When generating blurred background assets from PNG photos for responsive SVG illustrations in a mobile app.
+ * 4. When migrating legacy PNG assets to SVG for high‑resolution displays and want to apply a consistent Gaussian blur filter during the conversion.
+ * 5. When creating SVG placeholders with a soft focus effect from a folder of PNG thumbnails for a content management system.
  */
