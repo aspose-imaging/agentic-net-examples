@@ -1,9 +1,9 @@
-// HOW-TO: Convert ODG to PNG with Maximum Lossless Compression in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert ODG to PNG With Maximum Lossless Compression In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -31,11 +31,11 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                using (PngOptions options = new PngOptions())
+                PngOptions options = new PngOptions
                 {
-                    options.PngCompressionLevel = PngCompressionLevel.ZipLevel9;
-                    image.Save(outputPath, options);
-                }
+                    PngCompressionLevel = PngCompressionLevel.ZipLevel9
+                };
+                image.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -47,9 +47,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to embed OpenDocument graphics in a web page that only supports PNG, you can convert the ODG file to a PNG image with the smallest possible file size using loss‑less compression.
- * 2. When generating thumbnails for a document management system, converting ODG drawings to PNG ensures fast loading while preserving exact visual fidelity.
- * 3. When exporting design assets from LibreOffice Draw for use in a mobile app, the code produces PNG files that are optimized for bandwidth‑limited networks.
- * 4. When archiving vector‑based diagrams as raster images for backup, the maximum ZIP compression level reduces storage costs without sacrificing image quality.
- * 5. When integrating Aspose.Imaging into an automated build pipeline, the snippet converts ODG resources to PNG automatically, guaranteeing consistent compression across all generated assets.
+ * 1. When you need to generate web‑ready PNG thumbnails from OpenDocument graphics while keeping the smallest possible file size.
+ * 2. When an automated report generator must embed ODG diagrams into a PDF and requires PNG images with lossless compression.
+ * 3. When a batch conversion tool processes a library of ODG illustrations for a mobile app that only supports PNG assets.
+ * 4. When you want to archive ODG drawings as PNG files with maximum compression to save storage space on a server.
+ * 5. When a CI/CD pipeline validates that ODG assets are correctly rendered as PNGs with optimal lossless compression before deployment.
  */
