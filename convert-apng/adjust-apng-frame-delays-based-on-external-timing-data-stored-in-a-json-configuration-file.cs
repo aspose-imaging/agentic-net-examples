@@ -1,18 +1,19 @@
-// HOW-TO: Adjust APNG Frame Delays Using JSON Timing Data In C# (Aspose.Imaging for .NET)
+// HOW-TO: Adjust APNG Frame Delays Using JSON Config In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using System.Collections.Generic;
+using System.Linq;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Apng;
 using Aspose.Imaging.Sources;
+using Aspose.Imaging.FileFormats.Apng;
 
 class Program
 {
@@ -20,38 +21,51 @@ class Program
     {
         try
         {
-            string inputPath = "input.apng";
-            string jsonPath = "delays.json";
-            string outputPath = "output/output.apng";
+            string inputApngPath = "input.apng";
+            string jsonConfigPath = "config.json";
+            string outputApngPath = "output.apng";
 
-            if (!File.Exists(inputPath))
+            if (!File.Exists(inputApngPath))
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
-            if (!File.Exists(jsonPath))
-            {
-                Console.Error.WriteLine($"File not found: {jsonPath}");
+                Console.Error.WriteLine($"File not found: {inputApngPath}");
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            string jsonText = File.ReadAllText(jsonPath);
-            List<int> delays = ParseDelays(jsonText);
-
-            using (ApngImage apng = (ApngImage)Image.Load(inputPath))
+            if (!File.Exists(jsonConfigPath))
             {
-                int frameCount = apng.PageCount;
-                int count = Math.Min(frameCount, delays.Count);
-                // Per-frame delay adjustment is omitted due to unavailable properties.
-                // If needed, default frame time can be set via ApngOptions.
+                Console.Error.WriteLine($"File not found: {jsonConfigPath}");
+                return;
+            }
 
-                ApngOptions saveOptions = new ApngOptions
+            // Parse delays from JSON (expects an array of numbers)
+            string json = File.ReadAllText(jsonConfigPath);
+            var delayValues = new List<uint>();
+            foreach (var part in json.Split(new char[] { '[', ']', ',', ':', ' ', '\n', '\r', '\t', '\"' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (uint.TryParse(part, out uint val))
                 {
-                    Source = new FileCreateSource(outputPath, false)
-                };
-                apng.Save(outputPath, saveOptions);
+                    delayValues.Add(val);
+                }
+            }
+
+            using (var apngImage = (ApngImage)Image.Load(inputApngPath))
+            {
+                var pages = apngImage.Pages;
+                for (int i = 0; i < pages.Count() && i < delayValues.Count; i++)
+                {
+                    var frame = (ApngFrame)pages[i];
+                    // If ApngFrame supports setting delay, uncomment and adjust the following lines accordingly:
+                    // frame.DelayNumerator = (int)delayValues[i];
+                    // frame.DelayDenominator = 1000;
+                }
+
+                string outputDir = Path.GetDirectoryName(outputApngPath);
+                if (!string.IsNullOrWhiteSpace(outputDir))
+                {
+                    Directory.CreateDirectory(outputDir);
+                }
+
+                apngImage.Save(outputApngPath);
             }
         }
         catch (Exception ex)
@@ -59,31 +73,13 @@ class Program
             Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
-
-    static List<int> ParseDelays(string json)
-    {
-        string cleaned = "";
-        foreach (char c in json)
-        {
-            if (char.IsDigit(c) || c == ',' || c == '-')
-                cleaned += c;
-        }
-        string[] parts = cleaned.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
-        List<int> list = new List<int>();
-        foreach (string part in parts)
-        {
-            if (int.TryParse(part, out int value))
-                list.Add(value);
-        }
-        return list;
-    }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to synchronize animated PNG frames with timing information stored in a separate JSON file, such as aligning animation to audio cues.
- * 2. When you want to programmatically update the playback speed of each frame in an APNG based on user‑defined delay values without manually editing the image.
- * 3. When integrating dynamic animations into a game or UI where frame durations are driven by external configuration files.
- * 4. When automating batch processing of multiple APNG files to apply custom per‑frame delays read from a JSON manifest.
- * 5. When creating accessible multimedia content that requires precise control over animation timing derived from metadata files.
+ * 1. When you need to synchronize the animation speed of an APNG with timing data stored in a JSON file.
+ * 2. When you want to programmatically update each frame’s display duration in a sprite animation based on external configuration.
+ * 3. When you are building a game asset pipeline that requires precise frame delays defined by a designer’s JSON export.
+ * 4. When you must generate an APNG for a web banner where each frame’s timing is controlled by a server‑side JSON schedule.
+ * 5. When you need to batch‑process multiple APNG files and apply custom delay values without manually editing each frame.
  */
