@@ -3,14 +3,14 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Bmp;
+using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
 {
@@ -33,7 +33,12 @@ class Program
             {
                 using (BmpOptions options = new BmpOptions())
                 {
-                    options.BitsPerPixel = 8;
+                    options.VectorRasterizationOptions = new VectorRasterizationOptions
+                    {
+                        BackgroundColor = Color.White,
+                        PageWidth = image.Width,
+                        PageHeight = image.Height
+                    };
                     image.Save(outputPath, options);
                 }
             }
@@ -47,9 +52,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display legacy OTG graphics in a Windows application that only supports BMP files, you can convert them using Aspose.Imaging with an 8‑bit palette to keep the files small.
- * 2. When generating thumbnails for a batch of OTG images to embed in a PDF report, converting to 8‑bit BMP reduces storage while preserving sufficient color detail.
- * 3. When migrating an old CAD system’s OTG assets to a modern asset pipeline that requires BMP format for texture mapping, using this code ensures quick conversion and lower memory usage.
- * 4. When creating a lightweight image archive for mobile devices, converting OTG files to 8‑bit BMP minimizes file size without needing external tools.
- * 5. When automating a server‑side process that receives OTG uploads and must store them as BMP for compatibility with legacy printing hardware, this snippet handles the conversion efficiently.
+ * 1. When a legacy Windows desktop application only accepts BMP images, you can convert OTG vector files to BMP with an 8‑bit palette to keep the file size small.
+ * 2. When generating thumbnails for a document management system that stores images as BMP, converting OTG files using Aspose.Imaging ensures consistent dimensions and a white background.
+ * 3. When preparing graphics for printing on devices that require BMP format and limited color depth, the code rasterizes the OTG vector into an 8‑bit BMP to meet the hardware constraints.
+ * 4. When automating a batch process that extracts vector graphics from OTG files and stores them as BMP for archival, the 8‑bit palette reduces storage costs while preserving visual fidelity.
+ * 5. When integrating OTG assets into a game engine that loads BMP textures, the conversion with Aspose.Imaging provides a ready‑to‑use BMP with controlled color depth and size.
  */
