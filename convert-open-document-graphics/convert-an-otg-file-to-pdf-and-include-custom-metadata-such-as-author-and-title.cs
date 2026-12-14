@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,9 +12,9 @@ using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Pdf;
 
-class Program
+public class Program
 {
-    static void Main(string[] args)
+    public static void Main(string[] args)
     {
         try
         {
@@ -35,8 +35,8 @@ class Program
                 {
                     pdfOptions.PdfDocumentInfo = new PdfDocumentInfo
                     {
-                        Author = "Author Name",
-                        Title = "Title Name"
+                        Author = "Custom Author",
+                        Title = "Custom Title"
                     };
                     image.Save(outputPath, pdfOptions);
                 }
@@ -51,9 +51,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a searchable PDF from an OTG design file while embedding the creator’s name and document title for compliance reporting.
- * 2. When an automated workflow must batch‑convert OTG graphics to PDFs and add consistent author and title information for archival in a document management system.
- * 3. When a web service receives OTG uploads and must return PDFs that include metadata so downstream applications can display proper attribution.
- * 4. When integrating Aspose.Imaging in a C# desktop application to export OTG drawings to PDF with embedded author and title fields for printing catalogs.
- * 5. When creating PDF reports from OTG images in a CI/CD pipeline and you want to programmatically set PDFDocumentInfo to satisfy metadata standards.
+ * 1. When you need to generate a searchable PDF from an OTG design file while embedding the document’s author and title for proper cataloging.
+ * 2. When a reporting system must convert OTG graphics into PDF reports and include custom metadata for downstream indexing.
+ * 3. When automating batch processing of OTG assets to PDFs and you want each PDF to carry specific author and title information for compliance.
+ * 4. When integrating Aspose.Imaging into a C# application to transform OTG images into PDFs that retain branding details via metadata.
+ * 5. When creating archival PDFs from OTG files and need to set metadata so document management systems can sort and retrieve them correctly.
  */
