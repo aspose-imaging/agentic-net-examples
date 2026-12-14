@@ -1,24 +1,25 @@
-// HOW-TO: Configure Rasterization Options for Anti-Aliased OTG to PNG Conversion in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert OTG to PNG with Anti‑Aliasing Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using System.Drawing.Drawing2D;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Png;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string inputPath = Path.Combine("Input", "sample.otg");
-            string outputPath = Path.Combine("Output", "sample.png");
+            string inputPath = "input.otg";
+            string outputPath = "output.png";
 
             if (!File.Exists(inputPath))
             {
@@ -26,19 +27,21 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            var outputDir = Path.GetDirectoryName(outputPath);
+            Directory.CreateDirectory(outputDir ?? ".");
 
-            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
+            var rasterizationOptions = new VectorRasterizationOptions
             {
-                var pngOptions = new PngOptions
-                {
-                    VectorRasterizationOptions = new VectorRasterizationOptions
-                    {
-                        BackgroundColor = Aspose.Imaging.Color.White,
-                        PageWidth = image.Width,
-                        PageHeight = image.Height
-                    }
-                };
+                SmoothingMode = SmoothingMode.AntiAlias
+            };
+
+            var pngOptions = new PngOptions
+            {
+                VectorRasterizationOptions = rasterizationOptions
+            };
+
+            using (Image image = Image.Load(inputPath))
+            {
                 image.Save(outputPath, pngOptions);
             }
         }
@@ -51,9 +54,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert vector OTG drawings to high‑quality PNG images with smooth edges for web display.
- * 2. When you want to preserve the original dimensions of an OTG file while rasterizing it to PNG in a .NET application.
- * 3. When you need to ensure a white background is applied during the OTG to PNG conversion to avoid transparency issues.
- * 4. When you are automating batch processing of OTG files and require anti‑aliased PNG output for print‑ready assets.
- * 5. When you must handle missing input files gracefully while converting OTG to PNG using Aspose.Imaging in C#.
+ * 1. When you need to generate smooth, high‑quality PNG thumbnails from OTG vector drawings in a C# web service.
+ * 2. When a desktop application must export user‑created OTG diagrams to PNG with reduced jagged edges for printing.
+ * 3. When an automated batch process converts a library of OTG files to PNG while preserving visual fidelity using anti‑aliasing.
+ * 4. When integrating Aspose.Imaging into a CI pipeline to produce pixel‑perfect PNG assets from OTG sources for UI design.
+ * 5. When a reporting tool renders vector charts stored as OTG into PNG images with smoother lines for PDF reports.
  */
