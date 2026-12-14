@@ -1,9 +1,9 @@
-// HOW-TO: Convert OTG to PDF with Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert OTG file to PDF with Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,43 +12,46 @@ using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Pdf;
 
-class Program
+namespace ImagingNet
 {
-    static void Main(string[] args)
+    class Program
     {
-        try
+        static void Main(string[] args)
         {
-            string inputPath = "Input/sample.otg";
-            string outputPath = "Output/sample.pdf";
-
-            if (!File.Exists(inputPath))
+            try
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+                string inputPath = Path.Combine("Input", "sample.otg");
+                string outputPath = Path.Combine("Output", "sample.pdf");
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (Image image = Image.Load(inputPath))
-            {
-                using (PdfOptions pdfOptions = new PdfOptions())
+                if (!File.Exists(inputPath))
                 {
-                    image.Save(outputPath, pdfOptions);
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
+                }
+
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                using (Image image = Image.Load(inputPath))
+                {
+                    using (PdfOptions pdfOptions = new PdfOptions())
+                    {
+                        image.Save(outputPath, pdfOptions);
+                    }
                 }
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Error: {ex.Message}");
+            }
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When a medical imaging system stores scans in OTG format and needs to generate PDF reports for clinicians.
- * 2. When an e‑learning platform must batch‑convert OTG lesson illustrations into PDF handouts for offline distribution.
- * 3. When a document management workflow requires embedding OTG graphics into searchable PDF archives using C#.
- * 4. When a desktop application needs to allow users to export OTG drawings as PDF files for printing or sharing.
- * 5. When an automated build process must transform OTG assets into PDF format for inclusion in generated documentation.
+ * 1. When you need to programmatically convert legacy OTG vector graphics into searchable PDF documents for archival or distribution.
+ * 2. When an application must batch‑process OTG design files and generate PDF reports without manual intervention.
+ * 3. When integrating Aspose.Imaging into a C# service that receives OTG uploads and returns PDF previews to web clients.
+ * 4. When automating the creation of PDF portfolios that include OTG artwork alongside other assets in a document management system.
+ * 5. When you want to ensure consistent rendering of OTG images across platforms by converting them to the widely supported PDF format in a .NET environment.
  */
