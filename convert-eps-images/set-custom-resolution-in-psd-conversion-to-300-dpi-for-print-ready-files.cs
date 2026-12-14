@@ -1,17 +1,15 @@
-// HOW-TO: Set PSD Resolution to 300 DPI When Converting JPEG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert JPEG to PSD with 300 DPI Resolution in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Psd;
-using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -19,8 +17,8 @@ class Program
     {
         try
         {
-            string inputPath = "input.jpg";
-            string outputPath = "output/output.psd";
+            string inputPath = Path.Combine("Input", "sample.jpg");
+            string outputPath = Path.Combine("Output", "sample.psd");
 
             if (!File.Exists(inputPath))
             {
@@ -32,10 +30,11 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                var psdOptions = new PsdOptions();
-                psdOptions.Source = new FileCreateSource(outputPath, false);
-                psdOptions.ResolutionSettings = new ResolutionSetting(300, 300);
-                image.Save(outputPath, psdOptions);
+                using (var options = new PsdOptions())
+                {
+                    options.ResolutionSettings = new ResolutionSetting(300, 300);
+                    image.Save(outputPath, options);
+                }
             }
         }
         catch (Exception ex)
@@ -47,9 +46,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a designer needs to export a JPEG asset as a print‑ready PSD file with 300 DPI resolution for high‑quality offset printing.
- * 2. When an e‑commerce platform generates product mockups and must ensure the PSD files meet the printer’s 300 DPI specification automatically.
- * 3. When a batch‑processing tool converts user‑uploaded photos to PSD format and must set the resolution to 300 DPI to preserve detail for large‑format prints.
- * 4. When a publishing workflow requires converting web‑optimized JPEGs to PSDs with exact DPI settings so that layout software interprets the image size correctly.
- * 5. When a digital asset management system needs to store images as PSDs with a predefined 300 DPI resolution to maintain consistency across all print‑ready assets.
+ * 1. When you need to generate print‑ready Photoshop files from web‑optimized JPEGs, setting the PSD to 300 DPI ensures the output meets professional printing standards.
+ * 2. When an e‑commerce platform must provide high‑resolution product mockups, converting product photos to PSD with a custom DPI allows designers to edit them without losing quality.
+ * 3. When a publishing workflow requires converting source images to layered PSD files for layout software, specifying 300 DPI guarantees correct scaling for magazine pages.
+ * 4. When automating batch processing of marketing assets, using Aspose.Imaging in C# to set the resolution during JPEG‑to‑PSD conversion saves manual resizing steps.
+ * 5. When a digital asset management system needs to store images at print‑ready resolution, the code creates PSD files with the required DPI directly from existing JPEG files.
  */
