@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = "input.jpg";
-            string outputPath = "output.psd";
+            string inputPath = "Input/sample.png";
+            string outputPath = "Output/optimized.psd";
 
             if (!File.Exists(inputPath))
             {
@@ -31,11 +31,12 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                PsdOptions options = new PsdOptions
+                var psdOptions = new PsdOptions
                 {
                     CompressionMethod = CompressionMethod.RLE
                 };
-                image.Save(outputPath, options);
+
+                image.Save(outputPath, psdOptions);
             }
         }
         catch (Exception ex)
@@ -47,9 +48,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert high‑resolution JPEG photos to layered PSD files while keeping the resulting file size small for faster web uploads.
- * 2. When an automated image‑processing pipeline must generate PSD assets from user‑uploaded JPEGs and you want to minimize storage costs by applying RLE compression.
- * 3. When a desktop application creates PSD previews from JPEG thumbnails and requires reduced disk usage without losing layer information.
- * 4. When a batch job processes thousands of JPEG images into PSD format for a design workflow and you need to ensure the output files fit within a limited archive size.
- * 5. When integrating Aspose.Imaging in a C# service that delivers PSD files to clients, and you want to optimize network transfer by using the most efficient compression method.
+ * 1. When you need to convert high‑resolution PNG assets to PSD for Photoshop workflows while keeping the file size low.
+ * 2. When you are building a web service that generates layered PSD files from user‑uploaded images and must minimize bandwidth usage.
+ * 3. When you automate batch processing of design assets and want each PSD to use RLE compression to fit within storage quotas.
+ * 4. When you integrate Aspose.Imaging into a C# application that prepares PSD files for printing and need faster file transfers.
+ * 5. When you develop a desktop tool that exports PNG screenshots as PSD files with optimized compression for archival purposes.
  */
