@@ -1,9 +1,9 @@
-// HOW-TO: Set Transparent Background for APNG and Save with Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: How to Set Transparent Background for APNG in C# with Aspose.Imaging (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -29,17 +29,16 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image image = Image.Load(inputPath))
+            using (Aspose.Imaging.FileFormats.Apng.ApngImage apng = (Aspose.Imaging.FileFormats.Apng.ApngImage)Image.Load(inputPath))
             {
-                image.HasBackgroundColor = true;
-                image.BackgroundColor = Color.Transparent;
+                apng.BackgroundColor = Color.Transparent;
 
-                ApngOptions options = new ApngOptions
+                var saveOptions = new ApngOptions
                 {
                     Source = new FileCreateSource(outputPath, false)
                 };
 
-                image.Save(outputPath, options);
+                apng.Save(outputPath, saveOptions);
             }
         }
         catch (Exception ex)
@@ -51,9 +50,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to remove a solid background from an animated PNG so it displays correctly over any webpage background.
- * 2. When preparing APNG assets for a mobile app and you must ensure the images have a transparent background for seamless UI integration.
- * 3. When converting legacy APNG files that contain unwanted background colors to transparent ones to maintain visual consistency across different platforms.
- * 4. When generating animated icons for a desktop application and you need to guarantee that the icons blend with the operating system’s theme.
- * 5. When verifying that an APNG saved with a transparent background can be opened by standard PNG viewers without rendering artifacts.
+ * 1. When you need to remove a solid background from an animated PNG so it blends seamlessly on web pages.
+ * 2. When preparing APNG assets for mobile apps that require transparent backgrounds for overlay effects.
+ * 3. When converting legacy APNG files with opaque backgrounds to transparent ones for use in UI animations.
+ * 4. When ensuring an APNG displays correctly in standard PNG viewers that support transparency.
+ * 5. When automating a batch process that loads, modifies, and saves APNG images with transparent backgrounds in a .NET application.
  */
