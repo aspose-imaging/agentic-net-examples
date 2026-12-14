@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,15 +11,16 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Png;
+using Aspose.Imaging.Sources;
 
-public class Program
+class Program
 {
-    public static void Main(string[] args)
+    static void Main(string[] args)
     {
         try
         {
-            string inputPath = "Input/sample.otg";
-            string outputPath = "Output/sample.png";
+            string inputPath = "Input\\sample.otg";
+            string outputPath = "Output\\sample.png";
 
             if (!File.Exists(inputPath))
             {
@@ -31,9 +32,12 @@ public class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                using (PngOptions options = new PngOptions())
+                using (PngOptions options = new PngOptions
                 {
-                    options.PngCompressionLevel = PngCompressionLevel.ZipLevel9;
+                    PngCompressionLevel = PngCompressionLevel.ZipLevel9,
+                    Source = new FileCreateSource(outputPath, false)
+                })
+                {
                     image.Save(outputPath, options);
                 }
             }
@@ -47,9 +51,9 @@ public class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to shrink vector‑based OTG graphics for web pages while keeping them losslessly encoded as PNG.
- * 2. When a batch conversion tool must read OTG files and output PNGs with the smallest possible file size for mobile apps.
- * 3. When integrating Aspose.Imaging into a C# service that archives design assets by converting them to PNG with maximum zip compression.
- * 4. When preparing print‑ready artwork stored as OTG for distribution as PNG files without quality loss and with optimal compression.
- * 5. When automating a workflow that validates the existence of OTG files, creates output folders, and saves the images as highly compressed PNGs using .NET.
+ * 1. When a CAD application exports drawings as OTG files and you need to embed them in a web page as small PNG images.
+ * 2. When you are generating thumbnails for OTG assets and want the smallest possible lossless PNG size to reduce bandwidth.
+ * 3. When an automated build pipeline processes design files and must convert OTG to PNG while preserving image quality with maximum compression.
+ * 4. When you need to archive OTG graphics in a universally supported format without sacrificing detail, using Aspose.Imaging in C#.
+ * 5. When a desktop utility converts user‑selected OTG files to PNG for printing or sharing, and you want the output files to be as compact as possible.
  */
