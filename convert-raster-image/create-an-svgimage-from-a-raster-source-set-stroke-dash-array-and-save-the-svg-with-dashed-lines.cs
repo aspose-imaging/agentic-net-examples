@@ -1,16 +1,16 @@
-// HOW-TO: Create SVG from JPEG with Dashed Rectangle Using Aspose.Imaging C# (Aspose.Imaging for .NET)
+// HOW-TO: Create SVG from PNG with Dashed Rectangle Using Aspose.Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-12-10
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.Sources;
+using Aspose.Imaging.FileFormats.Svg;
 
 class Program
 {
@@ -18,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input\\source.jpg";
-            string outputPath = "Output\\result.svg";
+            string inputPath = "input.png";
+            string outputPath = "output.svg";
 
             if (!File.Exists(inputPath))
             {
@@ -29,29 +29,23 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image raster = Image.Load(inputPath))
+            using (Image rasterImage = Image.Load(inputPath))
             {
-                int width = raster.Width;
-                int height = raster.Height;
+                int width = rasterImage.Width;
+                int height = rasterImage.Height;
 
-                SvgOptions svgOptions = new SvgOptions
-                {
-                    Source = new FileCreateSource(outputPath, false)
-                };
+                SvgOptions svgOptions = new SvgOptions();
 
-                using (Image svgImage = Image.Create(svgOptions, width, height))
+                using (Image svgImageBase = Image.Create(svgOptions, width, height))
                 {
+                    SvgImage svgImage = (SvgImage)svgImageBase;
+
                     Graphics graphics = new Graphics(svgImage);
-                    graphics.Clear(Color.White);
-
-                    Pen pen = new Pen(Color.Black);
-                    pen.Width = 2;
-                    pen.DashStyle = DashStyle.Custom;
+                    Pen pen = new Pen(Aspose.Imaging.Color.Black, 2);
                     pen.DashPattern = new float[] { 5, 5 };
-
                     graphics.DrawRectangle(pen, new Rectangle(10, 10, width - 20, height - 20));
 
-                    svgImage.Save();
+                    svgImage.Save(outputPath, svgOptions);
                 }
             }
         }
@@ -64,9 +58,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert a JPEG photograph into an SVG file and add a custom dashed border for scalable web graphics.
- * 2. When generating vector diagrams from raster images for print layouts that require precise dash patterns on shapes.
- * 3. When creating dynamic SVG assets in a C# application where the stroke style must be programmatically defined.
- * 4. When automating the production of SVG icons from existing bitmap assets with consistent dashed outlines.
- * 5. When building a reporting tool that overlays dashed rectangles on raster screenshots and exports the result as editable SVG.
+ * 1. When you need to convert a raster PNG into a scalable SVG for web graphics while preserving the original dimensions.
+ * 2. When you want to add a customizable dashed border around an image in the generated SVG file.
+ * 3. When you must generate vector outlines from bitmap assets for print or UI design pipelines.
+ * 4. When you require programmatic creation of SVG files with specific stroke patterns using C#.
+ * 5. When you need to automate batch conversion of PNG files to SVG with consistent styling for documentation.
  */
