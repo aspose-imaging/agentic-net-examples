@@ -3,13 +3,14 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.Sources;
 using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
@@ -19,7 +20,7 @@ class Program
         try
         {
             string inputPath = "input.png";
-            string outputPath = "output/output.pdf";
+            string outputPath = "output.pdf";
 
             if (!File.Exists(inputPath))
             {
@@ -29,17 +30,18 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
+            using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                if (!raster.IsCached)
-                    raster.CacheData();
+                if (!image.IsCached)
+                    image.CacheData();
 
-                raster.Resize(1024, 1024);
+                image.Resize(1024, 1024);
 
-                raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.MedianFilterOptions(3));
+                var medianOptions = new Aspose.Imaging.ImageFilters.FilterOptions.MedianFilterOptions(3);
+                image.Filter(image.Bounds, medianOptions);
 
-                PdfOptions pdfOptions = new PdfOptions();
-                raster.Save(outputPath, pdfOptions);
+                var pdfOptions = new PdfOptions();
+                image.Save(outputPath, pdfOptions);
             }
         }
         catch (Exception ex)
@@ -51,9 +53,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to archive high‑resolution PNG screenshots as compact PDF files while reducing visual noise.
- * 2. When a web service must standardize uploaded PNG avatars to a 1024×1024 size, clean them with a median filter, and store them as PDFs for legal retention.
- * 3. When an automated batch job processes scanned PNG documents, resizes them, removes speckles, and converts them to PDF for a document management system.
- * 4. When a desktop application prepares product images for printing catalogs by resizing, smoothing, and exporting them to PDF format.
- * 5. When a compliance tool converts PNG evidence files into fixed‑layout PDFs after normalizing dimensions and applying noise reduction.
+ * 1. When you need to standardize user‑uploaded PNG screenshots to a fixed 1024×1024 size, reduce noise with a median filter, and store them as searchable PDF archives.
+ * 2. When preparing product catalog images for long‑term storage, you can resize high‑resolution PNGs, smooth artifacts, and convert them to PDF to keep file size consistent.
+ * 3. When automating the conversion of scanned PNG documents into PDF files for compliance, applying a median filter improves readability before archiving.
+ * 4. When building a C# service that processes PNG icons, you may resize them to a uniform dimension, denoise them, and bundle them into a single PDF report.
+ * 5. When migrating legacy PNG assets to a PDF‑based digital library, the code resizes each image, removes speckles with a median filter, and saves the result as a PDF for easy retrieval.
  */
