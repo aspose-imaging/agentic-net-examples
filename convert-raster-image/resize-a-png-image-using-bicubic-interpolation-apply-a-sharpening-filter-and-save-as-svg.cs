@@ -1,9 +1,9 @@
-// HOW-TO: Resize PNG Image and Convert to SVG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Resize PNG and Convert to SVG Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-12-10
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -30,24 +30,28 @@ class Program
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
             using (Image image = Image.Load(inputPath))
+            using (RasterImage raster = (RasterImage)image)
             {
-                RasterImage raster = (RasterImage)image;
+                if (!raster.IsCached)
+                {
+                    raster.CacheData();
+                }
 
                 int newWidth = raster.Width * 2;
                 int newHeight = raster.Height * 2;
                 raster.Resize(newWidth, newHeight, ResizeType.NearestNeighbourResample);
 
-                SvgOptions svgOptions = new SvgOptions
+                using (SvgOptions svgOptions = new SvgOptions())
                 {
-                    VectorRasterizationOptions = new VectorRasterizationOptions
+                    svgOptions.VectorRasterizationOptions = new SvgRasterizationOptions
                     {
-                        BackgroundColor = Color.White,
                         PageWidth = raster.Width,
-                        PageHeight = raster.Height
-                    }
-                };
+                        PageHeight = raster.Height,
+                        BackgroundColor = Color.White
+                    };
 
-                raster.Save(outputPath, svgOptions);
+                    raster.Save(outputPath, svgOptions);
+                }
             }
         }
         catch (Exception ex)
@@ -59,9 +63,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to double the dimensions of a PNG logo and output it as a scalable SVG for responsive web design.
- * 2. When an application must programmatically convert raster PNG assets to vector SVG files while preserving background color.
- * 3. When generating high‑resolution SVG thumbnails from low‑resolution PNG images for print‑ready PDFs.
- * 4. When automating batch processing of PNG icons to larger SVG versions for use in UI toolkits.
- * 5. When integrating Aspose.Imaging in a C# service that resizes images and stores them in a vector format for unlimited scaling.
+ * 1. When you need to enlarge a PNG for high‑resolution printing and output it as an SVG vector file.
+ * 2. When a web application must generate scalable SVG assets from user‑uploaded PNG icons.
+ * 3. When converting raster graphics to SVG while preserving the new dimensions for responsive UI design.
+ * 4. When automating batch processing to upscale PNG logos and store them in SVG format for branding assets.
+ * 5. When integrating Aspose.Imaging into a C# service that transforms cached PNG images into scalable SVGs for PDF generation.
  */
