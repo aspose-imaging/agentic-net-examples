@@ -3,24 +3,22 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Eps;
-using Aspose.Imaging.FileFormats.Psd;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string inputPath = "Input/sample.eps";
-            string outputPath = "Output/sample.psd";
+            string inputPath = "input.eps";
+            string outputPath = "output.psd";
 
             if (!File.Exists(inputPath))
             {
@@ -28,12 +26,12 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
 
             using (Image image = Image.Load(inputPath))
             {
-                var psdOptions = new PsdOptions();
-                image.Save(outputPath, psdOptions);
+                var options = new PsdOptions();
+                image.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -45,9 +43,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to import vector EPS artwork into Photoshop while keeping its transparent background for further editing.
- * 2. When an automated pipeline must convert customer‑submitted EPS logos to layered PSD files without losing the alpha channel.
- * 3. When generating print‑ready composites that require EPS illustrations to be merged with other PSD layers while preserving transparency.
- * 4. When building a web service that receives EPS files and returns PSD files for designers who work in Photoshop, ensuring the original transparency is intact.
- * 5. When migrating legacy EPS assets to PSD format in a C# application using Aspose.Imaging, and you must retain the original transparent regions for accurate visual rendering.
+ * 1. When you need to import vector EPS artwork into Photoshop while keeping its transparent background.
+ * 2. When a web service must batch‑convert uploaded EPS logos to PSD files for further editing without losing the alpha channel.
+ * 3. When automating a design pipeline that extracts EPS assets and stores them as PSDs for collaborative layer‑based work.
+ * 4. When preserving transparency is required for printing workflows that start with EPS and end with PSD for accurate color‑proofing.
+ * 5. When building a C# application that converts client‑provided EPS files to PSD format for use in a digital asset management system.
  */
