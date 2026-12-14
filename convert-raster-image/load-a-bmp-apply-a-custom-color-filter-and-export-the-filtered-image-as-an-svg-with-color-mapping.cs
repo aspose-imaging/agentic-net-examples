@@ -1,9 +1,9 @@
-// HOW-TO: Increase Red Channel of BMP and Export as SVG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert BMP to SVG with Inverted Colors Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -14,12 +14,12 @@ using Aspose.Imaging.FileFormats.Svg;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            string inputPath = "input.bmp";
-            string outputPath = "output.svg";
+            string inputPath = "input/input.bmp";
+            string outputPath = "output/output.svg";
 
             if (!File.Exists(inputPath))
             {
@@ -27,33 +27,39 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (RasterImage image = (RasterImage)Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                // Custom color filter: increase red channel by 50 (clamped to 255)
-                for (int y = 0; y < image.Height; y++)
+                RasterImage raster = (RasterImage)image;
+                int width = raster.Width;
+                int height = raster.Height;
+
+                var rect = new Rectangle(0, 0, width, height);
+                int[] pixels = raster.LoadArgb32Pixels(rect);
+
+                for (int i = 0; i < pixels.Length; i++)
                 {
-                    for (int x = 0; x < image.Width; x++)
-                    {
-                        var pixel = image.GetPixel(x, y);
-                        int r = Math.Min(pixel.R + 50, 255);
-                        int g = pixel.G;
-                        int b = pixel.B;
-                        var newColor = Color.FromArgb(pixel.A, r, g, b);
-                        image.SetPixel(x, y, newColor);
-                    }
+                    Aspose.Imaging.Color color = Aspose.Imaging.Color.FromArgb(pixels[i]);
+                    byte a = color.A;
+                    byte r = (byte)(255 - color.R);
+                    byte g = (byte)(255 - color.G);
+                    byte b = (byte)(255 - color.B);
+                    pixels[i] = Aspose.Imaging.Color.FromArgb(a, r, g, b).ToArgb();
                 }
 
-                var svgOptions = new SvgOptions();
-                var rasterizationOptions = new SvgRasterizationOptions
-                {
-                    PageWidth = image.Width,
-                    PageHeight = image.Height
-                };
-                svgOptions.VectorRasterizationOptions = rasterizationOptions;
+                raster.SaveArgb32Pixels(rect, pixels);
 
-                image.Save(outputPath, svgOptions);
+                var svgOptions = new SvgOptions
+                {
+                    VectorRasterizationOptions = new SvgRasterizationOptions
+                    {
+                        PageWidth = width,
+                        PageHeight = height
+                    }
+                };
+
+                raster.Save(outputPath, svgOptions);
             }
         }
         catch (Exception ex)
@@ -65,9 +71,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to enhance the red tones of a legacy BMP image before converting it to a scalable SVG for web display.
- * 2. When you want to programmatically apply a custom color filter to each pixel of a bitmap in a C# application.
- * 3. When you must generate an SVG file from a raster image while preserving the modified colors for vector‑based workflows.
- * 4. When you are building an automated pipeline that validates BMP existence, processes the image, and outputs an SVG for further editing.
- * 5. When you need to ensure the output folder is created automatically and handle errors gracefully while converting images in .NET.
+ * 1. When you need to generate scalable vector graphics from legacy BMP assets while applying a color‑inversion filter for a dark‑theme preview.
+ * 2. When an application must programmatically transform bitmap icons into SVG files with custom color mapping for responsive web design.
+ * 3. When you want to batch‑process scanned BMP documents, invert their colors, and export them as SVG for lossless scaling in print workflows.
+ * 4. When a game engine requires converting BMP textures to SVG with inverted palettes to create stylized vector sprites at runtime.
+ * 5. When a reporting tool needs to embed BMP charts as SVG graphics with a negative‑color effect for high‑contrast PDF generation.
  */
