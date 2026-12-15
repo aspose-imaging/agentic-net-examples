@@ -1,13 +1,14 @@
-// HOW-TO: Apply Custom Convolution Filter to Images with Progress Bar in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Gaussian Blur to Folder Images with Progress Output in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-14
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
 class Program
@@ -21,11 +22,11 @@ class Program
 
             Directory.CreateDirectory(outputFolder);
 
-            var files = Directory.GetFiles(inputFolder);
+            string[] files = Directory.GetFiles(inputFolder);
             int total = files.Length;
             int processed = 0;
 
-            foreach (var inputPath in files)
+            foreach (string inputPath in files)
             {
                 if (!File.Exists(inputPath))
                 {
@@ -33,37 +34,29 @@ class Program
                     return;
                 }
 
-                using (var image = Aspose.Imaging.Image.Load(inputPath))
+                using (Image image = Image.Load(inputPath))
                 {
-                    var raster = image as Aspose.Imaging.RasterImage;
+                    RasterImage raster = image as RasterImage;
                     if (raster == null)
                     {
+                        Console.Error.WriteLine($"Skipping non-raster image: {inputPath}");
                         continue;
                     }
 
-                    double[,] kernel = new double[,]
-                    {
-                        { -2, -1, 0 },
-                        { -1, 1, 1 },
-                        { 0, 1, 2 }
-                    };
+                    raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.0));
 
-                    var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(kernel);
-                    raster.Filter(raster.Bounds, filterOptions);
+                    string outputFileName = Path.GetFileNameWithoutExtension(inputPath) + "_filtered.jpg";
+                    string outputPath = Path.Combine(outputFolder, outputFileName);
 
-                    string fileName = Path.GetFileNameWithoutExtension(inputPath);
-                    string outputPath = Path.Combine(outputFolder, fileName + "_filtered.png");
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                    var pngOptions = new PngOptions();
-                    raster.Save(outputPath, pngOptions);
+                    var options = new JpegOptions();
+                    raster.Save(outputPath, options);
                 }
 
                 processed++;
-                Console.Write($"\rProcessed {processed}/{total} images.");
+                Console.WriteLine($"Processed {processed}/{total} images.");
             }
-
-            Console.WriteLine("\nDone.");
         }
         catch (Exception ex)
         {
@@ -74,9 +67,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to batch‑process a folder of photos applying a custom convolution kernel and monitor the operation with a console progress indicator.
- * 2. When you want to convert various raster images to filtered PNG files for further analysis or web publishing.
- * 3. When you must integrate Aspose.Imaging’s convolution filter into an automated pipeline that reports how many images have been processed.
- * 4. When you require a simple C# utility to apply edge‑enhancement or sharpening effects to all images in a directory and track completion.
- * 5. When you are building a command‑line tool that validates each file, applies a custom kernel, saves the result, and provides real‑time feedback to the user.
+ * 1. When you need to batch‑process a collection of photos, applying a Gaussian blur filter to each file and saving the results as JPEGs.
+ * 2. When you want to automatically create blurred versions of images for thumbnails or privacy masking in a .NET application.
+ * 3. When you must monitor the processing status of thousands of raster images and display a simple console progress count.
+ * 4. When you need to filter only raster images in a mixed‑format folder, skipping vector or unsupported files.
+ * 5. When you require a quick way to generate blurred backups of original pictures while preserving the original filenames with a suffix.
  */
