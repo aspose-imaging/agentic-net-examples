@@ -1,9 +1,9 @@
-// HOW-TO: Remove Background From EMF and Save As 300 DPI PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Remove Background from EMF and Save as 300 DPI PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -16,19 +16,19 @@ class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.emf";
+        string outputPath = "output.png";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
         try
         {
-            string inputPath = "input.emf";
-            string outputPath = "output.png";
-
-            if (!File.Exists(inputPath))
-            {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
-
             using (Image image = Image.Load(inputPath))
             {
                 var vectorImage = image as VectorImage;
@@ -37,15 +37,15 @@ class Program
                     vectorImage.RemoveBackground(new RemoveBackgroundSettings());
                 }
 
-                PngOptions pngOptions = new PngOptions
+                var pngOptions = new PngOptions
                 {
                     ColorType = PngColorType.TruecolorWithAlpha,
-                    ResolutionSettings = new ResolutionSetting(300, 300),
                     VectorRasterizationOptions = new VectorRasterizationOptions
                     {
                         BackgroundColor = Color.Transparent,
                         PageSize = image.Size
-                    }
+                    },
+                    ResolutionSettings = new ResolutionSetting(300, 300)
                 };
 
                 image.Save(outputPath, pngOptions);
@@ -60,9 +60,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert vector EMF logos into high‑resolution PNGs with transparent backgrounds for web or print assets.
- * 2. When preparing diagram images for inclusion in PDF reports that require 300 DPI rasterization and no background color.
- * 3. When automating the cleanup of legacy EMF drawings so the resulting PNG can be layered over other graphics without a white box.
- * 4. When generating thumbnails of EMF icons at print quality while preserving alpha transparency for UI design.
- * 5. When integrating a batch process that strips backgrounds from EMF files before uploading them to a content‑management system that only accepts PNG images.
+ * 1. When you need to embed a vector EMF logo into a web page without a white background, you can rasterize it to a transparent PNG at 300 DPI for high‑quality display.
+ * 2. When preparing print‑ready assets from legacy EMF diagrams, removing the background and exporting to a high‑resolution PNG ensures crisp output for brochures.
+ * 3. When converting EMF icons for use in a mobile app, the code strips the background and creates a 300 DPI PNG that scales cleanly on high‑density screens.
+ * 4. When automating a batch process that cleans up scanned vector drawings, this routine removes unwanted background areas and saves each file as a transparent PNG with consistent resolution.
+ * 5. When integrating vector graphics into a PDF generation workflow, you can first convert the EMF to a 300 DPI PNG with a transparent background to avoid layering issues.
  */
