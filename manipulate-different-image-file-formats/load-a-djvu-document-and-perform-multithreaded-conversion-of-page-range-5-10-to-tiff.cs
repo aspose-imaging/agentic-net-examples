@@ -1,19 +1,20 @@
-// HOW-TO: Convert DjVu Pages 5 to 10 to TIFF Using Multithreading in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert DjVu Pages 5 to 10 to TIFF Using Parallel C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Threading.Tasks;
+using System.Linq;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Djvu;
 using Aspose.Imaging.FileFormats.Tiff;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -21,8 +22,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input/document.djvu";
-            string outputDirectory = "Output";
+            string inputPath = "input.djvu";
+            string outputDir = "output";
 
             if (!File.Exists(inputPath))
             {
@@ -30,28 +31,22 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(outputDirectory);
+            Directory.CreateDirectory(outputDir);
 
-            var tasks = new Task[6];
-            int taskIndex = 0;
-            for (int page = 5; page <= 10; page++)
+            int startPage = 5;
+            int endPage = 10;
+            var pageIndices = Enumerable.Range(startPage, endPage - startPage + 1).ToList();
+
+            System.Threading.Tasks.Parallel.ForEach(pageIndices, pageIndex =>
             {
-                int currentPage = page;
-                tasks[taskIndex++] = Task.Run(() =>
+                using (DjvuImage djvu = (DjvuImage)Image.Load(inputPath))
                 {
-                    using (DjvuImage djvu = (DjvuImage)Image.Load(inputPath))
-                    {
-                        TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
-                        tiffOptions.MultiPageOptions = new DjvuMultiPageOptions(new IntRange(currentPage, currentPage));
-
-                        string outputPath = Path.Combine(outputDirectory, $"page_{currentPage}.tif");
-                        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-                        djvu.Save(outputPath, tiffOptions);
-                    }
-                });
-            }
-
-            Task.WaitAll(tasks);
+                    string outPath = Path.Combine(outputDir, $"page_{pageIndex}.tif");
+                    TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.TiffLzwRgb);
+                    tiffOptions.MultiPageOptions = new DjvuMultiPageOptions(pageIndex);
+                    djvu.Save(outPath, tiffOptions);
+                }
+            });
         }
         catch (Exception ex)
         {
@@ -62,9 +57,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to extract a specific range of pages from a DjVu document and save each page as a separate TIFF file for archival or printing.
- * 2. When you want to speed up batch conversion of DjVu pages by processing multiple pages concurrently on a multi‑core server.
- * 3. When an application must generate high‑resolution TIFF images from DjVu source files for OCR or image analysis pipelines.
- * 4. When a document management system requires individual TIFF files for pages 5‑10 of a DjVu file to comply with legacy workflow tools.
- * 5. When you need to programmatically create TIFF files from DjVu pages while handling missing input files and ensuring output folders exist.
+ * 1. When you need to extract a specific range of pages from a large DjVu document and save them as compressed TIFF files for archival or printing.
+ * 2. When you want to speed up the conversion of multiple DjVu pages by processing them concurrently on multi‑core CPUs.
+ * 3. When integrating document workflows that require converting scanned DjVu files into TIFF format for compatibility with legacy imaging systems.
+ * 4. When building a batch‑processing tool that automatically creates separate TIFF images for selected pages of a DjVu ebook.
+ * 5. When developing a server‑side service that generates TIFF thumbnails of DjVu pages on demand for web viewers.
  */
