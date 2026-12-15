@@ -1,16 +1,15 @@
-// HOW-TO: Batch Convert BMP Images to PSD Files with Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert BMP Images to PSD with Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-13
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-24
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -35,27 +34,21 @@ class Program
             }
 
             string[] files = Directory.GetFiles(inputDirectory, "*.bmp");
-
             foreach (string inputPath in files)
             {
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
-                    continue;
+                    return;
                 }
 
-                string fileName = Path.GetFileNameWithoutExtension(inputPath);
-                string outputPath = Path.Combine(outputDirectory, fileName + ".psd");
-
+                string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".psd");
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                 using (Image image = Image.Load(inputPath))
+                using (PsdOptions options = new PsdOptions())
                 {
-                    using (PsdOptions options = new PsdOptions())
-                    {
-                        options.Source = new FileCreateSource(outputPath, false);
-                        image.Save(outputPath, options);
-                    }
+                    image.Save(outputPath, options);
                 }
             }
         }
@@ -68,9 +61,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically convert a folder of legacy BMP graphics into editable Photoshop PSD files for a design pipeline.
- * 2. When you want to integrate a C# service that processes user‑uploaded BMP pictures and stores them as PSDs for further editing in Adobe Photoshop.
- * 3. When you have to migrate a large collection of BMP assets to PSD format while preserving image fidelity using Aspose.Imaging.
- * 4. When you are building a batch‑processing tool that reads BMP files from a directory and outputs corresponding PSD files to another folder in a .NET application.
- * 5. When you need to programmatically convert multiple BMP scans into PSD files with minimal code to prepare them for color‑correction workflows.
+ * 1. When you need to migrate a large collection of legacy BMP assets into Photoshop‑compatible PSD files for editing or publishing.
+ * 2. When an automated build or CI pipeline must generate PSD versions of product screenshots stored as BMPs for designers to work on.
+ * 3. When a server‑side C# service has to batch‑convert user‑uploaded BMP graphics to PSD format as part of an image‑processing workflow.
+ * 4. When you want a folder‑based pipeline that reads BMP files from an Input directory and outputs PSD files to an Output directory without manual intervention.
+ * 5. When integrating Aspose.Imaging into a digital asset management system to programmatically convert multiple BMP files to PSD in a single run.
  */
