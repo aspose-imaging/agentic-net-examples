@@ -1,9 +1,9 @@
-// HOW-TO: Increase Magic Wand Threshold to Expand PNG Mask Over Gradients in C# (Aspose.Imaging for .NET)
+// HOW-TO: Increase Magic Wand Threshold to Expand PNG Mask Over Color Gradients in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,7 +11,6 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Png;
-using Aspose.Imaging.Sources;
 using Aspose.Imaging.MagicWand;
 
 class Program
@@ -20,8 +19,8 @@ class Program
     {
         try
         {
-            string inputPath = "input\\image.png";
-            string outputPath = "output\\result.png";
+            string inputPath = "input.png";
+            string outputPath = "output.png";
 
             if (!File.Exists(inputPath))
             {
@@ -29,20 +28,22 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            string outputDir = Path.GetDirectoryName(outputPath);
+            if (!string.IsNullOrEmpty(outputDir))
+            {
+                Directory.CreateDirectory(outputDir);
+            }
 
             using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
                 MagicWandTool.Select(image, new MagicWandSettings(10, 10) { Threshold = 200 })
                     .Apply();
 
-                var pngOptions = new PngOptions
+                PngOptions options = new PngOptions
                 {
-                    ColorType = PngColorType.TruecolorWithAlpha,
-                    Source = new FileCreateSource(outputPath, false)
+                    ColorType = PngColorType.TruecolorWithAlpha
                 };
-
-                image.Save(outputPath, pngOptions);
+                image.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -54,9 +55,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to select a larger area of similar colors in a PNG with subtle gradients, you can raise the MagicWand threshold to create a broader mask.
- * 2. When preparing an image for further editing or compositing, expanding the selection ensures that semi‑transparent regions are included in the mask.
- * 3. When automating background removal for photos that contain smooth color transitions, a high threshold helps capture the entire background in one pass.
- * 4. When generating assets for games or UI where the mask must cover gradient edges to avoid visual seams, adjusting the threshold prevents gaps.
- * 5. When batch‑processing PNG files to apply effects only inside a selected region, increasing the threshold reduces the need for manual mask refinement.
+ * 1. When you need to select a larger area of a PNG with subtle color transitions, you can raise the Magic Wand threshold to create a broader mask.
+ * 2. When automating background removal for photos that contain smooth gradients, a high threshold ensures the mask covers the entire gradient region.
+ * 3. When preparing PNG assets for compositing and you want to preserve semi‑transparent edges, increasing the threshold expands the selection without manual editing.
+ * 4. When building a batch image‑processing tool that must handle varied gradient backgrounds, adjusting the Magic Wand threshold programmatically provides consistent mask coverage.
+ * 5. When converting PNG images to truecolor with alpha after selection, a high threshold helps retain gradient details before saving with PngOptions.
  */
