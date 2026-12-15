@@ -1,9 +1,9 @@
-// HOW-TO: Flip DICOM Image Vertically and Save as PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: How To Flip A DICOM Image Vertically And Save As PNG In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -16,8 +16,8 @@ class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "Input\\sample.dcm";
-        string outputPath = "Output\\output.png";
+        string inputPath = "Input\\image.dcm";
+        string outputPath = "Output\\image.png";
 
         try
         {
@@ -29,14 +29,16 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (DicomImage image = (DicomImage)Aspose.Imaging.Image.Load(inputPath))
+            using (DicomImage dicom = (DicomImage)Aspose.Imaging.Image.Load(inputPath))
             {
-                image.RotateFlip(Aspose.Imaging.RotateFlipType.RotateNoneFlipY);
+                dicom.RotateFlip(Aspose.Imaging.RotateFlipType.RotateNoneFlipY);
+
                 PngOptions options = new PngOptions
                 {
                     Source = new FileCreateSource(outputPath, false)
                 };
-                image.Save(outputPath, options);
+
+                dicom.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -48,9 +50,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a radiology application needs to correct the orientation of a DICOM scan before displaying it on a web portal, developers can flip the image vertically and export it as a PNG for fast browser rendering.
- * 2. When integrating a PACS system with a reporting tool, developers may convert DICOM files to PNG thumbnails and apply a vertical flip to match the viewer’s coordinate system.
- * 3. When creating patient education materials, a developer can take a DICOM X‑ray, flip it vertically to align with anatomical orientation, and save it as a PNG for inclusion in PDFs.
- * 4. When building a mobile health app that only supports PNG, developers can load the DICOM image, flip it vertically to correct upside‑down scans, and save the result as a PNG for efficient transmission.
- * 5. When automating quality‑control scripts, a developer can programmatically flip DICOM images vertically and convert them to PNG to compare against reference images using standard image‑diff tools.
+ * 1. When a medical imaging system must convert DICOM scans to PNG for a web viewer and needs to correct the vertical orientation automatically.
+ * 2. When generating radiology reports that embed PNG images, and the original DICOM files require a vertical flip to match the clinician’s view.
+ * 3. When preparing DICOM data for a machine‑learning pipeline that only accepts PNG inputs and expects all images to be oriented top‑down.
+ * 4. When creating lossless PNG thumbnails of DICOM studies for quick browsing in a .NET desktop application, ensuring the thumbnails are not upside down.
+ * 5. When integrating DICOM files into a cross‑platform C# application that only supports standard image formats and must display the images with the correct vertical orientation.
  */
