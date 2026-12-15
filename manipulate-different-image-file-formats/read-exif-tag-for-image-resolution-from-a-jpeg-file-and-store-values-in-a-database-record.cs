@@ -1,16 +1,15 @@
-// HOW-TO: Read JPEG EXIF Resolution and Save to Database in C# (Aspose.Imaging for .NET)
+// HOW-TO: Read JPEG EXIF Resolution and Save to Text File in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.FileFormats.Jpeg;
-using Aspose.Imaging.FileFormats.Tiff;
 
 class Program
 {
@@ -19,7 +18,7 @@ class Program
         try
         {
             string inputPath = "input.jpg";
-            string outputPath = "Database/record.txt";
+            string outputPath = "output.txt";
 
             if (!File.Exists(inputPath))
             {
@@ -27,22 +26,23 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            string outputDir = Path.GetDirectoryName(outputPath);
+            Directory.CreateDirectory(outputDir);
 
-            using (JpegImage jpeg = (JpegImage)Image.Load(inputPath))
+            using (JpegImage image = (JpegImage)Image.Load(inputPath))
             {
-                var exif = jpeg.ExifData;
-                if (exif == null)
+                var exif = image.ExifData;
+                if (exif != null)
+                {
+                    string xRes = exif.XResolution?.ToString() ?? "0";
+                    string yRes = exif.YResolution?.ToString() ?? "0";
+                    string record = $"XResolution={xRes},YResolution={yRes}";
+                    File.WriteAllText(outputPath, record);
+                }
+                else
                 {
                     Console.Error.WriteLine("No EXIF data found.");
-                    return;
                 }
-
-                string xResolution = exif.XResolution?.ToString() ?? "0";
-                string yResolution = exif.YResolution?.ToString() ?? "0";
-
-                string record = $"{Path.GetFileName(inputPath)},{xResolution},{yResolution}";
-                File.WriteAllText(outputPath, record);
             }
         }
         catch (Exception ex)
@@ -54,9 +54,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to extract the DPI values from uploaded JPEG photos and store them alongside other metadata in a SQL or flat‑file database.
- * 2. When building a digital asset management system that records each image’s horizontal and vertical resolution for printing or scaling calculations.
- * 3. When validating image quality by reading EXIF resolution tags before processing large batches of pictures in a C# application.
- * 4. When migrating legacy image archives and you must capture original resolution information to preserve it in a new metadata repository.
- * 5. When generating reports that list image filenames with their XResolution and YResolution for compliance or auditing purposes.
+ * 1. When you need to extract the DPI values from uploaded JPEG photos to record them in a product catalog database.
+ * 2. When a web service must validate image resolution before resizing or printing by reading EXIF XResolution and YResolution.
+ * 3. When migrating legacy image metadata into a new system and you need to export JPEG resolution tags to a CSV or text file.
+ * 4. When building a photo‑management app that logs each image’s original resolution for audit trails or compliance reporting.
+ * 5. When creating a batch process that reads JPEG EXIF resolution data to generate metadata files for downstream image‑processing pipelines.
  */
