@@ -1,13 +1,14 @@
-// HOW-TO: Create PNG with Filled Rectangle Using GraphicsPath in C# (Aspose.Imaging for .NET)
+// HOW-TO: Create PNG with Gradient Filled Rectangle Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.Brushes;
 using Aspose.Imaging.Shapes;
@@ -18,25 +19,23 @@ class Program
     {
         try
         {
-            string outputPath = "output/output.png";
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            string outputPath = "output.png";
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
 
-            int width = 200;
-            int height = 200;
-
-            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Create(new PngOptions(), width, height))
+            using (Image image = Image.Create(new PngOptions(), 400, 300))
             {
-                var graphicsPath = new Aspose.Imaging.GraphicsPath();
+                Graphics graphics = new Graphics(image);
 
-                var figure = new Aspose.Imaging.Figure();
-                var rectShape = new RectangleShape(new Aspose.Imaging.RectangleF(20, 20, 160, 160));
-                figure.AddShape(rectShape);
-                graphicsPath.AddFigure(figure);
+                RectangleF rect = new RectangleF(50, 50, 300, 200);
+                RectangleShape rectangleShape = new RectangleShape(rect);
+                Figure figure = new Figure();
+                figure.AddShape(rectangleShape);
+                GraphicsPath path = new GraphicsPath();
+                path.AddFigure(figure);
 
-                using (var brush = new SolidBrush(Aspose.Imaging.Color.Blue))
+                using (LinearGradientBrush brush = new LinearGradientBrush(rect, Color.Blue, Color.Red, 45f))
                 {
-                    var graphics = new Aspose.Imaging.Graphics(image);
-                    graphics.FillPath(brush, graphicsPath);
+                    graphics.FillPath(brush, path);
                 }
 
                 image.Save(outputPath, new PngOptions());
@@ -51,9 +50,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to programmatically generate a PNG badge that contains a solid‑colored rectangle for branding or placeholder graphics.
- * 2. When creating custom thumbnails for documents where a rectangle shape must be drawn and filled using Aspose.Imaging’s GraphicsPath in C#.
- * 3. When building a reporting tool that adds highlighted rectangular sections to charts or diagrams before exporting them as PNG images.
- * 4. When developing a game UI overlay that requires drawing solid rectangular panels dynamically at runtime with .NET.
- * 5. When automating the production of printable labels that include a filled rectangle as a background element in a PNG file.
+ * 1. When you need to generate a PNG banner that contains a diagonal blue‑to‑red gradient rectangle using Aspose.Imaging’s GraphicsPath and LinearGradientBrush.
+ * 2. When you want to programmatically create a custom button background with a gradient‑filled rectangle for a C# desktop application.
+ * 3. When you are building a report generator that adds gradient‑filled shapes to charts or diagrams saved as PNG files.
+ * 4. When you need to produce dynamic graphics for email newsletters where the rectangle’s size, position, and gradient colors are defined at runtime.
+ * 5. When you are automating the creation of UI mock‑ups that require gradient rectangles without manually editing images.
  */
