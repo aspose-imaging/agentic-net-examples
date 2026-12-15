@@ -1,9 +1,9 @@
-// HOW-TO: Apply Gaussian Blur and Deconvolution to SVG and Save as PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Gaussian Blur and Deconvolution to SVG and Export PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,48 +12,56 @@ using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.FileFormats.Svg;
+using Aspose.Imaging.ImageFilters.FilterOptions;
+using Aspose.Imaging.ImageFilters.Convolution;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.svg";
-        string outputPath = "output.png";
-
-        if (!File.Exists(inputPath))
-        {
-            Console.Error.WriteLine($"File not found: {inputPath}");
-            return;
-        }
-
         try
         {
+            string inputPath = "input.svg";
+            string outputPath = "output.png";
+            string tempPath = "temp.png";
+
+            if (!File.Exists(inputPath))
+            {
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+            Directory.CreateDirectory(Path.GetDirectoryName(tempPath) ?? ".");
+
+            // Rasterize SVG to PNG
             using (Image svgImage = Image.Load(inputPath))
             {
-                var svg = (Aspose.Imaging.FileFormats.Svg.SvgImage)svgImage;
-
-                using (var memoryStream = new MemoryStream())
+                var pngOptions = new PngOptions
                 {
-                    var pngOptions = new PngOptions();
-                    svg.Save(memoryStream, pngOptions);
-                    memoryStream.Position = 0;
-
-                    using (Image rasterImage = Image.Load(memoryStream))
+                    VectorRasterizationOptions = new SvgRasterizationOptions
                     {
-                        var raster = (RasterImage)rasterImage;
-
-                        // Gaussian blur kernel (size 3, sigma 0.5)
-                        double[,] gaussianKernel = Aspose.Imaging.ImageFilters.Convolution.ConvolutionFilter.GetGaussian(3, 0.5);
-                        // Apply Gaussian blur
-                        raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(gaussianKernel));
-                        // Apply deconvolution with the same kernel
-                        raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.DeconvolutionFilterOptions(gaussianKernel));
-
-                        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-                        var outOptions = new PngOptions();
-                        raster.Save(outputPath, outOptions);
+                        PageWidth = 800,
+                        PageHeight = 600,
+                        BackgroundColor = Color.White
                     }
-                }
+                };
+                svgImage.Save(tempPath, pngOptions);
+            }
+
+            // Load rasterized image and apply filters
+            using (RasterImage raster = (RasterImage)Image.Load(tempPath))
+            {
+                double[,] kernel = ConvolutionFilter.GetGaussian(3, 0.5);
+                raster.Filter(raster.Bounds, new ConvolutionFilterOptions(kernel));
+                raster.Filter(raster.Bounds, new DeconvolutionFilterOptions(kernel));
+                raster.Save(outputPath, new PngOptions());
+            }
+
+            // Cleanup temporary file
+            if (File.Exists(tempPath))
+            {
+                File.Delete(tempPath);
             }
         }
         catch (Exception ex)
@@ -65,9 +73,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to reduce subtle noise in an SVG icon before converting it to a PNG thumbnail for a website.
- * 2. When you want to apply a light Gaussian blur to an SVG illustration and then restore edge detail with deconvolution for high‑resolution print output.
- * 3. When you must batch‑process multiple SVG logos in C# by blurring, de‑blurring, and saving them as PNG files with consistent image quality.
- * 4. When building an automated asset pipeline that prepares SVG graphics for PDF embedding by applying a 0.5 sigma blur followed by deconvolution and rasterizing to PNG.
- * 5. When creating a C# tool that programmatically enhances vector artwork by applying Gaussian blur and matching deconvolution before exporting the result as a PNG image.
+ * 1. When you need to soften an SVG graphic with a slight blur before sharpening it for a web thumbnail.
+ * 2. When you must convert vector artwork to a raster PNG while applying a Gaussian filter and then restore details using deconvolution.
+ * 3. When processing scanned SVG diagrams that require noise reduction followed by edge enhancement in a C# backend service.
+ * 4. When generating print‑ready PNGs from SVG logos and want to control blur and deblur parameters programmatically.
+ * 5. When building an automated image pipeline that rasterizes SVGs, applies a 0.5 sigma blur, and then reverses it to improve visual quality.
  */
