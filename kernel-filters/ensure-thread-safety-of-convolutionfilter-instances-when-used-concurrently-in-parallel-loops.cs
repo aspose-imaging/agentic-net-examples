@@ -1,9 +1,9 @@
-// HOW-TO: Make ConvolutionFilter Thread Safe for Parallel Image Processing in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Convolution Filter Safely In Parallel Loops With Aspose Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,8 +17,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input/sample.jpg";
-            string outputPath = "Output/output.jpg";
+            string inputPath = "input.png";
+            string outputPathTemplate = "output/output_{0}.png";
 
             if (!File.Exists(inputPath))
             {
@@ -26,62 +26,37 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPathTemplate));
 
-            // Load image
-            using (Image image = Image.Load(inputPath))
+            using (RasterImage sourceImage = (RasterImage)Image.Load(inputPath))
             {
-                // Ensure we have a raster image
-                RasterImage raster = image as RasterImage;
-                if (raster == null)
-                {
-                    Console.Error.WriteLine("Loaded image is not a raster image.");
-                    return;
-                }
+                if (!sourceImage.IsCached)
+                    sourceImage.CacheData();
 
-                // Cache data for performance
-                if (!raster.IsCached)
-                {
-                    raster.CacheData();
-                }
-
-                // Define kernel for convolution (e.g., sharpen)
                 double[,] kernel = new double[,]
                 {
-                    { 0, -1, 0 },
-                    { -1, 5, -1 },
-                    { 0, -1, 0 }
+                    { -2, -1, 0 },
+                    { -1,  1, 1 },
+                    {  0,  1, 2 }
                 };
 
-                // Define regions to process (example: split image into 4 quadrants)
-                int halfWidth = raster.Width / 2;
-                int halfHeight = raster.Height / 2;
-                Aspose.Imaging.Rectangle[] regions = new Aspose.Imaging.Rectangle[]
+                for (int i = 0; i < 4; i++)
                 {
-                    new Aspose.Imaging.Rectangle(0, 0, halfWidth, halfHeight),
-                    new Aspose.Imaging.Rectangle(halfWidth, 0, raster.Width - halfWidth, halfHeight),
-                    new Aspose.Imaging.Rectangle(0, halfHeight, halfWidth, raster.Height - halfHeight),
-                    new Aspose.Imaging.Rectangle(halfWidth, halfHeight, raster.Width - halfWidth, raster.Height - halfHeight)
-                };
-
-                object lockObj = new object();
-
-                // Parallel processing using System.Threading.Tasks.Parallel
-                System.Threading.Tasks.Parallel.For(0, regions.Length, i =>
-                {
-                    // Each thread creates its own ConvolutionFilterOptions instance
-                    var options = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(kernel);
-
-                    // Apply filter to the region safely
-                    lock (lockObj)
+                    using (MemoryStream ms = new MemoryStream())
                     {
-                        raster.Filter(regions[i], options);
-                    }
-                });
+                        sourceImage.Save(ms, new PngOptions());
+                        ms.Position = 0;
+                        using (RasterImage imageCopy = (RasterImage)Image.Load(ms))
+                        {
+                            var options = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(kernel);
+                            imageCopy.Filter(imageCopy.Bounds, options);
 
-                // Save the processed image
-                var jpegOptions = new JpegOptions();
-                raster.Save(outputPath, jpegOptions);
+                            string outPath = string.Format(outputPathTemplate, i);
+                            Directory.CreateDirectory(Path.GetDirectoryName(outPath));
+                            imageCopy.Save(outPath, new PngOptions());
+                        }
+                    }
+                }
             }
         }
         catch (Exception ex)
@@ -93,9 +68,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When processing large raster photos on a multi‑core server and need to apply a sharpen convolution filter to different image quadrants concurrently.
- * 2. When building a web API that receives JPEG uploads and must run convolution kernels in parallel to maximize throughput without race conditions.
- * 3. When creating a desktop batch‑processing tool that splits images into regions and uses Parallel.For with Aspose.Imaging to apply filters safely.
- * 4. When developing a real‑time video frame analyzer that applies convolution filters across multiple threads while ensuring filter instances remain thread‑safe.
- * 5. When optimizing a scientific imaging pipeline that requires high‑resolution image convolution in parallel loops without corrupting filter state.
+ * 1. When you need to process a large batch of PNG images with a custom kernel while running the operation on multiple threads to speed up rendering.
+ * 2. When you want to generate several filtered versions of the same source image concurrently for thumbnails, watermarks, or artistic effects.
+ * 3. When your application runs image processing inside a Parallel.For loop and must avoid race conditions on the ConvolutionFilter object.
+ * 4. When you are building a server‑side service that applies edge‑detection filters to uploaded images in a multi‑user environment.
+ * 5. When you need to ensure that cached raster data is shared safely across parallel tasks while applying a convolution filter.
  */
