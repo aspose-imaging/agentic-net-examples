@@ -1,14 +1,13 @@
-// HOW-TO: Set ImageOptions MemoryUsageLimit to Convert Large WebP Batch to BMP in C# (Aspose.Imaging for .NET)
+// HOW-TO: Set ImageOptions MemoryUsageLimit for Batch WebP to PNG Conversion in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Webp;
 
@@ -44,21 +43,21 @@ class Program
                     continue;
                 }
 
-                using (Image image = Image.Load(inputPath))
+                using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
                 {
-                    WebPImage webpImage = image as WebPImage;
-                    if (webpImage == null)
+                    WebPImage webp = image as WebPImage;
+                    if (webp == null)
                     {
-                        Console.Error.WriteLine($"Not a WebP image: {inputPath}");
                         continue;
                     }
 
-                    string outputFileName = Path.GetFileNameWithoutExtension(inputPath) + ".bmp";
-                    string outputPath = Path.Combine(outputDirectory, outputFileName);
+                    string fileName = Path.GetFileNameWithoutExtension(inputPath);
+                    string outputPath = Path.Combine(outputDirectory, fileName + ".png");
+
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                    BmpOptions saveOptions = new BmpOptions();
-                    webpImage.Save(outputPath, saveOptions);
+                    var pngOptions = new PngOptions();
+                    webp.Save(outputPath, pngOptions);
                 }
             }
         }
@@ -71,9 +70,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert thousands of WebP files to BMP on a server with limited RAM, setting MemoryUsageLimit prevents out‑of‑memory crashes.
- * 2. When building a desktop utility that processes a user‑selected folder of WebP images and saves them as BMP for legacy applications, you can batch convert them efficiently with Aspose.Imaging.
- * 3. When automating image preparation for a printing workflow that only accepts BMP, you can programmatically read each WebP, apply a memory cap, and output BMP files.
- * 4. When migrating a web‑app’s assets from WebP to BMP for compatibility with older browsers, you can loop through a directory and convert each file while controlling memory consumption.
- * 5. When creating a scheduled job that cleans up a large WebP archive by converting images to BMP for archival storage, using ImageOptions.MemoryUsageLimit ensures the job runs within the allocated resources.
+ * 1. When processing thousands of WebP photos on a server with limited RAM, you can set ImageOptions.MemoryUsageLimit to prevent out‑of‑memory crashes while converting them to PNG.
+ * 2. When building an automated image pipeline that extracts PNG thumbnails from user‑uploaded WebP files, applying a memory usage cap ensures the service stays responsive under heavy load.
+ * 3. When migrating a legacy web gallery that stores images as WebP to a modern format, using Aspose.Imaging with a memory limit lets you batch convert files without exceeding the application’s memory budget.
+ * 4. When running a scheduled job on a low‑cost cloud VM to archive WebP assets as lossless PNGs, configuring MemoryUsageLimit helps keep the job within the VM’s resource constraints.
+ * 5. When developing a desktop utility that lets users select a folder of WebP images and export them as PNGs, setting the memory usage limit protects the utility from freezing on machines with modest memory.
  */
