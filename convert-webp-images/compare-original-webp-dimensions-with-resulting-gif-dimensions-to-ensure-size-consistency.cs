@@ -1,9 +1,9 @@
-// HOW-TO: Verify WebP to GIF Conversion Keeps Original Image Dimensions in C# (Aspose.Imaging for .NET)
+// HOW-TO: Verify WebP to GIF Conversion Preserves Image Dimensions in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,19 +17,19 @@ class Program
 {
     static void Main()
     {
+        string inputPath = "input.webp";
+        string outputPath = "output\\output.gif";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
         try
         {
-            string inputPath = "input.webp";
-            string outputPath = "output.gif";
-
-            if (!File.Exists(inputPath))
-            {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
-
             // Load WebP image
             using (WebPImage webpImage = (WebPImage)Image.Load(inputPath))
             {
@@ -39,7 +39,7 @@ class Program
                 // Save as GIF
                 GifOptions gifOptions = new GifOptions();
                 webpImage.Save(outputPath, gifOptions);
-
+                
                 // Load resulting GIF
                 using (GifImage gifImage = (GifImage)Image.Load(outputPath))
                 {
@@ -48,11 +48,11 @@ class Program
 
                     if (webpWidth == gifWidth && webpHeight == gifHeight)
                     {
-                        Console.WriteLine($"Dimensions match: Width={webpWidth}, Height={webpHeight}");
+                        Console.WriteLine($"Dimensions match: {webpWidth}x{webpHeight}");
                     }
                     else
                     {
-                        Console.WriteLine($"Dimensions differ: WebP (Width={webpWidth}, Height={webpHeight}) vs GIF (Width={gifWidth}, Height={gifHeight})");
+                        Console.WriteLine($"Dimension mismatch: WebP {webpWidth}x{webpHeight} vs GIF {gifWidth}x{gifHeight}");
                     }
                 }
             }
@@ -66,9 +66,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a web application needs to convert user‑uploaded WebP avatars to GIFs while preserving the exact width and height for consistent UI layout.
- * 2. When a batch image processing script must ensure that animated GIFs generated from WebP assets retain the original dimensions to avoid cropping or scaling issues.
- * 3. When validating image assets for an e‑learning platform, developers can compare WebP source sizes with the resulting GIFs to guarantee size consistency across devices.
- * 4. When creating thumbnails from WebP files for email newsletters, the code can confirm that the GIF thumbnails match the source dimensions before embedding.
- * 5. When performing automated quality checks in a CI pipeline, the dimension comparison helps detect unintended resizing during WebP‑to‑GIF conversion.
+ * 1. When you need to ensure that converting a WebP graphic to GIF does not alter its width and height before uploading to a website.
+ * 2. When an automated image pipeline must validate that the size of a GIF generated from a WebP source matches the original for consistent layout rendering.
+ * 3. When a desktop application processes user‑provided WebP files and must guarantee that the resulting GIF thumbnails retain the exact dimensions for UI alignment.
+ * 4. When a batch conversion tool needs to log any dimension mismatches between source WebP images and their GIF outputs for quality‑control reporting.
+ * 5. When integrating Aspose.Imaging into a C# service that converts animated WebP assets to GIF while checking dimension integrity to avoid broken animation frames.
  */
