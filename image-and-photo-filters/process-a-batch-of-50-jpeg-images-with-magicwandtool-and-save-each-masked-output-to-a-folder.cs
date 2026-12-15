@@ -1,9 +1,9 @@
-// HOW-TO: Batch Apply Magic Wand Mask to JPEGs and Save as PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Apply Magic Wand Mask to 50 JPEGs and Save as PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -23,37 +23,32 @@ class Program
             string inputFolder = "InputImages";
             string outputFolder = "OutputImages";
 
-            Directory.CreateDirectory(outputFolder);
-
             string[] files = Directory.GetFiles(inputFolder, "*.jpg");
-            int count = 0;
-            foreach (string inputPath in files)
-            {
-                if (count >= 50) break;
+            int count = Math.Min(50, files.Length);
 
+            for (int i = 0; i < count; i++)
+            {
+                string inputPath = files[i];
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
+                    continue;
                 }
 
                 string fileName = Path.GetFileNameWithoutExtension(inputPath);
                 string outputPath = Path.Combine(outputFolder, fileName + "_masked.png");
-
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                 using (RasterImage image = (RasterImage)Image.Load(inputPath))
                 {
-                    MagicWandTool.Select(image, new MagicWandSettings(10, 10)).Apply();
+                    int centerX = image.Width / 2;
+                    int centerY = image.Height / 2;
 
-                    PngOptions pngOptions = new PngOptions
-                    {
-                        ColorType = PngColorType.TruecolorWithAlpha
-                    };
-                    image.Save(outputPath, pngOptions);
+                    MagicWandTool.Select(image, new MagicWandSettings(centerX, centerY))
+                        .Apply();
+
+                    image.Save(outputPath, new PngOptions { ColorType = PngColorType.TruecolorWithAlpha });
                 }
-
-                count++;
             }
         }
         catch (Exception ex)
@@ -65,9 +60,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically remove backgrounds from a large set of JPEG photos and store the results as PNG files with transparency for web publishing.
- * 2. When you want to preprocess product images for an e‑commerce catalog by applying Aspose.Imaging’s MagicWandTool and exporting them as PNGs with an alpha channel.
- * 3. When you are building a batch image‑processing pipeline that limits the operation to the first 50 files to control memory usage.
- * 4. When you require a C# solution that creates a separate output folder and preserves original filenames with a “_masked” suffix for easy identification.
- * 5. When you need to integrate Aspose.Imaging into a Windows service that processes incoming JPEG uploads and generates masked PNG thumbnails for downstream applications.
+ * 1. When you need to automatically remove backgrounds from a set of product photos stored as JPEGs and export the masked images as PNGs with transparency.
+ * 2. When you want to preprocess a large collection of scanned documents by selecting the central region and saving the result for further analysis.
+ * 3. When you are building a thumbnail generator that isolates the main subject of each JPEG using the Magic Wand tool before converting to PNG.
+ * 4. When you have to batch‑process user‑uploaded images to create masked assets for a web gallery without manual editing.
+ * 5. When you need to integrate Aspose.Imaging into a C# service that extracts a central object from up to 50 JPEG files and stores the transparent PNG outputs in a designated folder.
  */
