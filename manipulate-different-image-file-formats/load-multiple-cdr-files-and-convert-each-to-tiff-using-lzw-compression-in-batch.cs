@@ -3,16 +3,16 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Cdr;
 using Aspose.Imaging.FileFormats.Tiff;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
-using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -36,7 +36,7 @@ class Program
                 Directory.CreateDirectory(outputDirectory);
             }
 
-            string[] files = Directory.GetFiles(inputDirectory, "*.*");
+            string[] files = Directory.GetFiles(inputDirectory, "*.cdr");
 
             foreach (string inputPath in files)
             {
@@ -46,17 +46,19 @@ class Program
                     return;
                 }
 
-                string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".tif");
+                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
+                string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".tiff");
+
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                using (CdrImage cdr = (CdrImage)Aspose.Imaging.Image.Load(inputPath))
+                using (CdrImage cdr = (CdrImage)Image.Load(inputPath))
                 {
                     TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.TiffLzwRgb);
-                    tiffOptions.VectorRasterizationOptions = new CdrRasterizationOptions
+                    tiffOptions.VectorRasterizationOptions = new VectorRasterizationOptions
                     {
+                        BackgroundColor = Color.White,
                         PageWidth = cdr.Width,
-                        PageHeight = cdr.Height,
-                        BackgroundColor = Aspose.Imaging.Color.White
+                        PageHeight = cdr.Height
                     };
                     cdr.Save(outputPath, tiffOptions);
                 }
@@ -71,9 +73,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a printing service needs to archive CorelDRAW designs as loss‑less TIFF files for high‑quality print production.
- * 2. When a document management system must ingest a folder of CDR drawings and store them as LZW‑compressed TIFFs to reduce storage while preserving image fidelity.
- * 3. When a batch conversion tool is required to prepare CDR artwork for OCR or image‑analysis pipelines that only accept TIFF input.
- * 4. When a web application needs to generate preview thumbnails of CDR files by first converting them to TIFF with LZW compression for faster loading.
- * 5. When a migration project moves legacy CDR assets to a standardized TIFF format for compatibility with Adobe Photoshop or other raster editors.
+ * 1. When you need to archive a collection of CorelDRAW drawings as lossless TIFF images for long‑term storage.
+ * 2. When a printing workflow requires converting CDR artwork to LZW‑compressed TIFF files to reduce file size without sacrificing quality.
+ * 3. When a web service must process multiple CDR uploads and deliver TIFF versions for downstream image analysis.
+ * 4. When automating migration of legacy CDR assets to a TIFF‑based digital asset management system.
+ * 5. When generating TIFF previews of CDR files for batch processing in a document conversion pipeline.
  */
