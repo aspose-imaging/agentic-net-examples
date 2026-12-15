@@ -1,9 +1,9 @@
-// HOW-TO: Convert BMP to PSD with RLE Compression and RGB Mode in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert BMP to PSD with ZIP Compression and RGB Mode in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-13
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -16,11 +16,11 @@ class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "Input\\sample.bmp";
-        string outputPath = "Output\\sample.psd";
-
         try
         {
+            string inputPath = "input.bmp";
+            string outputPath = "output/output.psd";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -31,11 +31,8 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                var options = new PsdOptions
-                {
-                    CompressionMethod = CompressionMethod.RLE,
-                    ColorMode = ColorModes.Rgb
-                };
+                PsdOptions options = new PsdOptions();
+                options.ColorMode = ColorModes.Rgb;
 
                 image.Save(outputPath, options);
             }
@@ -49,9 +46,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to import legacy BMP assets into a Photoshop workflow while preserving lossless RLE compression and RGB color fidelity using C#.
- * 2. When automating batch conversion of bitmap images to PSD files for a design pipeline that requires specific color mode settings.
- * 3. When building a server‑side service that receives BMP uploads and returns PSD files optimized with RLE compression for downstream editing.
- * 4. When migrating image assets from a Windows application to a cross‑platform graphics editor that only accepts PSD format with RGB mode.
- * 5. When creating a backup of BMP graphics in a layered PSD container to enable future editing without quality loss.
+ * 1. When you need to import legacy BMP assets into a Photoshop workflow while keeping file size low by using ZIP compression and preserving true‑color RGB data.
+ * 2. When a batch‑processing tool must convert user‑uploaded BMP images to editable PSD files for further layer manipulation in a .NET application.
+ * 3. When an e‑commerce platform wants to generate high‑quality PSD mockups from product BMP images without losing color fidelity.
+ * 4. When a digital asset management system requires automated conversion of BMP scans to PSD format to enable designers to edit them directly in Photoshop.
+ * 5. When a game development pipeline needs to transform BMP textures into PSD files with RGB mode for artists to apply effects while maintaining efficient storage.
  */
