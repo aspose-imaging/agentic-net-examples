@@ -1,15 +1,15 @@
-// HOW-TO: Resize JPEG to 1200px Width and Convert to PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Resize JPEG to 1200px Width and Save as PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
-using Aspose.Imaging.FileFormats;
+using Aspose.Imaging.ImageOptions;
 
 class Program
 {
@@ -18,7 +18,7 @@ class Program
         try
         {
             string inputPath = "input.jpg";
-            string outputPath = "output.png";
+            string outputPath = "output\\resized.png";
 
             if (!File.Exists(inputPath))
             {
@@ -32,11 +32,14 @@ class Program
             {
                 int originalWidth = image.Width;
                 int originalHeight = image.Height;
+
                 int newWidth = 1200;
                 int newHeight = (int)Math.Round((double)originalHeight * newWidth / originalWidth);
 
                 image.Resize(newWidth, newHeight, ResizeType.LanczosResample);
-                image.Save(outputPath);
+
+                PngOptions options = new PngOptions();
+                image.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -48,9 +51,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate web‑optimized thumbnails from high‑resolution JPEG photos while keeping the original aspect ratio and delivering them as PNG files.
- * 2. When an e‑commerce platform must downsize product photos to a consistent 1200‑pixel width before publishing them in a PNG format for transparent backgrounds.
- * 3. When a mobile app server processes user‑uploaded JPEG images, resizes them to a standard width, and stores the result as PNG for faster loading and lossless quality.
- * 4. When a content management system automatically converts legacy JPEG assets to PNG after resizing them to fit a 1200‑pixel layout constraint.
- * 5. When a batch script prepares marketing graphics by resizing source JPEG images to a fixed width and saving them as PNG to preserve sharp edges for overlay use.
+ * 1. When you need to generate web‑optimized PNG thumbnails from high‑resolution JPEG photos while keeping the original aspect ratio.
+ * 2. When an e‑commerce platform must convert product JPEG images to a fixed 1200‑pixel width PNG for consistent display across browsers.
+ * 3. When a content management system automatically resizes uploaded JPEG banners to 1200 px wide and stores them as lossless PNG files.
+ * 4. When a batch‑processing tool prepares JPEG assets for print by resizing them to a specific width and saving them in PNG format for further editing.
+ * 5. When a mobile app backend must downscale user‑submitted JPEG images to a standard width and convert them to PNG to reduce bandwidth and ensure uniform image handling.
  */
