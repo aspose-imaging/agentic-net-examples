@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -19,69 +19,59 @@ class Program
     {
         try
         {
-            string outputPath = Path.Combine("output", "house.bmp");
+            string outputPath = "output/house.bmp";
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
             BmpOptions options = new BmpOptions();
             options.Source = new FileCreateSource(outputPath, false);
-            int width = 300;
-            int height = 300;
+
+            int width = 200;
+            int height = 200;
 
             using (Image image = Image.Create(options, width, height))
             {
                 Graphics graphics = new Graphics(image);
                 graphics.Clear(Color.White);
 
-                // House base
-                Rectangle houseRect = new Rectangle(50, 150, 200, 150);
+                Pen blackPen = new Pen(Color.Black);
+
+                // House body
+                float houseX = 50f;
+                float houseY = 80f;
+                float houseWidth = 100f;
+                float houseHeight = 80f;
+                RectangleF houseRect = new RectangleF(houseX, houseY, houseWidth, houseHeight);
+                graphics.DrawRectangle(blackPen, houseRect);
                 using (SolidBrush houseBrush = new SolidBrush(Color.LightGray))
                 {
                     graphics.FillRectangle(houseBrush, houseRect);
                 }
-                Pen housePen = new Pen(Color.Black, 2);
-                graphics.DrawRectangle(housePen, houseRect);
 
-                // Roof (triangle)
-                Point[] roofPoints = new Point[]
-                {
-                    new Point(50, 150),
-                    new Point(250, 150),
-                    new Point(150, 80)
-                };
+                // Roof
+                PointF left = new PointF(houseX, houseY);
+                PointF right = new PointF(houseX + houseWidth, houseY);
+                PointF peak = new PointF(houseX + houseWidth / 2f, houseY - 50f);
+                graphics.DrawLine(blackPen, left, peak);
+                graphics.DrawLine(blackPen, peak, right);
+                graphics.DrawLine(blackPen, right, left);
                 using (SolidBrush roofBrush = new SolidBrush(Color.Brown))
                 {
-                    graphics.FillPolygon(roofBrush, roofPoints);
+                    graphics.FillPolygon(roofBrush, new PointF[] { left, peak, right });
                 }
-                graphics.DrawPolygon(housePen, roofPoints);
 
                 // Chimney
-                Rectangle chimneyRect = new Rectangle(180, 50, 30, 30);
-                using (SolidBrush chimneyBrush = new SolidBrush(Color.DarkRed))
+                float chimneyX = houseX + houseWidth - 30f;
+                float chimneyY = houseY - 50f;
+                float chimneyWidth = 20f;
+                float chimneyHeight = 30f;
+                RectangleF chimneyRect = new RectangleF(chimneyX, chimneyY, chimneyWidth, chimneyHeight);
+                graphics.DrawRectangle(blackPen, chimneyRect);
+                using (SolidBrush chimneyBrush = new SolidBrush(Color.DarkGray))
                 {
                     graphics.FillRectangle(chimneyBrush, chimneyRect);
                 }
-                graphics.DrawRectangle(housePen, chimneyRect);
 
-                // Door
-                Rectangle doorRect = new Rectangle(130, 230, 40, 70);
-                using (SolidBrush doorBrush = new SolidBrush(Color.SaddleBrown))
-                {
-                    graphics.FillRectangle(doorBrush, doorRect);
-                }
-                graphics.DrawRectangle(housePen, doorRect);
-
-                // Windows
-                Rectangle leftWindow = new Rectangle(80, 180, 40, 40);
-                Rectangle rightWindow = new Rectangle(180, 180, 40, 40);
-                using (SolidBrush windowBrush = new SolidBrush(Color.LightBlue))
-                {
-                    graphics.FillRectangle(windowBrush, leftWindow);
-                    graphics.FillRectangle(windowBrush, rightWindow);
-                }
-                graphics.DrawRectangle(housePen, leftWindow);
-                graphics.DrawRectangle(housePen, rightWindow);
-
-                // Save the image (output is already bound)
+                // Save the image (file is already bound to the source)
                 image.Save();
             }
         }
@@ -94,9 +84,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a lightweight BMP icon of a house for a real‑time map overlay in a C# desktop application.
- * 2. When you want to programmatically create a simple house illustration for documentation or UI placeholders without using external image files.
- * 3. When you must produce a BMP thumbnail that combines basic geometric shapes (rectangles, polygons) for a property‑listing website.
- * 4. When you are building a game level editor that requires on‑the‑fly drawing of house symbols using Aspose.Imaging’s Graphics API.
- * 5. When you need to automate batch creation of house graphics for printing floor‑plan legends in a .NET reporting tool.
+ * 1. When you need to generate a placeholder house illustration for a real‑estate web page without using external image files.
+ * 2. When you want to programmatically create a BMP badge or icon for a desktop application’s UI.
+ * 3. When you need to produce a simple schematic for a building layout preview in a construction‑management tool.
+ * 4. When you are testing drawing primitives such as rectangles, lines, and polygons in Aspose.Imaging before handling more complex graphics.
+ * 5. When you must generate a lightweight BMP asset for embedded systems that only support basic bitmap images.
  */
