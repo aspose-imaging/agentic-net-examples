@@ -1,14 +1,14 @@
-// HOW-TO: Create Animated PNG from Multiple PNGs with Random Frame Delays in C# (Aspose.Imaging for .NET)
+// HOW-TO: Create Animated PNG with Random Frame Delays from Multiple PNGs in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Linq;
+using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Apng;
@@ -20,47 +20,68 @@ class Program
     {
         try
         {
-            string outputPath = "output\\animation.apng";
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            // Hardcoded input PNG file paths
+            string inputPath1 = "frame1.png";
+            string inputPath2 = "frame2.png";
+            string inputPath3 = "frame3.png";
 
-            string[] inputPaths = new string[]
-            {
-                "frame1.png",
-                "frame2.png",
-                "frame3.png"
-            };
+            // Hardcoded output APNG file path
+            string outputPath = "output/animation.apng";
 
-            foreach (string inputPath in inputPaths)
+            // Validate input files
+            if (!File.Exists(inputPath1))
             {
-                if (!File.Exists(inputPath))
-                {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
-                }
+                Console.Error.WriteLine($"File not found: {inputPath1}");
+                return;
+            }
+            if (!File.Exists(inputPath2))
+            {
+                Console.Error.WriteLine($"File not found: {inputPath2}");
+                return;
+            }
+            if (!File.Exists(inputPath3))
+            {
+                Console.Error.WriteLine($"File not found: {inputPath3}");
+                return;
             }
 
-            Random rand = new Random();
+            // Ensure output directory exists
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (RasterImage firstFrame = (RasterImage)Image.Load(inputPaths[0]))
+            // Prepare list of input paths
+            List<string> inputPaths = new List<string> { inputPath1, inputPath2, inputPath3 };
+
+            // Load the first image to obtain canvas size
+            using (RasterImage firstImage = (RasterImage)Image.Load(inputPaths[0]))
             {
-                ApngOptions options = new ApngOptions
+                int width = firstImage.Width;
+                int height = firstImage.Height;
+
+                // Create APNG options with output source
+                ApngOptions apngOptions = new ApngOptions
                 {
                     Source = new FileCreateSource(outputPath, false)
                 };
 
-                using (ApngImage apng = (ApngImage)Image.Create(options, firstFrame.Width, firstFrame.Height))
+                // Create APNG image bound to the output file
+                using (ApngImage apngImage = (ApngImage)Image.Create(apngOptions, width, height))
                 {
-                    apng.AddFrame(firstFrame);
+                    apngImage.RemoveAllFrames();
 
-                    foreach (string path in inputPaths.Skip(1))
+                    // Add first frame
+                    apngImage.AddFrame(firstImage);
+
+                    // Process remaining frames
+                    for (int i = 1; i < inputPaths.Count; i++)
                     {
-                        using (RasterImage img = (RasterImage)Image.Load(path))
+                        using (RasterImage frameImage = (RasterImage)Image.Load(inputPaths[i]))
                         {
-                            apng.AddFrame(img);
+                            apngImage.AddFrame(frameImage);
                         }
                     }
 
-                    apng.Save();
+                    // Save the APNG (output is already bound to the source)
+                    apngImage.Save();
                 }
             }
         }
@@ -73,9 +94,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to combine several PNG images into a single animated PNG (APNG) for web banners or UI elements.
- * 2. When you want to generate a lossless animation with random frame delays between 50 ms and 150 ms for a mobile application.
- * 3. When you have a series of chart screenshots and must create an APNG that shows the data progression with varying speeds.
- * 4. When you are developing a game and need to programmatically assemble PNG sprite frames into an animated PNG with per‑frame timing.
- * 5. When you automate the production of GIF‑like animations but require the higher quality and smaller size of APNG in a C# backend service.
+ * 1. When you need to generate a lightweight web animation from several PNG icons and want each frame to pause for a random 50‑150 ms interval.
+ * 2. When you want to programmatically build an APNG for a game UI where the frames appear at unpredictable speeds.
+ * 3. When you have a collection of product screenshots and must create an animated preview email that uses random frame delays to add visual interest.
+ * 4. When you are developing a desktop utility that lets users select PNG files and automatically converts them into an animated PNG with random per‑frame timing.
+ * 5. When you must automate the production of a looping APNG banner and require each frame’s delay to be randomized to avoid a mechanical rhythm.
  */

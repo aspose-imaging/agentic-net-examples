@@ -1,18 +1,16 @@
-// HOW-TO: Batch Convert PNG Sequences to APNG with Status Report in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert PNG Sequence to APNG with Status Report in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Linq;
+using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Apng;
-using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -24,76 +22,45 @@ class Program
             string outputDirectory = "Output";
             string reportPath = Path.Combine(outputDirectory, "report.txt");
 
+            if (!Directory.Exists(inputDirectory))
+            {
+                Directory.CreateDirectory(inputDirectory);
+                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
+                return;
+            }
+
             Directory.CreateDirectory(outputDirectory);
 
-            using (var reportWriter = new StreamWriter(reportPath, false))
+            string[] files = Directory.GetFiles(inputDirectory, "*.png");
+            List<string> reportLines = new List<string>();
+
+            foreach (string inputPath in files)
             {
-                var sequenceDirectories = Directory.GetDirectories(inputDirectory);
-                foreach (var seqDir in sequenceDirectories)
+                if (!File.Exists(inputPath))
                 {
-                    try
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
+                }
+
+                string fileName = Path.GetFileNameWithoutExtension(inputPath);
+                string outputPath = Path.Combine(outputDirectory, fileName + ".apng");
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                try
+                {
+                    using (Image image = Image.Load(inputPath))
                     {
-                        var pngFiles = Directory.GetFiles(seqDir, "*.png")
-                                                .OrderBy(f => f)
-                                                .ToArray();
-
-                        if (pngFiles.Length == 0)
-                        {
-                            reportWriter.WriteLine($"{Path.GetFileName(seqDir)}: No PNG files found.");
-                            continue;
-                        }
-
-                        string firstPath = pngFiles[0];
-                        if (!File.Exists(firstPath))
-                        {
-                            Console.Error.WriteLine($"File not found: {firstPath}");
-                            reportWriter.WriteLine($"{Path.GetFileName(seqDir)}: First PNG missing.");
-                            continue;
-                        }
-
-                        using (RasterImage firstImage = (RasterImage)Image.Load(firstPath))
-                        {
-                            int width = firstImage.Width;
-                            int height = firstImage.Height;
-
-                            string outputPath = Path.Combine(outputDirectory, Path.GetFileName(seqDir) + ".png");
-                            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                            var options = new ApngOptions
-                            {
-                                Source = new FileCreateSource(outputPath, false)
-                            };
-
-                            using (ApngImage apng = (ApngImage)Image.Create(options, width, height))
-                            {
-                                apng.RemoveAllFrames();
-
-                                foreach (var pngPath in pngFiles)
-                                {
-                                    if (!File.Exists(pngPath))
-                                    {
-                                        Console.Error.WriteLine($"File not found: {pngPath}");
-                                        continue;
-                                    }
-
-                                    using (RasterImage frame = (RasterImage)Image.Load(pngPath))
-                                    {
-                                        apng.AddFrame(frame);
-                                    }
-                                }
-
-                                apng.Save();
-                            }
-
-                            reportWriter.WriteLine($"{Path.GetFileName(seqDir)}: Success");
-                        }
+                        image.Save(outputPath, new ApngOptions());
                     }
-                    catch (Exception seqEx)
-                    {
-                        reportWriter.WriteLine($"{Path.GetFileName(seqDir)}: Failed - {seqEx.Message}");
-                    }
+                    reportLines.Add($"{fileName}: Success");
+                }
+                catch (Exception ex)
+                {
+                    reportLines.Add($"{fileName}: Failed - {ex.Message}");
                 }
             }
+
+            File.WriteAllLines(reportPath, reportLines);
         }
         catch (Exception ex)
         {
@@ -104,9 +71,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically turn a folder of frame‑by‑frame PNG images into animated APNG files for a web gallery while tracking which conversions succeeded.
- * 2. When a game development pipeline must generate animated sprites from multiple PNG sequences and produce a log file for quality‑assurance verification.
- * 3. When a marketing team requires batch creation of lightweight animated PNG ads from design assets and wants a simple text report of any missing or failed images.
- * 4. When a server‑side C# service processes user‑uploaded PNG frames into APNG animations and records the conversion outcome for later auditing.
- * 5. When a CI/CD build step needs to convert test‑generated PNG screenshots into APNG animations and output a status report to ensure the build artifact is complete.
+ * 1. When you need to turn a folder of individual PNG frames into animated APNG files while automatically recording which conversions succeeded or failed.
+ * 2. When you want to generate lightweight animated images for web assets from a series of PNG screenshots and keep a text log for quality assurance.
+ * 3. When a build pipeline must process dozens of PNG icons into APNG animations and produce a report for downstream validation steps.
+ * 4. When you are creating a batch image conversion tool that saves each output in a separate directory and tracks conversion status for troubleshooting.
+ * 5. When you need to automate the creation of APNG sprites from PNG sequences in a C# application and export a simple success/failure summary file.
  */

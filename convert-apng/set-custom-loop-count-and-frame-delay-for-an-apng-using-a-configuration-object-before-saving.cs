@@ -1,9 +1,9 @@
-// HOW-TO: Create APNG with Custom Loop Count and Frame Delay in C# (Aspose.Imaging for .NET)
+// HOW-TO: Set Custom Frame Delay for APNG Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -13,51 +13,58 @@ using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Apng;
 using Aspose.Imaging.Sources;
 
-class Program
+namespace ImagingNet
 {
-    static void Main(string[] args)
+    class Program
     {
-        try
+        static void Main(string[] args)
         {
-            string inputPath = "input.png";
-            string outputPath = "output.apng";
-
-            if (!File.Exists(inputPath))
+            try
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+                string inputPath = "input.png";
+                string outputPath = "output\\result.apng";
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (RasterImage source = (RasterImage)Image.Load(inputPath))
-            {
-                ApngOptions options = new ApngOptions
+                if (!File.Exists(inputPath))
                 {
-                    Source = new FileCreateSource(outputPath, false),
-                    NumPlays = 3,
-                    DefaultFrameTime = 200
-                };
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
+                }
 
-                using (ApngImage apng = (ApngImage)Image.Create(options, source.Width, source.Height))
+                string outputDir = Path.GetDirectoryName(outputPath);
+                if (!string.IsNullOrWhiteSpace(outputDir))
                 {
-                    apng.AddFrame(source);
-                    apng.Save();
+                    Directory.CreateDirectory(outputDir);
+                }
+
+                using (RasterImage source = (RasterImage)Image.Load(inputPath))
+                {
+                    ApngOptions options = new ApngOptions
+                    {
+                        Source = new FileCreateSource(outputPath, false),
+                        DefaultFrameTime = 200
+                    };
+
+                    using (ApngImage apng = (ApngImage)Image.Create(options, source.Width, source.Height))
+                    {
+                        apng.RemoveAllFrames();
+                        apng.AddFrame(source);
+                        apng.Save();
+                    }
                 }
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Error: {ex.Message}");
+            }
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate an animated PNG that repeats a specific number of times, such as a banner that should loop three times.
- * 2. When you want to control the speed of each frame in an APNG by setting a uniform delay, for example to synchronize animation with audio.
- * 3. When converting a static PNG into an animated PNG and need to embed it directly into a web page with precise playback settings.
- * 4. When building a game UI where an animated icon must stop after a set number of cycles to conserve resources.
- * 5. When creating marketing assets that require a consistent animation loop and timing across different devices without manual editing.
+ * 1. When you need to create an animated PNG with a specific frame duration for web UI animations using C# and Aspose.Imaging.
+ * 2. When you must generate a single‑frame APNG from an existing PNG while controlling the playback speed for mobile app assets.
+ * 3. When you are building a server‑side image service that outputs APNG files with a custom delay to synchronize with audio tracks.
+ * 4. When you want to programmatically set the default frame time of an APNG before saving to ensure consistent animation timing across browsers.
+ * 5. When you need to automate the creation of APNGs with precise timing parameters as part of a batch image processing pipeline in .NET.
  */

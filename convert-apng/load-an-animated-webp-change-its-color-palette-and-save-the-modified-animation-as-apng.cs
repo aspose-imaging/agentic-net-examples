@@ -1,9 +1,9 @@
-// HOW-TO: Convert Animated WebP to APNG with Inverted Colors in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert Animated WebP To Grayscale APNG In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -20,8 +20,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input\\input.webp";
-            string outputPath = "Output\\output.apng";
+            string inputPath = "Input/animation.webp";
+            string outputPath = "Output/modified.apng";
 
             if (!File.Exists(inputPath))
             {
@@ -31,40 +31,19 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (WebPImage webp = (WebPImage)Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                foreach (RasterImage page in webp.Pages)
+                RasterCachedImage rci = image as RasterCachedImage;
+                if (rci != null)
                 {
-                    var rect = page.Bounds;
-                    int[] pixels = page.LoadArgb32Pixels(rect);
-                    for (int i = 0; i < pixels.Length; i++)
-                    {
-                        int argb = pixels[i];
-                        int a = (argb >> 24) & 0xFF;
-                        int r = (argb >> 16) & 0xFF;
-                        int g = (argb >> 8) & 0xFF;
-                        int b = argb & 0xFF;
-                        r = 255 - r;
-                        g = 255 - g;
-                        b = 255 - b;
-                        pixels[i] = (a << 24) | (r << 16) | (g << 8) | b;
-                    }
-                    page.SaveArgb32Pixels(rect, pixels);
+                    if (!rci.IsCached) rci.CacheData();
+                    rci.Grayscale();
                 }
 
-                ApngOptions apngOptions = new ApngOptions
+                using (ApngOptions apngOptions = new ApngOptions())
                 {
-                    Source = new FileCreateSource(outputPath, false)
-                };
-
-                using (ApngImage apng = (ApngImage)Image.Create(apngOptions, webp.Width, webp.Height))
-                {
-                    apng.RemoveAllFrames();
-                    foreach (RasterImage page in webp.Pages)
-                    {
-                        apng.AddFrame(page);
-                    }
-                    apng.Save();
+                    apngOptions.Source = new FileCreateSource(outputPath, false);
+                    image.Save(outputPath, apngOptions);
                 }
             }
         }
@@ -77,9 +56,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to recolor an animated WebP for a dark‑mode UI and deliver it as an APNG to browsers that only support PNG animation.
- * 2. When a game developer wants to apply a negative filter to each frame of a WebP sprite sheet and export the result as an APNG for use in Unity.
- * 3. When a marketing team requires batch conversion of promotional animated WebP assets to APNG with a custom color palette for email newsletters.
- * 4. When an e‑learning platform must transform user‑uploaded animated WebP diagrams into APNGs with inverted colors to improve contrast on projectors.
- * 5. When a mobile app needs to preprocess animated WebP icons by swapping their colors and saving them as APNGs to reduce runtime processing.
+ * 1. When you need to display a lightweight animated image on a web page that only supports APNG, you can convert an animated WebP to a grayscale APNG using C# and Aspose.Imaging.
+ * 2. When creating a visual theme that requires all animation frames to share a single color palette, you can load an animated WebP, apply a grayscale filter, and save it as an APNG for consistent styling.
+ * 3. When optimizing image assets for a mobile game that prefers APNG for transparency and wants reduced color complexity, this code converts the animation and caches the raster data for faster rendering.
+ * 4. When a content management system must re‑encode user‑uploaded animated WebP files into a format compatible with older browsers, you can programmatically transform them to grayscale APNG files in .NET.
+ * 5. When generating batch reports that include animated charts, you can automate the conversion of source WebP animations to grayscale APNGs to ensure uniform appearance across PDF exports.
  */

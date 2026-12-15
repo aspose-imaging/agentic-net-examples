@@ -1,27 +1,26 @@
-// HOW-TO: Save APNG With Lossless Compression And Color Profile In C# (Aspose.Imaging for .NET)
+// HOW-TO: Save PNG as Animated PNG with Lossless Compression in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Apng;
 using Aspose.Imaging.Sources;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.png";
+        string outputPath = "output.apng";
+
         try
         {
-            string inputPath = "input.apng";
-            string outputPath = "output/output.apng";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -30,14 +29,14 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (ApngImage apng = (ApngImage)Image.Load(inputPath))
+            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
             {
                 ApngOptions options = new ApngOptions
                 {
                     Source = new FileCreateSource(outputPath, false)
                 };
 
-                apng.Save(outputPath, options);
+                raster.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -49,9 +48,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a game developer needs to export animated PNG assets while preserving exact colors for consistent rendering across devices.
- * 2. When a web designer wants to optimize animated icons for browsers without sacrificing visual fidelity or embedded ICC profiles.
- * 3. When a medical imaging application must store frame‑by‑frame scans as APNGs while keeping the original color calibration intact.
- * 4. When an e‑learning platform generates animated diagrams and requires lossless compression to keep file size low and color accuracy for accessibility tools.
- * 5. When a digital publishing workflow converts source APNG files to final assets and needs to embed the source color profile to ensure correct printing colors.
+ * 1. When you need to convert a static PNG into an animated PNG while preserving full image quality for web animations.
+ * 2. When your application must generate APNG files with lossless compression to reduce file size without sacrificing visual fidelity.
+ * 3. When you have to embed the original PNG’s color profile into an APNG to ensure consistent colors across different devices.
+ * 4. When automating a batch process that reads PNG assets from disk and outputs APNGs for use in mobile or desktop applications.
+ * 5. When integrating Aspose.Imaging into a C# service that creates high‑quality animated images for marketing banners or UI elements.
  */

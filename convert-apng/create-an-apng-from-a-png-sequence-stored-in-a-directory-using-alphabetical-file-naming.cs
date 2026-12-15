@@ -1,15 +1,17 @@
-// HOW-TO: Create Animated PNG From Alphabetically Named PNG Sequence In C# (Aspose.Imaging for .NET)
+// HOW-TO: Create Animated PNG From Sequential PNG Files In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Apng;
+using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.Sources;
 
 class Program
@@ -18,45 +20,37 @@ class Program
     {
         try
         {
-            string inputPath1 = "input_images/frame1.png";
-            string inputPath2 = "input_images/frame2.png";
-            string inputPath3 = "input_images/frame3.png";
-            string[] files = new string[] { inputPath1, inputPath2, inputPath3 };
-            string outputPath = "output/apng_animation.apng";
+            string inputFile1 = "input_images\\frame1.png";
+            string inputFile2 = "input_images\\frame2.png";
+            string inputFile3 = "input_images\\frame3.png";
+            string outputPath = "output\\animation.apng";
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            foreach (var file in files)
-            {
-                if (!File.Exists(file))
-                {
-                    Console.Error.WriteLine($"File not found: {file}");
-                    return;
-                }
-            }
+            if (!File.Exists(inputFile1)) { Console.Error.WriteLine($"File not found: {inputFile1}"); return; }
+            if (!File.Exists(inputFile2)) { Console.Error.WriteLine($"File not found: {inputFile2}"); return; }
+            if (!File.Exists(inputFile3)) { Console.Error.WriteLine($"File not found: {inputFile3}"); return; }
 
-            using (Aspose.Imaging.RasterImage first = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(files[0]))
+            using (RasterImage img1 = (RasterImage)Image.Load(inputFile1))
+            using (RasterImage img2 = (RasterImage)Image.Load(inputFile2))
+            using (RasterImage img3 = (RasterImage)Image.Load(inputFile3))
             {
-                int width = first.Width;
-                int height = first.Height;
+                int width = img1.Width;
+                int height = img1.Height;
 
                 ApngOptions options = new ApngOptions
                 {
-                    Source = new FileCreateSource(outputPath, false)
+                    Source = new FileCreateSource(outputPath, false),
+                    DefaultFrameTime = 100,
+                    ColorType = PngColorType.TruecolorWithAlpha
                 };
 
-                using (ApngImage apng = (ApngImage)Aspose.Imaging.Image.Create(options, width, height))
+                using (ApngImage apng = (ApngImage)Image.Create(options, width, height))
                 {
-                    apng.AddFrame(first);
-
-                    for (int i = 1; i < files.Length; i++)
-                    {
-                        using (Aspose.Imaging.RasterImage frame = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(files[i]))
-                        {
-                            apng.AddFrame(frame);
-                        }
-                    }
-
+                    apng.RemoveAllFrames();
+                    apng.AddFrame(img1);
+                    apng.AddFrame(img2);
+                    apng.AddFrame(img3);
                     apng.Save();
                 }
             }
@@ -70,9 +64,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate an animated PNG for a web banner from a series of PNG frames stored in a folder.
- * 2. When you want to programmatically combine sequential screenshot images into a single APNG for documentation.
- * 3. When an application must produce a lightweight animation for mobile apps without using GIF, using C# and Aspose.Imaging.
- * 4. When you have a set of PNG assets named sequentially (frame1.png, frame2.png, …) and need to bundle them into an APNG for a game UI.
- * 5. When automating a build pipeline that creates an APNG preview of image‑processing results from multiple PNG outputs.
+ * 1. When you need to generate an animated PNG for a website banner by stitching together a series of PNG frames stored in a folder.
+ * 2. When you want to create a lightweight, lossless animation for a mobile app’s onboarding tutorial using sequentially named PNG images.
+ * 3. When you are converting a set of PNG screenshots into an APNG to illustrate a step‑by‑step process in documentation.
+ * 4. When you need to produce an animated product preview that preserves transparency by combining PNG assets into a single APNG file.
+ * 5. When you are building a game UI and require an APNG sprite animation generated from individual PNG frames at a specific frame delay.
  */
