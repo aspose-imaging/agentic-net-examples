@@ -1,17 +1,17 @@
-// HOW-TO: Render SVG to 300 DPI Transparent PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Render SVG to High-Resolution Transparent PNG at 300 DPI in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.FileFormats.Svg;
-using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -19,8 +19,8 @@ class Program
     {
         try
         {
-            string inputPath = "input.svg";
-            string outputPath = "output.png";
+            string inputPath = "Input/vector.svg";
+            string outputPath = "Output/output.png";
 
             if (!File.Exists(inputPath))
             {
@@ -28,21 +28,23 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            PngOptions pngOptions = new PngOptions
+            using (Image image = Image.Load(inputPath))
             {
-                ColorType = PngColorType.TruecolorWithAlpha,
-                Source = new FileCreateSource(outputPath, false),
-                ResolutionSettings = new Aspose.Imaging.ResolutionSetting(300, 300),
-                VectorRasterizationOptions = new SvgRasterizationOptions
+                PngOptions pngOptions = new PngOptions
                 {
-                    BackgroundColor = Aspose.Imaging.Color.Transparent
-                }
-            };
+                    ColorType = PngColorType.TruecolorWithAlpha,
+                    CompressionLevel = (int)PngCompressionLevel.ZipLevel9,
+                    ResolutionSettings = new ResolutionSetting(300, 300),
+                    VectorRasterizationOptions = new SvgRasterizationOptions
+                    {
+                        PageWidth = image.Width,
+                        PageHeight = image.Height,
+                        BackgroundColor = Color.Transparent
+                    }
+                };
 
-            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
-            {
                 image.Save(outputPath, pngOptions);
             }
         }
@@ -55,9 +57,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a web application needs to generate high‑resolution PNG thumbnails from user‑uploaded SVG logos while preserving transparency.
- * 2. When a desktop publishing tool must export vector illustrations as lossless PNGs at print‑ready 300 DPI for inclusion in PDFs.
- * 3. When an e‑commerce platform wants to create product images from SVG designs that retain crisp edges and a transparent background for overlay on different backgrounds.
- * 4. When a reporting service converts SVG charts into PNG assets for email attachments, ensuring the images are sharp at 300 DPI and maintain alpha channel information.
- * 5. When a game development pipeline rasterizes SVG UI elements into PNG sprites with exact DPI settings and transparent backgrounds for seamless integration.
+ * 1. When a web application needs to display scalable vector icons as crisp 300‑dpi PNGs with alpha transparency for retina screens.
+ * 2. When generating print‑ready assets from SVG logos, preserving lossless quality and a transparent background for overlay on PDFs.
+ * 3. When converting user‑uploaded SVG diagrams into PNG thumbnails that match a specific DPI for consistent layout in a reporting tool.
+ * 4. When creating high‑resolution PNG assets for mobile games, ensuring the images retain vector detail and support transparent sprites.
+ * 5. When automating batch processing of SVG illustrations into PNGs for an e‑commerce catalog, requiring lossless compression and exact DPI settings.
  */
