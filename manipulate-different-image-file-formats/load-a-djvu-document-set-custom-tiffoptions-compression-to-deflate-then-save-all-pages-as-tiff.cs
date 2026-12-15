@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,7 +11,6 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Djvu;
-using Aspose.Imaging.FileFormats.Tiff;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
 
 class Program
@@ -20,8 +19,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input\\sample.djvu";
-            string outputDirectory = "Output";
+            string inputPath = "input.djvu";
+            string outputDirectory = "output";
 
             if (!File.Exists(inputPath))
             {
@@ -31,16 +30,17 @@ class Program
 
             Directory.CreateDirectory(outputDirectory);
 
+            TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default)
+            {
+                Compression = TiffCompressions.Deflate
+            };
+
             using (DjvuImage djvu = (DjvuImage)Image.Load(inputPath))
             {
                 for (int i = 0; i < djvu.Pages.Length; i++)
                 {
                     string outputPath = Path.Combine(outputDirectory, $"page_{i + 1}.tif");
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                    TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
-                    tiffOptions.Compression = TiffCompressions.Deflate;
-
                     djvu.Pages[i].Save(outputPath, tiffOptions);
                 }
             }
@@ -54,9 +54,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to archive each page of a multi‑page DjVu document as a lossless, Deflate‑compressed TIFF for long‑term storage.
- * 2. When a document‑management system requires converting scanned DjVu files into individual TIFF images that can be indexed by OCR tools.
- * 3. When a printing workflow must extract DjVu pages and save them as TIFF files with Deflate compression to reduce file size without quality loss.
- * 4. When you are building a C# application that processes DjVu ebooks and needs to generate separate TIFF files for each chapter page.
- * 5. When a legal‑tech solution must preserve the exact visual fidelity of DjVu evidence files while converting them to TIFF for court submission.
+ * 1. When you need to archive a multi‑page DjVu document as separate TIFF images with lossless Deflate compression to save storage space.
+ * 2. When a document‑management system requires each page of a DjVu file to be stored as an individual TIFF for compatibility with legacy workflows.
+ * 3. When you want to batch‑process scanned books in DjVu format and output high‑quality TIFF files that can be printed or OCR‑processed later.
+ * 4. When you must reduce the size of TIFF output without sacrificing image fidelity by using the Deflate compression algorithm in a C# application.
+ * 5. When integrating Aspose.Imaging into a .NET service that converts user‑uploaded DjVu files into TIFF pages for downstream image analysis or viewing.
  */
