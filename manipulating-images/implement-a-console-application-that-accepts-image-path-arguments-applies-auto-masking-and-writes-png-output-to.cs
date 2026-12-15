@@ -1,9 +1,9 @@
-// HOW-TO: Auto Mask PNG Image and Save Foreground with Transparency in C# (Aspose.Imaging for .NET)
+// HOW-TO: Auto Mask Image With GraphCut And Save Transparent PNG In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -35,25 +35,32 @@ class Program
 
             using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                var maskingOptions = new AutoMaskingGraphCutOptions
+                using (var ms = new MemoryStream())
                 {
-                    CalculateDefaultStrokes = true,
-                    FeatheringRadius = (Math.Max(image.Width, image.Height) / 500) + 1,
-                    Method = SegmentationMethod.GraphCut,
-                    Decompose = false,
-                    ExportOptions = new PngOptions
+                    var exportOptions = new PngOptions
                     {
                         ColorType = PngColorType.TruecolorWithAlpha,
-                        Source = new StreamSource(new MemoryStream())
-                    },
-                    BackgroundReplacementColor = Color.Transparent
-                };
+                        Source = new StreamSource(ms)
+                    };
 
-                ImageMasking masking = new ImageMasking(image);
-                using (MaskingResult results = masking.Decompose(maskingOptions))
-                using (RasterImage foreground = (RasterImage)results[1].GetImage())
-                {
-                    foreground.Save(outputPath, new PngOptions { ColorType = PngColorType.TruecolorWithAlpha });
+                    var maskingOptions = new AutoMaskingGraphCutOptions
+                    {
+                        CalculateDefaultStrokes = true,
+                        FeatheringRadius = (Math.Max(image.Width, image.Height) / 500) + 1,
+                        Method = SegmentationMethod.GraphCut,
+                        Decompose = false,
+                        ExportOptions = exportOptions,
+                        BackgroundReplacementColor = Color.Transparent
+                    };
+
+                    var masking = new ImageMasking(image);
+                    using (MaskingResult results = masking.Decompose(maskingOptions))
+                    {
+                        using (RasterImage foreground = (RasterImage)results[1].GetImage())
+                        {
+                            foreground.Save(outputPath, new PngOptions { ColorType = PngColorType.TruecolorWithAlpha });
+                        }
+                    }
                 }
             }
         }
@@ -66,9 +73,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically remove a solid or complex background from a PNG photo in a batch script and keep the subject on a transparent layer.
- * 2. When building a command‑line tool that extracts the foreground of product images for e‑commerce catalogs without manual editing.
- * 3. When integrating Aspose.Imaging into a C# service that prepares user‑uploaded screenshots for overlay by separating the UI elements from the background.
- * 4. When creating a preprocessing step for computer‑vision pipelines that requires PNG images with alpha channels generated from original pictures.
- * 5. When automating the conversion of scanned documents or artwork into cut‑out PNG assets for graphic‑design workflows.
+ * 1. When you need to remove the background from a PNG and keep transparency for e‑commerce product photos.
+ * 2. When you want to batch‑process images from a command‑line tool that automatically creates masks using graph‑cut segmentation.
+ * 3. When you must generate a foreground layer with an alpha channel for compositing in a graphics pipeline.
+ * 4. When you require a C# console app that reads an image path, applies auto‑masking, and writes the result to a specified folder.
+ * 5. When you are integrating Aspose.Imaging into a CI/CD workflow to produce masked PNG assets without manual editing.
  */
