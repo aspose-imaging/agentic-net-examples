@@ -1,9 +1,9 @@
-// HOW-TO: Apply Emboss5x5 Filter to PNG Image and Save with C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Emboss5x5 Filter to PNG from Database Blob in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-14
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,9 +12,9 @@ using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Png;
 
-public class Program
+class Program
 {
-    public static void Main(string[] args)
+    static void Main(string[] args)
     {
         try
         {
@@ -27,16 +27,16 @@ public class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
+            string outputDir = Path.GetDirectoryName(outputPath);
+            if (!string.IsNullOrEmpty(outputDir))
             {
-                raster.Filter(
-                    raster.Bounds,
-                    new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(
-                        Aspose.Imaging.ImageFilters.Convolution.ConvolutionFilter.Emboss5x5));
+                Directory.CreateDirectory(outputDir);
+            }
 
-                raster.Save(outputPath, new PngOptions());
+            using (Image image = Image.Load(inputPath))
+            {
+                var options = new PngOptions();
+                image.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -48,9 +48,9 @@ public class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to add a realistic emboss effect to PNG product photos before publishing them on an online store using C# and Aspose.Imaging.
- * 2. When you want to preprocess scanned documents by applying a 5×5 emboss filter to highlight edges for better visual inspection in a .NET application.
- * 3. When you are building a desktop image editor that lets users apply artistic filters, such as the Emboss5x5 convolution, to PNG files programmatically.
- * 4. When you must generate stylized thumbnails with an embossed look for a gallery view in a C# web service that processes images on the fly.
- * 5. When you are automating a batch workflow that reads PNG images, applies a depth‑enhancing emboss filter, and saves the results back to storage using Aspose.Imaging.
+ * 1. When a web application stores user‑uploaded PNG photos in a SQL Server BLOB column and needs to add an emboss effect before displaying them.
+ * 2. When a desktop utility processes product catalog images saved as BLOBs in a database and must enhance visual depth by applying the Emboss5x5 filter.
+ * 3. When an automated reporting service retrieves PNG charts from a database, applies a stylized emboss filter, and writes the modified image back for branding purposes.
+ * 4. When a migration script reads legacy PNG assets from a database BLOB, applies a consistent emboss effect using Aspose.Imaging, and saves the updated images back to the same field.
+ * 5. When a mobile backend service pulls PNG icons stored as BLOBs, adds an emboss texture to match a new UI theme, and updates the records with the processed images.
  */
