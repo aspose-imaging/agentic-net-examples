@@ -1,14 +1,16 @@
-// HOW-TO: Check If Sharpening Kernel Increases Brightness For PNG In C# (Aspose.Imaging for .NET)
+// HOW-TO: Check Custom Sharpening Kernel Sum Before Saving PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
+using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -17,7 +19,7 @@ class Program
         try
         {
             string inputPath = "input.png";
-            string outputPath = "output.png";
+            string outputPath = "output\\output.png";
 
             if (!File.Exists(inputPath))
             {
@@ -25,7 +27,7 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
             double[,] customKernel = new double[,]
             {
@@ -35,26 +37,27 @@ class Program
             };
 
             double sum = 0;
-            for (int i = 0; i < customKernel.GetLength(0); i++)
+            foreach (double value in customKernel)
             {
-                for (int j = 0; j < customKernel.GetLength(1); j++)
-                {
-                    sum += customKernel[i, j];
-                }
+                sum += value;
             }
 
             if (sum > 1)
             {
-                Console.WriteLine("Kernel sum exceeds one: brightness increase possible.");
+                Console.WriteLine($"Kernel sum exceeds one: {sum}");
             }
             else
             {
-                Console.WriteLine("Kernel sum does not exceed one.");
+                Console.WriteLine($"Kernel sum does not exceed one: {sum}");
             }
 
-            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                // Image loaded; additional processing can be added here.
+                using (PngOptions options = new PngOptions())
+                {
+                    options.Source = new FileCreateSource(outputPath, false);
+                    image.Save(outputPath, options);
+                }
             }
         }
         catch (Exception ex)
@@ -66,9 +69,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to verify that a custom sharpening filter will brighten a PNG before applying it with Aspose.Imaging in C#.
- * 2. When you want to ensure a convolution kernel’s total weight is greater than one to avoid unexpected darkening of images.
- * 3. When you are building an automated image‑enhancement pipeline that conditionally applies a sharpen filter only if it increases brightness.
- * 4. When you must programmatically check kernel parameters to meet quality requirements for PNG assets in a .NET application.
- * 5. When you are debugging a raster image processing routine and need to log whether the defined kernel will affect image luminance.
+ * 1. When you need to verify that a custom sharpening filter will increase image brightness before applying it to a PNG in a C# application.
+ * 2. When you want to ensure a convolution kernel’s total weight is greater than one to avoid unintended darkening of processed images.
+ * 3. When you are building an automated image pipeline that validates filter parameters before saving the result to a specific output folder.
+ * 4. When you need to log kernel validation results to the console for debugging image processing scripts in .NET.
+ * 5. When you must create the destination directory and safely write a processed PNG file after performing custom kernel checks.
  */
