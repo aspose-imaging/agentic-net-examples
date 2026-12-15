@@ -1,9 +1,9 @@
-// HOW-TO: Convert EMF to JPEG and Add Camera EXIF Metadata in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert EMF to JPEG and Add EXIF DateTimeOriginal in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,6 +11,7 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Jpeg;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -18,8 +19,8 @@ class Program
     {
         try
         {
-            string inputPath = "input.emf";
-            string outputPath = "output.jpg";
+            string inputPath = "Input/sample.emf";
+            string outputPath = "Output/sample.jpg";
 
             if (!File.Exists(inputPath))
             {
@@ -27,22 +28,24 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
             using (Image emfImage = Image.Load(inputPath))
             {
-                JpegOptions jpegOptions = new JpegOptions();
-                emfImage.Save(outputPath, jpegOptions);
-
-                using (JpegImage jpegImage = (JpegImage)Image.Load(outputPath))
+                using (JpegOptions jpegOptions = new JpegOptions())
                 {
-                    var exif = jpegImage.ExifData;
-                    if (exif != null)
-                    {
-                        // Example: read a tag (if needed)
-                        // var cameraMake = exif.GetTagValue(Aspose.Imaging.Exif.Enums.ExifTagId.CameraMake);
-                    }
+                    emfImage.Save(outputPath, jpegOptions);
                 }
+            }
+
+            using (JpegImage jpegImage = (JpegImage)Image.Load(outputPath))
+            {
+                var exif = jpegImage.ExifData;
+                if (exif != null)
+                {
+                    exif.DateTimeOriginal = DateTime.Now.ToString("yyyy:MM:dd HH:mm:ss");
+                }
+                jpegImage.Save(outputPath);
             }
         }
         catch (Exception ex)
@@ -54,9 +57,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a Windows application must convert vector EMF drawings to compressed JPEG files for web display while preserving camera information in EXIF tags.
- * 2. When an automated reporting tool needs to generate JPEG thumbnails from EMF charts and embed the original camera make and model for audit trails.
- * 3. When a document management system imports legacy EMF assets and stores them as JPEGs with EXIF metadata so downstream photo‑processing software can recognize the source device.
- * 4. When a C# service processes user‑uploaded EMF files, converts them to JPEG, and adds EXIF camera details to meet metadata compliance requirements.
- * 5. When a batch conversion utility must read EMF files, save them as JPEGs, and ensure EXIF fields like CameraMake are available for cataloging in a digital asset database.
+ * 1. When you need to convert vector EMF drawings to JPEG thumbnails while embedding capture timestamps for downstream photo management systems.
+ * 2. When a reporting tool generates charts as EMF files and you must deliver them as JPEG images with EXIF DateTimeOriginal for archival consistency.
+ * 3. When migrating legacy EMF assets to web‑friendly JPEG format and want to preserve camera‑like metadata for SEO and digital asset catalogs.
+ * 4. When automating batch processing of EMF logos into JPEGs and need to add EXIF metadata so image viewers display the creation date.
+ * 5. When integrating Aspose.Imaging in a C# application to transform EMF icons into JPEGs and embed EXIF information required by third‑party image analysis APIs.
  */
