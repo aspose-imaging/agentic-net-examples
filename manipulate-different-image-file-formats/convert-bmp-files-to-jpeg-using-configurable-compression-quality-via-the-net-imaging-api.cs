@@ -1,9 +1,9 @@
-// HOW-TO: Convert BMP to JPEG with Adjustable Quality in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert BMP to JPEG with Adjustable Quality Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -21,7 +21,7 @@ namespace ImageConversion
             {
                 string inputPath = "input.bmp";
                 string outputPath = "output.jpg";
-                int quality = 75;
+                const int quality = 90;
 
                 if (!File.Exists(inputPath))
                 {
@@ -50,9 +50,9 @@ namespace ImageConversion
 
 /*
  * Real-World Use Cases:
- * 1. When you need to reduce the file size of high‑resolution BMP screenshots for web publishing by saving them as JPEG with a specific compression level.
- * 2. When a batch process must transform legacy BMP assets into JPEG format while preserving visual quality by setting the desired quality factor.
- * 3. When integrating image conversion into a C# desktop application that receives BMP uploads and stores them as compressed JPEGs for storage optimization.
- * 4. When preparing product catalog images originally in BMP for e‑commerce platforms that require JPEG files with controlled compression to meet size limits.
- * 5. When automating a migration of a document management system that stores BMP scans, converting them to JPEG with configurable quality to balance clarity and bandwidth.
+ * 1. When you need to shrink large BMP images for faster web page loading by converting them to JPEG with a specific compression quality.
+ * 2. When migrating legacy Windows bitmap assets to a more storage‑efficient format for mobile apps, you can programmatically convert each BMP to JPEG in C#.
+ * 3. When generating thumbnails that must meet a predefined visual quality, you can set the JPEG quality parameter while converting BMP files.
+ * 4. When automating an image pipeline that must create the output directory if it doesn’t exist and handle missing source files gracefully.
+ * 5. When integrating Aspose.Imaging into a .NET service that processes user‑uploaded BMP files and returns JPEGs with controlled compression to meet bandwidth limits.
  */
