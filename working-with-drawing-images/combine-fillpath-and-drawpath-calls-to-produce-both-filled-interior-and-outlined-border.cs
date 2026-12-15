@@ -1,9 +1,9 @@
-// HOW-TO: Create Filled and Outlined Rectangle PNG Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Fill and Outline a Rectangle on a PNG Using Aspose.Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-13
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -13,43 +13,49 @@ using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.Brushes;
 using Aspose.Imaging.Shapes;
 
-public class Program
+class Program
 {
-    public static void Main(string[] args)
+    static void Main(string[] args)
     {
+        string inputPath = "input.png";
+        string outputPath = "output\\result.png";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
         try
         {
-            string outputPath = "output/output.png";
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            int width = 400;
-            int height = 300;
-            var options = new PngOptions();
-
-            using (Image image = Image.Create(options, width, height))
+            using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                Graphics graphics = new Graphics(image);
-                graphics.Clear(Color.White);
-
+                // Create a graphics path with a rectangle shape
                 GraphicsPath path = new GraphicsPath();
                 Figure figure = new Figure();
 
-                var rect = new RectangleF(50, 50, 300, 200);
+                float rectX = image.Width * 0.1f;
+                float rectY = image.Height * 0.1f;
+                float rectW = image.Width * 0.8f;
+                float rectH = image.Height * 0.8f;
+                RectangleF rect = new RectangleF(rectX, rectY, rectW, rectH);
                 RectangleShape rectShape = new RectangleShape(rect);
                 figure.AddShape(rectShape);
-
                 path.AddFigure(figure);
 
-                using (SolidBrush fillBrush = new SolidBrush(Color.LightBlue))
+                using (SolidBrush brush = new SolidBrush(Color.Green))
                 {
-                    graphics.FillPath(fillBrush, path);
+                    Graphics graphics = new Graphics(image);
+                    graphics.FillPath(brush, path);
+
+                    Pen pen = new Pen(Color.Red, 5);
+                    graphics.DrawPath(pen, path);
                 }
 
-                Pen outlinePen = new Pen(Color.DarkBlue, 5);
-                graphics.DrawPath(outlinePen, path);
-
-                image.Save(outputPath);
+                PngOptions options = new PngOptions();
+                image.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -61,9 +67,9 @@ public class Program
 
 /*
  * Real-World Use Cases:
- * 1. Use this code to generate a PNG badge where FillPath creates a light‑blue rectangle and DrawPath adds a dark‑blue border, ideal for custom UI icons.
- * 2. Apply the FillPath and DrawPath combination to produce highlighted sections in dynamically created diagrams, such as marking a selected area with a filled shape and an outline.
- * 3. Create placeholder images for reports or emails that require a colored rectangle filled with SolidBrush and outlined with Pen to indicate where content will be placed.
- * 4. Generate map overlays where a region is filled with a semi‑transparent color using FillPath and outlined with DrawPath for better visual distinction in a PNG tile.
- * 5. Build thumbnail images for product catalogs that need a solid background rectangle filled and bordered to improve visual separation.
+ * 1. When you need to highlight a region in an existing PNG by filling it with a solid green color and drawing a red border using Aspose.Imaging’s FillPath and DrawPath methods in C#.
+ * 2. When generating thumbnails that require a colored frame around a central rectangle, you can programmatically fill the area and outline it to indicate selection.
+ * 3. When creating annotated screenshots where a UI element must be marked, the code adds a green‑filled rectangle with a red stroke to the original image.
+ * 4. When preparing images for web or print that need a contrasting overlay, this example shows how to apply a solid fill and a thick outline to a rectangular region of a PNG.
+ * 5. When automating batch image processing to add consistent branding, you can use this approach to overlay a colored rectangle with a border on each file.
  */
