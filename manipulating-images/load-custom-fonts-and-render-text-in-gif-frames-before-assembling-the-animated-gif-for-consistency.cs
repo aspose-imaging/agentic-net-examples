@@ -1,9 +1,9 @@
-// HOW-TO: Load Custom Fonts and Render Text in Animated GIF with C# (Aspose.Imaging for .NET)
+// HOW-TO: Load Custom Fonts and Render Text on Animated GIF Frames in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -21,58 +21,51 @@ class Program
     {
         try
         {
-            string inputGifPath = "input\\source.gif";
-            string outputGifPath = "output\\animated.gif";
-            string fontFolderPath = "fonts";
+            string gifPath = "input/animation.gif";
+            string fontFolder = "fonts";
+            string outputPath = "output/animated.gif";
 
-            if (!File.Exists(inputGifPath))
+            if (!File.Exists(gifPath))
             {
-                Console.Error.WriteLine($"File not found: {inputGifPath}");
+                Console.Error.WriteLine($"File not found: {gifPath}");
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputGifPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
             LoadOptions loadOptions = new LoadOptions();
-            loadOptions.AddCustomFontSource((object[] args) =>
+            loadOptions.AddCustomFontSource(delegate (object[] args)
             {
-                var fonts = new List<Aspose.Imaging.CustomFontHandler.CustomFontData>();
-                string fontsPath = args.Length > 0 ? args[0]?.ToString() : string.Empty;
-                if (!string.IsNullOrEmpty(fontsPath) && Directory.Exists(fontsPath))
+                var result = new List<Aspose.Imaging.CustomFontHandler.CustomFontData>();
+                if (Directory.Exists(fontFolder))
                 {
-                    foreach (var file in Directory.GetFiles(fontsPath))
+                    foreach (var fontFile in Directory.GetFiles(fontFolder))
                     {
-                        byte[] data = File.ReadAllBytes(file);
-                        string name = Path.GetFileNameWithoutExtension(file);
-                        fonts.Add(new Aspose.Imaging.CustomFontHandler.CustomFontData(name, data));
+                        byte[] fontBytes = File.ReadAllBytes(fontFile);
+                        string fontName = Path.GetFileNameWithoutExtension(fontFile);
+                        result.Add(new Aspose.Imaging.CustomFontHandler.CustomFontData(fontName, fontBytes));
                     }
                 }
-                return fonts.ToArray();
-            }, fontFolderPath);
+                return result.ToArray();
+            }, fontFolder);
 
-            using (GifImage gif = (GifImage)Image.Load(inputGifPath, loadOptions))
+            using (GifImage gif = (GifImage)Image.Load(gifPath, loadOptions))
             {
-                string[] fontFiles = Directory.GetFiles(fontFolderPath);
-                if (fontFiles.Length == 0)
+                for (int i = 0; i < gif.PageCount; i++)
                 {
-                    Console.Error.WriteLine("No font files found in the font folder.");
-                    return;
-                }
-                string firstFontName = Path.GetFileNameWithoutExtension(fontFiles[0]);
+                    gif.ActiveFrame = (GifFrameBlock)gif.Pages[i];
+                    Graphics graphics = new Graphics(gif.ActiveFrame);
+                    graphics.Clear(Color.White);
 
-                Font font = new Font(firstFontName, 24);
-                using (SolidBrush brush = new SolidBrush(Color.Black))
-                {
-                    foreach (var page in gif.Pages)
+                    Font font = new Font("CustomFont", 24);
+                    using (SolidBrush brush = new SolidBrush(Color.Black))
                     {
-                        gif.ActiveFrame = (GifFrameBlock)page;
-                        Graphics graphics = new Graphics(gif.ActiveFrame);
-                        graphics.DrawString("Sample Text", font, brush, new PointF(10, 10));
+                        graphics.DrawString($"Frame {i + 1}", font, brush, new PointF(10, 10));
                     }
                 }
 
                 GifOptions gifOptions = new GifOptions();
-                gif.Save(outputGifPath, gifOptions);
+                gif.Save(outputPath, gifOptions);
             }
         }
         catch (Exception ex)
@@ -84,9 +77,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to add captions using a specific TrueType font to each frame of an existing GIF before creating an animated GIF.
- * 2. When you want to ensure text appearance is consistent across all frames by loading custom font files from a folder.
- * 3. When you are generating dynamic GIF banners where the text style must match corporate branding fonts not installed on the server.
- * 4. When you have to process a source GIF, overlay localized language strings with custom fonts, and output a new animated GIF.
- * 5. When you need to programmatically assemble an animated GIF from multiple frames while applying the same custom font to all text elements.
+ * 1. When you need to ensure that text appearing in an animated GIF uses a specific corporate font that isn’t installed on the target machine.
+ * 2. When you want to add captions or watermarks to every frame of an existing GIF while preserving the original animation timing.
+ * 3. When you are generating localized animated banners and must embed language‑specific fonts stored in a custom folder.
+ * 4. When you need to replace default system fonts in a GIF with brand‑approved fonts before publishing on a website.
+ * 5. When you are creating an animated meme and require consistent typography across all frames without manually editing each image.
  */
