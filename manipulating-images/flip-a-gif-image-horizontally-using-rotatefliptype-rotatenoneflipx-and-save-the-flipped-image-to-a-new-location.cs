@@ -1,14 +1,15 @@
-// HOW-TO: Flip a GIF Horizontally Using Aspose.Imaging RotateFlip in C# (Aspose.Imaging for .NET)
+// HOW-TO: Flip a GIF Horizontally in C# Using Aspose.Imaging (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
+using Aspose.Imaging.FileFormats.Gif;
 
 class Program
 {
@@ -16,8 +17,8 @@ class Program
     {
         try
         {
-            string inputPath = "input/input.gif";
-            string outputPath = "output/output_flipped.gif";
+            string inputPath = "input.gif";
+            string outputPath = "output\\flipped.gif";
 
             if (!File.Exists(inputPath))
             {
@@ -27,7 +28,7 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (var image = Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
                 image.RotateFlip(RotateFlipType.RotateNoneFlipX);
                 image.Save(outputPath);
@@ -42,9 +43,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to create a mirrored version of an animated GIF for a web banner without altering the original file.
- * 2. When a game developer wants to flip character sprites stored as GIFs to face the opposite direction at runtime.
- * 3. When a marketing tool generates personalized GIF ads and must horizontally reverse the image to match a user's layout preferences.
- * 4. When an e‑learning platform automatically adjusts GIF illustrations to align with right‑to‑left language reading direction.
- * 5. When a batch‑processing script must flip multiple GIF files before uploading them to a content delivery network.
+ * 1. When you need to mirror an animated GIF for a web banner so it faces the opposite direction.
+ * 2. When creating a photo gallery that requires horizontally flipped GIF thumbnails using C#.
+ * 3. When generating mirrored sprite sheets for game development and need to preserve GIF animation.
+ * 4. When adjusting user‑uploaded GIFs to match a right‑to‑left layout in a mobile app.
+ * 5. When automating batch processing to flip multiple GIF files before publishing them to a social media platform.
  */
