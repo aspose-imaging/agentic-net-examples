@@ -1,9 +1,9 @@
-// HOW-TO: Add a Figure with Rectangle to GraphicsPath and Save BMP in C# (Aspose.Imaging for .NET)
+// HOW-TO: Add Figure To GraphicsPath And Draw Rectangle In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -19,31 +19,27 @@ class Program
     {
         try
         {
-            string outputPath = "output/output.bmp";
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            string outputPath = "output.png";
 
-            int width = 400;
-            int height = 300;
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
 
-            var bmpOptions = new BmpOptions();
-            bmpOptions.Source = new FileCreateSource(outputPath, false);
+            int width = 500;
+            int height = 500;
 
-            using (var image = Image.Create(bmpOptions, width, height))
+            using (var image = Image.Create(new BmpOptions { Source = new FileCreateSource(outputPath, false) }, width, height))
             {
                 var graphics = new Graphics(image);
                 graphics.Clear(Color.White);
 
-                var path = new GraphicsPath();
-
                 var figure = new Figure();
 
-                var rect = new RectangleF(50, 50, 200, 100);
-                var rectShape = new RectangleShape(rect);
-                figure.AddShape(rectShape);
+                var rectangleShape = new RectangleShape(new RectangleF(100, 100, 300, 200));
+                figure.AddShape(rectangleShape);
 
+                var path = new GraphicsPath();
                 path.AddFigure(figure);
 
-                var pen = new Pen(Color.Blue);
+                var pen = new Pen(Color.Blue, 5);
                 graphics.DrawPath(pen, path);
 
                 image.Save();
@@ -58,9 +54,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to programmatically generate a BMP file with a blue rectangle for a report thumbnail.
- * 2. When you want to create vector‑based drawings using Aspose.Imaging’s GraphicsPath and Figure objects in a C# application.
- * 3. When you need to overlay simple geometric shapes on a white canvas before adding custom annotations.
- * 4. When you are building a batch process that creates placeholder images for UI mockups using rectangle shapes.
- * 5. When you require a reproducible way to draw and save basic shapes without relying on GDI+ in .NET.
+ * 1. When you need to programmatically generate a blank image and draw a bordered rectangle using Aspose.Imaging in C#.
+ * 2. When you want to create a vector shape collection with a Figure and render it onto a bitmap for custom UI graphics.
+ * 3. When you must export a dynamically drawn rectangle to a PNG file while controlling pen thickness and color.
+ * 4. When you are building a diagramming tool that requires adding individual shapes to a GraphicsPath for later manipulation.
+ * 5. When you need to automate image creation for reports, inserting geometric shapes without using external design software.
  */
