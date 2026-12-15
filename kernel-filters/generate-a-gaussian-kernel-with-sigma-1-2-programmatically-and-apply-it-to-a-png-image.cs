@@ -1,15 +1,17 @@
-// HOW-TO: How To Load A PNG And Save It Using Aspose.Imaging In C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Gaussian Blur With Sigma 1.2 To PNG In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.ImageFilters.FilterOptions;
+using Aspose.Imaging.ImageFilters.Convolution;
 using Aspose.Imaging.Sources;
 
 class Program
@@ -19,7 +21,7 @@ class Program
         try
         {
             string inputPath = "input.png";
-            string outputPath = "Output/output.png";
+            string outputPath = "output.png";
 
             if (!File.Exists(inputPath))
             {
@@ -31,11 +33,15 @@ class Program
 
             using (RasterImage raster = (RasterImage)Image.Load(inputPath))
             {
-                PngOptions options = new PngOptions
+                double[,] kernel = ConvolutionFilter.GetGaussian(3, 1.2);
+                var filterOptions = new ConvolutionFilterOptions(kernel);
+                raster.Filter(raster.Bounds, filterOptions);
+
+                var saveOptions = new PngOptions
                 {
                     Source = new FileCreateSource(outputPath, false)
                 };
-                raster.Save(outputPath, options);
+                raster.Save(outputPath, saveOptions);
             }
         }
         catch (Exception ex)
@@ -47,9 +53,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to load a PNG file, optionally edit its metadata, and save it back unchanged using Aspose.Imaging's RasterImage in C#.
- * 2. When you want to re‑encode a PNG with specific PngOptions (such as compression level) before storing it in a new location.
- * 3. When your application must create the output folder automatically before writing the processed PNG to avoid file‑system errors.
- * 4. When you must check for the existence of the source PNG and provide a clear error message if the file is missing.
- * 5. When building a batch image‑processing workflow that reads each PNG, applies further filters, and saves the results to a structured output directory.
+ * 1. When you need to reduce noise in a scanned PNG photograph before OCR processing.
+ * 2. When you want to create a soft‑focus effect on product images for an e‑commerce website.
+ * 3. When preparing PNG assets for computer‑vision models that require blurred backgrounds to improve detection accuracy.
+ * 4. When smoothing medical imaging PNG files to highlight structures without losing edge detail.
+ * 5. When generating a consistent blur filter for batch‑processing PNG screenshots in an automated reporting tool.
  */
