@@ -1,9 +1,9 @@
-// HOW-TO: Export WMF Vector Graphic to PDF Preserving Line Thickness in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert WMF Vector Graphic to PDF Preserving Line Thickness in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,44 +11,41 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
-namespace VectorToPdfExport
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main()
+        try
         {
-            try
+            string inputPath = "input.wmf";
+            string outputPath = "output\\output.pdf";
+
+            if (!File.Exists(inputPath))
             {
-                string inputPath = "input.wmf";
-                string outputPath = "output.pdf";
-
-                if (!File.Exists(inputPath))
-                {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
-                }
-
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? string.Empty);
-
-                using (Image image = Image.Load(inputPath))
-                {
-                    PdfOptions pdfOptions = new PdfOptions();
-                    image.Save(outputPath, pdfOptions);
-                }
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
             }
-            catch (Exception ex)
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            using (Image image = Image.Load(inputPath))
             {
-                Console.Error.WriteLine($"Error: {ex.Message}");
+                var pdfOptions = new PdfOptions();
+                image.Save(outputPath, pdfOptions);
             }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When a Windows application needs to generate printable PDF reports from legacy WMF icons while keeping the original line weights and colors.
- * 2. When a document automation system must batch‑convert WMF diagrams to PDF for archival without losing vector quality.
- * 3. When a web service receives WMF drawings from users and must return a PDF that looks identical for preview or download.
- * 4. When a CAD‑like tool exports its vector sketches stored as WMF files into PDF for sharing with clients who only view PDFs.
- * 5. When a migration script moves graphic assets from an old WMF‑based catalog to a modern PDF catalog while preserving visual fidelity.
+ * 1. When you need to embed legacy WMF diagrams into PDF reports while keeping the original line weights and colors intact.
+ * 2. When a CAD or engineering application exports drawings as WMF and you must generate printable PDFs without losing visual fidelity.
+ * 3. When an automated document pipeline converts user‑uploaded WMF icons to PDF for cross‑platform viewing on mobile devices.
+ * 4. When you are building a C# utility that archives vector assets by converting them to PDF while preserving their exact appearance.
+ * 5. When a web service receives WMF files and must return PDF versions that retain the precise styling for legal or branding compliance.
  */
