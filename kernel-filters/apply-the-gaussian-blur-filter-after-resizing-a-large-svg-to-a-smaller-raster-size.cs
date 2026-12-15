@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,7 +12,6 @@ using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Svg;
 using Aspose.Imaging.FileFormats.Png;
-using Aspose.Imaging.ImageFilters.FilterOptions;
 
 class Program
 {
@@ -29,40 +28,39 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            string outputDir = Path.GetDirectoryName(outputPath);
+            if (!string.IsNullOrEmpty(outputDir))
+            {
+                Directory.CreateDirectory(outputDir);
+            }
 
-            // Define desired raster size
             int targetWidth = 800;
             int targetHeight = 600;
 
-            // Set up SVG rasterization options
-            SvgRasterizationOptions rasterOptions = new SvgRasterizationOptions();
-            rasterOptions.PageWidth = targetWidth;
-            rasterOptions.PageHeight = targetHeight;
-            rasterOptions.BackgroundColor = Color.White;
-
-            // Load SVG and rasterize to a memory stream
             using (Image svgImage = Image.Load(inputPath))
-            using (MemoryStream ms = new MemoryStream())
             {
                 PngOptions pngOptions = new PngOptions();
-                pngOptions.VectorRasterizationOptions = rasterOptions;
-                svgImage.Save(ms, pngOptions);
-                ms.Position = 0;
-
-                // Load rasterized image
-                using (RasterImage raster = (RasterImage)Image.Load(ms))
+                pngOptions.VectorRasterizationOptions = new SvgRasterizationOptions
                 {
-                    // Apply Gaussian blur
-                    GaussianBlurFilterOptions blurOptions = new GaussianBlurFilterOptions
-                    {
-                        Radius = 2,
-                        Sigma = 1.0
-                    };
-                    raster.Filter(raster.Bounds, blurOptions);
+                    PageWidth = targetWidth,
+                    PageHeight = targetHeight,
+                    BackgroundColor = Color.White
+                };
 
-                    // Save final image
-                    raster.Save(outputPath, new PngOptions());
+                using (MemoryStream ms = new MemoryStream())
+                {
+                    svgImage.Save(ms, pngOptions);
+                    ms.Position = 0;
+
+                    using (RasterImage raster = (RasterImage)Image.Load(ms))
+                    {
+                        // Apply Gaussian blur with radius 5 and sigma 2.0
+                        var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 2.0);
+                        raster.Filter(raster.Bounds, blurOptions);
+
+                        PngOptions outOptions = new PngOptions();
+                        raster.Save(outputPath, outOptions);
+                    }
                 }
             }
         }
@@ -75,9 +73,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a thumbnail PNG from a large SVG and soften its edges with a Gaussian blur for web previews.
- * 2. When creating responsive images for mobile apps, you can downscale vector graphics to a fixed raster size and apply blur to achieve a subtle background effect.
- * 3. When converting SVG icons to blurred PNG assets for UI design systems, ensuring consistent dimensions and smooth visual appearance.
- * 4. When preprocessing vector illustrations for print layouts, resizing them to specific dimensions and applying Gaussian blur to reduce sharpness before compositing.
- * 5. When automating batch processing of SVG files to produce blurred PNGs for machine‑learning datasets, using C# and Aspose.Imaging to handle rasterization and filtering.
+ * 1. When you need to convert a large vector SVG into a smaller PNG thumbnail and soften the edges with a Gaussian blur for web previews.
+ * 2. When generating product catalog images where the original SVG must be rasterized to a fixed size and a blur effect is required to reduce visual noise.
+ * 3. When creating background assets for mobile apps that need a specific resolution PNG with a subtle blur to improve readability of overlaid text.
+ * 4. When automating batch processing of SVG icons to produce blurred PNG versions for UI hover states in a .NET application.
+ * 5. When preparing print‑ready graphics that must be downscaled from SVG and softened with a Gaussian blur to meet design guidelines using Aspose.Imaging for C#.
  */
