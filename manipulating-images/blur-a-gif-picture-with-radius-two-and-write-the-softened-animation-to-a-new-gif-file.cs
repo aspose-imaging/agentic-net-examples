@@ -1,9 +1,9 @@
-// HOW-TO: Apply Gaussian Blur to Animated GIF and Save New GIF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Gaussian Blur to Each Frame of a GIF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,7 +12,6 @@ using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Gif;
 using Aspose.Imaging.FileFormats.Gif.Blocks;
-using Aspose.Imaging.ImageFilters.FilterOptions;
 
 class Program
 {
@@ -36,8 +35,8 @@ class Program
                 for (int i = 0; i < gif.PageCount; i++)
                 {
                     gif.ActiveFrame = (GifFrameBlock)gif.Pages[i];
-                    RasterImage raster = (RasterImage)gif.ActiveFrame;
-                    raster.Filter(raster.Bounds, new GaussianBlurFilterOptions(2, 2));
+                    RasterImage frame = (RasterImage)gif.ActiveFrame;
+                    frame.Filter(frame.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(2, 2));
                 }
 
                 GifOptions gifOptions = new GifOptions();
@@ -53,9 +52,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to soften the edges of each frame in an animated GIF for a smoother visual effect in a web banner.
- * 2. When you want to reduce visual noise in a GIF animation before embedding it in a mobile app using C# and Aspose.Imaging.
- * 3. When you are creating a stylized transition effect by applying a consistent blur radius to all frames of a GIF for a marketing email.
- * 4. When you must preprocess user‑uploaded GIFs to meet a design guideline that requires a subtle blur across the entire animation.
- * 5. When you are building an automated pipeline that reads GIF files, applies a Gaussian blur filter, and saves the result as a new GIF for archival purposes.
+ * 1. When you need to soften a looping GIF animation for a web banner without changing its dimensions, you can use this code to blur each frame and save a new GIF.
+ * 2. When creating a privacy‑preserving preview of user‑uploaded animated GIFs, the snippet lets you apply a radius‑2 Gaussian blur to hide details while keeping the animation intact.
+ * 3. When preparing animated GIFs for a mobile app that requires a subtle visual effect, you can programmatically blur every frame to achieve a consistent look across devices.
+ * 4. When automating a batch process that adds a gentle blur to GIF stickers before publishing them to a messaging platform, this example shows how to read, filter, and rewrite each frame in C#.
+ * 5. When integrating Aspose.Imaging into a content‑management workflow to generate softened versions of existing GIF memes for SEO‑friendly thumbnails, the code demonstrates the necessary steps.
  */
