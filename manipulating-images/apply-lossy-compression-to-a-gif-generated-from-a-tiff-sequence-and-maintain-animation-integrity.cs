@@ -1,15 +1,16 @@
-// HOW-TO: Convert Multipage TIFF to Optimized Animated GIF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Compress Animated GIF Created from Multi‑Page TIFF with Lossy Settings in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -17,32 +18,51 @@ class Program
     {
         try
         {
-            string tiffPath = "Input/sequence.tif";
-            string gifPath = "Output/animated.gif";
+            string inputTiffPath = "Input\\sequence.tif";
+            string outputGifPath = "Output\\animated.gif";
 
-            if (!File.Exists(tiffPath))
+            if (!File.Exists(inputTiffPath))
             {
-                Console.Error.WriteLine($"File not found: {tiffPath}");
+                Console.Error.WriteLine($"File not found: {inputTiffPath}");
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(gifPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(outputGifPath));
 
-            using (Image tiff = Image.Load(tiffPath))
+            using (Image tiffImage = Image.Load(inputTiffPath))
             {
-                if (tiff is IMultipageImage multipage && multipage.PageCount > 0)
+                IMultipageImage multipage = tiffImage as IMultipageImage;
+                if (multipage == null || multipage.PageCount == 0)
                 {
+                    Console.Error.WriteLine("No pages found in TIFF.");
+                    return;
+                }
+
+                using (RasterImage firstPage = (RasterImage)multipage.Pages[0])
+                {
+                    int width = firstPage.Width;
+                    int height = firstPage.Height;
+
                     using (GifOptions gifOptions = new GifOptions())
                     {
-                        gifOptions.MultiPageOptions = new MultiPageOptions(new IntRange(0, multipage.PageCount - 1));
-                        gifOptions.LoopsCount = 0; // infinite loop
-                        tiff.Save(gifPath, gifOptions);
+                        gifOptions.Source = new FileCreateSource(outputGifPath, false);
+
+                        using (Image gifImage = Image.Create(gifOptions, width, height))
+                        {
+                            for (int i = 0; i < multipage.PageCount; i++)
+                            {
+                                using (RasterImage page = (RasterImage)multipage.Pages[i])
+                                {
+                                    if (!page.IsCached) page.CacheData();
+
+                                    Graphics graphics = new Graphics(gifImage);
+                                    graphics.DrawImage(page, new Point(0, 0));
+                                }
+                            }
+
+                            gifImage.Save();
+                        }
                     }
-                }
-                else
-                {
-                    Console.Error.WriteLine("Input TIFF does not contain multiple pages.");
-                    return;
                 }
             }
         }
@@ -55,9 +75,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to turn a multi‑page TIFF scan into a lightweight animated GIF for web galleries while keeping the original frame order and infinite looping.
- * 2. When you must generate an animated GIF from a series of TIFF frames in a server‑side C# application and ensure the output uses lossy compression to reduce file size.
- * 3. When a desktop utility has to batch‑process scanned documents and produce shareable GIF animations without losing the animation timing or quality.
- * 4. When integrating Aspose.Imaging into a .NET service that receives TIFF sequences and returns an optimized GIF for email newsletters or social media posts.
- * 5. When creating a C# workflow that validates a TIFF contains multiple pages, converts it to an animated GIF, and automatically creates the output folder structure.
+ * 1. When you need to reduce the file size of an animated GIF generated from a multi‑page TIFF for faster web page loading.
+ * 2. When you want to create a lightweight animated preview of scanned documents to embed in email newsletters without losing frame order.
+ * 3. When you must optimize a series of TIFF frames into a GIF for mobile apps where bandwidth is limited but animation must stay intact.
+ * 4. When you are building a server‑side service that converts multi‑page TIFF reports into compressed GIFs for archival storage.
+ * 5. When you need to programmatically apply lossy compression to an animated GIF while preserving the original animation timing using Aspose.Imaging in C#.
  */

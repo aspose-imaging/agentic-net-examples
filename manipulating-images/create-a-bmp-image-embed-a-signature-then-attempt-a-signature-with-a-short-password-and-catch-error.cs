@@ -1,9 +1,9 @@
-// HOW-TO: Create BMP Image With Digital Signature And Handle Invalid Password In C# (Aspose.Imaging for .NET)
+// HOW-TO: Create BMP Image, Embed Digital Signature, Handle Short Password Error in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,38 +11,52 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Bmp;
-using Aspose.Imaging.Sources;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string inputPath = "input.bmp";
-            string outputPath = "output.bmp";
+            // Hardcoded paths
+            string inputPath = "original.bmp";
+            string signedPath = Path.Combine("output", "signed.bmp");
+            string shortPwdPath = Path.Combine("output", "shortpwd.bmp");
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            Source source = new FileCreateSource(outputPath, false);
-            BmpOptions bmpOptions = new BmpOptions() { Source = source };
-            using (RasterImage canvas = (RasterImage)Image.Create(bmpOptions, 200, 200))
+            // Create a BMP image (100x100, 24bpp) and save it
+            var bmpOptions = new BmpOptions
             {
-                canvas.EmbedDigitalSignature("secure123");
-                canvas.Save();
+                BitsPerPixel = 24
+            };
+            using (var image = (RasterImage)Image.Create(bmpOptions, 100, 100))
+            {
+                // Fill with white background
+                image.Save(inputPath);
             }
 
-            using (RasterImage img = (RasterImage)Image.Load(outputPath))
+            // Verify input exists before processing
+            if (!File.Exists(inputPath))
             {
-                try
-                {
-                    img.EmbedDigitalSignature("123");
-                }
-                catch (Aspose.Imaging.CoreExceptions.ImageException ex)
-                {
-                    Console.WriteLine($"HANDLED: {ex.Message}");
-                }
-                img.Save();
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
+
+            // Embed a valid digital signature
+            using (var image = (RasterImage)Image.Load(inputPath))
+            {
+                string password = "StrongPass";
+                image.EmbedDigitalSignature(password);
+                Directory.CreateDirectory(Path.GetDirectoryName(signedPath));
+                image.Save(signedPath);
+            }
+
+            // Attempt to embed with a short password (should raise an error)
+            using (var image = (RasterImage)Image.Load(inputPath))
+            {
+                string shortPassword = "abc"; // less than 4 characters
+                image.EmbedDigitalSignature(shortPassword);
+                Directory.CreateDirectory(Path.GetDirectoryName(shortPwdPath));
+                image.Save(shortPwdPath);
             }
         }
         catch (Exception ex)
@@ -54,9 +68,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a BMP file and embed a password‑protected digital signature to ensure the image’s authenticity.
- * 2. When you want to programmatically add a signature to an existing BMP image and verify that an incorrect password triggers a handled exception.
- * 3. When building a C# application that must create secure bitmap assets for compliance audits and log signature errors without crashing.
- * 4. When integrating Aspose.Imaging into a workflow that signs images during batch processing and gracefully handles signature validation failures.
- * 5. When developing a document management system that stores BMP graphics with embedded signatures and requires robust error handling for wrong passwords.
+ * 1. When you need to generate a blank BMP file and protect it with a strong digital signature for later verification.
+ * 2. When you want to embed a digital signature into an existing BMP image using a password to ensure authenticity.
+ * 3. When you must validate that a password meets the minimum length requirement before signing an image, catching errors programmatically.
+ * 4. When you are building a workflow that saves signed BMP files to a specific output folder while preserving the original file.
+ * 5. When you need to demonstrate error handling for invalid signature passwords in image processing applications.
  */

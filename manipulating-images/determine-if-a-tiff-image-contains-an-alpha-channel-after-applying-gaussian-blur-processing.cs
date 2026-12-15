@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,31 +18,31 @@ class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.tif";
+        string outputPath = "output.tif";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
         try
         {
-            string inputPath = "input.tif";
-            string outputPath = "output_blurred.tif";
-
-            if (!File.Exists(inputPath))
+            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+                // Apply Gaussian blur with default parameters
+                raster.Filter(raster.Bounds, new GaussianBlurFilterOptions());
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                // Save the blurred image as TIFF
+                TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
+                raster.Save(outputPath, tiffOptions);
 
-            using (TiffImage image = (TiffImage)Image.Load(inputPath))
-            {
-                RasterImage raster = (RasterImage)image;
-
-                var blurOptions = new GaussianBlurFilterOptions(5, 1.5);
-                raster.Filter(raster.Bounds, blurOptions);
-
+                // Determine if the image has an alpha channel
                 bool hasAlpha = raster.HasAlpha;
-                Console.WriteLine($"Alpha channel present: {hasAlpha}");
-
-                var tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
-                image.Save(outputPath, tiffOptions);
+                Console.WriteLine(hasAlpha ? "Alpha channel present" : "No alpha channel");
             }
         }
         catch (Exception ex)
@@ -54,9 +54,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to verify whether a blurred TIFF file still retains transparency information before further processing or publishing.
- * 2. When integrating Aspose.Imaging into a C# workflow to apply a Gaussian blur filter and then conditionally handle images that contain an alpha channel.
- * 3. When building a document conversion pipeline that must preserve or discard alpha channels in TIFFs after applying image effects.
- * 4. When performing quality‑control checks on scanned TIFF graphics to ensure that smoothing operations haven’t removed required transparency data.
- * 5. When developing a batch image‑processing tool that applies Gaussian blur to TIFFs and logs which files contain an alpha channel for downstream rendering decisions.
+ * 1. Use this code to verify whether a blurred TIFF image still contains transparency before compositing it with other layers.
+ * 2. Apply the routine when processing scanned documents and you need to ensure an alpha channel is preserved after smoothing.
+ * 3. Employ the example to detect an alpha channel in TIFF thumbnails generated for GIS applications after applying a Gaussian blur.
+ * 4. Run the script during medical imaging workflows to confirm that noise‑reduced TIFF files retain any existing alpha channel for downstream analysis.
+ * 5. Integrate the code into a batch job that blurs TIFF assets and logs the presence of an alpha channel for quality‑control reporting.
  */

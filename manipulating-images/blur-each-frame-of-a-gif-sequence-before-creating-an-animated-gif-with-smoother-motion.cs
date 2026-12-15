@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,7 +12,6 @@ using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Gif;
 using Aspose.Imaging.FileFormats.Gif.Blocks;
-using Aspose.Imaging.ImageFilters.FilterOptions;
 
 class Program
 {
@@ -21,7 +20,7 @@ class Program
         try
         {
             string inputPath = "input.gif";
-            string outputPath = "output/output.gif";
+            string outputPath = "output.gif";
 
             if (!File.Exists(inputPath))
             {
@@ -37,11 +36,11 @@ class Program
                 {
                     gif.ActiveFrame = (GifFrameBlock)gif.Pages[i];
                     RasterImage frame = (RasterImage)gif.ActiveFrame;
-                    frame.Filter(frame.Bounds, new GaussianBlurFilterOptions(5, 1.0));
+                    frame.Filter(frame.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.0));
                 }
 
-                GifOptions gifOptions = new GifOptions();
-                gif.Save(outputPath, gifOptions);
+                GifOptions options = new GifOptions();
+                gif.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -53,9 +52,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to soften the motion of an animated GIF by blurring each frame before publishing it on a website.
- * 2. When creating a stylized slideshow where each GIF frame should have a consistent Gaussian blur effect using Aspose.Imaging for .NET.
- * 3. When preprocessing GIF frames to reduce visual noise before applying further image analysis or computer‑vision algorithms in a C# application.
- * 4. When generating a smooth transition effect for a game sprite sheet stored as an animated GIF by applying a 5‑pixel radius blur to every frame.
- * 5. When optimizing user‑generated GIFs for social media by automatically blurring each frame to achieve a more polished, professional look.
+ * 1. When you need to soften motion artifacts in an animated GIF before publishing it on social media using C# and Aspose.Imaging.
+ * 2. When you want to create a stylized web banner where every frame of a GIF is uniformly blurred with a Gaussian filter in .NET.
+ * 3. When processing user‑uploaded GIFs in a mobile app to reduce visual noise by applying a Gaussian blur to each frame with Aspose.Imaging.
+ * 4. When generating low‑resolution preview animations and you want smoother transitions by blurring each frame of the GIF in C#.
+ * 5. When preparing GIF assets for a presentation and you require a consistent blur effect on every frame to achieve smoother motion using Aspose.Imaging.
  */

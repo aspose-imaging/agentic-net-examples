@@ -1,9 +1,9 @@
-// HOW-TO: How To Deskew An Animated GIF And Save Corrected Frames In C# (Aspose.Imaging for .NET)
+// HOW-TO: How To Deskew Each Frame Of An Animated GIF In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,6 +12,7 @@ using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Gif;
 using Aspose.Imaging.FileFormats.Gif.Blocks;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -32,16 +33,12 @@ class Program
 
             using (GifImage gif = (GifImage)Image.Load(inputPath))
             {
-                for (int i = 0; i < gif.PageCount; i++)
+                int frameCount = gif.PageCount;
+                for (int i = 0; i < frameCount; i++)
                 {
-                    using (RasterImage frame = (RasterImage)gif.Pages[i])
-                    {
-                        if (!frame.IsCached)
-                        {
-                            frame.CacheData();
-                        }
-                        frame.NormalizeAngle(false, Aspose.Imaging.Color.White);
-                    }
+                    gif.ActiveFrame = (GifFrameBlock)gif.Pages[i];
+                    RasterImage frameRaster = (RasterImage)gif.ActiveFrame;
+                    frameRaster.NormalizeAngle(false, Aspose.Imaging.Color.LightGray);
                 }
 
                 GifOptions options = new GifOptions();
@@ -57,9 +54,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you receive scanned animated GIFs that are tilted, you can use this code to deskew each frame and produce a properly aligned animation.
- * 2. If a web application needs to display user‑uploaded GIFs without the visual distortion caused by skewed frames, the routine normalizes the angle of every page before saving.
- * 3. For batch processing of legacy GIF assets where the original orientation is off, the script automatically caches each raster frame, corrects its angle, and rewrites the file.
- * 4. When generating animated tutorials from photographed screen captures that are slightly rotated, the code ensures each slide is straightened while preserving the GIF animation.
- * 5. In a digital asset management system that stores animated GIFs, this method can be called to correct skewed images on‑the‑fly before they are served to clients.
+ * 1. When you need to correct the rotation of every frame in a scanned animated GIF before publishing it on a website.
+ * 2. When you want to automatically straighten a series of GIF frames captured from a camera that was slightly tilted.
+ * 3. When you are building a .NET service that receives user‑uploaded GIFs and must return a properly aligned animated image.
+ * 4. When you need to preprocess animated GIF assets for a mobile app to ensure they display without skew on different devices.
+ * 5. When you are creating a batch job that normalizes the angle of GIF animations to improve visual consistency in a digital archive.
  */

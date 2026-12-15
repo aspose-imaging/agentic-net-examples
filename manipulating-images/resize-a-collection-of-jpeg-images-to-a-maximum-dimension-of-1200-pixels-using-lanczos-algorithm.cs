@@ -1,17 +1,16 @@
-// HOW-TO: Resize Multiple JPEG Images to Max 1200 Pixels Using Lanczos in C# (Aspose.Imaging for .NET)
+// HOW-TO: Resize JPEG Images to Max 1200 Pixels Using Lanczos in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using System.Linq;
 using Aspose.Imaging;
-using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Jpeg;
-using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -34,52 +33,53 @@ class Program
                 Directory.CreateDirectory(outputDirectory);
             }
 
-            string[] patterns = new[] { "*.jpg", "*.jpeg" };
-            foreach (string pattern in patterns)
+            string[] files = Directory.GetFiles(inputDirectory, "*.*", SearchOption.TopDirectoryOnly)
+                .Where(f => f.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase))
+                .ToArray();
+
+            foreach (string inputPath in files)
             {
-                foreach (string inputPath in Directory.GetFiles(inputDirectory, pattern))
+                if (!File.Exists(inputPath))
                 {
-                    if (!File.Exists(inputPath))
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
+                }
+
+                string fileName = Path.GetFileNameWithoutExtension(inputPath);
+                string outputPath = Path.Combine(outputDirectory, fileName + ".jpg");
+
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                using (Image image = Image.Load(inputPath))
+                {
+                    if (image is RasterImage raster && !raster.IsCached)
                     {
-                        Console.Error.WriteLine($"File not found: {inputPath}");
-                        continue;
+                        raster.CacheData();
                     }
 
-                    string fileName = Path.GetFileNameWithoutExtension(inputPath);
-                    string outputPath = Path.Combine(outputDirectory, fileName + ".jpg");
-                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                    int originalWidth = image.Width;
+                    int originalHeight = image.Height;
 
-                    using (Image image = Image.Load(inputPath))
+                    int newWidth = originalWidth;
+                    int newHeight = originalHeight;
+
+                    if (originalWidth >= originalHeight && originalWidth > 1200)
                     {
-                        int newWidth = image.Width;
-                        int newHeight = image.Height;
-
-                        if (image.Width >= image.Height)
-                        {
-                            if (image.Width > 1200)
-                            {
-                                newWidth = 1200;
-                                newHeight = (int)((double)image.Height * 1200 / image.Width);
-                            }
-                        }
-                        else
-                        {
-                            if (image.Height > 1200)
-                            {
-                                newHeight = 1200;
-                                newWidth = (int)((double)image.Width * 1200 / image.Height);
-                            }
-                        }
-
-                        if (newWidth != image.Width || newHeight != image.Height)
-                        {
-                            image.Resize(newWidth, newHeight, ResizeType.LanczosResample);
-                        }
-
-                        JpegOptions options = new JpegOptions();
-                        options.Source = new FileCreateSource(outputPath, false);
-                        image.Save(outputPath, options);
+                        newWidth = 1200;
+                        newHeight = (int)((double)originalHeight * 1200 / originalWidth);
                     }
+                    else if (originalHeight > originalWidth && originalHeight > 1200)
+                    {
+                        newHeight = 1200;
+                        newWidth = (int)((double)originalWidth * 1200 / originalHeight);
+                    }
+
+                    if (newWidth != originalWidth || newHeight != originalHeight)
+                    {
+                        image.Resize(newWidth, newHeight, ResizeType.LanczosResample);
+                    }
+
+                    image.Save(outputPath);
                 }
             }
         }
@@ -92,9 +92,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to prepare a batch of user‑uploaded JPEG photos for a web gallery so that no image exceeds 1200 px while preserving quality with Lanczos resampling.
- * 2. When an e‑commerce platform must automatically downsize product photos to a maximum dimension before storing them in a CDN to reduce bandwidth.
- * 3. When a mobile app backend processes incoming JPEG attachments and must ensure they fit within a 1200 px limit for faster download on low‑speed connections.
- * 4. When a digital asset management system requires periodic resizing of legacy JPEG files to a uniform size for consistent thumbnail generation.
- * 5. When a photo‑printing service needs to validate and resize customer‑submitted JPEG images to a 1200 px maximum before applying further image‑processing steps.
+ * 1. When you need to batch‑process a folder of JPEG photos for a web gallery and ensure the longest side does not exceed 1200 pixels while preserving quality with the Lanczos algorithm.
+ * 2. When an e‑commerce site must standardize product JPEG images to a maximum dimension of 1200 pixels to improve page‑load speed without noticeable loss of detail.
+ * 3. When a mobile application uploads user‑generated JPEGs and the server must downsize each image to meet API size limits using C# and Lanczos resampling.
+ * 4. When archiving legacy JPEG collections and you want to reduce storage requirements by resizing each image to a maximum of 1200 pixels while maintaining visual fidelity.
+ * 5. When generating thumbnails for a digital asset management system that requires every JPEG’s longest side to be limited to 1200 pixels for consistent display across devices.
  */

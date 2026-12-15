@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -23,15 +23,15 @@ class Program
         string inputPath = "input.png";
         string outputPath = "output.png";
 
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
         try
         {
-            if (!File.Exists(inputPath))
-            {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
 
             using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
@@ -44,23 +44,20 @@ class Program
                     ExportOptions = new PngOptions
                     {
                         ColorType = PngColorType.TruecolorWithAlpha,
-                        Source = new FileCreateSource(Path.GetTempFileName(), false)
+                        Source = new StreamSource(new MemoryStream())
                     },
                     BackgroundReplacementColor = Color.Transparent
                 };
 
                 var masking = new ImageMasking(image);
                 using (MaskingResult results = masking.Decompose(maskingOptions))
+                using (RasterImage foreground = (RasterImage)results[1].GetImage())
                 {
-                    using (RasterImage foreground = (RasterImage)results[1].GetImage())
+                    foreground.Save(outputPath, new PngOptions
                     {
-                        foreground.Save(outputPath, new PngOptions { ColorType = PngColorType.TruecolorWithAlpha });
-                    }
-                }
-
-                if (maskingOptions.ExportOptions.Source is FileCreateSource tempSource && File.Exists(tempSource.FilePath))
-                {
-                    File.Delete(tempSource.FilePath);
+                        ColorType = PngColorType.TruecolorWithAlpha,
+                        Source = new FileCreateSource(outputPath, false)
+                    });
                 }
             }
         }
@@ -73,9 +70,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to isolate the foreground of a product photo in PNG format for e‑commerce listings.
- * 2. When you want to automatically generate transparent PNG assets from scanned images without manually drawing masks.
- * 3. When you are building a C# application that must separate subjects from complex backgrounds for AR overlays.
- * 4. When you need to batch‑process PNG files to create alpha‑channel masks for graphic design workflows.
- * 5. When you require a quick way to extract objects from PNG screenshots for documentation or training data.
+ * 1. When you need to extract the foreground of a product photo in PNG format to create a transparent image for e‑commerce listings.
+ * 2. When you want to automatically generate cut‑out PNG images for a mobile app’s avatar selection without manually tracing edges.
+ * 3. When you are building a batch process that removes backgrounds from scanned PNG graphics before compositing them into a design.
+ * 4. When you require a quick way to isolate objects in PNG screenshots for documentation or tutorials using C#.
+ * 5. When you need to prepare PNG assets with transparent backgrounds for game UI elements by applying graph‑cut segmentation programmatically.
  */

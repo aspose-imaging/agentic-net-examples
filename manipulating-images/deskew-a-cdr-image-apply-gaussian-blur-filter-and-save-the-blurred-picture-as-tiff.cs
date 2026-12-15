@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,15 +11,15 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Cdr;
-using Aspose.Imaging.ImageFilters.FilterOptions;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
+using Aspose.Imaging.ImageFilters.FilterOptions;
 
 class Program
 {
     static void Main(string[] args)
     {
         string inputPath = "input.cdr";
-        string outputPath = "output\\output.tiff";
+        string outputPath = "output.tiff";
 
         if (!File.Exists(inputPath))
         {
@@ -48,9 +48,11 @@ class Program
 
                     using (RasterImage raster = (RasterImage)Image.Load(ms))
                     {
-                        raster.NormalizeAngle(false, Color.LightGray);
+                        raster.NormalizeAngle(false, Aspose.Imaging.Color.LightGray);
 
-                        var blurOptions = new GaussianBlurFilterOptions(5, 1.0f);
+                        var blurOptions = new GaussianBlurFilterOptions();
+                        blurOptions.Radius = 5;
+                        blurOptions.Sigma = 1.0f;
                         raster.Filter(raster.Bounds, blurOptions);
 
                         var tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
@@ -68,9 +70,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to correct the orientation of a scanned CorelDRAW (CDR) file before applying a softening effect and exporting it as a high‑resolution TIFF for printing.
- * 2. When a workflow requires converting vector CDR artwork to a raster format, deskewing it to remove skew, and then applying a Gaussian blur to create a background image for a brochure.
- * 3. When an automated batch process must take CDR files, straighten them, blur edges for a watermark effect, and store the results as TIFF files for archival in a document management system.
- * 4. When integrating Aspose.Imaging in a C# application to preprocess CDR graphics by normalizing angle, applying a blur filter, and saving the output as TIFF for further analysis in image‑processing pipelines.
- * 5. When a developer wants to generate blurred TIFF previews of CDR designs for web thumbnails while ensuring the original orientation is corrected.
+ * 1. When you need to correct the orientation of a scanned CorelDRAW (CDR) file before archiving it as a high‑resolution TIFF.
+ * 2. When a printing workflow requires a deskewed and softly blurred version of a CDR illustration to reduce visual noise in the final TIFF output.
+ * 3. When converting vector CDR artwork to a raster format for downstream image analysis that benefits from Gaussian blur smoothing.
+ * 4. When automating batch processing of CDR files to generate TIFF assets with consistent deskew and blur settings for a digital asset management system.
+ * 5. When integrating Aspose.Imaging in a C# application to preprocess CDR graphics—deskewing and blurring—prior to sending them to a TIFF‑based document storage service.
  */

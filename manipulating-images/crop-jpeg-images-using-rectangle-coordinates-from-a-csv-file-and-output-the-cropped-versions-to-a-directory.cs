@@ -1,9 +1,9 @@
-// HOW-TO: Crop JPEG Images Using CSV Coordinates with Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Crop JPEG Images From CSV Coordinates Using Aspose.Imaging In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -21,8 +21,8 @@ namespace ImageCropper
             {
                 // Hardcoded paths
                 string csvPath = "input.csv";
-                string inputFolder = "input_images";
-                string outputFolder = "output_images";
+                string imagesFolder = "images";
+                string outputFolder = "output";
 
                 // Verify CSV file exists
                 if (!File.Exists(csvPath))
@@ -31,47 +31,57 @@ namespace ImageCropper
                     return;
                 }
 
+                // Ensure output directory exists
+                Directory.CreateDirectory(outputFolder);
+
                 // Read all lines from CSV
                 string[] lines = File.ReadAllLines(csvPath);
                 foreach (string line in lines)
                 {
+                    // Skip empty lines
                     if (string.IsNullOrWhiteSpace(line))
                         continue;
 
                     // Expected format: filename,x,y,width,height
                     string[] parts = line.Split(',');
                     if (parts.Length < 5)
-                        continue; // skip malformed lines
+                        continue; // Invalid line, skip
 
                     string fileName = parts[0].Trim();
-                    if (!int.TryParse(parts[1].Trim(), out int x)) continue;
-                    if (!int.TryParse(parts[2].Trim(), out int y)) continue;
-                    if (!int.TryParse(parts[3].Trim(), out int width)) continue;
-                    if (!int.TryParse(parts[4].Trim(), out int height)) continue;
+                    if (!int.TryParse(parts[1].Trim(), out int x) ||
+                        !int.TryParse(parts[2].Trim(), out int y) ||
+                        !int.TryParse(parts[3].Trim(), out int width) ||
+                        !int.TryParse(parts[4].Trim(), out int height))
+                    {
+                        continue; // Invalid numeric values, skip
+                    }
 
-                    string inputPath = Path.Combine(inputFolder, fileName);
+                    string inputPath = Path.Combine(imagesFolder, fileName);
                     string outputPath = Path.Combine(outputFolder, fileName);
 
-                    // Input file existence check
+                    // Check input file existence
                     if (!File.Exists(inputPath))
                     {
                         Console.Error.WriteLine($"File not found: {inputPath}");
                         continue;
                     }
 
-                    // Ensure output directory exists
+                    // Ensure output directory exists (in case of subfolders)
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                    // Load, crop, and save the image
                     using (RasterImage rasterImage = (RasterImage)Image.Load(inputPath))
                     {
+                        // Ensure image data is cached
                         if (!rasterImage.IsCached)
                         {
                             rasterImage.CacheData();
                         }
 
+                        // Create rectangle and crop
                         Aspose.Imaging.Rectangle rectangle = new Aspose.Imaging.Rectangle(x, y, width, height);
                         rasterImage.Crop(rectangle);
+
+                        // Save cropped image
                         rasterImage.Save(outputPath);
                     }
                 }
@@ -86,9 +96,9 @@ namespace ImageCropper
 
 /*
  * Real-World Use Cases:
- * 1. When you need to batch‑crop a large set of JPEG photos based on rectangle data stored in a CSV file, this code reads the coordinates and creates cropped versions automatically.
- * 2. When an e‑commerce platform must generate product thumbnail images from original JPEGs using pre‑defined crop areas listed in a spreadsheet, the example shows how to do it in C#.
- * 3. When a digital asset management system has to extract specific regions from scanned JPEG documents according to coordinates supplied by a metadata CSV, the code performs the cropping and saves the results.
- * 4. When a marketing team provides a CSV of focus‑area dimensions for campaign images, developers can use this snippet to programmatically crop each JPEG to the required size before uploading.
- * 5. When you want to automate the preparation of profile picture crops from user‑uploaded JPEGs using a CSV of x, y, width, and height values, this solution processes the files and writes the cropped images to an output folder.
+ * 1. When you need to batch‑process product photos by cropping each image to a region defined in a spreadsheet for an e‑commerce catalog.
+ * 2. When you must extract specific sections from scanned JPEG receipts based on coordinates stored in a CSV for accounting automation.
+ * 3. When a marketing team provides a list of thumbnail dimensions and positions, and you need to generate the cropped images automatically for a website.
+ * 4. When you are preparing image assets for a machine‑learning dataset and the crop regions are listed in a CSV file.
+ * 5. When you want to automate the removal of watermarks from JPEG files by cropping out a known rectangle defined in a CSV.
  */

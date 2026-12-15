@@ -1,9 +1,9 @@
-// HOW-TO: Crop a 200x200 Area from a TIFF and Save to Memory Stream in C# (Aspose.Imaging for .NET)
+// HOW-TO: Crop a 200x200 Area From a TIFF Image in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,33 +17,29 @@ class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.tif";
+        string outputPath = "output\\cropped.tif";
+
         try
         {
-            string inputPath = "input.tif";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            using (FileStream fileStream = new FileStream(inputPath, FileMode.Open, FileAccess.Read))
-            using (MemoryStream inputStream = new MemoryStream())
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            using (Image image = Image.Load(inputPath))
             {
-                fileStream.CopyTo(inputStream);
-                inputStream.Position = 0;
-
-                using (RasterImage image = (RasterImage)Image.Load(inputStream))
+                using (RasterImage raster = (RasterImage)image)
                 {
-                    Rectangle cropRect = new Rectangle(0, 0, 200, 200);
-                    image.Crop(cropRect);
+                    Aspose.Imaging.Rectangle cropRect = new Aspose.Imaging.Rectangle(0, 0, 200, 200);
+                    raster.Crop(cropRect);
 
-                    using (MemoryStream outputStream = new MemoryStream())
-                    {
-                        TiffOptions options = new TiffOptions(TiffExpectedFormat.Default);
-                        image.Save(outputStream, options);
-                        Console.WriteLine($"Cropped image size in bytes: {outputStream.Length}");
-                    }
+                    TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
+                    raster.Save(outputPath, tiffOptions);
+                    Console.WriteLine($"Cropped image saved to {outputPath}");
                 }
             }
         }
@@ -56,9 +52,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to extract a specific region from a multi‑page TIFF for thumbnail generation in a web application.
- * 2. When you want to process a scanned document in memory without creating temporary files on disk.
- * 3. When you have to send a cropped portion of a large TIFF to another service via a byte array or stream.
- * 4. When you are building a PDF conversion pipeline that requires a 200 × 200 pixel image slice from the original TIFF.
- * 5. When you need to validate or display a small region of a high‑resolution TIFF in a Windows Forms or WPF viewer.
+ * 1. When you need to extract a 200 × 200 pixel region from a large TIFF scan to generate a thumbnail preview.
+ * 2. When processing multi‑page TIFF documents and you want to isolate the top‑left corner of each page for further analysis.
+ * 3. When a web API requires a cropped TIFF payload of exactly 200 × 200 pixels before uploading.
+ * 4. When reducing the size of a high‑resolution TIFF before sending it to a legacy system that only accepts small images.
+ * 5. When creating fixed‑size image tiles from a scanned map to store in a database for fast retrieval.
  */

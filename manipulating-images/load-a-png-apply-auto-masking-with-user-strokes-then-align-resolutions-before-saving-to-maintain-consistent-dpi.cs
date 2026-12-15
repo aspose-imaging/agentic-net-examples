@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -15,66 +15,76 @@ using Aspose.Imaging.Sources;
 using Aspose.Imaging.Masking;
 using Aspose.Imaging.Masking.Options;
 using Aspose.Imaging.Masking.Result;
-using Aspose.Imaging.MagicWand;
-using Aspose.Imaging.MagicWand.ImageMasks;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "Input/input.png";
+        string outputPath = "Output/masked_aligned.png";
+
         try
         {
-            string inputPath = "input.png";
-            string outputPath = "output.png";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            string outDir = Path.GetDirectoryName(outputPath);
+            if (!string.IsNullOrEmpty(outDir))
+            {
+                Directory.CreateDirectory(outDir);
+            }
 
             using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                var maskingOptions = new AutoMaskingGraphCutOptions
+                double originalHRes = image.HorizontalResolution;
+                double originalVRes = image.VerticalResolution;
+
+                var points = new Point[]
                 {
-                    CalculateDefaultStrokes = false,
-                    FeatheringRadius = (Math.Max(image.Width, image.Height) / 500) + 1,
-                    Method = SegmentationMethod.GraphCut,
-                    Decompose = false,
-                    ExportOptions = new PngOptions
-                    {
-                        ColorType = PngColorType.TruecolorWithAlpha,
-                        Source = new StreamSource(new MemoryStream())
-                    },
-                    BackgroundReplacementColor = Color.Transparent,
-                    Args = new AutoMaskingArgs
-                    {
-                        ObjectsPoints = new Point[][]
-                        {
-                            new Point[]
-                            {
-                                new Point(30, 30),
-                                new Point(200, 30),
-                                new Point(200, 200),
-                                new Point(30, 200)
-                            }
-                        }
-                    }
+                    new Point(10, 10),
+                    new Point(100, 10),
+                    new Point(100, 100),
+                    new Point(10, 100)
+                };
+                var objectsPoints = new Point[][] { points };
+
+                var autoMaskingArgs = new AutoMaskingArgs
+                {
+                    ObjectsPoints = objectsPoints
                 };
 
-                using (MaskingResult results = new ImageMasking(image).Decompose(maskingOptions))
+                var exportOptions = new PngOptions
+                {
+                    ColorType = PngColorType.TruecolorWithAlpha,
+                    Source = new StreamSource(new MemoryStream())
+                };
+
+                var maskingOptions = new GraphCutMaskingOptions
+                {
+                    FeatheringRadius = 3,
+                    Method = SegmentationMethod.GraphCut,
+                    Decompose = false,
+                    ExportOptions = exportOptions,
+                    BackgroundReplacementColor = Color.Transparent,
+                    Args = autoMaskingArgs
+                };
+
+                ImageMasking masking = new ImageMasking(image);
+                using (MaskingResult results = masking.Decompose(maskingOptions))
                 using (RasterImage foreground = (RasterImage)results[1].GetImage())
                 {
-                    foreground.HorizontalResolution = image.HorizontalResolution;
-                    foreground.VerticalResolution = image.VerticalResolution;
+                    foreground.HorizontalResolution = originalHRes;
+                    foreground.VerticalResolution = originalVRes;
 
-                    foreground.Save(outputPath, new PngOptions
+                    var saveOptions = new PngOptions
                     {
                         ColorType = PngColorType.TruecolorWithAlpha,
                         Source = new FileCreateSource(outputPath, false)
-                    });
+                    };
+                    foreground.Save(outputPath, saveOptions);
                 }
             }
         }
@@ -87,9 +97,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to remove a background from a PNG image based on manually defined points while keeping the original image dimensions and DPI for further printing.
- * 2. When you want to generate a transparent PNG mask using Aspose.Imaging’s GraphCut algorithm after providing user‑drawn strokes to isolate objects in a photograph.
- * 3. When an application must batch‑process product photos, automatically extract the item using auto‑masking and save the result with consistent resolution for e‑commerce platforms.
- * 4. When you are building a C# tool that aligns the output image’s DPI with the source PNG to avoid scaling issues in PDF or layout engines.
- * 5. When you require a programmatic way to replace the background of a scanned PNG with transparency while preserving color depth and metadata for archival purposes.
+ * 1. When you need to remove the background of a PNG using custom stroke points while keeping the original image resolution for high‑quality printing.
+ * 2. When you want to generate a transparent PNG mask based on user‑drawn outlines and ensure the output DPI matches the source for consistent layout.
+ * 3. When integrating an image editing tool that lets users select objects with a polygon and you must export the result without altering the image’s horizontal and vertical resolution.
+ * 4. When automating batch processing of product photos where each image requires auto‑masking and the final files must retain the same DPI for e‑commerce platforms.
+ * 5. When creating a GIS map overlay where the masked PNG must align pixel‑for‑pixel with other layers that rely on the original resolution.
  */

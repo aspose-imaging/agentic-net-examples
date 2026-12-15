@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -20,20 +20,22 @@ class Program
         try
         {
             string host = "127.0.0.1";
-            int port = 12345;
-            string outputPath = "output/output.bmp";
+            int port = 9000;
+            string outputPath = "output\\output.bmp";
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
             using (TcpClient client = new TcpClient(host, port))
-            using (NetworkStream networkStream = client.GetStream())
+            using (NetworkStream netStream = client.GetStream())
+            using (MemoryStream memoryStream = new MemoryStream())
             {
-                using (Image image = Image.Load(networkStream))
+                netStream.CopyTo(memoryStream);
+                memoryStream.Position = 0;
+
+                using (RasterImage image = (RasterImage)Image.Load(memoryStream))
                 {
-                    BmpOptions bmpOptions = new BmpOptions
-                    {
-                        Source = new FileCreateSource(outputPath, false)
-                    };
+                    Source outSource = new FileCreateSource(outputPath, false);
+                    BmpOptions bmpOptions = new BmpOptions() { Source = outSource };
                     image.Save(outputPath, bmpOptions);
                 }
             }
@@ -47,9 +49,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to receive image data streamed over a network connection and store it locally as a BMP file for further processing.
- * 2. When building a client‑server application that captures screenshots from a remote device and saves them in a lossless BMP format using C#.
- * 3. When integrating a legacy system that sends raw image bytes over a socket and you must convert them to a standard file type for archival.
- * 4. When developing a real‑time monitoring tool that reads image frames from a TCP feed and writes them to disk for later analysis.
- * 5. When creating a batch job that pulls images from a network service and uses Aspose.Imaging to convert and persist them as BMP files.
+ * 1. When you need to receive raw image bytes over a network connection and store them locally as a BMP file for further processing.
+ * 2. When integrating a remote camera or imaging device that streams image data via TCP and you must convert the stream into a standard bitmap format in a .NET application.
+ * 3. When building a server‑client system where the client sends image data and the server must persist the image on disk without using temporary files.
+ * 4. When you want to read image data from a socket into a MemoryStream and use Aspose.Imaging’s RasterImage to manipulate or validate the image before saving.
+ * 5. When you require a custom StreamSource to create a BMP file directly from network‑received data in a Windows service or background task.
  */

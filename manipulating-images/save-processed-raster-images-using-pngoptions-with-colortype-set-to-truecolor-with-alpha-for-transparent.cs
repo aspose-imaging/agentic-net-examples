@@ -1,9 +1,9 @@
-// HOW-TO: Save PNG With Truecolor With Alpha Using Aspose.Imaging In C# (Aspose.Imaging for .NET)
+// HOW-TO: Save PNG With Truecolor And Alpha Transparency Using Aspose.Imaging In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,45 +12,47 @@ using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Png;
 
-class Program
+namespace ImagingNet
 {
-    static void Main()
+    class Program
     {
-        try
+        static void Main(string[] args)
         {
-            string inputPath = "input.png";
-            string outputPath = "output/output.png";
-
-            if (!File.Exists(inputPath))
+            try
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+                string inputPath = "Input\\sample.png";
+                string outputPath = "Output\\sample_processed.png";
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (RasterImage image = (RasterImage)Image.Load(inputPath))
-            {
-                PngOptions options = new PngOptions
+                if (!File.Exists(inputPath))
                 {
-                    ColorType = PngColorType.TruecolorWithAlpha
-                };
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
+                }
 
-                image.Save(outputPath, options);
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                using (RasterImage raster = (RasterImage)Image.Load(inputPath))
+                {
+                    using (PngOptions options = new PngOptions())
+                    {
+                        options.ColorType = PngColorType.TruecolorWithAlpha;
+                        raster.Save(outputPath, options);
+                    }
+                }
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Error: {ex.Message}");
+            }
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to preserve full‑color transparency while converting or re‑saving PNG files in a .NET application.
- * 2. When generating thumbnails for UI assets that require an alpha channel to blend correctly over different backgrounds.
- * 3. When processing user‑uploaded PNG images and must ensure the output remains true‑color with alpha for downstream graphics pipelines.
- * 4. When exporting charts or diagrams from a server‑side service and want the resulting PNG to retain transparent backgrounds without color loss.
- * 5. When batch‑optimizing a collection of PNG assets and need to explicitly set the color type to Truecolor with Alpha to avoid palette reduction.
+ * 1. When you need to preserve semi‑transparent layers while converting or editing a PNG in a C# application.
+ * 2. When exporting processed graphics from a web service that requires 32‑bit PNG files with full alpha channel support.
+ * 3. When generating thumbnails for UI elements that must retain original transparency and true‑color fidelity.
+ * 4. When batch‑processing scanned images and you want to save them as lossless PNGs without losing any color depth or alpha information.
+ * 5. When integrating with a reporting tool that expects PNG images with TruecolorWithAlpha to correctly render overlays and watermarks.
  */

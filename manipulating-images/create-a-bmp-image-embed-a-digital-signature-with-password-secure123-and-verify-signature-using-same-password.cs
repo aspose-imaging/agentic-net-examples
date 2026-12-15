@@ -1,9 +1,9 @@
-// HOW-TO: Create BMP Image And Add Password Protected Digital Signature In C# (Aspose.Imaging for .NET)
+// HOW-TO: Create BMP Image, Embed Password Protected Digital Signature, Verify in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -19,51 +19,49 @@ class Program
         try
         {
             // Hardcoded paths
-            string originalPath = "output/original.bmp";
-            string signedPath = "output/signed.bmp";
+            string inputPath = "input.bmp";
+            string outputPath = "signed.bmp";
 
-            // Ensure output directories exist
-            Directory.CreateDirectory(Path.GetDirectoryName(originalPath));
-            Directory.CreateDirectory(Path.GetDirectoryName(signedPath));
-
-            // Create a blank BMP image (256x256, 24bpp)
-            var bmpOptions = new BmpOptions
+            // Create a BMP image (256x256, white background) and save it
+            Directory.CreateDirectory(Path.GetDirectoryName(inputPath) ?? ".");
+            using (Image bmp = Image.Create(new BmpOptions(), 256, 256))
             {
-                BitsPerPixel = 24
-            };
-            using (var image = (RasterImage)Image.Create(bmpOptions, 256, 256))
-            {
-                // Fill with white background
-                image.Save(originalPath);
+                // Fill with white color
+                bmp.Save(inputPath);
             }
 
-            // Load the created image
-            if (!File.Exists(originalPath))
+            // Verify input file exists
+            if (!File.Exists(inputPath))
             {
-                Console.Error.WriteLine($"File not found: {originalPath}");
+                Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            using (var raster = (RasterImage)Image.Load(originalPath))
+            // Load the image as RasterImage
+            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
             {
-                // Embed digital signature
-                string password = "Secure123";
-                raster.EmbedDigitalSignature(password);
-                raster.Save(signedPath);
+                // Embed digital signature with password 'Secure123'
+                raster.EmbedDigitalSignature("Secure123");
+
+                // Ensure output directory exists
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+
+                // Save the signed image
+                raster.Save(outputPath);
             }
 
-            // Verify the signature
-            if (!File.Exists(signedPath))
+            // Verify output file exists
+            if (!File.Exists(outputPath))
             {
-                Console.Error.WriteLine($"File not found: {signedPath}");
+                Console.Error.WriteLine($"File not found: {outputPath}");
                 return;
             }
 
-            using (var signedRaster = (RasterImage)Image.Load(signedPath))
+            // Load the signed image and verify the signature
+            using (RasterImage signed = (RasterImage)Image.Load(outputPath))
             {
-                string password = "Secure123";
-                bool isSigned = signedRaster.IsDigitalSigned(password);
-                Console.WriteLine($"Signature verification: {isSigned}");
+                bool isSigned = signed.IsDigitalSigned("Secure123");
+                Console.WriteLine(isSigned ? "Signature verified." : "Signature verification failed.");
             }
         }
         catch (Exception ex)
@@ -75,9 +73,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a blank BMP file as a placeholder or template before adding secure metadata.
- * 2. When you want to embed a password‑protected digital signature into an image to ensure its authenticity and detect tampering.
- * 3. When you must verify that a BMP image has been signed with the correct password before processing or distribution.
- * 4. When building a workflow that creates, signs, and validates images automatically in a C# application.
- * 5. When complying with regulatory or internal policies that require cryptographic signing of raster graphics for audit trails.
+ * 1. When you need to generate a blank BMP file and protect it with a password‑protected digital signature before distribution.
+ * 2. When an application must embed a secure signature into an image to ensure authenticity and later validate it using the same password.
+ * 3. When a workflow requires creating a temporary image, signing it for tamper‑evidence, and confirming the signature during quality checks.
+ * 4. When you want to store confidential metadata inside a BMP file and verify that only users with the correct password can access it.
+ * 5. When integrating Aspose.Imaging into a C# service that signs scanned documents and later validates the signatures during retrieval.
  */

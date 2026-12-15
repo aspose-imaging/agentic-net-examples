@@ -1,15 +1,16 @@
-// HOW-TO: Decrease PSD Brightness by 15 and Export to PDF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Decrease PSD Brightness by 15 and Save as PDF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Psd;
 
 class Program
 {
@@ -44,9 +45,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to dim a Photoshop PSD before generating a printable PDF for a marketing brochure.
- * 2. When an automated workflow must lower image brightness to meet brand guidelines and then archive the result as a PDF.
- * 3. When a web service receives PSD files, applies a uniform brightness reduction, and returns PDF previews to users.
- * 4. When batch processing a collection of PSD assets to create darker PDF versions for night‑mode UI themes.
- * 5. When integrating Aspose.Imaging in a C# application to adjust image exposure and produce PDF reports without manual editing.
+ * 1. When you need to dim a Photoshop PSD before generating a printable PDF report.
+ * 2. When an automated workflow must reduce image brightness to meet branding guidelines and output the result as a PDF.
+ * 3. When converting a layered PSD to a PDF while applying a uniform darkening effect for better readability on screens.
+ * 4. When batch processing design assets to lower their brightness by a fixed amount and archive them in PDF format.
+ * 5. When integrating Aspose.Imaging into a C# application to adjust PSD exposure and deliver the final document as a PDF to clients.
  */

@@ -1,9 +1,9 @@
-// HOW-TO: Increase Brightness of GIF Frames and Create Animated GIF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Increase Brightness Of GIF Frames Before Saving Animated GIF In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,56 +17,38 @@ class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.gif";
+        string outputPath = "output.gif";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        string outputDir = Path.GetDirectoryName(outputPath);
+        if (string.IsNullOrEmpty(outputDir))
+            outputDir = ".";
+        Directory.CreateDirectory(outputDir);
+
         try
         {
-            string inputPath = "input.gif";
-            string outputPath = "output\\animated.gif";
-
-            if (!File.Exists(inputPath))
+            using (GifImage gif = (GifImage)Image.Load(inputPath))
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (GifImage sourceGif = (GifImage)Image.Load(inputPath))
-            {
-                // Process first frame to obtain canvas size
-                sourceGif.ActiveFrame = (GifFrameBlock)sourceGif.Pages[0];
-                using (RasterImage firstFrame = (RasterImage)sourceGif.ActiveFrame)
+                for (int i = 0; i < gif.PageCount; i++)
                 {
-                    if (!firstFrame.IsCached) firstFrame.CacheData();
-                    firstFrame.AdjustBrightness(30);
-                    firstFrame.Dither(DitheringMethod.FloydSteinbergDithering, 8);
-                    int width = firstFrame.Width;
-                    int height = firstFrame.Height;
-
-                    using (GifImage resultGif = (GifImage)Image.Create(new GifOptions(), width, height))
+                    gif.ActiveFrame = (GifFrameBlock)gif.Pages[i];
+                    using (RasterImage frameRaster = (RasterImage)gif.ActiveFrame)
                     {
-                        // Add processed first frame
-                        resultGif.AddPage(firstFrame);
+                        if (!frameRaster.IsCached)
+                            frameRaster.CacheData();
 
-                        // Process remaining frames
-                        for (int i = 1; i < sourceGif.PageCount; i++)
-                        {
-                            sourceGif.ActiveFrame = (GifFrameBlock)sourceGif.Pages[i];
-                            using (RasterImage frame = (RasterImage)sourceGif.ActiveFrame)
-                            {
-                                if (!frame.IsCached) frame.CacheData();
-                                frame.AdjustBrightness(30);
-                                frame.Dither(DitheringMethod.FloydSteinbergDithering, 8);
-                                resultGif.AddPage(frame);
-                            }
-                        }
-
-                        GifOptions saveOptions = new GifOptions
-                        {
-                            LoopsCount = 0 // infinite loop
-                        };
-                        resultGif.Save(outputPath, saveOptions);
+                        frameRaster.AdjustBrightness(50);
                     }
                 }
+
+                GifOptions gifOptions = new GifOptions();
+                gif.Save(outputPath, gifOptions);
             }
         }
         catch (Exception ex)
@@ -78,9 +60,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to brighten each frame of an existing GIF and output a smoother‑looking animated GIF using Aspose.Imaging in a C# application.
- * 2. When a web service must preprocess user‑uploaded GIFs by increasing brightness and applying Floyd‑Steinberg dithering before storing them as animated GIFs.
- * 3. When a desktop utility has to batch‑process multiple GIF sequences, adjust their luminance, and generate new animated GIFs with consistent canvas dimensions.
- * 4. When an e‑learning platform wants to enhance the visual clarity of instructional GIF animations by programmatically raising brightness and reducing color banding in .NET.
- * 5. When a game developer needs to modify sprite animation GIFs on the fly, applying brightness correction and dithering to match the game’s lighting conditions before rendering them.
+ * 1. When you need to make a dark animated GIF appear lighter for better visibility on web pages.
+ * 2. When processing a series of GIF frames to enhance contrast before re‑encoding them into a smoother animated GIF.
+ * 3. When creating a GIF slideshow where each frame must have consistent brightness across different devices.
+ * 4. When adjusting legacy GIF assets that were captured in low‑light conditions without losing animation timing.
+ * 5. When building an automated image pipeline that brightens each frame of an input GIF before publishing it to a mobile app.
  */

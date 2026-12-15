@@ -1,27 +1,27 @@
-// HOW-TO: Set SVG DPI and Rasterize to PNG with 300 DPI in C# (Aspose.Imaging for .NET)
+// HOW-TO: Align SVG Resolution to 300 DPI When Saving as PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Svg;
 using Aspose.Imaging.FileFormats.Png;
+using Aspose.Imaging.FileFormats.Svg;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.svg";
+        string outputPath = "output/output.png";
+
         try
         {
-            string inputPath = "Input/sample.svg";
-            string outputPath = "Output/sample.png";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -32,17 +32,18 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                using (PngOptions pngOptions = new PngOptions())
+                int dpi = 300;
+
+                PngOptions pngOptions = new PngOptions();
+                SvgRasterizationOptions rasterOptions = new SvgRasterizationOptions
                 {
-                    pngOptions.VectorRasterizationOptions = new SvgRasterizationOptions
-                    {
-                        PageWidth = image.Width,
-                        PageHeight = image.Height,
-                        BackgroundColor = Color.White
-                    };
-                    pngOptions.ResolutionSettings = new ResolutionSetting(300, 300);
-                    image.Save(outputPath, pngOptions);
-                }
+                    PageWidth = image.Width,
+                    PageHeight = image.Height
+                };
+                pngOptions.VectorRasterizationOptions = rasterOptions;
+                pngOptions.ResolutionSettings = new ResolutionSetting(dpi, dpi);
+
+                image.Save(outputPath, pngOptions);
             }
         }
         catch (Exception ex)
@@ -54,9 +55,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert an SVG logo to a high‑resolution PNG for print media while preserving a specific 300 DPI setting.
- * 2. When generating thumbnails from vector graphics for a web gallery and you must ensure all images share the same DPI for consistent sizing.
- * 3. When automating batch processing of SVG icons to PNG assets for a mobile app that requires a uniform resolution across devices.
- * 4. When preparing SVG diagrams for inclusion in a PDF report and you need the rasterized PNG to match the document’s DPI for sharpness.
- * 5. When integrating vector artwork into a game engine and you must rasterize it to PNG at a fixed DPI to avoid scaling artifacts.
+ * 1. When you need to generate high‑resolution PNGs from SVG logos for print media, ensuring the output uses a specific DPI.
+ * 2. When converting user‑uploaded SVG diagrams to PNG thumbnails for a web portal and you must keep the DPI consistent across all images.
+ * 3. When preparing SVG icons for inclusion in a PDF report and you require the rasterized PNGs to match the document’s 300 dpi setting.
+ * 4. When automating batch processing of SVG assets for a mobile app and need each PNG to have the same resolution to avoid scaling artifacts.
+ * 5. When integrating Aspose.Imaging into a CI pipeline to validate that SVG to PNG conversions maintain the expected DPI for quality assurance.
  */

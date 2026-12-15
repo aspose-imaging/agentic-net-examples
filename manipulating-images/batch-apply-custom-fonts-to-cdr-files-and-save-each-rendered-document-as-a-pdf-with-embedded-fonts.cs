@@ -1,9 +1,9 @@
-// HOW-TO: Batch Convert CDR Files to PDF with Embedded Custom Fonts in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert CDR to PDF with Custom Embedded Fonts in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,13 +18,27 @@ class Program
     {
         try
         {
-            string inputDirectory = "Input";
-            string outputDirectory = "Output";
-            string fontsDirectory = "Fonts";
+            string baseDir = Directory.GetCurrentDirectory();
+            string inputDirectory = Path.Combine(baseDir, "Input");
+            string outputDirectory = Path.Combine(baseDir, "Output");
+            string fontDirectory = Path.Combine(baseDir, "Fonts");
 
-            Directory.CreateDirectory(inputDirectory);
-            Directory.CreateDirectory(outputDirectory);
-            Directory.CreateDirectory(fontsDirectory);
+            if (!Directory.Exists(inputDirectory))
+            {
+                Directory.CreateDirectory(inputDirectory);
+                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
+                return;
+            }
+
+            if (!Directory.Exists(outputDirectory))
+            {
+                Directory.CreateDirectory(outputDirectory);
+            }
+
+            if (!Directory.Exists(fontDirectory))
+            {
+                Directory.CreateDirectory(fontDirectory);
+            }
 
             string[] files = Directory.GetFiles(inputDirectory, "*.cdr");
 
@@ -36,26 +50,29 @@ class Program
                     return;
                 }
 
-                string fileName = Path.GetFileNameWithoutExtension(inputPath);
-                string outputPath = Path.Combine(outputDirectory, fileName + ".pdf");
+                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
+                string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".pdf");
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                 var loadOptions = new LoadOptions();
-                loadOptions.AddCustomFontSource((object[] args) =>
+                loadOptions.AddCustomFontSource((args) =>
                 {
-                    string fontsPath = args.Length > 0 ? args[0]?.ToString() : string.Empty;
                     var result = new List<Aspose.Imaging.CustomFontHandler.CustomFontData>();
-                    if (!string.IsNullOrEmpty(fontsPath) && Directory.Exists(fontsPath))
+                    if (args.Length > 0)
                     {
-                        foreach (var fontFile in Directory.GetFiles(fontsPath))
+                        string fontsPath = args[0]?.ToString() ?? string.Empty;
+                        if (!string.IsNullOrEmpty(fontsPath) && Directory.Exists(fontsPath))
                         {
-                            byte[] fontBytes = File.ReadAllBytes(fontFile);
-                            string fontName = Path.GetFileNameWithoutExtension(fontFile);
-                            result.Add(new Aspose.Imaging.CustomFontHandler.CustomFontData(fontName, fontBytes));
+                            foreach (var fontFile in Directory.GetFiles(fontsPath))
+                            {
+                                byte[] fontBytes = File.ReadAllBytes(fontFile);
+                                string fontName = Path.GetFileNameWithoutExtension(fontFile);
+                                result.Add(new Aspose.Imaging.CustomFontHandler.CustomFontData(fontName, fontBytes));
+                            }
                         }
                     }
                     return result.ToArray();
-                }, fontsDirectory);
+                }, fontDirectory);
 
                 using (Image image = Image.Load(inputPath, loadOptions))
                 {
@@ -65,9 +82,10 @@ class Program
                         {
                             BackgroundColor = Color.White,
                             PageWidth = image.Width,
-                            PageHeight = image.Height
+                            PageHeight = image.Height,
+                            TextRenderingHint = TextRenderingHint.SingleBitPerPixel,
+                            SmoothingMode = SmoothingMode.None
                         };
-
                         image.Save(outputPath, pdfOptions);
                     }
                 }
@@ -82,9 +100,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate printable PDFs from a collection of CorelDRAW designs while ensuring the documents use company‑specific fonts that are not installed on the target system.
- * 2. When an automated workflow must convert multiple .cdr files to PDF and embed the exact font files to guarantee consistent text appearance across different viewers.
- * 3. When you are building a document‑generation service that receives CorelDRAW templates and must output PDFs with licensed fonts packaged inside the file.
- * 4. When migrating legacy design assets to a PDF archive and you must preserve the original typography by loading custom font files from a directory.
- * 5. When creating a batch conversion tool for a print shop that processes dozens of CDR files nightly, embedding the shop’s proprietary fonts into each resulting PDF.
+ * 1. When a company needs to generate printable PDFs from a large collection of CorelDRAW files while ensuring brand‑specific fonts are embedded for consistent rendering.
+ * 2. When an automated workflow must replace missing or outdated fonts in CDR documents before converting them to PDF for archival or distribution.
+ * 3. When a desktop application processes user‑uploaded CDR designs and outputs PDFs that retain the exact typography across all devices.
+ * 4. When a batch job runs nightly to convert newly added CDR assets into PDF catalogs, embedding custom corporate fonts to meet compliance standards.
+ * 5. When a publishing system needs to render multiple CDR files as PDFs with embedded fonts to avoid font substitution errors in downstream PDF viewers.
  */

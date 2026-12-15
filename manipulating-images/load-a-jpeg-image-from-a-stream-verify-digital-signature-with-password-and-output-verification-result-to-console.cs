@@ -1,54 +1,59 @@
-// HOW-TO: Verify JPEG Digital Signature From Stream Using Aspose.Imaging In C# (Aspose.Imaging for .NET)
+// HOW-TO: Verify JPEG Digital Signature From Stream Using Password In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
+using Aspose.Imaging.FileFormats.Jpeg;
 
-namespace DigitalSignatureVerifier
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main()
+        try
         {
-            try
+            string inputPath = "input.jpg";
+            string password = "myPass";
+
+            if (!File.Exists(inputPath))
             {
-                string inputPath = "input.jpg";
-                string password = "secret123";
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
 
-                if (!File.Exists(inputPath))
+            using (FileStream stream = new FileStream(inputPath, FileMode.Open, FileAccess.Read))
+            {
+                using (Image image = Image.Load(stream))
                 {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
-                }
-
-                using (FileStream fs = new FileStream(inputPath, FileMode.Open, FileAccess.Read))
-                {
-                    using (RasterImage image = (RasterImage)Image.Load(fs))
+                    if (image is RasterImage rasterImage)
                     {
-                        bool isSigned = image.IsDigitalSigned(password);
-                        Console.WriteLine(isSigned ? "Image is digitally signed." : "Image is NOT digitally signed.");
+                        bool isSigned = rasterImage.IsDigitalSigned(password);
+                        Console.WriteLine(isSigned ? "Signature verified." : "Signature not valid.");
+                    }
+                    else
+                    {
+                        Console.WriteLine("Image format not supported for digital signature verification.");
                     }
                 }
             }
-            catch (Exception ex)
-            {
-                Console.Error.WriteLine($"Error: {ex.Message}");
-            }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to confirm that a received JPEG image has not been tampered with by checking its embedded digital signature before processing it.
- * 2. When an application must validate the authenticity of user‑uploaded photos in a secure workflow using a password‑protected signature.
- * 3. When integrating a compliance check that ensures archived JPEG files retain their original digital signature during batch import.
- * 4. When building a server‑side service that reads image data from a stream and verifies the signature to grant or deny access.
- * 5. When troubleshooting image security by printing to the console whether a JPEG file is digitally signed with the expected password.
+ * 1. When you need to ensure a received JPEG file hasn't been tampered with by checking its embedded digital signature before processing it in a C# application.
+ * 2. When a server receives JPEG images over a network stream and must authenticate them using a shared password to comply with security policies.
+ * 3. When you store signed JPEG photos in a database and later load them from a FileStream to confirm their integrity during a batch import.
+ * 4. When integrating Aspose.Imaging into a document workflow that requires validation of digitally signed images before they are displayed to end users.
+ * 5. When building a desktop tool that reads user‑provided JPEG files and reports whether the embedded signature matches the expected password.
  */

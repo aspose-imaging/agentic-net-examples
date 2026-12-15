@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -19,7 +19,7 @@ class Program
         try
         {
             string inputPath = "input.png";
-            string outputPath = "output.png";
+            string outputPath = "output/output.png";
 
             if (!File.Exists(inputPath))
             {
@@ -27,28 +27,23 @@ class Program
                 return;
             }
 
-            string outputDir = Path.GetDirectoryName(outputPath);
-            if (!string.IsNullOrEmpty(outputDir))
-            {
-                Directory.CreateDirectory(outputDir);
-            }
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
+            using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                double hRes = raster.HorizontalResolution;
-                double vRes = raster.VerticalResolution;
-                if (hRes != vRes)
+                // Align horizontal and vertical resolutions
+                image.HorizontalResolution = image.VerticalResolution;
+
+                // Apply bilateral smoothing filter
+                var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.BilateralSmoothingFilterOptions();
+                image.Filter(image.Bounds, filterOptions);
+
+                // Save the image as PNG
+                var pngOptions = new PngOptions
                 {
-                    double maxRes = Math.Max(hRes, vRes);
-                    raster.HorizontalResolution = maxRes;
-                    raster.VerticalResolution = maxRes;
-                }
-
-                raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.BilateralSmoothingFilterOptions());
-
-                PngOptions options = new PngOptions();
-                options.Source = new FileCreateSource(outputPath, false);
-                raster.Save(outputPath, options);
+                    Source = new FileCreateSource(outputPath, false)
+                };
+                image.Save(outputPath, pngOptions);
             }
         }
         catch (Exception ex)
@@ -60,9 +55,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to ensure a PNG image has equal horizontal and vertical DPI to avoid distortion on screens or printers.
- * 2. When you want to reduce noise while preserving edges in a PNG by applying a bilateral smoothing filter before further processing.
- * 3. When preparing PNG assets for web or mobile applications and must standardize resolution and improve visual quality without enlarging the file.
- * 4. When converting scanned PNGs with inconsistent DPI into a uniform format for OCR or machine‑learning pipelines.
- * 5. When batch‑processing PNG files to correct aspect‑ratio mismatches and smooth compression artifacts.
+ * 1. When you need to standardize the DPI of a PNG so that its horizontal and vertical resolutions match before further processing or printing.
+ * 2. When you want to reduce noise in a PNG image while preserving edges by applying a bilateral smoothing filter in a .NET application.
+ * 3. When you must prepare PNG assets for a responsive web layout and need both resolution alignment and subtle smoothing to improve visual quality.
+ * 4. When converting scanned PNG files into a consistent format for archival, ensuring uniform resolution and applying noise reduction to maintain clarity.
+ * 5. When building an automated image pipeline that loads PNGs, equalizes their resolution, applies edge‑preserving smoothing, and saves the result back to PNG.
  */

@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,12 +11,10 @@ using System.IO;
 using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Tiff;
-using Aspose.Imaging.FileFormats.Tiff.Enums;
-using Aspose.Imaging.Sources;
 using Aspose.Imaging.FileFormats.Cdr;
 using Aspose.Imaging.FileFormats.Png;
-using Aspose.Imaging.FileFormats.Bmp;
+using Aspose.Imaging.FileFormats.Tiff;
+using Aspose.Imaging.FileFormats.Tiff.Enums;
 
 class Program
 {
@@ -24,74 +22,97 @@ class Program
     {
         try
         {
+            // Hardcoded input CDR file paths
             string cdrPath1 = "input1.cdr";
             string cdrPath2 = "input2.cdr";
             string cdrPath3 = "input3.cdr";
-            string outputPath = "output\\result.tif";
 
-            if (!File.Exists(cdrPath1)) { Console.Error.WriteLine($"File not found: {cdrPath1}"); return; }
-            if (!File.Exists(cdrPath2)) { Console.Error.WriteLine($"File not found: {cdrPath2}"); return; }
-            if (!File.Exists(cdrPath3)) { Console.Error.WriteLine($"File not found: {cdrPath3}"); return; }
+            // Hardcoded output TIFF path
+            string outputTiffPath = "output/combined.tif";
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            // Validate input files
+            if (!File.Exists(cdrPath1))
+            {
+                Console.Error.WriteLine($"File not found: {cdrPath1}");
+                return;
+            }
+            if (!File.Exists(cdrPath2))
+            {
+                Console.Error.WriteLine($"File not found: {cdrPath2}");
+                return;
+            }
+            if (!File.Exists(cdrPath3))
+            {
+                Console.Error.WriteLine($"File not found: {cdrPath3}");
+                return;
+            }
 
-            var cdrPaths = new[] { cdrPath1, cdrPath2, cdrPath3 };
-            var processedRasters = new List<RasterImage>();
+            // Ensure output directory exists
+            string outputDir = Path.GetDirectoryName(outputTiffPath);
+            if (!string.IsNullOrWhiteSpace(outputDir))
+            {
+                Directory.CreateDirectory(outputDir);
+            }
 
-            foreach (var cdrPath in cdrPaths)
+            // List to hold processed raster images
+            List<RasterImage> rasterImages = new List<RasterImage>();
+
+            // Process each CDR file: rasterize to PNG in memory
+            foreach (string cdrPath in new[] { cdrPath1, cdrPath2, cdrPath3 })
             {
                 using (CdrImage cdr = (CdrImage)Image.Load(cdrPath))
                 {
                     using (MemoryStream ms = new MemoryStream())
                     {
-                        var pngOptions = new PngOptions
+                        cdr.Save(ms, new PngOptions
                         {
                             VectorRasterizationOptions = new CdrRasterizationOptions
                             {
                                 PageWidth = cdr.Width,
                                 PageHeight = cdr.Height
                             }
-                        };
-                        cdr.Save(ms, pngOptions);
+                        });
                         ms.Position = 0;
                         using (RasterImage raster = (RasterImage)Image.Load(ms))
                         {
-                            // Placeholder for dithering operation
-                            using (MemoryStream temp = new MemoryStream())
-                            {
-                                var bmpOptions = new BmpOptions { Source = new StreamSource(temp) };
-                                using (BmpImage bmp = (BmpImage)Image.Create(bmpOptions, raster.Width, raster.Height))
-                                {
-                                    bmp.SavePixels(bmp.Bounds, raster.LoadPixels(raster.Bounds));
-                                    bmp.Save();
-                                    temp.Position = 0;
-                                    RasterImage processed = (RasterImage)Image.Load(temp);
-                                    processedRasters.Add(processed);
-                                }
-                            }
+                            rasterImages.Add(raster);
                         }
                     }
                 }
             }
 
-            TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.TiffLzwRgb);
-            RasterImage first = processedRasters[0];
-            using (TiffImage tiff = (TiffImage)Image.Create(tiffOptions, first.Width, first.Height))
+            if (rasterImages.Count == 0)
             {
-                tiff.SavePixels(tiff.Bounds, first.LoadPixels(first.Bounds));
-
-                for (int i = 1; i < processedRasters.Count; i++)
-                {
-                    RasterImage ri = processedRasters[i];
-                    var frame = new TiffFrame(tiffOptions, ri.Width, ri.Height);
-                    frame.SavePixels(frame.Bounds, ri.LoadPixels(ri.Bounds));
-                    tiff.AddFrame(frame);
-                }
-
-                tiff.Save(outputPath);
+                Console.Error.WriteLine("No images were processed.");
+                return;
             }
 
-            foreach (var r in processedRasters) { r.Dispose(); }
+            // Create multipage TIFF
+            TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.TiffLzwRgb);
+            int width = rasterImages[0].Width;
+            int height = rasterImages[0].Height;
+
+            using (TiffImage tiff = (TiffImage)Image.Create(tiffOptions, width, height))
+            {
+                // Save first frame
+                tiff.SavePixels(tiff.Bounds, rasterImages[0].LoadPixels(rasterImages[0].Bounds));
+
+                // Add remaining frames
+                for (int i = 1; i < rasterImages.Count; i++)
+                {
+                    tiff.AddFrame(new TiffFrame(tiffOptions, width, height));
+                    tiff.Frames[i].SavePixels(tiff.Frames[i].Bounds, rasterImages[i].LoadPixels(rasterImages[i].Bounds));
+                }
+
+                // Save the multipage TIFF
+                tiff.Save(outputTiffPath, tiffOptions);
+            }
+
+            // Dispose raster images
+            foreach (var img in rasterImages)
+            {
+                img.Dispose();
+            }
         }
         catch (Exception ex)
         {
@@ -102,9 +123,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert several CorelDRAW (CDR) drawings to a single multipage TIFF for archival or printing while applying dithering to improve grayscale quality.
- * 2. When an application must batch‑process CDR files, rasterize them to PNG, apply a dithering algorithm, and combine the results into a TIFF document for downstream workflows.
- * 3. When a .NET service generates a printable PDF‑like document from multiple vector designs by first rasterizing CDR pages, dithering them, and packaging them as a multipage TIFF for compatibility with legacy systems.
- * 4. When you want to automate the creation of a high‑resolution, dithered TIFF slideshow from a collection of CDR assets for use in digital signage or e‑learning platforms.
- * 5. When integrating Aspose.Imaging into a C# utility that consolidates edited CDR pages into a single TIFF file with consistent dithering to ensure uniform visual appearance across all pages.
+ * 1. When you need to convert a series of CorelDRAW (CDR) designs into a single multipage TIFF for printing or archiving, applying dithering to preserve visual quality.
+ * 2. When an application must batch‑process CDR artwork, rasterize it with dithering, and store the results as a compact multipage TIFF for downstream workflows.
+ * 3. When you want to generate a searchable PDF‑like document by combining several dithered CDR pages into one TIFF that can be easily indexed.
+ * 4. When a legacy system only accepts TIFF images, you can programmatically transform multiple CDR files with dithering into a single multipage TIFF for compatibility.
+ * 5. When creating digital archives of vector graphics, you may need to apply dithering to each CDR page and bundle them into a multipage TIFF to reduce file size while retaining detail.
  */

@@ -1,39 +1,40 @@
-// HOW-TO: Export PSD to TIFF with Embedded Fonts Preserved Using FontSettings in C# (Aspose.Imaging for .NET)
+// HOW-TO: Export PSD to TIFF with Embedded Fonts Using FontSettings in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Tiff;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input/input.psd";
+        string outputPath = "output/output.tiff";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
         try
         {
-            string inputPath = "input.psd";
-            string outputPath = "output.tiff";
+            FontSettings.SetFontsFolders(new string[] { "fonts" }, false);
 
-            if (!File.Exists(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            var loadOptions = new LoadOptions();
-
-            using (var image = Image.Load(inputPath, loadOptions))
-            {
-                var tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
+                TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
                 image.Save(outputPath, tiffOptions);
             }
         }
@@ -46,9 +47,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a design workflow requires converting Photoshop PSD files to high‑resolution TIFFs while keeping text layers rendered with the original embedded fonts using Aspose.Imaging for .NET.
- * 2. When an automated batch process must generate print‑ready TIFF images from PSD sources without losing font information via FontSettings.
- * 3. When a document management system needs to store PSD artwork as TIFF thumbnails that accurately display the embedded typography with Aspose.Imaging.
- * 4. When a web service creates downloadable TIFF previews of PSD files and must ensure the text appears exactly as designed using FontSettings.
- * 5. When a legacy application that only supports TIFF format must render PSD files with embedded fonts intact for archival purposes using Aspose.Imaging.
+ * 1. When a developer needs to convert Photoshop PSD files to TIFF while preserving the appearance of text layers that rely on custom fonts.
+ * 2. When an application must generate high‑resolution TIFF prints from PSD sources on a server that does not have the required fonts installed.
+ * 3. When a workflow requires batch processing of PSD assets into TIFF for archival, ensuring that all embedded fonts render correctly.
+ * 4. When a .NET service creates TIFF previews of PSD designs for a web portal and must avoid missing‑font placeholders.
+ * 5. When integrating Aspose.Imaging into a document management system that stores PSD files and needs to export them to TIFF with accurate typography.
  */

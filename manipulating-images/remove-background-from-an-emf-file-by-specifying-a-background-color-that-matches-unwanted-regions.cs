@@ -1,15 +1,16 @@
-// HOW-TO: Remove Background from EMF File Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Remove Background From EMF and Save As Transparent PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Png;
 
 class Program
 {
@@ -18,7 +19,7 @@ class Program
         try
         {
             string inputPath = "input.emf";
-            string outputPath = "output\\output.emf";
+            string outputPath = "output/output.png";
 
             if (!File.Exists(inputPath))
             {
@@ -37,8 +38,17 @@ class Program
                     vectorImage.RemoveBackground(settings);
                 }
 
-                var emfOptions = new EmfOptions();
-                image.Save(outputPath, emfOptions);
+                var pngOptions = new PngOptions
+                {
+                    ColorType = PngColorType.TruecolorWithAlpha,
+                    VectorRasterizationOptions = new VectorRasterizationOptions
+                    {
+                        BackgroundColor = Aspose.Imaging.Color.Transparent,
+                        PageSize = image.Size
+                    }
+                };
+
+                image.Save(outputPath, pngOptions);
             }
         }
         catch (Exception ex)
@@ -50,9 +60,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to clean up scanned vector graphics by eliminating unwanted white margins from EMF files before embedding them in a report.
- * 2. When an application must programmatically replace a logo’s background color in EMF icons to match a custom UI theme.
- * 3. When generating printable documents, you may want to strip out background shapes from EMF diagrams to reduce file size and improve rendering speed.
- * 4. When converting legacy EMF assets for a web portal, removing the background ensures transparent overlays display correctly on different page backgrounds.
- * 5. When automating batch processing of engineering drawings, you can use this code to delete background layers from each EMF file to meet corporate branding guidelines.
+ * 1. When you need to eliminate unwanted colored regions from a vector EMF logo and export it as a PNG with transparency for web use.
+ * 2. When converting legacy EMF diagrams to PNG assets while preserving only the foreground elements for inclusion in a mobile app.
+ * 3. When preparing EMF icons for UI design and require a transparent background to overlay on different color themes.
+ * 4. When automating batch processing of EMF files to remove background colors before importing them into a document generation workflow.
+ * 5. When integrating Aspose.Imaging into a C# service that receives EMF files and must return clean PNG images for downstream image‑analysis pipelines.
  */

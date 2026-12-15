@@ -1,15 +1,15 @@
-// HOW-TO: Rotate BMP Image 180 Degrees, Add Digital Signature, Save as PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Rotate BMP 180 Degrees and Add Digital Signature in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
-using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Bmp;
 
 class Program
 {
@@ -18,8 +18,8 @@ class Program
         try
         {
             string inputPath = "input.bmp";
-            string outputPath = "output.png";
-            string password = "Secret123";
+            string outputPath = "output.bmp";
+            string password = "myPass123";
 
             if (!File.Exists(inputPath))
             {
@@ -27,14 +27,13 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
             using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
                 image.RotateFlip(RotateFlipType.Rotate180FlipNone);
                 image.EmbedDigitalSignature(password);
-                PngOptions options = new PngOptions();
-                image.Save(outputPath, options);
+                image.Save(outputPath);
             }
         }
         catch (Exception ex)
@@ -46,9 +45,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to flip a scanned BMP document upside‑down, protect it with a password‑based digital signature, and deliver it as a lossless PNG for web publishing.
- * 2. When an archival system requires converting legacy BMP assets to PNG while ensuring the image orientation is corrected and the file is cryptographically signed for integrity verification.
- * 3. When a medical imaging workflow must rotate patient scans, embed a secure signature to meet compliance, and store the result in a widely supported PNG format.
- * 4. When a batch process needs to re‑orient product photos, add a tamper‑evident signature, and output PNG files for inclusion in an e‑commerce catalog.
- * 5. When a desktop application must programmatically rotate a BMP logo, sign it with a secret key, and save it as PNG for use in reports or presentations.
+ * 1. When you need to flip a scanned BMP document upside‑down and protect it with a password‑protected digital signature before archiving.
+ * 2. When a medical imaging system must rotate BMP X‑ray images 180° and embed a signature to ensure data integrity.
+ * 3. When a legacy manufacturing line outputs BMP graphics that require orientation correction and tamper‑evidence for compliance audits.
+ * 4. When a desktop application processes user‑uploaded BMP avatars, rotates them for correct display, and signs them to prevent unauthorized modifications.
+ * 5. When a batch job prepares BMP assets for printing, rotates them to match printer orientation and adds a digital signature for secure distribution.
  */

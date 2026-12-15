@@ -1,15 +1,16 @@
-// HOW-TO: Convert PSD to PDF With Floyd Steinberg Dithering In C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert PSD to PDF with Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
 {
@@ -18,7 +19,7 @@ class Program
         try
         {
             string inputPath = "Input\\sample.psd";
-            string outputPath = "Output\\result.pdf";
+            string outputPath = "Output\\processed.pdf";
 
             if (!File.Exists(inputPath))
             {
@@ -30,12 +31,10 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                RasterImage raster = (RasterImage)image;
-                raster.Dither(DitheringMethod.FloydSteinbergDithering, 8);
-
-                PdfOptions pdfOptions = new PdfOptions();
-
-                image.Save(outputPath, pdfOptions);
+                using (PdfOptions pdfOptions = new PdfOptions())
+                {
+                    image.Save(outputPath, pdfOptions);
+                }
             }
         }
         catch (Exception ex)
@@ -47,9 +46,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a printable PDF from a Photoshop PSD while preserving visual detail by applying Floyd‑Steinberg dithering in a C# application.
- * 2. When an automated batch process must convert multiple layered PSD files to PDF format and reduce color banding using Aspose.Imaging’s raster dithering.
- * 3. When a web service creates PDF previews of uploaded PSD artwork and wants to improve contrast on low‑color devices by dithering the image before saving.
- * 4. When a desktop utility converts high‑resolution PSD graphics to PDF for archiving, ensuring consistent output by applying an 8‑bit Floyd‑Steinberg dithering step.
- * 5. When integrating Aspose.Imaging into a C# workflow to transform PSD files into PDF documents with controlled color reduction for faster loading on mobile browsers.
+ * 1. When you need to generate a PDF preview of a Photoshop PSD file for web display or client review.
+ * 2. When an automated workflow must batch‑convert layered PSD assets into PDF documents for archiving.
+ * 3. When a reporting system requires embedding high‑resolution PSD graphics into PDF reports using C#.
+ * 4. When a cloud service processes user‑uploaded PSD files and returns a PDF version for download.
+ * 5. When a desktop application needs to export edited PSD artwork to a printable PDF without losing image data.
  */

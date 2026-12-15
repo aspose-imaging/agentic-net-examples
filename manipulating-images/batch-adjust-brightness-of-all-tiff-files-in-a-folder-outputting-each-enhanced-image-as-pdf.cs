@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,6 +11,7 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Tiff;
+using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
 {
@@ -34,33 +35,41 @@ class Program
                 Directory.CreateDirectory(outputDirectory);
             }
 
-            string[] files = Directory.GetFiles(inputDirectory, "*.tif*");
-
+            string[] files = Directory.GetFiles(inputDirectory, "*.*");
             foreach (string inputPath in files)
             {
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
+                }
+
+                string extension = Path.GetExtension(inputPath).ToLowerInvariant();
+                if (extension != ".tif" && extension != ".tiff")
+                {
                     continue;
                 }
 
                 string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
                 string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".pdf");
-
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                using (TiffImage tiff = (TiffImage)Image.Load(inputPath))
+                using (TiffImage tiffImage = (TiffImage)Image.Load(inputPath))
                 {
-                    foreach (TiffFrame frame in tiff.Frames)
+                    foreach (TiffFrame frame in tiffImage.Frames)
                     {
-                        tiff.ActiveFrame = frame;
+                        tiffImage.ActiveFrame = frame;
                         RasterImage raster = (RasterImage)frame;
-                        raster.AdjustBrightness(30);
+                        if (!raster.IsCached)
+                        {
+                            raster.CacheData();
+                        }
+                        raster.AdjustBrightness(50);
                     }
 
                     using (PdfOptions pdfOptions = new PdfOptions())
                     {
-                        tiff.Save(outputPath, pdfOptions);
+                        tiffImage.Save(outputPath, pdfOptions);
                     }
                 }
             }
@@ -74,9 +83,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to improve the visibility of scanned documents stored as multi‑page TIFFs before archiving them as searchable PDFs.
- * 2. When a medical imaging system outputs TIFF scans that require a uniform brightness boost before being shared with clinicians in PDF format.
- * 3. When a publishing workflow must automatically brighten a batch of high‑resolution TIFF artwork files and deliver them as PDF proofs.
- * 4. When a legal office wants to enhance the legibility of TIFF‑based evidence files and convert each file to a PDF for court submission.
- * 5. When a cloud service processes user‑uploaded TIFF photos, applies a brightness correction, and stores the results as PDFs for easy viewing.
+ * 1. When a medical imaging system needs to brighten scanned X‑ray TIFF files and archive them as searchable PDFs.
+ * 2. When a publishing workflow must enhance the visibility of legacy scanned book pages stored as TIFF before generating PDF e‑books.
+ * 3. When an insurance company wants to improve the clarity of claim document scans by adjusting brightness and converting them to PDFs for easy review.
+ * 4. When a batch script is required to automatically increase the brightness of multiple TIFF photographs and output each as a PDF portfolio.
+ * 5. When a document management solution needs to convert a folder of dark scanned forms into brightened PDFs to improve OCR accuracy.
  */

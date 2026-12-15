@@ -1,9 +1,9 @@
-// HOW-TO: Resize Image to Fit 1024x1024 Box Using Nearest Neighbor in C# (Aspose.Imaging for .NET)
+// HOW-TO: Resize Image to Max 1024x1024 Using Nearest Neighbor in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -26,18 +26,15 @@ class Program
                 return;
             }
 
-            // Ensure output directory exists
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
             using (Image image = Image.Load(inputPath))
             {
                 int originalWidth = image.Width;
                 int originalHeight = image.Height;
 
-                double scaleX = 1024.0 / originalWidth;
-                double scaleY = 1024.0 / originalHeight;
-                double scale = Math.Min(scaleX, scaleY);
-                if (scale > 1.0) scale = 1.0; // Do not upscale
+                double scale = Math.Min(1024.0 / originalWidth, 1024.0 / originalHeight);
+                if (scale > 1) scale = 1; // Do not upscale
 
                 int newWidth = (int)Math.Round(originalWidth * scale);
                 int newHeight = (int)Math.Round(originalHeight * scale);
@@ -55,9 +52,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate thumbnail previews for user‑uploaded photos while preserving aspect ratio and limiting size to 1024 × 1024 pixels.
- * 2. When a web service must downscale large JPEG or PNG files before storing them in a database to save storage space.
- * 3. When an e‑commerce platform wants to ensure product images fit within a fixed square container without distortion, using the fast NearestNeighbour algorithm.
- * 4. When a mobile app processes camera captures on the server and must prevent upscaling while resizing images to a maximum dimension of 1024 pixels.
- * 5. When a batch‑processing script needs to resize a mixed collection of image formats with Aspose.Imaging in C# while maintaining original proportions.
+ * 1. When you need to generate thumbnail previews for user‑uploaded photos without distorting the aspect ratio, you can resize JPEG or PNG files to fit inside a 1024 × 1024 box using Aspose.Imaging in C#.
+ * 2. When a web service must enforce a maximum image size for API uploads while preserving quality, the code resizes any image proportionally and prevents up‑scaling with the NearestNeighbourResample algorithm.
+ * 3. When preparing product images for an e‑commerce catalog that requires all pictures to be no larger than 1024 px on either side, this snippet quickly scales them down in a .NET backend.
+ * 4. When building a batch‑processing tool that normalizes a folder of mixed‑format images (JPG, BMP, GIF) to a consistent maximum dimension, the example shows how to load, resize, and save each file safely.
+ * 5. When optimizing images for mobile apps where bandwidth is limited, the code reduces image dimensions to the required bounding box while using the fast nearest‑neighbor resampling to keep processing time low.
  */

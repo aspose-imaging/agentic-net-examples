@@ -1,9 +1,9 @@
-// HOW-TO: Remove Image Background and Save as Transparent PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Remove Image Background and Save as PNG via Command Line in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -22,8 +22,8 @@ class Program
     {
         try
         {
-            string inputPath = "input/input.jpg";
-            string outputPath = "output/output.png";
+            string inputPath = "input\\image.jpg";
+            string outputPath = "output\\result.png";
 
             if (!File.Exists(inputPath))
             {
@@ -51,9 +51,11 @@ class Program
 
                 var masking = new ImageMasking(image);
                 using (MaskingResult results = masking.Decompose(maskingOptions))
-                using (RasterImage foreground = (RasterImage)results[1].GetImage())
                 {
-                    foreground.Save(outputPath, new PngOptions { ColorType = PngColorType.TruecolorWithAlpha });
+                    using (RasterImage foreground = (RasterImage)results[1].GetImage())
+                    {
+                        foreground.Save(outputPath, new PngOptions { ColorType = PngColorType.TruecolorWithAlpha });
+                    }
                 }
             }
         }
@@ -66,9 +68,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically remove the background from product photos in JPEG format and generate transparent PNGs for e‑commerce listings.
- * 2. When you are building a batch processing script that takes an input folder of images, applies graph‑cut segmentation, and outputs PNGs with alpha channels for use in web design.
- * 3. When you want to integrate Aspose.Imaging’s AutoMaskingGraphCutOptions into a C# console application to replace complex manual Photoshop steps with code.
- * 4. When you require a lightweight command‑line tool that validates file existence, creates output directories, and saves the foreground layer as a true‑color PNG with transparency.
- * 5. When you need to programmatically extract the foreground of scanned documents or photos and store the result as a high‑quality PNG for further image analysis or composition.
+ * 1. When you need to automatically strip the background from product photos in JPEG format and generate transparent PNGs for an e‑commerce catalog using a C# command‑line utility.
+ * 2. When a batch processing script must accept a file path, apply Aspose.Imaging’s GraphCut segmentation, and output the foreground as a PNG with an alpha channel for further compositing.
+ * 3. When integrating image preprocessing into a CI/CD pipeline, you can use this tool to convert uploaded assets to PNG with transparent backgrounds before publishing to a web store.
+ * 4. When a desktop application requires a lightweight, no‑UI solution to isolate subjects from complex scenes and store the result in a target folder for downstream AI analysis.
+ * 5. When you want to replace the original background with transparency in user‑generated images, such as avatars, without manual editing, by invoking the executable with command‑line arguments.
  */

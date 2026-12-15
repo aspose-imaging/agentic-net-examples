@@ -1,20 +1,19 @@
-// HOW-TO: Rotate PNG 30 Degrees and Save as GIF Using MemoryStream in C# (Aspose.Imaging for .NET)
+// HOW-TO: Rotate Image 30 Degrees with Black Background and Save as GIF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Gif;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
@@ -27,25 +26,17 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image image = Image.Load(inputPath))
+            using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                if (image is RasterImage rasterImage)
-                {
-                    // Rotate 30 degrees, resize proportionally, fill background with black
-                    rasterImage.Rotate(30f, true, Color.Black);
+                image.Rotate(30f, true, Aspose.Imaging.Color.Black);
 
-                    using (var memoryStream = new MemoryStream())
-                    {
-                        var gifOptions = new GifOptions();
-                        rasterImage.Save(memoryStream, gifOptions);
-                        File.WriteAllBytes(outputPath, memoryStream.ToArray());
-                    }
-                }
-                else
+                using (MemoryStream ms = new MemoryStream())
                 {
-                    Console.Error.WriteLine("The loaded image is not a raster image.");
+                    GifOptions gifOptions = new GifOptions();
+                    image.Save(ms, gifOptions);
+                    File.WriteAllBytes(outputPath, ms.ToArray());
                 }
             }
         }
@@ -58,9 +49,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a rotated GIF thumbnail from a PNG for web display without writing intermediate files.
- * 2. When you must rotate an image by a specific angle and preserve a solid background color for animated GIF creation.
- * 3. When you want to process images in memory to avoid disk I/O before saving the result as a GIF in a .NET application.
- * 4. When you are converting raster images to GIF format after applying transformations such as rotation and background fill.
- * 5. When you need to ensure the output GIF fits a specific orientation and background for email newsletters or social media posts.
+ * 1. When you need to generate a rotated GIF thumbnail for a web gallery while preserving a solid background color.
+ * 2. When an e‑learning platform requires converting user‑uploaded PNG diagrams into GIFs after applying a specific rotation.
+ * 3. When a reporting tool must embed a rotated logo into a GIF image stream for inclusion in PDF documents.
+ * 4. When a mobile app processes camera images, rotates them by 30 degrees, and stores them in memory before uploading as GIF files.
+ * 5. When an automated batch job creates GIF assets with a black background for consistent branding across different screen orientations.
  */

@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,26 +11,28 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Cdr;
+using Aspose.Imaging.FileFormats.Png;
+using Aspose.Imaging.FileFormats.Gif;
 using Aspose.Imaging.ImageFilters.FilterOptions;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputCdrPath = "input.cdr";
-        string outputGifPath = "output.gif";
-
-        if (!File.Exists(inputCdrPath))
-        {
-            Console.Error.WriteLine($"File not found: {inputCdrPath}");
-            return;
-        }
-
-        Directory.CreateDirectory(Path.GetDirectoryName(outputGifPath) ?? ".");
-
         try
         {
-            using (CdrImage cdr = (CdrImage)Image.Load(inputCdrPath))
+            string inputPath = "input.cdr";
+            string outputPath = "output.gif";
+
+            if (!File.Exists(inputPath))
+            {
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            using (CdrImage cdr = (CdrImage)Image.Load(inputPath))
             {
                 using (MemoryStream ms = new MemoryStream())
                 {
@@ -47,15 +49,21 @@ class Program
 
                     using (RasterImage raster = (RasterImage)Image.Load(ms))
                     {
-                        var blurOptions = new GaussianBlurFilterOptions(5, 1.0f);
+                        var blurOptions = new GaussianBlurFilterOptions
+                        {
+                            Radius = 5,
+                            Sigma = 1.0f
+                        };
                         raster.Filter(raster.Bounds, blurOptions);
 
+                        int[] pixels = new int[raster.Width * raster.Height];
+                        raster.SaveArgb32Pixels(raster.Bounds, pixels);
+
                         bool hasTransparency = false;
-                        int[] pixels = raster.LoadArgb32Pixels(raster.Bounds);
                         foreach (int pixel in pixels)
                         {
                             int alpha = (pixel >> 24) & 0xFF;
-                            if (alpha < 255)
+                            if (alpha != 255)
                             {
                                 hasTransparency = true;
                                 break;
@@ -64,7 +72,7 @@ class Program
                         Console.WriteLine(hasTransparency ? "Image has transparency." : "Image is fully opaque.");
 
                         var gifOptions = new GifOptions();
-                        raster.Save(outputGifPath, gifOptions);
+                        raster.Save(outputPath, gifOptions);
                     }
                 }
             }
@@ -78,9 +86,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to add a soft blur effect to a CorelDRAW illustration before embedding it in a web page as a GIF.
- * 2. When you must convert a vector CDR file to a raster format, apply image processing, and preserve any transparent areas for UI assets.
- * 3. When an automated pipeline has to generate blurred thumbnails from CDR designs and store them as lightweight GIF files.
- * 4. When you want to verify that a converted CDR image retains alpha channel information after applying filters.
- * 5. When you are building a C# application that programmatically manipulates CorelDRAW graphics, applies Gaussian blur, and outputs them for email newsletters.
+ * 1. When you need to create a blurred preview of a CorelDRAW (CDR) illustration for a web gallery and output it as a lightweight GIF.
+ * 2. When you must ensure that the original CDR artwork retains its transparent background after applying a blur effect before publishing.
+ * 3. When an automated pipeline converts vector CDR files to raster GIFs with a specific blur radius for consistent UI thumbnails.
+ * 4. When you are building a C# application that validates transparency in a rasterized CDR image before further processing.
+ * 5. When you want to programmatically rasterize a CDR page, apply a Gaussian blur filter, and store the result in GIF format for email attachments.
  */

@@ -3,14 +3,13 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Tiff;
 using Aspose.Imaging.Sources;
 
 class Program
@@ -20,7 +19,7 @@ class Program
         try
         {
             string inputPath = "input.tif";
-            string outputPath = "output\\softened.png";
+            string outputPath = "output/output.png";
 
             if (!File.Exists(inputPath))
             {
@@ -32,10 +31,14 @@ class Program
 
             using (RasterImage raster = (RasterImage)Image.Load(inputPath))
             {
-                var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 5);
+                var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions
+                {
+                    Radius = 5,
+                    Sigma = 5
+                };
                 raster.Filter(raster.Bounds, blurOptions);
 
-                PngOptions pngOptions = new PngOptions
+                var pngOptions = new PngOptions
                 {
                     Source = new FileCreateSource(outputPath, false)
                 };
@@ -51,9 +54,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to soften high‑resolution scanned documents (TIFF) before publishing them as web‑friendly PNGs.
- * 2. When a medical imaging application must reduce noise in TIFF X‑ray images using a Gaussian blur before converting to PNG for reports.
- * 3. When an e‑commerce platform wants to apply a uniform blur effect to product photos stored as TIFF and deliver them as PNG thumbnails.
- * 4. When a batch‑processing script has to convert archival TIFF files to PNG while applying a radius‑5 Gaussian blur to improve visual aesthetics.
- * 5. When a document management system requires programmatic image preprocessing—blur and format change—from TIFF to PNG using C# and Aspose.Imaging.
+ * 1. When you need to soften a high‑resolution TIFF scan before embedding it in a web page as a PNG.
+ * 2. When you want to reduce noise in a scanned document by applying a Gaussian blur with a radius of five and output a lightweight PNG for mobile apps.
+ * 3. When you are converting multi‑page TIFF maps to blurred PNG thumbnails for quick preview in a GIS viewer.
+ * 4. When you must preprocess medical imaging TIFF files with a Gaussian blur to protect patient details before storing them as PNGs.
+ * 5. When you are automating a batch job that applies a consistent blur effect to TIFF assets and saves the results in PNG format for a content‑management system.
  */

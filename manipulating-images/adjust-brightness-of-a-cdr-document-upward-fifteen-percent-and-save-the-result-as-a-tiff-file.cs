@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,7 +11,6 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Cdr;
-using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
 
 class Program
@@ -20,8 +19,8 @@ class Program
     {
         try
         {
-            string inputPath = "input.cdr";
-            string outputPath = "output.tiff";
+            string inputPath = "Input\\document.cdr";
+            string outputPath = "Output\\result.tiff";
 
             if (!File.Exists(inputPath))
             {
@@ -35,20 +34,15 @@ class Program
             {
                 using (MemoryStream ms = new MemoryStream())
                 {
-                    cdr.Save(ms, new PngOptions
-                    {
-                        VectorRasterizationOptions = new CdrRasterizationOptions
-                        {
-                            PageWidth = cdr.Width,
-                            PageHeight = cdr.Height
-                        }
-                    });
+                    TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
+                    cdr.Save(ms, tiffOptions);
                     ms.Position = 0;
 
                     using (RasterImage raster = (RasterImage)Image.Load(ms))
                     {
+                        // Increase brightness by approximately 15% of the max value (255 * 0.15 ≈ 38)
                         raster.AdjustBrightness(38);
-                        raster.Save(outputPath, new TiffOptions(TiffExpectedFormat.Default));
+                        raster.Save(outputPath);
                     }
                 }
             }
@@ -62,9 +56,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a designer needs to brighten a CorelDRAW (CDR) illustration by about 15% before converting it to a high‑resolution TIFF for printing.
- * 2. When an automated workflow must batch‑process CDR assets, increase their visual contrast, and store the results as TIFF files for archival.
- * 3. When a web service receives CDR diagrams, applies a brightness boost to improve readability, and returns the images in TIFF format for downstream applications.
- * 4. When a developer integrates Aspose.Imaging into a C# application to rasterize vector CDR pages to PNG in memory, adjust brightness, and output TIFF without creating intermediate files on disk.
- * 5. When a document conversion tool needs to ensure scanned‑like TIFF outputs have consistent brightness after converting from CorelDRAW files.
+ * 1. When you need to brighten scanned vector artwork stored in a CorelDRAW (CDR) file before converting it to a high‑resolution TIFF for printing.
+ * 2. When an automated C# batch process must improve the visibility of legacy CDR diagrams by increasing their brightness and output them as TIFF images for archival.
+ * 3. When a web service receives CDR uploads and must adjust exposure by roughly 15 % to meet client‑specified image quality standards before delivering TIFF files.
+ * 4. When integrating Aspose.Imaging into a document‑conversion pipeline that requires consistent brightness across all converted TIFF pages derived from CDR sources.
+ * 5. When creating a desktop utility in C# that corrects underexposed CDR graphics and saves the corrected result as a TIFF for use in GIS or publishing workflows.
  */

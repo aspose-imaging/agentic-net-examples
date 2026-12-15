@@ -1,9 +1,9 @@
-// HOW-TO: Reuse AutoMasking GraphCut Strokes for Batch PNG Masking in C# (Aspose.Imaging for .NET)
+// HOW-TO: Reuse Strokes in AutoMasking GraphCut for Batch PNG Masking in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -38,45 +38,45 @@ class Program
             }
 
             string[] files = Directory.GetFiles(inputDirectory, "*.png");
-            bool firstImage = true;
 
-            foreach (string inputPath in files)
+            for (int i = 0; i < files.Length; i++)
             {
+                string inputPath = files[i];
+                string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + "_masked.png");
+
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
-                    continue;
+                    return;
                 }
 
-                string fileName = Path.GetFileNameWithoutExtension(inputPath);
-                string outputPath = Path.Combine(outputDirectory, fileName + "_masked.png");
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                using (RasterImage sourceImage = (RasterImage)Image.Load(inputPath))
+                using (RasterImage image = (RasterImage)Image.Load(inputPath))
                 {
-                    var maskingOptions = new AutoMaskingGraphCutOptions
+                    using (MemoryStream ms = new MemoryStream())
                     {
-                        CalculateDefaultStrokes = firstImage,
-                        FeatheringRadius = (Math.Max(sourceImage.Width, sourceImage.Height) / 500) + 1,
-                        Method = SegmentationMethod.GraphCut,
-                        Decompose = false,
-                        ExportOptions = new PngOptions
+                        var maskingOptions = new AutoMaskingGraphCutOptions
                         {
-                            ColorType = PngColorType.TruecolorWithAlpha,
-                            Source = new StreamSource(new MemoryStream())
-                        },
-                        BackgroundReplacementColor = Color.Transparent
-                    };
+                            CalculateDefaultStrokes = i == 0,
+                            FeatheringRadius = (Math.Max(image.Width, image.Height) / 500) + 1,
+                            Method = SegmentationMethod.GraphCut,
+                            Decompose = false,
+                            ExportOptions = new PngOptions
+                            {
+                                ColorType = PngColorType.TruecolorWithAlpha,
+                                Source = new StreamSource(ms)
+                            },
+                            BackgroundReplacementColor = Color.Transparent
+                        };
 
-                    ImageMasking masking = new ImageMasking(sourceImage);
-                    using (MaskingResult results = masking.Decompose(maskingOptions))
-                    using (RasterImage foreground = (RasterImage)results[1].GetImage())
-                    {
-                        foreground.Save(outputPath, new PngOptions { ColorType = PngColorType.TruecolorWithAlpha });
+                        using (MaskingResult results = new ImageMasking(image).Decompose(maskingOptions))
+                        using (RasterImage foreground = (RasterImage)results[1].GetImage())
+                        {
+                            foreground.Save(outputPath, new PngOptions { ColorType = PngColorType.TruecolorWithAlpha });
+                        }
                     }
                 }
-
-                firstImage = false;
             }
         }
         catch (Exception ex)
@@ -88,9 +88,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically remove backgrounds from dozens of product photos stored as PNGs while preserving fine details, you can reuse previously calculated strokes to speed up each iteration.
- * 2. When processing a series of scanned documents where consistent mask quality is required, reusing strokes across images reduces segmentation errors and improves edge fidelity.
- * 3. When building a C# application that generates transparent PNG assets from screenshots, leveraging AutoMaskingGraphCutOptions with stroke reuse ensures faster generation and uniform masking results.
- * 4. When performing batch image preparation for machine‑learning datasets, reusing strokes helps maintain consistent segmentation masks across similar images, saving compute time.
- * 5. When creating an automated pipeline that applies feathered masks to large PNG graphics for web publishing, configuring the graph‑cut options to reuse strokes yields higher accuracy without recalculating masks for each file.
+ * 1. When you need to remove backgrounds from a large set of product PNG images while keeping mask quality consistent across the batch.
+ * 2. When preparing medical scan PNG files for analysis and want the segmentation algorithm to build on previous stroke calculations to improve accuracy.
+ * 3. When generating transparent thumbnails for a gallery and want to speed up processing by reusing graph‑cut strokes for each successive image.
+ * 4. When training a machine‑learning model that requires precise masks for many PNG samples and you want to reduce computation by calculating default strokes only once.
+ * 5. When building a web API that receives PNG uploads and returns masked images, and you want each request to benefit from the strokes computed on the first image to ensure uniform results.
  */

@@ -1,9 +1,9 @@
-// HOW-TO: Apply Gaussian Blur to PSD and Save as PDF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Blur PSD with Gaussian Sigma 3 and Save as PDF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -19,7 +19,7 @@ class Program
         try
         {
             string inputPath = Path.Combine("Input", "sample.psd");
-            string outputPath = Path.Combine("Output", "blurred.pdf");
+            string outputPath = Path.Combine("Output", "output.pdf");
 
             if (!File.Exists(inputPath))
             {
@@ -38,11 +38,11 @@ class Program
                     return;
                 }
 
-                var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(0, 3);
+                var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(3, 3);
                 raster.Filter(raster.Bounds, blurOptions);
 
-                var pdfOptions = new PdfOptions();
-                raster.Save(outputPath, pdfOptions);
+                PdfOptions pdfOptions = new PdfOptions();
+                image.Save(outputPath, pdfOptions);
             }
         }
         catch (Exception ex)
@@ -54,9 +54,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to obscure sensitive details in a Photoshop PSD before sharing it as a PDF report.
- * 2. When you want to create a softened preview of a layered design by applying a sigma‑3 Gaussian blur and exporting it to PDF for client review.
- * 3. When an automated workflow must convert high‑resolution PSD assets into PDF documents with a uniform blur effect for printing proofs.
- * 4. When a web service generates PDF catalogs from PSD templates and requires a consistent blur to reduce visual noise.
- * 5. When a batch process needs to apply a Gaussian blur to multiple PSD files and save the results as PDF files using Aspose.Imaging in C#.
+ * 1. When you need to hide sensitive details in a Photoshop PSD before sharing it as a PDF report.
+ * 2. When you want to apply a soft Gaussian blur with a sigma of 3 to a layered PSD and generate a printable PDF for client review.
+ * 3. When automating a workflow that converts edited PSD files into PDF brochures while smoothing edges to improve visual consistency.
+ * 4. When creating a batch process that sanitizes high‑resolution PSD assets by blurring them and archiving the results in PDF format.
+ * 5. When integrating Aspose.Imaging in a C# application to programmatically blur a PSD image and export it as a PDF for downstream document management systems.
  */

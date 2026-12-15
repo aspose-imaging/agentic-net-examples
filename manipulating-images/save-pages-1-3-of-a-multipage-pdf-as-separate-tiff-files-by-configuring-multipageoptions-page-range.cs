@@ -1,9 +1,9 @@
-// HOW-TO: Save Specific PDF Pages As Separate TIFF Files In C# (Aspose.Imaging for .NET)
+// HOW-TO: Save First Three PDF Pages As Separate TIFF Files In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,23 +18,26 @@ class Program
     {
         try
         {
-            string inputPath = "Input\\sample.pdf";
+            string inputPath = Path.Combine("Input", "sample.pdf");
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
+            string outputDir = "Output";
+            Directory.CreateDirectory(outputDir);
+
             using (Image pdfImage = Image.Load(inputPath))
             {
-                for (int page = 1; page <= 3; page++)
+                for (int i = 0; i < 3; i++)
                 {
-                    string outputPath = Path.Combine("Output", $"page_{page}.tiff");
+                    string outputPath = Path.Combine(outputDir, $"page{i + 1}.tif");
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                     using (TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default))
                     {
-                        tiffOptions.MultiPageOptions = new MultiPageOptions(new IntRange(page, page));
+                        tiffOptions.MultiPageOptions = new MultiPageOptions(new IntRange(i, 1));
                         pdfImage.Save(outputPath, tiffOptions);
                     }
                 }
@@ -49,9 +52,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to extract individual pages from a multi‑page PDF and store each page as a high‑resolution TIFF for archival or printing.
- * 2. When a document workflow requires converting selected PDF pages to TIFF to comply with legacy systems that only accept TIFF images.
- * 3. When generating separate TIFF files for pages 1‑3 of a contract so they can be sent to different departments for review.
- * 4. When creating page‑by‑page TIFF assets for a scanning pipeline that processes each page independently.
- * 5. When automating the preparation of TIFF images for OCR engines that work best with single‑page TIFF inputs.
+ * 1. When you need to extract individual pages from a multi‑page PDF and store each as a high‑quality TIFF for archival or printing purposes.
+ * 2. When a workflow requires converting the first three pages of a PDF invoice into separate TIFF images for OCR processing.
+ * 3. When generating thumbnail previews of specific PDF pages as TIFF files to display in a document management system.
+ * 4. When creating separate TIFF files for each page of a PDF report to comply with a legacy system that only accepts single‑page TIFF inputs.
+ * 5. When automating batch processing that extracts a defined page range from PDFs and saves them as TIFFs using Aspose.Imaging in a C# application.
  */

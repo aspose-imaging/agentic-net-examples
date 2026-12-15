@@ -1,53 +1,51 @@
-// HOW-TO: How To Get Digital Signature Confidence Percentage From A JPEG In C# (Aspose.Imaging for .NET)
+// HOW-TO: Get Digital Signature Confidence Percentage of a JPEG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 
-class Program
+namespace ImagingNet
 {
-    static void Main()
+    class Program
     {
-        try
+        static void Main(string[] args)
         {
-            string inputPath = "input.jpg";
-            if (!File.Exists(inputPath))
+            try
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+                string inputPath = "input.jpg";
+                string password = "password";
 
-            using (var image = Image.Load(inputPath) as RasterImage)
-            {
-                if (image == null)
+                if (!File.Exists(inputPath))
                 {
-                    Console.Error.WriteLine("Failed to load image as RasterImage.");
+                    Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
 
-                string password = "password";
-                int confidence = image.AnalyzePercentageDigitalSignature(password);
-                Console.WriteLine($"Digital signature confidence: {confidence}%");
+                using (RasterImage image = (RasterImage)Image.Load(inputPath))
+                {
+                    int confidence = image.AnalyzePercentageDigitalSignature(password);
+                    Console.WriteLine($"Digital signature confidence: {confidence}%");
+                }
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Error: {ex.Message}");
+            }
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to verify the authenticity of a JPEG received from a client by checking its digital signature confidence percentage in a C# application.
- * 2. When integrating Aspose.Imaging into a document management system to ensure uploaded images have not been tampered with by reading the signature confidence before storage.
- * 3. When building a forensic analysis tool that reports the trust level of image files by extracting the digital signature confidence from JPEGs using C#.
- * 4. When creating an automated quality‑control pipeline that flags images with low signature confidence for manual review in a .NET image‑processing workflow.
- * 5. When developing a secure image‑sharing service that displays the digital signature confidence to end users to reassure them of the image’s integrity.
+ * 1. When you need to verify that a received JPEG image has not been tampered with by checking its digital signature confidence before processing it.
+ * 2. When integrating secure image workflows, you can programmatically read a JPEG and report the signature confidence to decide whether to accept or reject the file.
+ * 3. When building a C# application that audits archived photos, you can extract the digital signature confidence to ensure each image’s authenticity.
+ * 4. When implementing compliance checks for regulated industries, you can use this code to confirm that JPEGs contain a valid signed watermark with a measurable confidence level.
+ * 5. When troubleshooting image import errors, displaying the digital signature confidence helps identify whether a password‑protected signature is causing the failure.
  */

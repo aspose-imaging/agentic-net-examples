@@ -1,15 +1,16 @@
-// HOW-TO: Compress GIF Image to Reduce File Size in C# (Aspose.Imaging for .NET)
+// HOW-TO: Compress GIF Image with Lossy Color Reduction in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Gif;
 
 class Program
 {
@@ -17,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input\\sample.gif";
-            string outputPath = "Output\\sample_compressed.gif";
+            string inputPath = "input.gif";
+            string outputPath = "output.gif";
 
             if (!File.Exists(inputPath))
             {
@@ -28,10 +29,14 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image image = Image.Load(inputPath))
+            using (GifImage gif = (GifImage)Image.Load(inputPath))
             {
-                GifOptions options = new GifOptions();
-                image.Save(outputPath, options);
+                GifOptions options = new GifOptions
+                {
+                    ColorResolution = 4 // Reduce color depth for lossy compression
+                };
+
+                gif.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -43,9 +48,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to shrink animated GIFs for faster webpage loading without losing visual quality, they can use this code to apply lossy compression in C#.
- * 2. When preparing email newsletters, a developer can reduce the size of GIF attachments to stay under mailbox limits by using Aspose.Imaging’s compression routine.
- * 3. When building a mobile app that displays GIF stickers, a developer can compress the assets to lower the app bundle size and improve download speed.
- * 4. When archiving large collections of GIFs on a server, a developer can automatically compress each file to save storage space while preserving animation.
- * 5. When generating GIF previews for social media platforms, a developer can use this code to create smaller files that meet platform size restrictions.
+ * 1. When you need to shrink animated GIFs for faster webpage loading without using external tools.
+ * 2. When preparing GIF assets for email newsletters where attachment size must stay under a limit.
+ * 3. When generating thumbnail previews of GIFs in a C# desktop application and want to reduce disk usage.
+ * 4. When building a server‑side image pipeline that automatically compresses user‑uploaded GIFs before storing them in cloud storage.
+ * 5. When developing a mobile app that displays GIFs and must conserve bandwidth by applying lossy color reduction via Aspose.Imaging.
  */

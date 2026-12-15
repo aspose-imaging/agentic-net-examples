@@ -3,12 +3,13 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
+using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Gif;
 using Aspose.Imaging.FileFormats.Gif.Blocks;
 
@@ -31,24 +32,15 @@ class Program
 
             using (GifImage gif = (GifImage)Image.Load(inputPath))
             {
-                if (gif.PageCount > 0)
+                for (int i = 0; i < gif.PageCount; i++)
                 {
-                    gif.ActiveFrame = (GifFrameBlock)gif.Pages[0];
-                    using (RasterImage raster = (RasterImage)gif.ActiveFrame)
-                    {
-                        if (!raster.IsCached)
-                        {
-                            raster.CacheData();
-                        }
-                        // Increase brightness by approximately 10% of the max value (255 * 0.10 ≈ 26)
-                        raster.AdjustBrightness(26);
-                    }
-                    gif.Save(outputPath);
+                    gif.ActiveFrame = (GifFrameBlock)gif.Pages[i];
+                    RasterImage raster = (RasterImage)gif.ActiveFrame;
+                    raster.AdjustBrightness(25); // approx 10% of max 255
                 }
-                else
-                {
-                    Console.Error.WriteLine("The GIF contains no frames.");
-                }
+
+                GifOptions options = new GifOptions();
+                gif.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -60,9 +52,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a web developer uses Aspose.Imaging for .NET to brighten animated GIF ads so they stand out against a dark website background.
- * 2. When a desktop app automatically enhances user‑uploaded GIF avatars by increasing brightness with C# before saving them to the profile folder.
- * 3. When a batch‑processing script needs to adjust the brightness of multiple GIF frames to comply with accessibility contrast standards.
- * 4. When an e‑learning platform generates instructional GIFs and wants to boost their brightness programmatically to improve on‑screen readability.
- * 5. When a digital signage system brightens GIF animations on the fly with C# to compensate for bright ambient lighting in public spaces.
+ * 1. When you need to make an animated GIF appear lighter for a web banner without altering its animation frames, you can adjust its brightness in C# using Aspose.Imaging.
+ * 2. When preparing a series of GIFs for a mobile app that requires consistent visual exposure, you can programmatically increase each frame’s brightness by a set percentage.
+ * 3. When a client requests a brighter version of an existing GIF for accessibility compliance, you can automate the conversion with Aspose.Imaging’s AdjustBrightness method.
+ * 4. When batch‑processing user‑uploaded GIFs to improve visibility on dark backgrounds, you can loop through each frame, boost brightness, and save the result as a new GIF.
+ * 5. When integrating image enhancement into a C# workflow that generates promotional GIFs, you can use Aspose.Imaging to adjust brightness and output the modified file without losing animation.
  */

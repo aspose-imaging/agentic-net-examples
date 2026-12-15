@@ -1,9 +1,9 @@
-// HOW-TO: Combine Multiple PSD Files Into a Single PDF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Create Multi‑Page PDF From Multiple PSD Files In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,6 +11,9 @@ using System.IO;
 using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Pdf;
+using Aspose.Imaging.FileFormats.Psd;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -18,9 +21,9 @@ class Program
     {
         try
         {
-            string psdPath1 = "Input/first.psd";
-            string psdPath2 = "Input/second.psd";
-            string outputPdf = "Output/combined.pdf";
+            // Input PSD files (hardcoded)
+            string psdPath1 = "Input/page1.psd";
+            string psdPath2 = "Input/page2.psd";
 
             if (!File.Exists(psdPath1))
             {
@@ -33,21 +36,22 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPdf));
+            // Output PDF file (hardcoded)
+            string outputPath = "Output/combined.pdf";
 
-            List<Image> images = new List<Image>();
-            images.Add(Image.Load(psdPath1));
-            images.Add(Image.Load(psdPath2));
+            // Ensure output directory exists
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image result = Image.Create(images.ToArray(), true))
+            // Load PSD images and create multipage PDF
+            using (Image img1 = Image.Load(psdPath1))
+            using (Image img2 = Image.Load(psdPath2))
             {
-                PdfOptions pdfOptions = new PdfOptions();
-                result.Save(outputPdf, pdfOptions);
-            }
-
-            foreach (var img in images)
-            {
-                img.Dispose();
+                Image[] images = new Image[] { img1, img2 };
+                using (Image multipage = Image.Create(images, true))
+                using (PdfOptions pdfOptions = new PdfOptions())
+                {
+                    multipage.Save(outputPath, pdfOptions);
+                }
             }
         }
         catch (Exception ex)
@@ -59,9 +63,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to merge several Photoshop PSD layers or files into a multi‑page PDF report for client review.
- * 2. When automating the creation of a printable catalog by converting each product’s PSD design into separate PDF pages.
- * 3. When generating a PDF portfolio from a series of PSD artwork files for easy sharing or archiving.
- * 4. When building a batch process that consolidates PSD‑based invoices into a single PDF document for accounting systems.
- * 5. When developing a web service that receives PSD uploads and returns a combined PDF for downstream workflow integration.
+ * 1. When you need to merge several Photoshop PSD layers into a single PDF brochure for printing.
+ * 2. When an automated report generator must convert design assets stored as PSD files into a paginated PDF document.
+ * 3. When a web service creates downloadable product catalogs by combining multiple PSD page designs into one PDF file.
+ * 4. When a desktop application batches PSD artwork into a multi‑page PDF for archival or review purposes.
+ * 5. When a workflow script programmatically assembles marketing mockups saved as PSDs into a single PDF presentation.
  */

@@ -1,14 +1,13 @@
-// HOW-TO: Batch Convert EMF to PNG with Transparent Background and Timing in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert EMF Files to PNG with Transparent Background in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Diagnostics;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Png;
@@ -19,10 +18,20 @@ class Program
     {
         try
         {
-            string inputFolder = "input";
-            string outputFolder = "output";
+            string inputFolder = "InputEmf";
+            string outputFolder = "OutputPng";
 
-            Directory.CreateDirectory(outputFolder);
+            if (!Directory.Exists(inputFolder))
+            {
+                Directory.CreateDirectory(inputFolder);
+                Console.WriteLine($"Input directory created at: {inputFolder}. Add EMF files and rerun.");
+                return;
+            }
+
+            if (!Directory.Exists(outputFolder))
+            {
+                Directory.CreateDirectory(outputFolder);
+            }
 
             string[] emfFiles = Directory.GetFiles(inputFolder, "*.emf");
             foreach (string emfPath in emfFiles)
@@ -33,11 +42,7 @@ class Program
                     continue;
                 }
 
-                string fileName = Path.GetFileNameWithoutExtension(emfPath);
-                string outputPath = Path.Combine(outputFolder, fileName + ".png");
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                Stopwatch sw = Stopwatch.StartNew();
+                DateTime start = DateTime.Now;
 
                 using (Image image = Image.Load(emfPath))
                 {
@@ -46,6 +51,11 @@ class Program
                     {
                         vectorImage.RemoveBackground(new RemoveBackgroundSettings());
                     }
+
+                    string fileName = Path.GetFileNameWithoutExtension(emfPath);
+                    string outputPath = Path.Combine(outputFolder, fileName + ".png");
+
+                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                     PngOptions pngOptions = new PngOptions
                     {
@@ -60,8 +70,8 @@ class Program
                     image.Save(outputPath, pngOptions);
                 }
 
-                sw.Stop();
-                Console.WriteLine($"Processed {emfPath} in {sw.ElapsedMilliseconds} ms");
+                TimeSpan elapsed = DateTime.Now - start;
+                Console.WriteLine($"Processed {Path.GetFileName(emfPath)} in {elapsed.TotalMilliseconds} ms");
             }
         }
         catch (Exception ex)
@@ -73,9 +83,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to process a folder of vector EMF drawings and generate PNG thumbnails with a transparent background for web previews.
- * 2. When you want to automatically strip any background color from legacy EMF icons before embedding them in a UI that uses alpha blending.
- * 3. When you have to measure the performance of rasterizing vector graphics to raster images in a batch job for capacity planning.
- * 4. When you are building a migration tool that converts old Windows Metafile assets to modern PNG files while preserving size and transparency.
- * 5. When you need to log the time taken for each conversion to identify slow‑processing files in a large graphics pipeline.
+ * 1. When you need to automatically convert a collection of Windows Metafile (EMF) graphics into PNG images for web display, preserving transparency.
+ * 2. When you want to strip the background color from vector drawings before rasterizing them to PNG to reduce file size and improve visual integration.
+ * 3. When processing batch image assets in a build pipeline, you require timing logs to monitor performance of each conversion.
+ * 4. When integrating Aspose.Imaging into a C# application that must read EMF files from a folder, apply background removal, and save the results to a separate output directory.
+ * 5. When creating a server‑side service that prepares printable vector graphics as PNG thumbnails with transparent backgrounds for a document management system.
  */

@@ -1,9 +1,9 @@
-// HOW-TO: Apply GraphCut Auto Masking with Custom Feathering to PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Graph Cut Auto Masking With Feathering To PNG In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -20,11 +20,11 @@ class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.png";
-        string outputPath = "output.png";
-
         try
         {
+            string inputPath = "input.png";
+            string outputPath = "output.png";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -38,7 +38,7 @@ class Program
                 var maskingOptions = new AutoMaskingGraphCutOptions
                 {
                     CalculateDefaultStrokes = true,
-                    FeatheringRadius = (Math.Max(image.Width, image.Height) / 500) + 1,
+                    FeatheringRadius = 5,
                     Method = SegmentationMethod.GraphCut,
                     Decompose = false,
                     ExportOptions = new PngOptions
@@ -54,11 +54,12 @@ class Program
                 {
                     using (RasterImage foreground = (RasterImage)results[1].GetImage())
                     {
-                        foreground.Save(outputPath, new PngOptions
+                        var saveOptions = new PngOptions
                         {
                             ColorType = PngColorType.TruecolorWithAlpha,
                             Source = new FileCreateSource(outputPath, false)
-                        });
+                        };
+                        foreground.Save(outputPath, saveOptions);
                     }
                 }
             }
@@ -72,9 +73,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically separate the foreground of a PNG image from its background and save the result with a transparent background using Aspose.Imaging in C#.
- * 2. When you want to fine‑tune the edge smoothness of a mask by calculating a dynamic feathering radius based on the image dimensions.
- * 3. When you are processing large batches of PNG files and require a graph‑cut segmentation method that can be configured programmatically.
- * 4. When you must preserve the original image’s alpha channel while exporting the masked foreground as a true‑color PNG.
- * 5. When you need to integrate automatic object extraction into a .NET application without manually drawing strokes or using external tools.
+ * 1. When you need to automatically remove a complex background from a PNG image and keep smooth edges using graph‑cut segmentation with a custom feathering radius.
+ * 2. When you want to generate a transparent PNG foreground for further compositing in a UI or game asset pipeline without manually tracing the subject.
+ * 3. When you are building a batch‑processing tool that extracts subjects from photos and saves them as true‑color‑with‑alpha PNGs for e‑commerce product listings.
+ * 4. When you require a C# solution that applies automatic masking and exports the result directly to a file using Aspose.Imaging’s PngOptions.
+ * 5. When you need to fine‑tune edge softness by adjusting the FeatheringRadius while preserving the original image quality during background replacement.
  */

@@ -3,14 +3,13 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Psd;
 
 class Program
 {
@@ -21,41 +20,44 @@ class Program
             // Hardcoded input PSD files
             string[] inputPaths = new string[]
             {
-                "C:\\Images\\input1.psd",
-                "C:\\Images\\input2.psd",
-                "C:\\Images\\input3.psd"
+                @"C:\Images\Input1.psd",
+                @"C:\Images\Input2.psd",
+                @"C:\Images\Input3.psd"
             };
 
-            // Desired brightness increase (range -255 to 255)
-            int brightnessIncrease = 50;
-
-            foreach (string inputPath in inputPaths)
+            // Corresponding output PNG files
+            string[] outputPaths = new string[]
             {
+                @"C:\Images\Output1.png",
+                @"C:\Images\Output2.png",
+                @"C:\Images\Output3.png"
+            };
+
+            int brightnessIncrease = 50; // value between -255 and 255
+
+            for (int i = 0; i < inputPaths.Length; i++)
+            {
+                string inputPath = inputPaths[i];
+                string outputPath = outputPaths[i];
+
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
 
-                // Derive output PNG path (same folder, same name, .png extension)
-                string outputPath = Path.ChangeExtension(inputPath, ".png");
-
-                // Ensure output directory exists
+                // Ensure the output directory exists
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                using (Image image = Image.Load(inputPath))
+                // Load PSD as RasterImage (PSD files are loaded as RasterImage)
+                using (RasterImage image = (RasterImage)Image.Load(inputPath))
                 {
-                    // Cast to RasterImage to access AdjustBrightness
-                    if (image is RasterImage rasterImage)
-                    {
-                        rasterImage.AdjustBrightness(brightnessIncrease);
-                        rasterImage.Save(outputPath, new PngOptions());
-                    }
-                    else
-                    {
-                        Console.Error.WriteLine($"Unsupported image type for file: {inputPath}");
-                        return;
-                    }
+                    // Apply brightness adjustment
+                    image.AdjustBrightness(brightnessIncrease);
+
+                    // Save as PNG
+                    var pngOptions = new PngOptions();
+                    image.Save(outputPath, pngOptions);
                 }
             }
         }
@@ -68,9 +70,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to batch‑process a series of Photoshop PSD layers to make them uniformly brighter before publishing them as web‑ready PNGs.
- * 2. When an automated build script must adjust the exposure of product mockup PSDs and output PNG thumbnails for a catalog.
- * 3. When a digital asset pipeline requires converting legacy PSD assets to PNG while applying a consistent brightness boost for better visibility on mobile devices.
- * 4. When a photo‑editing application wants to let users increase the brightness of multiple PSD files at once and instantly save the results in PNG format.
- * 5. When a content management system imports PSD artwork, needs to standardize its lighting, and stores the processed images as PNGs for faster delivery.
+ * 1. When you need to batch‑process Photoshop PSD files to make them brighter before publishing them as web‑ready PNG images.
+ * 2. When an e‑commerce platform must automatically enhance product mockups stored as PSDs and generate lighter PNG thumbnails for the storefront.
+ * 3. When a digital‑asset pipeline requires converting a series of PSD designs to PNG while applying a uniform brightness boost for better visibility on mobile devices.
+ * 4. When a photo‑editing application wants to programmatically adjust the exposure of multiple PSD files and export the results as PNG for further processing.
+ * 5. When a marketing automation script must prepare brightened PNG versions of PSD banners for email campaigns without manual editing.
  */

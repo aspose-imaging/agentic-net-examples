@@ -1,16 +1,17 @@
-// HOW-TO: Adjust Gamma of PNG Frames and Create Balanced Animated GIF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Adjust Gamma of GIF Frames and Create Animated GIF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Gif;
+using Aspose.Imaging.FileFormats.Gif.Blocks;
 
 class Program
 {
@@ -18,48 +19,63 @@ class Program
     {
         try
         {
-            // Hardcoded input and output paths
-            string[] inputPaths = { "frame1.png", "frame2.png", "frame3.png" };
-            string outputPath = "output/animated.gif";
+            // Hardcoded input GIF paths
+            string inputPath1 = "frame1.gif";
+            string inputPath2 = "frame2.gif";
+            string inputPath3 = "frame3.gif";
 
-            // Verify input files exist
-            foreach (var inputPath in inputPaths)
+            // Hardcoded output GIF path
+            string outputPath = "output.gif";
+
+            // Validate input files
+            if (!File.Exists(inputPath1))
             {
-                if (!File.Exists(inputPath))
-                {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
-                }
+                Console.Error.WriteLine($"File not found: {inputPath1}");
+                return;
+            }
+            if (!File.Exists(inputPath2))
+            {
+                Console.Error.WriteLine($"File not found: {inputPath2}");
+                return;
+            }
+            if (!File.Exists(inputPath3))
+            {
+                Console.Error.WriteLine($"File not found: {inputPath3}");
+                return;
             }
 
             // Ensure output directory exists
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            // Load images, adjust gamma, and collect them
-            List<Image> frames = new List<Image>();
-            float gammaValue = 1.2f; // Example gamma adjustment
-
-            foreach (var inputPath in inputPaths)
+            // Load the first GIF as the base result GIF
+            using (GifImage resultGif = (GifImage)Image.Load(inputPath1))
             {
-                RasterImage raster = (RasterImage)Image.Load(inputPath);
-                if (!raster.IsCached)
+                if (resultGif.PageCount > 0)
                 {
-                    raster.CacheData();
+                    resultGif.ActiveFrame = (GifFrameBlock)resultGif.Pages[0];
+                    RasterImage rasterBase = (RasterImage)resultGif.ActiveFrame;
+                    rasterBase.AdjustGamma(0.8f);
                 }
-                raster.AdjustGamma(gammaValue);
-                frames.Add(raster);
-            }
 
-            // Create animated GIF from frames
-            Image animatedGif = Image.Create(frames.ToArray(), true);
-            GifOptions gifOptions = new GifOptions();
-            animatedGif.Save(outputPath, gifOptions);
-            animatedGif.Dispose();
+                // Process remaining input GIFs and add their frames
+                string[] additionalInputs = { inputPath2, inputPath3 };
+                foreach (string inputPath in additionalInputs)
+                {
+                    using (GifImage gif = (GifImage)Image.Load(inputPath))
+                    {
+                        if (gif.PageCount > 0)
+                        {
+                            gif.ActiveFrame = (GifFrameBlock)gif.Pages[0];
+                            RasterImage raster = (RasterImage)gif.ActiveFrame;
+                            raster.AdjustGamma(0.8f);
+                            resultGif.AddPage((GifFrameBlock)gif.ActiveFrame);
+                        }
+                    }
+                }
 
-            // Dispose individual frames
-            foreach (var img in frames)
-            {
-                img.Dispose();
+                // Save the animated GIF
+                GifOptions gifOptions = new GifOptions();
+                resultGif.Save(outputPath, gifOptions);
             }
         }
         catch (Exception ex)
@@ -71,9 +87,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to correct the brightness of a series of PNG images before turning them into a smooth animated GIF for a web banner.
- * 2. When you want to programmatically apply a gamma correction to each frame of a slideshow to ensure consistent luminance across all frames in a C# application.
- * 3. When you are building a desktop tool that combines multiple cached raster images into an animated GIF while preserving color balance using Aspose.Imaging.
- * 4. When you must generate an animated GIF from user‑uploaded images and need to adjust gamma to compensate for varying lighting conditions in the source files.
- * 5. When you are automating the creation of GIF animations for email newsletters and require a simple C# script to adjust gamma and output a ready‑to‑use GIF file.
+ * 1. When you need to brighten or darken individual frames of a GIF before assembling them into a smooth animated banner for a website.
+ * 2. When you must correct the luminance of legacy GIF assets so the resulting animation displays consistently across different browsers.
+ * 3. When you are building a C# tool that merges multiple short GIF clips into a single animated GIF while applying gamma correction to achieve balanced brightness.
+ * 4. When you want to preprocess user‑uploaded GIF frames with Aspose.Imaging to ensure the final animated GIF meets brand color guidelines.
+ * 5. When you are generating animated GIFs for email newsletters and need to adjust gamma to compensate for varying display devices.
  */
