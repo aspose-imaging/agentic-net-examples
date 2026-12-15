@@ -1,9 +1,9 @@
-// HOW-TO: Create High Resolution TIFF and Embed Digital Signature in C# (Aspose.Imaging for .NET)
+// HOW-TO: Create High Resolution TIFF Image with Embedded Digital Signature in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -19,10 +19,11 @@ class Program
     {
         try
         {
-            string outputPath = "output.tif";
+            string outputPath = "output.tiff";
+
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
 
-            int width = 2000;
+            int width = 3000;
             int height = 2000;
 
             TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
@@ -32,18 +33,9 @@ class Program
 
             using (TiffImage tiffImage = (TiffImage)Image.Create(tiffOptions, width, height))
             {
-                int[] pixels = new int[width * height];
-                int whiteArgb = Color.White.ToArgb();
-                for (int i = 0; i < pixels.Length; i++)
-                {
-                    pixels[i] = whiteArgb;
-                }
-
-                tiffImage.SaveArgb32Pixels(new Rectangle(0, 0, width, height), pixels);
-
                 ((RasterImage)tiffImage).EmbedDigitalSignature("SecretPwd");
 
-                tiffImage.Save(outputPath, tiffOptions);
+                tiffImage.Save(outputPath);
             }
         }
         catch (Exception ex)
@@ -55,9 +47,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a 300 dpi TIFF document for printing and protect it with a password‑based digital signature using Aspose.Imaging for .NET.
- * 2. When an archival system requires white‑background high‑resolution TIFF files that are cryptographically signed to verify authenticity.
- * 3. When a medical imaging workflow must create large TIFF scans and embed a signature to ensure the images have not been altered.
- * 4. When a GIS application produces raster maps in TIFF format and needs to embed a digital signature for secure distribution.
- * 5. When a legal document management solution creates TIFF copies of contracts and embeds a digital signature to comply with tamper‑evidence regulations.
+ * 1. When a developer needs to generate a printable TIFF file at 300 dpi for archival purposes and protect it with a password‑protected digital signature.
+ * 2. When an application must embed a hidden authentication token into a large raster image to ensure document integrity during transmission.
+ * 3. When a medical imaging system requires creating high‑resolution TIFF scans that include a digital signature for compliance with regulatory standards.
+ * 4. When a GIS tool generates detailed map tiles in TIFF format and wants to embed a signature to verify the source of the data.
+ * 5. When a document management workflow creates multi‑page TIFF documents and needs to embed a digital signature to prevent tampering before saving to storage.
  */
