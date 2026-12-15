@@ -1,16 +1,15 @@
-// HOW-TO: Create a JPEG Contact Sheet from EXIF Thumbnails in C# (Aspose.Imaging for .NET)
+// HOW-TO: Extract JPEG EXIF Thumbnails and Create a Contact Sheet in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-14
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-24
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Collections.Generic;
 using System.Linq;
-using Aspose.Imaging;
+using System.Collections.Generic;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Jpeg;
 using Aspose.Imaging.Sources;
@@ -22,64 +21,88 @@ class Program
         try
         {
             string inputDirectory = "Input";
-            string outputPath = "Output/ContactSheet.jpg";
+            string outputDirectory = "Output";
+            string contactSheetPath = Path.Combine(outputDirectory, "ContactSheet.jpg");
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            if (!Directory.Exists(inputDirectory))
+            {
+                Directory.CreateDirectory(inputDirectory);
+                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
+                return;
+            }
+
+            Directory.CreateDirectory(outputDirectory);
 
             string[] allFiles = Directory.GetFiles(inputDirectory);
-            List<RasterImage> thumbnails = new List<RasterImage>();
+            var jpegFiles = allFiles.Where(f => f.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase)).ToArray();
 
-            foreach (string filePath in allFiles)
+            if (jpegFiles.Length == 0)
+            {
+                Console.WriteLine("No JPEG files found.");
+                return;
+            }
+
+            List<Aspose.Imaging.RasterImage> thumbnails = new List<Aspose.Imaging.RasterImage>();
+            List<Aspose.Imaging.Size> thumbSizes = new List<Aspose.Imaging.Size>();
+            List<JpegImage> sourceImages = new List<JpegImage>();
+
+            foreach (string filePath in jpegFiles)
             {
                 if (!File.Exists(filePath))
                 {
                     Console.Error.WriteLine($"File not found: {filePath}");
-                    return;
+                    continue;
                 }
 
-                string ext = Path.GetExtension(filePath).ToLowerInvariant();
-                if (ext != ".jpg" && ext != ".jpeg")
-                    continue;
-
-                using (JpegImage img = (JpegImage)Image.Load(filePath))
+                JpegImage img = (JpegImage)Aspose.Imaging.Image.Load(filePath);
+                sourceImages.Add(img);
+                Aspose.Imaging.Exif.ExifData exif = img.ExifData;
+                if (exif != null && exif.Thumbnail != null)
                 {
-                    var exif = img.ExifData;
-                    if (exif?.Thumbnail != null)
-                    {
-                        RasterImage thumb = (RasterImage)exif.Thumbnail;
-                        thumbnails.Add(thumb);
-                    }
+                    Aspose.Imaging.RasterImage thumb = (Aspose.Imaging.RasterImage)exif.Thumbnail;
+                    thumbnails.Add(thumb);
+                    thumbSizes.Add(thumb.Size);
                 }
             }
 
             if (thumbnails.Count == 0)
             {
-                Console.WriteLine("No thumbnails found.");
+                Console.WriteLine("No EXIF thumbnails found.");
+                foreach (var img in sourceImages) img.Dispose();
                 return;
             }
 
-            int totalWidth = thumbnails.Sum(t => t.Width);
-            int maxHeight = thumbnails.Max(t => t.Height);
+            int columns = 5;
+            int rows = (int)Math.Ceiling((double)thumbnails.Count / columns);
+            int maxWidth = thumbSizes.Max(s => s.Width);
+            int maxHeight = thumbSizes.Max(s => s.Height);
+            int canvasWidth = columns * maxWidth;
+            int canvasHeight = rows * maxHeight;
 
-            Source outSource = new FileCreateSource(outputPath, false);
-            JpegOptions options = new JpegOptions() { Source = outSource, Quality = 90 };
-
-            using (JpegImage canvas = (JpegImage)Image.Create(options, totalWidth, maxHeight))
+            JpegOptions options = new JpegOptions()
             {
-                int offsetX = 0;
-                foreach (var thumb in thumbnails)
+                Source = new FileCreateSource(contactSheetPath, false),
+                Quality = 90
+            };
+
+            using (JpegImage canvas = (JpegImage)Aspose.Imaging.Image.Create(options, canvasWidth, canvasHeight))
+            {
+                for (int i = 0; i < thumbnails.Count; i++)
                 {
-                    Rectangle bounds = new Rectangle(offsetX, 0, thumb.Width, thumb.Height);
+                    int col = i % columns;
+                    int row = i / columns;
+                    int offsetX = col * maxWidth;
+                    int offsetY = row * maxHeight;
+
+                    Aspose.Imaging.RasterImage thumb = thumbnails[i];
+                    Aspose.Imaging.Rectangle bounds = new Aspose.Imaging.Rectangle(offsetX, offsetY, thumb.Width, thumb.Height);
                     canvas.SaveArgb32Pixels(bounds, thumb.LoadArgb32Pixels(thumb.Bounds));
-                    offsetX += thumb.Width;
                 }
                 canvas.Save();
             }
 
-            foreach (var thumb in thumbnails)
-            {
-                thumb.Dispose();
-            }
+            foreach (var thumb in thumbnails) thumb.Dispose();
+            foreach (var img in sourceImages) img.Dispose();
         }
         catch (Exception ex)
         {
@@ -90,9 +113,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a quick visual index of many photos by extracting their embedded EXIF thumbnails and stitching them into a single JPEG contact sheet.
- * 2. When building a photo management tool that shows preview thumbnails without loading full‑size images, using the EXIF thumbnail extraction to improve performance.
- * 3. When creating a printable catalog of product images stored as JPEGs, and you want to compile the small embedded previews into one sheet for review.
- * 4. When automating a workflow that validates that JPEG files contain EXIF thumbnails and produces a summary image for quality‑control auditors.
- * 5. When developing a web service that receives a batch of uploaded JPEGs and returns a single thumbnail collage for quick browsing in a gallery UI.
+ * 1. When you need to quickly generate a preview grid of photos for a digital asset management system by pulling embedded thumbnails from many JPEGs.
+ * 2. When building a photo‑gallery web page that shows small preview images without loading full‑size files, using the EXIF thumbnails to reduce bandwidth.
+ * 3. When creating a printable contact sheet for photographers to review a shoot, extracting each image’s thumbnail and arranging them in a single JPEG.
+ * 4. When migrating legacy image collections and you want to archive the original EXIF thumbnail data into a consolidated sheet for quick visual reference.
+ * 5. When developing a desktop utility that scans a folder of JPEGs, extracts their embedded thumbnails, and saves them as a single contact sheet for easy sharing with clients.
  */
