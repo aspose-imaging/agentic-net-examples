@@ -1,17 +1,13 @@
-// HOW-TO: Convert Animated GIF to WebP While Preserving Frame Order in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert Animated GIFs to WebP While Preserving Frame Order in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Linq;
-using Aspose.Imaging.FileFormats.Gif;
-using Aspose.Imaging.FileFormats.Gif.Blocks;
-using Aspose.Imaging.FileFormats.Webp;
 using Aspose.Imaging.ImageOptions;
 
 class Program
@@ -20,45 +16,44 @@ class Program
     {
         try
         {
-            string inputPath = "Input\\sample.gif";
-            string outputPath = "Output\\sample.webp";
+            string baseDir = Directory.GetCurrentDirectory();
+            string inputDirectory = Path.Combine(baseDir, "Input");
+            string outputDirectory = Path.Combine(baseDir, "Output");
 
-            if (!File.Exists(inputPath))
+            if (!Directory.Exists(inputDirectory))
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
+                Directory.CreateDirectory(inputDirectory);
+                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (Aspose.Imaging.Image img = Aspose.Imaging.Image.Load(inputPath))
+            if (!Directory.Exists(outputDirectory))
             {
-                GifImage gif = (GifImage)img;
-                GifFrameBlock firstBlock = gif.Blocks.OfType<GifFrameBlock>().FirstOrDefault();
-                if (firstBlock == null)
+                Directory.CreateDirectory(outputDirectory);
+            }
+
+            string[] files = Directory.GetFiles(inputDirectory, "*.*");
+
+            foreach (string inputPath in files)
+            {
+                if (!File.Exists(inputPath))
                 {
-                    Console.Error.WriteLine("No frames found in GIF.");
+                    Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
 
-                gif.ActiveFrame = firstBlock;
-                Aspose.Imaging.RasterImage firstRaster = (Aspose.Imaging.RasterImage)gif.ActiveFrame;
-                int width = firstRaster.Width;
-                int height = firstRaster.Height;
-
-                WebPOptions createOptions = new WebPOptions();
-                using (WebPImage webp = (WebPImage)Aspose.Imaging.Image.Create(createOptions, width, height))
+                if (!string.Equals(Path.GetExtension(inputPath), ".gif", StringComparison.OrdinalIgnoreCase))
                 {
-                    foreach (GifFrameBlock frameBlock in gif.Blocks.OfType<GifFrameBlock>())
-                    {
-                        gif.ActiveFrame = frameBlock;
-                        Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)gif.ActiveFrame;
-                        WebPFrameBlock webpBlock = new WebPFrameBlock(raster);
-                        webp.AddBlock(webpBlock);
-                    }
+                    continue;
+                }
 
-                    WebPOptions saveOptions = new WebPOptions();
-                    webp.Save(outputPath, saveOptions);
+                string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".webp");
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
+                {
+                    var options = new WebPOptions();
+                    image.Save(outputPath, options);
                 }
             }
         }
@@ -71,9 +66,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to reduce the file size of animated GIFs for web delivery while keeping the original animation sequence intact.
- * 2. When migrating legacy GIF assets to the modern WebP format in a .NET application to achieve faster page loads.
- * 3. When building an image‑processing pipeline that automatically converts user‑uploaded GIFs to WebP for storage efficiency.
- * 4. When creating a batch script to convert a library of GIF animations to WebP without losing frame order for mobile apps.
- * 5. When optimizing email newsletters by replacing animated GIFs with WebP equivalents while preserving the original animation timing.
+ * 1. When you need to shrink the file size of multiple animated GIFs for faster website loading without losing the original animation sequence.
+ * 2. When you are preparing a batch of user‑generated GIF stickers for a mobile app and want them in the more efficient WebP format.
+ * 3. When you must convert a legacy GIF asset library to WebP to meet modern browser compatibility while keeping the frame order intact.
+ * 4. When an e‑commerce platform wants to automate the conversion of product animation GIFs to WebP for better SEO and reduced bandwidth.
+ * 5. When a game developer wants to pre‑process animated GIF textures into WebP to improve rendering performance in Unity.
  */
