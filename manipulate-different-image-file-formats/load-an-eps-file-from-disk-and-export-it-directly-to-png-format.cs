@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -19,8 +19,8 @@ namespace EpsToPngConverter
         {
             try
             {
-                string inputPath = "input.eps";
-                string outputPath = "output.png";
+                string inputPath = "input/input.eps";
+                string outputPath = "output/output.png";
 
                 if (!File.Exists(inputPath))
                 {
@@ -28,7 +28,7 @@ namespace EpsToPngConverter
                     return;
                 }
 
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                 using (Image image = Image.Load(inputPath))
                 {
@@ -46,9 +46,9 @@ namespace EpsToPngConverter
 
 /*
  * Real-World Use Cases:
- * 1. When a designer needs to turn vector EPS artwork into a web‑ready PNG thumbnail in a C# desktop application.
- * 2. When an automated build pipeline must rasterize EPS logos to PNG for inclusion in generated PDF reports.
- * 3. When a server‑side API written in C# receives EPS uploads and must return PNG previews to browsers.
- * 4. When a migration script has to batch‑convert legacy EPS assets to PNG for a content management system.
- * 5. When a Windows service processes incoming EPS files and stores them as PNG images for downstream image‑processing workflows.
+ * 1. When you need to display vector‑based EPS artwork on a web page that only supports raster PNG images.
+ * 2. When an automated workflow must batch‑convert design assets from EPS to PNG for thumbnail generation.
+ * 3. When a desktop application imports EPS logos and saves them as PNG to embed in reports.
+ * 4. When a server‑side service receives EPS files from users and must store them as PNG for faster preview loading.
+ * 5. When you want to preserve the visual fidelity of an EPS diagram while reducing file size by exporting it to PNG.
  */
