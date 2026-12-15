@@ -1,9 +1,9 @@
-// HOW-TO: Restore Blurred JPEG with Deconvolution Filter and Save as PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Restore Blurred JPEG Image With Deconvolution Filter To PNG In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,11 +18,11 @@ class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "Input/blurred.jpg";
+        string outputPath = "Output/restored.png";
+
         try
         {
-            string inputPath = "input.jpg";
-            string outputPath = "output\\output.png";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -31,13 +31,19 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
+                RasterImage raster = image as RasterImage;
+                if (raster == null)
+                {
+                    Console.Error.WriteLine("Loaded image is not a raster image.");
+                    return;
+                }
+
                 int size = 3;
                 double sigma = 1.0;
-                var deconvOptions = new Aspose.Imaging.ImageFilters.FilterOptions.DeconvolutionFilterOptions(
-                    Aspose.Imaging.ImageFilters.Convolution.ConvolutionFilter.GetGaussian(size, sigma));
-
+                var gaussianKernel = Aspose.Imaging.ImageFilters.Convolution.ConvolutionFilter.GetGaussian(size, sigma);
+                var deconvOptions = new Aspose.Imaging.ImageFilters.FilterOptions.DeconvolutionFilterOptions(gaussianKernel);
                 raster.Filter(raster.Bounds, deconvOptions);
 
                 var pngOptions = new PngOptions
@@ -56,9 +62,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a web application needs to improve the quality of user‑uploaded blurry JPEG photos before displaying them, this code can deblur the image and convert it to PNG for lossless presentation.
- * 2. When an archival system receives scanned JPEG documents that appear out of focus, the deconvolution filter restores readability and the PNG output preserves the enhanced details.
- * 3. When a mobile app processes camera‑captured JPEG images affected by motion blur and requires a high‑resolution PNG for further graphic editing, this routine performs the restoration automatically.
- * 4. When a batch processing tool must convert a collection of blurred JPEG assets to PNG while applying a Gaussian deconvolution to meet publishing standards, the code provides a programmable solution.
- * 5. When a scientific imaging workflow needs to correct blur in JPEG microscopy images and store the corrected results in a lossless PNG format for analysis, this example demonstrates the required steps.
+ * 1. When you receive a low‑quality JPEG photo that was blurred during capture and need to programmatically sharpen it before displaying it on a web page.
+ * 2. When an automated batch process must clean up scanned documents saved as JPEGs and store the improved results as lossless PNG files for archival.
+ * 3. When a photo‑editing application built with C# wants to apply a deconvolution filter using a Gaussian kernel to restore details in user‑uploaded images.
+ * 4. When you need to convert a blurred JPEG to a PNG while preserving transparency and color fidelity after applying image restoration filters.
+ * 5. When integrating Aspose.Imaging into a server‑side service that receives blurred JPEG uploads, restores them, and returns high‑quality PNGs to client applications.
  */
