@@ -3,13 +3,14 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.Sources;
 using Aspose.Imaging.Brushes;
 
 class Program
@@ -18,36 +19,46 @@ class Program
     {
         try
         {
-            string outputPath = "output/venn_diagram.bmp";
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            string outputPath = "venn_diagram.bmp";
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+            Source source = new FileCreateSource(outputPath, false);
+            BmpOptions options = new BmpOptions() { Source = source };
+            int width = 400;
+            int height = 300;
 
-            using (Image image = Image.Create(new BmpOptions(), 500, 500))
+            using (RasterImage canvas = (RasterImage)Image.Create(options, width, height))
             {
-                Graphics graphics = new Graphics(image);
+                Graphics graphics = new Graphics(canvas);
                 graphics.Clear(Color.White);
 
-                // First ellipse - Red
-                using (SolidBrush brushRed = new SolidBrush(Color.FromArgb(128, 255, 0, 0)))
+                // First ellipse - red semi-transparent
+                using (SolidBrush brush1 = new SolidBrush(Color.FromArgb(128, 255, 0, 0)))
                 {
-                    RectangleF rectRed = new RectangleF(100, 150, 200, 200);
-                    graphics.FillEllipse(brushRed, rectRed);
+                    Rectangle rect1 = new Rectangle(50, 50, 200, 200);
+                    graphics.FillEllipse(brush1, rect1);
                 }
+                Pen pen1 = new Pen(Color.Black, 2);
+                graphics.DrawEllipse(pen1, new Rectangle(50, 50, 200, 200));
 
-                // Second ellipse - Green
-                using (SolidBrush brushGreen = new SolidBrush(Color.FromArgb(128, 0, 255, 0)))
+                // Second ellipse - green semi-transparent
+                using (SolidBrush brush2 = new SolidBrush(Color.FromArgb(128, 0, 255, 0)))
                 {
-                    RectangleF rectGreen = new RectangleF(200, 150, 200, 200);
-                    graphics.FillEllipse(brushGreen, rectGreen);
+                    Rectangle rect2 = new Rectangle(150, 50, 200, 200);
+                    graphics.FillEllipse(brush2, rect2);
                 }
+                Pen pen2 = new Pen(Color.Black, 2);
+                graphics.DrawEllipse(pen2, new Rectangle(150, 50, 200, 200));
 
-                // Third ellipse - Blue
-                using (SolidBrush brushBlue = new SolidBrush(Color.FromArgb(128, 0, 0, 255)))
+                // Third ellipse - blue semi-transparent
+                using (SolidBrush brush3 = new SolidBrush(Color.FromArgb(128, 0, 0, 255)))
                 {
-                    RectangleF rectBlue = new RectangleF(150, 250, 200, 200);
-                    graphics.FillEllipse(brushBlue, rectBlue);
+                    Rectangle rect3 = new Rectangle(100, 120, 200, 200);
+                    graphics.FillEllipse(brush3, rect3);
                 }
+                Pen pen3 = new Pen(Color.Black, 2);
+                graphics.DrawEllipse(pen3, new Rectangle(100, 120, 200, 200));
 
-                image.Save(outputPath, new BmpOptions());
+                canvas.Save();
             }
         }
         catch (Exception ex)
@@ -59,9 +70,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a BMP file that visualizes set relationships as a Venn diagram for reports or presentations.
- * 2. When you want to programmatically draw overlapping colored shapes with alpha blending to illustrate data intersections in a .NET application.
- * 3. When you must create a static image for a UI component that requires transparent ellipses to highlight shared areas without using external graphic tools.
- * 4. When you are automating the production of educational graphics, such as biology or math diagrams, directly from C# code using Aspose.Imaging.
- * 5. When you need to export a custom diagram to BMP format for legacy systems that only accept uncompressed bitmap images.
+ * 1. When you need to generate a BMP file that visualizes set relationships as a Venn diagram for a report or presentation.
+ * 2. When you want to programmatically draw semi‑transparent overlapping circles with custom colors to illustrate data intersections in a .NET application.
+ * 3. When you have to create a static image for a web page or email that shows three‑way overlap using Aspose.Imaging’s raster graphics API.
+ * 4. When you need to export a diagram as a BMP image for legacy systems that only accept bitmap files.
+ * 5. When you are building automated documentation or tutorials that require dynamically generated example images of overlapping ellipses.
  */
