@@ -1,63 +1,71 @@
-// HOW-TO: Batch Convert WMF Files to BMP While Keeping Original Size in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert WMF Files to BMP in C# with Aspose.Imaging (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 
-class Program
+namespace BatchWmfToBmp
 {
-    static void Main()
+    class Program
     {
-        try
+        static void Main()
         {
-            // Hardcoded input and output directories
-            string inputFolder = @"C:\InputWmf";
-            string outputFolder = @"C:\OutputBmp";
-
-            // Get all WMF files in the input folder
-            string[] wmfFiles = Directory.GetFiles(inputFolder, "*.wmf");
-
-            foreach (string inputPath in wmfFiles)
+            try
             {
-                // Verify input file exists
-                if (!File.Exists(inputPath))
-                {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
-                }
-
-                // Determine output path with .bmp extension
-                string outputFileName = Path.GetFileNameWithoutExtension(inputPath) + ".bmp";
-                string outputPath = Path.Combine(outputFolder, outputFileName);
+                // Hardcoded input and output directories
+                string inputFolder = @"C:\InputWmf";
+                string outputFolder = @"C:\OutputBmp";
 
                 // Ensure output directory exists
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                Directory.CreateDirectory(outputFolder);
 
-                // Load WMF and save as BMP preserving original dimensions
-                using (Image image = Image.Load(inputPath))
+                // Get all WMF files in the input folder
+                string[] wmfFiles = Directory.GetFiles(inputFolder, "*.wmf");
+
+                foreach (string wmfPath in wmfFiles)
                 {
-                    image.Save(outputPath);
+                    // Verify input file exists
+                    if (!File.Exists(wmfPath))
+                    {
+                        Console.Error.WriteLine($"File not found: {wmfPath}");
+                        return;
+                    }
+
+                    // Determine output BMP path
+                    string outputPath = Path.Combine(outputFolder, Path.GetFileNameWithoutExtension(wmfPath) + ".bmp");
+
+                    // Ensure the directory for the output file exists
+                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                    // Load WMF image
+                    using (Image image = Image.Load(wmfPath))
+                    {
+                        // Save as BMP preserving original dimensions
+                        image.Save(outputPath);
+                    }
+
+                    Console.WriteLine($"Converted: {wmfPath} -> {outputPath}");
                 }
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Error: {ex.Message}");
+            }
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to migrate a legacy collection of vector WMF graphics to raster BMP format for compatibility with older Windows applications.
- * 2. When an automated build process must generate thumbnail previews in BMP from a folder of WMF icons while preserving their original dimensions.
- * 3. When a document conversion service has to batch‑convert user‑uploaded WMF diagrams to BMP for printing pipelines that only accept bitmap images.
- * 4. When a desktop utility must archive WMF artwork as BMP files without scaling, ensuring the saved images match the source size.
- * 5. When a migration script has to process dozens of WMF files in a directory and output BMP copies to a separate folder for downstream image analysis tools.
+ * 1. When you need to migrate a collection of legacy WMF icons to BMP format for use in a Windows application that only supports raster images.
+ * 2. When an automated build process must convert all vector WMF assets in a directory to BMP while keeping their original size for consistent UI layout.
+ * 3. When a reporting tool requires BMP screenshots of WMF diagrams and you want to generate them in bulk with C#.
+ * 4. When you are preparing image assets for a third‑party service that accepts only BMP files and you must preserve the exact dimensions of each source WMF.
+ * 5. When you want to create a simple command‑line utility that scans a folder, converts each WMF to BMP, and logs the conversion results for audit purposes.
  */
