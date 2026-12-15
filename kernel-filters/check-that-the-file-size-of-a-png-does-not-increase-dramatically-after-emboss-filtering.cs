@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,7 +12,6 @@ using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.Sources;
-using Aspose.Imaging.ImageFilters.FilterOptions;
 
 class Program
 {
@@ -20,8 +19,8 @@ class Program
     {
         try
         {
-            string inputPath = "input.png";
-            string outputPath = "output.png";
+            string inputPath = "Input\\sample.png";
+            string outputPath = "Output\\embossed.png";
 
             if (!File.Exists(inputPath))
             {
@@ -31,38 +30,38 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            double[,] customKernel = new double[,]
+            using (Image img = Image.Load(inputPath))
             {
-                { -2, -1,  0 },
-                { -1,  1,  1 },
-                {  0,  1,  2 }
-            };
+                RasterImage raster = (RasterImage)img;
 
-            var filterOptions = new ConvolutionFilterOptions(customKernel);
+                double[,] customKernel = new double[,]
+                {
+                    { -2, -1,  0 },
+                    { -1,  1,  1 },
+                    {  0,  1,  2 }
+                };
 
-            using (PngImage image = (PngImage)Image.Load(inputPath))
-            {
-                image.Filter(image.Bounds, filterOptions);
-                var saveOptions = new PngOptions
+                var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(customKernel);
+                raster.Filter(raster.Bounds, filterOptions);
+
+                var pngOptions = new PngOptions
                 {
                     Source = new FileCreateSource(outputPath, false)
                 };
-                image.Save(outputPath, saveOptions);
+
+                raster.Save(outputPath, pngOptions);
             }
 
             long originalSize = new FileInfo(inputPath).Length;
             long newSize = new FileInfo(outputPath).Length;
 
-            Console.WriteLine($"Original size: {originalSize} bytes");
-            Console.WriteLine($"Embossed size: {newSize} bytes");
-
             if (newSize > originalSize * 1.5)
             {
-                Console.WriteLine("Warning: File size increased significantly after emboss filtering.");
+                Console.WriteLine("Warning: The file size increased significantly after emboss filtering.");
             }
             else
             {
-                Console.WriteLine("File size increase is within acceptable range.");
+                Console.WriteLine("Emboss filtering completed. File size increase is within acceptable range.");
             }
         }
         catch (Exception ex)
@@ -74,9 +73,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to apply an emboss effect to a PNG image in a .NET application while ensuring the resulting file does not become excessively large.
- * 2. When you want to compare the original and filtered PNG sizes to detect unacceptable growth before uploading to a web service.
- * 3. When you are building an automated image‑processing workflow that must validate that custom convolution filters keep output files within storage limits.
- * 4. When you need to log or display size differences after applying a custom kernel to PNGs for quality‑control reporting.
- * 5. When you are integrating Aspose.Imaging into a C# project to safely apply artistic filters without breaking bandwidth or storage constraints.
+ * 1. When you need to apply an emboss effect to a PNG image in a .NET application while ensuring the output file does not become excessively large.
+ * 2. When you want to compare the original and filtered PNG sizes to detect significant growth before storing or transmitting the image.
+ * 3. When you are building an automated image‑processing pipeline that must maintain bandwidth limits by warning if a convolution filter inflates the PNG size beyond a threshold.
+ * 4. When you need to programmatically save a filtered PNG using Aspose.Imaging with custom convolution kernels and verify size constraints.
+ * 5. When you are debugging image‑filter performance and want to log a warning if an emboss operation increases the PNG file size by more than 50 %.
  */
