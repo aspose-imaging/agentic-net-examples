@@ -1,9 +1,9 @@
-// HOW-TO: Increase TIFF Brightness by 20 and Save as PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Increase TIFF Brightness By 20 And Save As PNG In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,7 +18,7 @@ class Program
         try
         {
             string inputPath = "input.tif";
-            string outputPath = "output.png";
+            string outputPath = "output\\enhanced.png";
 
             if (!File.Exists(inputPath))
             {
@@ -26,19 +26,12 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image img = Image.Load(inputPath))
+            using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                if (img is RasterImage raster)
-                {
-                    raster.AdjustBrightness(20);
-                    raster.Save(outputPath);
-                }
-                else
-                {
-                    Console.Error.WriteLine("Loaded image is not a raster image.");
-                }
+                image.AdjustBrightness(20);
+                image.Save(outputPath, new PngOptions());
             }
         }
         catch (Exception ex)
@@ -50,9 +43,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to enhance a scanned document's visibility before converting it to a web‑friendly PNG format.
- * 2. When processing medical imaging TIFF files that require a slight brightness boost for better diagnostic review and then storing them as PNG for integration with other systems.
- * 3. When automating a batch job that adjusts the brightness of archival TIFF photographs by a fixed amount and outputs them as PNG thumbnails.
- * 4. When preparing TIFF maps for a GIS application that expects brighter imagery and PNG input, using C# to adjust and convert them.
- * 5. When developing a .NET service that receives TIFF uploads, applies a uniform brightness correction, and returns the result as a PNG for client display.
+ * 1. When you need to enhance the visibility of scanned TIFF documents with Aspose.Imaging for .NET before converting them to PNG for web display.
+ * 2. When a batch job must correct underexposed satellite TIFF imagery by increasing brightness 20 units and saving the results as PNG using C#.
+ * 3. When a medical imaging application converts TIFF scans to PNG while applying a fixed brightness boost with Aspose.Imaging in a .NET environment.
+ * 4. When a photo‑editing tool automates the preparation of archival TIFF photos by brightening them 20 levels and exporting PNG files via C# code.
+ * 5. When a reporting system generates PNG charts from TIFF source files and requires a consistent 20‑unit brightness adjustment using Aspose.Imaging for .NET.
  */
