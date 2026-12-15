@@ -1,9 +1,9 @@
-// HOW-TO: Convert DjVu Pages 3 to 7 to Animated GIF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert DjVu Pages 3 To 7 To GIF With Memory Optimization In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,7 +11,6 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Djvu;
-using Aspose.Imaging.FileFormats.Gif;
 
 class Program
 {
@@ -30,10 +29,10 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (DjvuImage djvu = (DjvuImage)Image.Load(inputPath, new LoadOptions { BufferSizeHint = 1048576 }))
+            using (DjvuImage djvu = (DjvuImage)Image.Load(inputPath, new LoadOptions { BufferSizeHint = 1024 * 1024 }))
             {
                 GifOptions gifOptions = new GifOptions();
-                gifOptions.MultiPageOptions = new MultiPageOptions(new IntRange(3, 7));
+                gifOptions.MultiPageOptions = new DjvuMultiPageOptions(new IntRange(3, 7));
                 djvu.Save(outputPath, gifOptions);
             }
         }
@@ -46,9 +45,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to extract a specific range of pages from a large DjVu document and create a single GIF for web preview.
- * 2. When you want to reduce memory consumption while loading a high‑resolution DjVu file before converting selected pages to GIF.
- * 3. When an application must generate an animated GIF from pages 3‑7 of a scanned book stored as DjVu for inclusion in a mobile app.
- * 4. When automating batch processing of DjVu archives and only the middle pages are required as GIFs for documentation thumbnails.
- * 5. When integrating Aspose.Imaging in a C# service to serve GIF previews of particular DjVu pages without loading the entire document into memory.
+ * 1. When you need to extract a specific range of pages from a large DjVu document and generate a GIF while keeping memory usage low.
+ * 2. When building a document conversion service that processes only selected pages of scanned DjVu files and outputs them as GIFs for mobile devices.
+ * 3. When creating an automated pipeline that converts archival DjVu files into GIF thumbnails, limiting processing to pages 3‑7 to reduce runtime.
+ * 4. When developing a desktop application that lets users preview a subset of a DjVu file as a GIF animation without loading the entire document into memory.
+ * 5. When integrating Aspose.Imaging into a server‑side C# API that must serve specific DjVu page ranges as GIFs while handling large files efficiently.
  */
