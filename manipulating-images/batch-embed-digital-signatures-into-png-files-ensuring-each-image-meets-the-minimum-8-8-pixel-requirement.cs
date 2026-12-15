@@ -1,14 +1,15 @@
-// HOW-TO: Batch Embed Digital Signatures into PNG Images with Size Validation in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Embed Digital Signatures into PNG Images with Size Check in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
+using Aspose.Imaging.ImageOptions;
 
 class Program
 {
@@ -16,35 +17,47 @@ class Program
     {
         try
         {
-            string inputDirectory = "input";
-            string outputDirectory = "output";
-            string password = "password123";
+            string inputPath = @"C:\Images\Input";
+            string outputPath = @"C:\Images\Output";
+            string password = "SecretPwd";
 
-            Directory.CreateDirectory(outputDirectory);
+            Directory.CreateDirectory(outputPath);
 
-            string[] pngFiles = Directory.GetFiles(inputDirectory, "*.png", SearchOption.AllDirectories);
-            foreach (string inputPath in pngFiles)
+            foreach (string file in Directory.GetFiles(inputPath, "*.png"))
             {
-                if (!File.Exists(inputPath))
+                if (!File.Exists(file))
                 {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
+                    Console.Error.WriteLine($"File not found: {file}");
+                    continue;
                 }
 
-                string relativePath = Path.GetRelativePath(inputDirectory, inputPath);
-                string outputPath = Path.Combine(outputDirectory, relativePath);
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                string outFile = Path.Combine(outputPath, Path.GetFileName(file));
+                Directory.CreateDirectory(Path.GetDirectoryName(outFile));
 
-                using (RasterImage image = (RasterImage)Image.Load(inputPath))
+                try
                 {
-                    if (image.Width < 8 || image.Height < 8)
+                    using (Image img = Image.Load(file))
                     {
-                        Console.Error.WriteLine($"Image too small (must be at least 8x8): {inputPath}");
-                        continue;
-                    }
+                        RasterImage raster = img as RasterImage;
+                        if (raster == null)
+                        {
+                            Console.Error.WriteLine($"Not a raster image: {file}");
+                            continue;
+                        }
 
-                    image.EmbedDigitalSignature(password);
-                    image.Save(outputPath);
+                        if (raster.Width < 8 || raster.Height < 8 || raster.Width * raster.Height < 16384)
+                        {
+                            Console.Error.WriteLine($"Image too small for digital signature: {file}");
+                            continue;
+                        }
+
+                        raster.EmbedDigitalSignature(password);
+                        raster.Save(outFile);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.Error.WriteLine($"Error processing {file}: {ex.Message}");
                 }
             }
         }
@@ -57,9 +70,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a company needs to protect a large collection of product screenshots by embedding a digital signature into each PNG file to verify authenticity later.
- * 2. When an automated build pipeline must add a cryptographic signature to every generated PNG asset while skipping images that are smaller than the required 8×8 pixels.
- * 3. When a regulatory‑compliant system has to embed tamper‑evident signatures into PNG diagrams before archiving them in a secure repository.
- * 4. When a developer wants to batch‑process user‑uploaded PNG icons, ensuring each meets the minimum size and is signed with a password‑protected key for later validation.
- * 5. When a digital forensics tool needs to tag a batch of PNG evidence images with a password‑protected signature while preserving the original image dimensions.
+ * 1. When you need to protect a collection of PNG assets by adding a password‑protected digital signature before distribution.
+ * 2. When you must ensure each PNG meets a minimum resolution (at least 8×8 pixels) before embedding a signature to avoid processing errors.
+ * 3. When you want to automate signing of all PNG files in a folder and save the signed copies to a separate output directory.
+ * 4. When you need to log or handle missing or non‑raster files gracefully while batch processing images for compliance.
+ * 5. When you are building a C# application that must embed a secret password into PNG files for later verification or tamper detection.
  */
