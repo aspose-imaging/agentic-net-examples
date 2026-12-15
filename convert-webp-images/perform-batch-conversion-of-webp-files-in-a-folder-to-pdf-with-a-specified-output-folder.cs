@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -23,32 +23,31 @@ namespace WebPToPdfBatch
                 string inputFolder = @"C:\WebPInput";
                 string outputFolder = @"C:\PdfOutput";
 
-                // Ensure output folder exists
-                Directory.CreateDirectory(outputFolder);
-
-                // Get all .webp files in the input folder
+                // Get all WebP files in the input folder
                 string[] webpFiles = Directory.GetFiles(inputFolder, "*.webp", SearchOption.TopDirectoryOnly);
 
                 foreach (string inputPath in webpFiles)
                 {
+                    // Verify input file exists
                     if (!File.Exists(inputPath))
                     {
                         Console.Error.WriteLine($"File not found: {inputPath}");
-                        continue;
+                        return;
                     }
 
                     // Determine output PDF path
                     string outputFileName = Path.GetFileNameWithoutExtension(inputPath) + ".pdf";
                     string outputPath = Path.Combine(outputFolder, outputFileName);
 
-                    // Ensure the directory for the output file exists
+                    // Ensure output directory exists
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                    // Load the WebP image
+                    // Load WebP image
                     using (Image image = Image.Load(inputPath))
                     {
                         // Save as PDF
-                        image.Save(outputPath, new PdfOptions());
+                        PdfOptions pdfOptions = new PdfOptions();
+                        image.Save(outputPath, pdfOptions);
                     }
 
                     Console.WriteLine($"Converted: {inputPath} -> {outputPath}");
@@ -64,9 +63,9 @@ namespace WebPToPdfBatch
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate PDF reports from a collection of WebP graphics stored in a folder.
- * 2. When an automated workflow must archive web‑optimized images as PDFs for compliance or record‑keeping.
- * 3. When a desktop application processes user‑uploaded WebP files and saves them as PDFs in a designated output directory.
- * 4. When a server‑side service converts batches of product images from WebP to PDF for printing or distribution.
- * 5. When a migration script moves legacy WebP assets into PDF format to integrate with a PDF‑only documentation system.
+ * 1. When you need to generate printable PDF reports from a collection of WebP graphics stored on a server.
+ * 2. When an e‑commerce platform must convert product photos saved as WebP into PDF catalogs for offline distribution.
+ * 3. When a document management system has to archive WebP assets as PDF files while preserving the original filenames.
+ * 4. When a batch processing job must automatically transform all WebP files in a folder into PDFs for compliance filing.
+ * 5. When a Windows desktop application requires a simple C# routine to convert user‑selected WebP images to PDFs in a specified output directory.
  */
