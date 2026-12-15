@@ -1,9 +1,9 @@
-// HOW-TO: Create Custom Magic Wand Selection and Fill with Solid Color in C# (Aspose.Imaging for .NET)
+// HOW-TO: Create Custom Magic Wand Selection with Union Subtraction and Fill Color in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,11 +18,11 @@ class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.jpg";
-        string outputPath = "output.png";
-
         try
         {
+            string inputPath = "input.png";
+            string outputPath = "output.png";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -33,14 +33,18 @@ class Program
 
             using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
+                // Create custom selection: union and subtraction
                 MagicWandTool.Select(image, new MagicWandSettings(50, 50))
-                    .Union(new MagicWandSettings(100, 100))
-                    .Subtract(new RectangleMask(150, 150, 50, 50))
+                    .Union(new MagicWandSettings(150, 150))
+                    .Subtract(new RectangleMask(200, 200, 100, 100))
                     .Apply();
 
+                // Fill the entire image with a solid color (example: red)
                 Graphics graphics = new Graphics(image);
-                SolidBrush brush = new SolidBrush(Color.Red);
-                graphics.FillRectangle(brush, new RectangleF(0, 0, image.Width, image.Height));
+                using (SolidBrush brush = new SolidBrush(Aspose.Imaging.Color.Red))
+                {
+                    graphics.FillRectangle(brush, new Aspose.Imaging.Rectangle(0, 0, image.Width, image.Height));
+                }
 
                 image.Save(outputPath, new PngOptions());
             }
@@ -54,9 +58,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to programmatically isolate complex regions in a JPEG image by merging two magic wand selections and removing a rectangular area before applying a uniform color overlay.
- * 2. When you want to automatically generate highlighted sections in product photos by selecting similar color zones, excluding a logo area, and filling the result with a brand color using C#.
- * 3. When building a batch image‑processing tool that removes unwanted background patches from scanned documents and replaces them with a solid background for OCR preparation.
- * 4. When creating custom masks for medical imaging where you combine tissue regions, subtract a known artifact area, and apply a red tint to emphasize the selected area.
- * 5. When developing a graphics editor feature that lets users select multiple color‑based areas, exclude a specific rectangle, and instantly fill the combined selection with a solid brush for quick retouching.
+ * 1. When you need to programmatically select complex regions in a PNG image by uniting multiple magic wand selections and subtracting a rectangular mask, then fill the whole image with a solid color.
+ * 2. When automating batch processing to replace the background of raster images with a uniform color while preserving foreground areas defined by union and subtraction masks.
+ * 3. When building a C# graphics tool that highlights specific parts of a photo by creating a custom selection with MagicWandTool and then applying a solid‑color overlay.
+ * 4. When generating product thumbnails that require removing a central region and filling the remaining canvas with a brand color using union/subtraction selection logic.
+ * 5. When preparing images for computer‑vision models and you must isolate regions of interest with magic wand union/subtraction before filling the image with a single color to simplify pixel analysis.
  */
