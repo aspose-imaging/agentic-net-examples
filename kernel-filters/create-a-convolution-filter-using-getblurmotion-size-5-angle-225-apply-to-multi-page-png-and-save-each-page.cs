@@ -1,9 +1,9 @@
-// HOW-TO: Extract and Save Each Page of a Multi‑Page PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Motion Blur Filter To Each Page Of A Multi‑Page PNG In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-14
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,8 +17,8 @@ class Program
     {
         try
         {
-            string inputPath = "input_multi.png";
-            string outputDir = "output_pages";
+            string inputPath = "input.png";
+            string outputDir = "output";
 
             if (!File.Exists(inputPath))
             {
@@ -34,18 +34,34 @@ class Program
                 {
                     for (int i = 0; i < multipage.PageCount; i++)
                     {
-                        using (Image page = multipage.Pages[i])
+                        using (RasterImage page = (RasterImage)multipage.Pages[i])
                         {
+                            page.Filter(
+                                page.Bounds,
+                                new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(
+                                    Aspose.Imaging.ImageFilters.Convolution.ConvolutionFilter.GetBlurMotion(5, 225)));
+
                             string outputPath = Path.Combine(outputDir, $"page_{i + 1}.png");
                             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-                            var pngOptions = new PngOptions();
-                            page.Save(outputPath, pngOptions);
+                            var options = new PngOptions();
+                            page.Save(outputPath, options);
                         }
                     }
                 }
-                else
+                else if (image is RasterImage raster)
                 {
-                    Console.Error.WriteLine("The input image is not a multi-page image.");
+                    using (raster)
+                    {
+                        raster.Filter(
+                            raster.Bounds,
+                            new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(
+                                Aspose.Imaging.ImageFilters.Convolution.ConvolutionFilter.GetBlurMotion(5, 225)));
+
+                        string outputPath = Path.Combine(outputDir, "page_1.png");
+                        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                        var options = new PngOptions();
+                        raster.Save(outputPath, options);
+                    }
                 }
             }
         }
@@ -58,9 +74,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to split a multi‑page PNG (such as a scanned PDF saved as PNG) into individual page files for further processing or distribution.
- * 2. When an application must programmatically extract each frame from an animated PNG and store them as separate static PNG images.
- * 3. When a workflow requires converting a multi‑page medical imaging file into separate images for analysis with other tools.
- * 4. When you want to automate the preparation of individual page assets from a multi‑page design file for web publishing.
- * 5. When a batch job must read a multi‑page PNG, isolate each page, and save them with consistent naming using Aspose.Imaging in C#.
+ * 1. When you need to add a directional motion blur effect to every frame of a multi‑page PNG sprite sheet for game graphics.
+ * 2. When processing scanned document PNGs saved as multiple pages and want to simulate camera shake on each page for visual testing.
+ * 3. When generating animated GIF frames from a multi‑page PNG and require a consistent blur angle and strength on each frame before conversion.
+ * 4. When creating a series of thumbnails from a multi‑page PNG and want each thumbnail to have a uniform motion‑blur aesthetic.
+ * 5. When automating a batch image‑processing pipeline that applies a 5‑pixel, 225‑degree blur to each page of a multi‑page PNG for artistic or preprocessing purposes.
  */
