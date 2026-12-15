@@ -1,9 +1,9 @@
-// HOW-TO: Adjust Gamma of Multiple CDR Files and Create a Multipage TIFF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Adjust Gamma of Multiple CDR Files and Create Multipage TIFF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,9 +11,10 @@ using System.IO;
 using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Cdr;
+using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.FileFormats.Tiff;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
-using Aspose.Imaging.FileFormats.Cdr;
 
 class Program
 {
@@ -24,74 +25,86 @@ class Program
             // Hardcoded input CDR file paths
             string cdrPath1 = "input1.cdr";
             string cdrPath2 = "input2.cdr";
-            List<string> cdrPaths = new List<string> { cdrPath1, cdrPath2 };
 
             // Hardcoded output TIFF path
-            string outputTiffPath = "output/multipage.tif";
+            string outputPath = "output\\result.tif";
 
-            // Verify input files exist
-            foreach (var path in cdrPaths)
+            // Validate input files
+            if (!File.Exists(cdrPath1))
             {
-                if (!File.Exists(path))
-                {
-                    Console.Error.WriteLine($"File not found: {path}");
-                    return;
-                }
+                Console.Error.WriteLine($"File not found: {cdrPath1}");
+                return;
+            }
+            if (!File.Exists(cdrPath2))
+            {
+                Console.Error.WriteLine($"File not found: {cdrPath2}");
+                return;
             }
 
             // Ensure output directory exists
-            Directory.CreateDirectory(Path.GetDirectoryName(outputTiffPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            // List to hold raster images and their streams
-            List<(RasterImage raster, MemoryStream stream)> rasterData = new List<(RasterImage, MemoryStream)>();
+            // List to hold rasterized images
+            List<RasterImage> rasterImages = new List<RasterImage>();
 
-            // Process each CDR file: rasterize, adjust gamma, store raster
-            foreach (var cdrPath in cdrPaths)
+            // Process first CDR file
+            using (CdrImage cdr1 = (CdrImage)Image.Load(cdrPath1))
             {
-                using (CdrImage cdr = (CdrImage)Image.Load(cdrPath))
+                using (MemoryStream ms1 = new MemoryStream())
                 {
-                    MemoryStream ms = new MemoryStream();
-                    PngOptions pngOptions = new PngOptions
+                    var pngOptions1 = new PngOptions
                     {
                         VectorRasterizationOptions = new CdrRasterizationOptions
                         {
-                            PageWidth = cdr.Width,
-                            PageHeight = cdr.Height
+                            PageWidth = cdr1.Width,
+                            PageHeight = cdr1.Height
                         }
                     };
-                    cdr.Save(ms, pngOptions);
-                    ms.Position = 0;
-                    RasterImage raster = (RasterImage)Image.Load(ms);
-                    raster.AdjustGamma(1.2f);
-                    rasterData.Add((raster, ms));
+                    cdr1.Save(ms1, pngOptions1);
+                    ms1.Position = 0;
+                    RasterImage raster1 = (RasterImage)Image.Load(ms1);
+                    raster1.AdjustGamma(1.2f);
+                    rasterImages.Add(raster1);
                 }
             }
 
-            // Create multipage TIFF
-            int width = rasterData[0].raster.Width;
-            int height = rasterData[0].raster.Height;
-            TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
-            using (TiffImage tiff = (TiffImage)Image.Create(tiffOptions, width, height))
+            // Process second CDR file
+            using (CdrImage cdr2 = (CdrImage)Image.Load(cdrPath2))
             {
-                // First frame
-                tiff.ActiveFrame.SavePixels(tiff.ActiveFrame.Bounds, rasterData[0].raster.LoadPixels(rasterData[0].raster.Bounds));
-
-                // Additional frames
-                for (int i = 1; i < rasterData.Count; i++)
+                using (MemoryStream ms2 = new MemoryStream())
                 {
-                    tiff.AddFrame(new TiffFrame(tiffOptions, width, height));
-                    tiff.ActiveFrame.SavePixels(tiff.ActiveFrame.Bounds, rasterData[i].raster.LoadPixels(rasterData[i].raster.Bounds));
+                    var pngOptions2 = new PngOptions
+                    {
+                        VectorRasterizationOptions = new CdrRasterizationOptions
+                        {
+                            PageWidth = cdr2.Width,
+                            PageHeight = cdr2.Height
+                        }
+                    };
+                    cdr2.Save(ms2, pngOptions2);
+                    ms2.Position = 0;
+                    RasterImage raster2 = (RasterImage)Image.Load(ms2);
+                    raster2.AdjustGamma(1.2f);
+                    rasterImages.Add(raster2);
                 }
-
-                // Save TIFF
-                tiff.Save(outputTiffPath);
             }
 
-            // Dispose raster images and streams
-            foreach (var (raster, stream) in rasterData)
+            // Create multipage TIFF from raster images
+            using (TiffImage tiff = new TiffImage(new TiffFrame(rasterImages[0])))
+            {
+                for (int i = 1; i < rasterImages.Count; i++)
+                {
+                    tiff.AddPage(new TiffFrame(rasterImages[i]));
+                }
+
+                var tiffOptions = new TiffOptions(TiffExpectedFormat.TiffJpegRgb);
+                tiff.Save(outputPath, tiffOptions);
+            }
+
+            // Dispose raster images
+            foreach (var raster in rasterImages)
             {
                 raster.Dispose();
-                stream.Dispose();
             }
         }
         catch (Exception ex)
@@ -103,9 +116,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a designer needs to correct the brightness of several CorelDRAW (CDR) illustrations before archiving them as a single multipage TIFF for printing.
- * 2. When an automated batch process must convert a collection of CDR assets to raster images, apply gamma correction, and store them in a searchable TIFF document.
- * 3. When a web service generates preview PDFs and wants to embed gamma‑adjusted CDR pages into a multipage TIFF for downstream OCR processing.
- * 4. When a legacy workflow requires merging multiple CDR drawings into one TIFF file with consistent gamma to ensure uniform visual appearance across all pages.
- * 5. When a digital asset management system needs to ingest CDR files, normalize their gamma, and store them as a single multipage TIFF for easy preview and thumbnail generation.
+ * 1. When you need to correct the brightness of several CorelDRAW (CDR) illustrations before archiving them as a single multipage TIFF document.
+ * 2. When an automated workflow must rasterize vector CDR pages to PNG, apply gamma correction, and then merge them into a searchable multi‑page TIFF for printing or OCR.
+ * 3. When a batch conversion tool has to ensure consistent color appearance across multiple CDR assets by adjusting gamma and packaging them into one TIFF file for distribution.
+ * 4. When a document management system requires storing edited CDR graphics as a single high‑resolution TIFF while preserving page order and applying gamma adjustments for visual fidelity.
+ * 5. When a .NET application needs to programmatically load CDR files, perform image processing (gamma correction), and output a combined multipage TIFF for archival or further image analysis.
  */
