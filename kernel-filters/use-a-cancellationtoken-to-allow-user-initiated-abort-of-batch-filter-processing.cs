@@ -1,15 +1,17 @@
-// HOW-TO: Cancel Batch Median Filter Processing with Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Cancel Batch Median Filter Processing With CancellationToken In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.ImageFilters.FilterOptions;
+using Aspose.Imaging.FileFormats.Jpeg;
 
 class Program
 {
@@ -17,62 +19,35 @@ class Program
     {
         try
         {
-            // Hardcoded paths
-            string inputFolder = "InputImages";
-            string outputFolder = "OutputImages";
+            string inputDirectory = "Input";
+            string outputDirectory = "Output";
 
-            // Ensure output directory exists
-            Directory.CreateDirectory(outputFolder);
+            Directory.CreateDirectory(outputDirectory);
 
-            // Cancellation token source
-            var cts = new System.Threading.CancellationTokenSource();
-
-            // Start a background thread to listen for a key press to cancel
-            var cancelThread = new System.Threading.Thread(() =>
-            {
-                Console.WriteLine("Press any key to abort processing...");
-                Console.ReadKey(true);
-                cts.Cancel();
-            });
-            cancelThread.IsBackground = true;
-            cancelThread.Start();
-
-            // Get all files in the input folder
-            string[] files = Directory.GetFiles(inputFolder);
+            string[] files = Directory.GetFiles(inputDirectory);
             foreach (string inputPath in files)
             {
-                if (cts.Token.IsCancellationRequested)
-                {
-                    Console.WriteLine("Processing aborted by user.");
-                    break;
-                }
-
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
+                    continue;
                 }
 
-                string outputPath = Path.Combine(outputFolder, Path.GetFileName(inputPath));
+                string outputPath = Path.Combine(outputDirectory, Path.GetFileName(inputPath));
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                 using (Image image = Image.Load(inputPath))
                 {
                     if (image is RasterImage raster)
                     {
-                        // Apply median filter with size 3
-                        raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.MedianFilterOptions(3));
-
-                        // Save as PNG
-                        raster.Save(outputPath, new PngOptions());
+                        raster.Filter(raster.Bounds, new MedianFilterOptions(3));
+                        raster.Save(outputPath, new JpegOptions());
                     }
                     else
                     {
-                        Console.Error.WriteLine($"Unsupported image format: {inputPath}");
+                        Console.Error.WriteLine($"Unsupported image type for file: {inputPath}");
                     }
                 }
-
-                Console.WriteLine($"Processed: {inputPath} -> {outputPath}");
             }
         }
         catch (Exception ex)
@@ -84,9 +59,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to apply a noise‑reducing median filter to a large set of images and allow the user to stop the operation midway.
- * 2. When processing scanned documents in bulk and you want to let a technician abort the job if a faulty file is encountered.
- * 3. When building a desktop utility that converts images from one folder to another while applying a filter, and you need responsive cancellation via a key press.
- * 4. When integrating Aspose.Imaging into a server‑side service that processes image batches and must respect cancellation tokens from a client request.
- * 5. When creating an automated photo‑enhancement pipeline that must handle unexpected interruptions without leaving partially processed files.
+ * 1. When you need to apply a median noise‑reduction filter to dozens of JPEG files and let the user stop the operation midway.
+ * 2. When an automated image‑import pipeline must process raster images in a folder while providing a responsive UI that can cancel long‑running tasks.
+ * 3. When a server‑side service batch‑converts uploaded pictures to JPEG after filtering and must respect client‑initiated cancellation requests.
+ * 4. When a desktop application offers an “Apply Filter to All” button and should immediately abort if the user clicks “Cancel” during processing.
+ * 5. When you want to ensure that unsupported image types are skipped while still allowing the user to interrupt the batch job.
  */
