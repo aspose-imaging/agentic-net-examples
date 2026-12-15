@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -19,8 +19,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input\\sample.djvu";
-            string outputPath = "Output\\result.tiff";
+            string inputPath = Path.Combine("Input", "input.djvu");
+            string outputPath = Path.Combine("Output", "output.tif");
 
             if (!File.Exists(inputPath))
             {
@@ -32,9 +32,11 @@ class Program
 
             using (DjvuImage djvu = (DjvuImage)Image.Load(inputPath))
             {
-                TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.TiffDeflateRgb);
-                tiffOptions.MultiPageOptions = new DjvuMultiPageOptions();
-                djvu.Save(outputPath, tiffOptions);
+                using (TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.TiffDeflateRgb))
+                {
+                    tiffOptions.MultiPageOptions = new DjvuMultiPageOptions();
+                    djvu.Save(outputPath, tiffOptions);
+                }
             }
         }
         catch (Exception ex)
@@ -46,9 +48,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to archive scanned documents originally in DjVu format as lossless, multi-page TIFF files with Deflate compression for long-term storage.
- * 2. When a document management system requires all pages of a DjVu file to be delivered as a single TIFF bundle that can be opened by standard image viewers.
- * 3. When you are building a C# batch-processing tool that converts a library of DjVu manuals into compressed TIFFs to reduce file size while preserving image quality.
- * 4. When integrating Aspose.Imaging into a workflow that extracts each page of a DjVu e-book and saves it as a Deflate-compressed TIFF for printing or OCR preprocessing.
- * 5. When migrating legacy DjVu archives to a format supported by Windows printers, converting them to multi-page TIFF with Deflate compression using .NET.
+ * 1. When you need to archive scanned books stored as DjVu by converting each page into a single Deflate‑compressed TIFF file for long‑term storage.
+ * 2. When a document workflow requires converting multi‑page DjVu manuals into TIFF images to be processed by OCR engines that only accept TIFF input.
+ * 3. When you must reduce the file size of DjVu diagrams before sending them to a client that only supports TIFF with lossless compression.
+ * 4. When integrating a .NET application that extracts each page of a DjVu presentation and saves it as a high‑quality, compressed TIFF for printing pipelines.
+ * 5. When building a batch conversion tool that automatically transforms a folder of DjVu files into multi‑page TIFFs with Deflate compression for compliance with archival standards.
  */
