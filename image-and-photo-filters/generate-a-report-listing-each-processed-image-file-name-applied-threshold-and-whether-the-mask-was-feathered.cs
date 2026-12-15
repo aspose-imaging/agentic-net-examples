@@ -1,13 +1,15 @@
-// HOW-TO: Generate Image Threshold Report with Feathered Magic Wand in C# (Aspose.Imaging for .NET)
+// HOW-TO: Generate Image Mask Report with Threshold and Feathering in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using System.Linq;
+using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Png;
@@ -20,65 +22,62 @@ class Program
     {
         try
         {
-            // Hardcoded input files, thresholds, and feathering flags
-            string[] inputPaths = { "input1.jpg", "input2.png", "input3.bmp" };
-            int[] thresholds = { 30, 45, 60 };
-            bool[] featherFlags = { true, false, true };
+            string inputFolder = "input";
+            string outputFolder = "output";
+            string reportPath = Path.Combine(outputFolder, "report.txt");
 
-            // Report file path
-            string reportPath = "report.txt";
+            Directory.CreateDirectory(outputFolder);
             Directory.CreateDirectory(Path.GetDirectoryName(reportPath));
-            using (StreamWriter reportWriter = new StreamWriter(reportPath, false))
+
+            var reportLines = new List<string>();
+            reportLines.Add("FileName,Threshold,Feathered");
+
+            var imageFiles = Directory.GetFiles(inputFolder)
+                .Where(f => f.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||
+                            f.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||
+                            f.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase) ||
+                            f.EndsWith(".bmp", StringComparison.OrdinalIgnoreCase));
+
+            foreach (var inputPath in imageFiles)
             {
-                reportWriter.WriteLine("FileName,Threshold,Feathered");
-                for (int i = 0; i < inputPaths.Length; i++)
+                if (!File.Exists(inputPath))
                 {
-                    string inputPath = inputPaths[i];
-                    if (!File.Exists(inputPath))
-                    {
-                        Console.Error.WriteLine($"File not found: {inputPath}");
-                        return;
-                    }
-
-                    int threshold = thresholds[i];
-                    bool feathered = featherFlags[i];
-
-                    // Load image as RasterImage
-                    using (RasterImage image = (RasterImage)Image.Load(inputPath))
-                    {
-                        int pointX = image.Width / 2;
-                        int pointY = image.Height / 2;
-
-                        // Apply Magic Wand selection with threshold and optional feathering
-                        if (feathered)
-                        {
-                            MagicWandTool.Select(image, new MagicWandSettings(pointX, pointY) { Threshold = threshold })
-                                .GetFeathered(new FeatheringSettings() { Size = 5 })
-                                .Apply();
-                        }
-                        else
-                        {
-                            MagicWandTool.Select(image, new MagicWandSettings(pointX, pointY) { Threshold = threshold })
-                                .Apply();
-                        }
-
-                        // Prepare output path
-                        string outputFileName = Path.GetFileNameWithoutExtension(inputPath) + "_masked.png";
-                        string outputPath = Path.Combine("output", outputFileName);
-                        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                        // Save masked image as PNG with alpha
-                        PngOptions pngOptions = new PngOptions
-                        {
-                            ColorType = PngColorType.TruecolorWithAlpha
-                        };
-                        image.Save(outputPath, pngOptions);
-
-                        // Write report line
-                        reportWriter.WriteLine($"{Path.GetFileName(inputPath)},{threshold},{feathered}");
-                    }
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
                 }
+
+                string fileName = Path.GetFileName(inputPath);
+                string outputPath = Path.Combine(outputFolder, fileName);
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                int threshold = 30;
+                bool feathered = true;
+
+                using (RasterImage image = (RasterImage)Image.Load(inputPath))
+                {
+                    int pointX = image.Width / 2;
+                    int pointY = image.Height / 2;
+
+                    var mask = MagicWandTool.Select(image, new MagicWandSettings(pointX, pointY) { Threshold = threshold });
+
+                    if (feathered)
+                    {
+                        var featheredMask = mask.GetFeathered(new FeatheringSettings() { Size = 5 });
+                        featheredMask.Apply();
+                    }
+                    else
+                    {
+                        mask.Apply();
+                    }
+
+                    var pngOptions = new PngOptions { ColorType = PngColorType.TruecolorWithAlpha };
+                    image.Save(outputPath, pngOptions);
+                }
+
+                reportLines.Add($"{fileName},{threshold},{feathered}");
             }
+
+            File.WriteAllLines(reportPath, reportLines);
         }
         catch (Exception ex)
         {
@@ -89,9 +88,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to document the threshold values and feathering settings applied to a batch of images for quality‑control audits.
- * 2. When you want to automatically create a CSV‑style report of JPEG, PNG, and BMP files processed with Aspose.Imaging’s Magic Wand tool.
- * 3. When you must verify that each image in a pipeline has been selected with the correct threshold and optional feathered edge before further editing.
- * 4. When you are building a batch‑processing script that logs image dimensions, applied thresholds, and whether feathering was used for later analysis.
- * 5. When you require a simple text file summarizing image processing parameters to share with non‑technical stakeholders or QA teams.
+ * 1. When you need to batch‑process PNG, JPG, or BMP files to create a mask using a magic wand tool and record each file’s threshold and feathering status.
+ * 2. When you want to automatically generate a CSV‑style report that lists every processed image, the applied threshold value, and whether the mask was feathered.
+ * 3. When you are building a preprocessing step for a computer‑vision pipeline that requires consistent threshold‑based masking across a folder of images.
+ * 4. When you need to save the original images unchanged while producing masked copies in an output directory for later review.
+ * 5. When you must ensure that missing input files are detected early and logged before any image manipulation occurs.
  */
