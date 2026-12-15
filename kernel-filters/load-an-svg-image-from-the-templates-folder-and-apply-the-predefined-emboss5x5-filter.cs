@@ -1,27 +1,24 @@
-// HOW-TO: Apply Emboss 5x5 Filter to SVG and Save as PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Emboss5x5 Filter to SVG and Save as PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.ImageFilters.FilterOptions;
-using Aspose.Imaging.ImageFilters.Convolution;
+using Aspose.Imaging.FileFormats.Svg;
 
-class Program
+public class Program
 {
-    static void Main(string[] args)
+    public static void Main(string[] args)
     {
         try
         {
             string inputPath = "templates/input.svg";
             string outputPath = "output/embossed.png";
-            string tempPngPath = Path.Combine(Path.GetTempPath(), "temp_raster.png");
 
             if (!File.Exists(inputPath))
             {
@@ -30,27 +27,31 @@ class Program
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-            Directory.CreateDirectory(Path.GetDirectoryName(tempPngPath));
+
+            string tempPngPath = Path.Combine(Path.GetDirectoryName(outputPath), "temp.png");
 
             // Load SVG and rasterize to PNG
-            using (Image svgImage = Image.Load(inputPath))
+            using (Aspose.Imaging.Image svgImg = Aspose.Imaging.Image.Load(inputPath))
             {
-                var pngOptions = new PngOptions();
-                svgImage.Save(tempPngPath, pngOptions);
+                Aspose.Imaging.FileFormats.Svg.SvgImage svgImage = (Aspose.Imaging.FileFormats.Svg.SvgImage)svgImg;
+                PngOptions pngOpts = new PngOptions();
+                svgImage.Save(tempPngPath, pngOpts);
             }
 
-            // Load rasterized image
-            using (RasterImage raster = (RasterImage)Image.Load(tempPngPath))
+            // Load raster image and apply emboss filter
+            using (Aspose.Imaging.Image rasterImg = Aspose.Imaging.Image.Load(tempPngPath))
             {
-                // Apply Emboss5x5 filter
-                raster.Filter(raster.Bounds, new ConvolutionFilterOptions(ConvolutionFilter.Emboss5x5));
+                Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)rasterImg;
+                var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(
+                    Aspose.Imaging.ImageFilters.Convolution.ConvolutionFilter.Emboss5x5);
+                var rect = new Aspose.Imaging.Rectangle(0, 0, raster.Width, raster.Height);
+                raster.Filter(rect, filterOptions);
 
-                // Save the filtered image
-                var outOptions = new PngOptions();
-                raster.Save(outputPath, outOptions);
+                PngOptions outOpts = new PngOptions();
+                raster.Save(outputPath, outOpts);
             }
 
-            // Clean up temporary file
+            // Cleanup temporary file
             if (File.Exists(tempPngPath))
             {
                 File.Delete(tempPngPath);
@@ -65,9 +66,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert a vector SVG logo into a raster PNG with an embossed 3‑D effect for web thumbnails.
- * 2. When generating product catalog images where the original SVG artwork must be stylized with a depth‑enhancing filter before publishing.
- * 3. When creating printable marketing assets that require a PNG version of an SVG diagram with a subtle emboss to improve visual contrast.
- * 4. When building an automated pipeline that processes SVG icons, applies a convolution emboss filter, and stores the results as PNG files for mobile apps.
- * 5. When developing a C# utility that rasterizes SVG illustrations and adds a predefined Emboss5x5 filter to match a brand’s textured graphic style.
+ * 1. When you need to convert vector SVG logos into embossed PNG thumbnails for a web gallery.
+ * 2. When you want to add a 3‑D embossed effect to SVG icons before embedding them in a Windows desktop application.
+ * 3. When generating printable product labels that require a raised‑look effect on SVG artwork.
+ * 4. When preprocessing SVG diagrams for machine‑learning models that expect raster images with enhanced edge contrast.
+ * 5. When creating stylized UI assets where an emboss filter is applied to SVG illustrations for a modern visual style.
  */
