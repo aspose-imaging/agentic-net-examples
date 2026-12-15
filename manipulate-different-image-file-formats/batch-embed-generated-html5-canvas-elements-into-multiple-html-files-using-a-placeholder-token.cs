@@ -1,15 +1,16 @@
-// HOW-TO: Batch Replace Placeholder with HTML5 Canvas Snippet in Multiple Files C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Replace Canvas Placeholder With HTML Snippets In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using System.Text;
 
-namespace HtmlCanvasBatchEmbed
+namespace Html5CanvasBatchEmbedder
 {
     class Program
     {
@@ -18,46 +19,49 @@ namespace HtmlCanvasBatchEmbed
             try
             {
                 // Hardcoded paths
-                string inputHtmlFolder = "InputHtml";
-                string canvasSnippetPath = "CanvasSnippet.html";
-                string outputHtmlFolder = "OutputHtml";
+                string htmlInputFolder = "InputHtml";
+                string canvasSnippetsFolder = "CanvasSnippets";
+                string outputFolder = "OutputHtml";
 
-                // Validate canvas snippet file
-                if (!File.Exists(canvasSnippetPath))
+                // Ensure output directory exists
+                Directory.CreateDirectory(outputFolder);
+
+                // Load all canvas snippet files
+                string[] canvasFiles = Directory.GetFiles(canvasSnippetsFolder, "*.html");
+                StringBuilder canvasBuilder = new StringBuilder();
+                foreach (string canvasFile in canvasFiles)
                 {
-                    Console.Error.WriteLine($"File not found: {canvasSnippetPath}");
-                    return;
-                }
-
-                // Read canvas snippet
-                string canvasSnippet = File.ReadAllText(canvasSnippetPath);
-
-                // Get all HTML files in the input folder
-                string[] htmlFiles = Directory.GetFiles(inputHtmlFolder, "*.html");
-
-                foreach (string inputFilePath in htmlFiles)
-                {
-                    // Validate each HTML file
-                    if (!File.Exists(inputFilePath))
+                    if (!File.Exists(canvasFile))
                     {
-                        Console.Error.WriteLine($"File not found: {inputFilePath}");
-                        continue;
+                        Console.Error.WriteLine($"File not found: {canvasFile}");
+                        return;
+                    }
+                    canvasBuilder.AppendLine(File.ReadAllText(canvasFile));
+                }
+                string canvasContent = canvasBuilder.ToString();
+
+                // Process each HTML file
+                string[] htmlFiles = Directory.GetFiles(htmlInputFolder, "*.html");
+                foreach (string htmlFile in htmlFiles)
+                {
+                    if (!File.Exists(htmlFile))
+                    {
+                        Console.Error.WriteLine($"File not found: {htmlFile}");
+                        return;
                     }
 
-                    string htmlContent = File.ReadAllText(inputFilePath);
+                    string htmlContent = File.ReadAllText(htmlFile);
+                    // Placeholder token to be replaced
+                    const string placeholder = "{{CANVAS_PLACEHOLDER}}";
+                    if (htmlContent.Contains(placeholder))
+                    {
+                        htmlContent = htmlContent.Replace(placeholder, canvasContent);
+                    }
 
-                    // Replace placeholder token with the canvas snippet
-                    string outputContent = htmlContent.Replace("{{CANVAS_PLACEHOLDER}}", canvasSnippet);
-
-                    // Determine output path
-                    string fileName = Path.GetFileName(inputFilePath);
-                    string outputPath = Path.Combine(outputHtmlFolder, fileName);
-
-                    // Ensure output directory exists
+                    string outputPath = Path.Combine(outputFolder, Path.GetFileName(htmlFile));
+                    // Ensure directory for the output file exists
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                    // Write the modified HTML to the output file
-                    File.WriteAllText(outputPath, outputContent);
+                    File.WriteAllText(outputPath, htmlContent);
                 }
             }
             catch (Exception ex)
@@ -70,9 +74,9 @@ namespace HtmlCanvasBatchEmbed
 
 /*
  * Real-World Use Cases:
- * 1. When you need to insert the same generated HTML5 canvas code into dozens of existing HTML pages without manually editing each file.
- * 2. When you want to automate the creation of interactive reports by replacing a {{CANVAS_PLACEHOLDER}} token with a pre‑rendered canvas snippet across a folder of templates.
- * 3. When a web application must update legacy HTML documents to include new drawing functionality while preserving the original file structure.
- * 4. When you are preparing a static website build and must batch‑process HTML files to embed a canvas element for charts or graphics generated server‑side.
- * 5. When you require a simple C# script to read a canvas HTML fragment and output modified pages to a separate directory for deployment.
+ * 1. When you need to insert the same generated HTML5 canvas chart into dozens of static HTML reports automatically.
+ * 2. When you want to replace a placeholder token in multiple email template files with a pre‑rendered canvas drawing for consistent branding.
+ * 3. When a build script must embed interactive canvas visualizations into a set of documentation pages without manual editing.
+ * 4. When a web‑application generates canvas snippets at runtime and you need to batch‑apply them to existing HTML pages during deployment.
+ * 5. When you maintain a product catalog and must add a reusable canvas‑based product preview to every HTML product page in one operation.
  */
