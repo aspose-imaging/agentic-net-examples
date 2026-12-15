@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input\\sample.wmf";
-            string outputPath = "Output\\sample.png";
+            string inputPath = "Input/sample.wmf";
+            string outputPath = "Output/sample.png";
 
             if (!File.Exists(inputPath))
             {
@@ -44,9 +44,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert legacy WMF vector drawings to web‑friendly PNG files while keeping the original author and creation date information.
- * 2. When a document management system must display embedded WMF graphics as PNG thumbnails without losing their metadata.
- * 3. When automating a migration of design assets from Windows Metafile format to PNG for use in modern C# applications that rely on image metadata.
- * 4. When generating PNG reports from WMF charts in a C# service and you want the resulting images to retain source metadata for audit trails.
- * 5. When building a batch conversion tool in .NET that processes multiple WMF files into PNG while preserving their embedded metadata for downstream processing.
+ * 1. When you need to display legacy WMF vector graphics on the web, you can convert them to PNG while keeping the original author and creation date information.
+ * 2. When migrating a document management system that stores WMF files, you can batch‑convert them to PNG for thumbnail generation without losing metadata.
+ * 3. When generating reports that embed images, you may convert WMF charts to PNG to ensure compatibility with PDF viewers while preserving the chart’s metadata.
+ * 4. When archiving design assets, converting WMF to PNG allows you to store a raster copy that retains the original file’s metadata for future reference.
+ * 5. When building a C# application that processes user‑uploaded WMF files, you can safely convert them to PNG for further processing while maintaining the embedded author and timestamp data.
  */
