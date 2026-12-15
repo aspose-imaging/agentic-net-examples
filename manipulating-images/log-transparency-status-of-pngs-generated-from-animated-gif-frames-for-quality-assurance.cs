@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,7 +12,6 @@ using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Gif;
 using Aspose.Imaging.FileFormats.Gif.Blocks;
-using Aspose.Imaging.FileFormats.Png;
 
 class Program
 {
@@ -20,34 +19,37 @@ class Program
     {
         try
         {
-            string inputGifPath = "Input/animation.gif";
+            string inputPath = "Input/animation.gif";
             string outputDirectory = "Output";
 
-            if (!File.Exists(inputGifPath))
+            if (!File.Exists(inputPath))
             {
-                Console.Error.WriteLine($"File not found: {inputGifPath}");
+                Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
             Directory.CreateDirectory(outputDirectory);
 
-            using (GifImage gif = (GifImage)Image.Load(inputGifPath))
+            using (GifImage gif = (GifImage)Image.Load(inputPath))
             {
-                for (int i = 0; i < gif.PageCount; i++)
+                int frameIndex = 0;
+                foreach (var block in gif.Blocks)
                 {
-                    GifFrameBlock frame = (GifFrameBlock)gif.Pages[i];
-                    string outputPath = Path.Combine(outputDirectory, $"frame_{i}.png");
-                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                    using (PngOptions pngOptions = new PngOptions())
+                    if (block is GifFrameBlock frameBlock)
                     {
-                        frame.Save(outputPath, pngOptions);
-                    }
+                        using (RasterImage frameImage = (RasterImage)frameBlock)
+                        {
+                            string pngPath = Path.Combine(outputDirectory, $"frame_{frameIndex}.png");
+                            Directory.CreateDirectory(Path.GetDirectoryName(pngPath));
+                            frameImage.Save(pngPath, new PngOptions());
 
-                    using (RasterImage png = (RasterImage)Image.Load(outputPath))
-                    {
-                        bool hasTransparency = png.HasTransparentColor;
-                        Console.WriteLine($"Frame {i}: Transparent = {hasTransparency}");
+                            using (RasterImage savedPng = (RasterImage)Image.Load(pngPath))
+                            {
+                                bool hasTransparency = savedPng.HasTransparentColor;
+                                Console.WriteLine($"Frame {frameIndex}: Transparent = {hasTransparency}");
+                            }
+                        }
+                        frameIndex++;
                     }
                 }
             }
@@ -61,9 +63,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to verify that each frame extracted from an animated GIF retains its alpha channel before using the PNGs in a web carousel.
- * 2. When performing quality assurance on converted assets to ensure transparent regions are preserved for UI overlays.
- * 3. When generating individual PNG frames from a GIF for a sprite sheet and you must log which frames contain transparency.
- * 4. When automating a pipeline that converts animated GIFs to PNG sequences and requires a transparency report for compliance with design guidelines.
- * 5. When debugging image processing workflows and need to confirm that the HasTransparentColor property correctly reflects the presence of transparent pixels in each exported frame.
+ * 1. When you need to verify whether each frame of an animated GIF contains transparent pixels after converting to PNG for quality assurance.
+ * 2. When you are building an automated pipeline that extracts GIF frames, saves them as PNGs, and records transparency information for downstream processing.
+ * 3. When you must generate a report of transparency presence in each frame to ensure compliance with a design system that forbids opaque images.
+ * 4. When you are debugging visual artifacts in a web application and need to confirm that frame conversion preserved transparency.
+ * 5. When you are preparing assets for a game engine that requires PNG sprites with known transparency flags for proper rendering.
  */
