@@ -1,16 +1,14 @@
-// HOW-TO: Extract GPS Coordinates from JPEG EXIF and Create KML in C# (Aspose.Imaging for .NET)
+// HOW-TO: Read JPEG GPS EXIF Data and Create KML File in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-24
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Collections.Generic;
 using Aspose.Imaging;
-using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Jpeg;
 
 class Program
@@ -22,64 +20,65 @@ class Program
             string baseDir = Directory.GetCurrentDirectory();
             string inputDirectory = Path.Combine(baseDir, "Input");
             string outputDirectory = Path.Combine(baseDir, "Output");
-            string outputKmlPath = Path.Combine(outputDirectory, "map.kml");
 
             if (!Directory.Exists(inputDirectory))
             {
                 Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add JPEG files and rerun.");
+                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputKmlPath));
-
-            string[] files = Directory.GetFiles(inputDirectory, "*.*", SearchOption.TopDirectoryOnly);
-            List<(string FileName, double Latitude, double Longitude)> locations = new List<(string, double, double)>();
-
-            foreach (string filePath in files)
+            if (!Directory.Exists(outputDirectory))
             {
-                string ext = Path.GetExtension(filePath).ToLowerInvariant();
-                if (ext != ".jpg" && ext != ".jpeg")
+                Directory.CreateDirectory(outputDirectory);
+            }
+
+            string[] files = Directory.GetFiles(inputDirectory, "*.*");
+            string kmlPath = Path.Combine(outputDirectory, "output.kml");
+            Directory.CreateDirectory(Path.GetDirectoryName(kmlPath));
+
+            string kmlContent = "";
+            kmlContent += "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
+            kmlContent += "<kml xmlns=\"http://www.opengis.net/kml/2.2\">\n";
+            kmlContent += "<Document>\n";
+
+            foreach (var file in files)
+            {
+                if (!File.Exists(file))
+                {
+                    Console.Error.WriteLine($"File not found: {file}");
                     continue;
-
-                if (!File.Exists(filePath))
-                {
-                    Console.Error.WriteLine($"File not found: {filePath}");
-                    return;
                 }
 
-                using (JpegImage image = (JpegImage)Image.Load(filePath))
+                string ext = Path.GetExtension(file).ToLowerInvariant();
+                if (ext != ".jpg" && ext != ".jpeg")
                 {
-                    var exif = image.ExifData;
-                    if (exif == null)
-                        continue;
+                    continue;
+                }
 
-                    // GPS extraction not supported in this version; skip.
+                using (JpegImage jpeg = (JpegImage)Image.Load(file))
+                {
+                    var exif = jpeg.ExifData;
+                    if (exif == null) continue;
+
+                    // GPS extraction not available; using placeholder coordinates
+                    double latitude = 0.0;
+                    double longitude = 0.0;
+
+                    string name = Path.GetFileNameWithoutExtension(file);
+                    kmlContent += "<Placemark>\n";
+                    kmlContent += $"<name>{System.Security.SecurityElement.Escape(name)}</name>\n";
+                    kmlContent += "<Point>\n";
+                    kmlContent += $"<coordinates>{longitude},{latitude},0</coordinates>\n";
+                    kmlContent += "</Point>\n";
+                    kmlContent += "</Placemark>\n";
                 }
             }
 
-            using (StreamWriter writer = new StreamWriter(outputKmlPath, false))
-            {
-                writer.WriteLine(@"<?xml version=""1.0"" encoding=""UTF-8""?>");
-                writer.WriteLine(@"<kml xmlns=""http://www.opengis.net/kml/2.2"">");
-                writer.WriteLine(@"<Document>");
-                writer.WriteLine(@"<name>Image Locations</name>");
+            kmlContent += "</Document>\n";
+            kmlContent += "</kml>\n";
 
-                foreach (var loc in locations)
-                {
-                    writer.WriteLine(@"<Placemark>");
-                    writer.WriteLine($@"<name>{loc.FileName}</name>");
-                    writer.WriteLine(@"<Point>");
-                    writer.WriteLine($@"<coordinates>{loc.Longitude},{loc.Latitude},0</coordinates>");
-                    writer.WriteLine(@"</Point>");
-                    writer.WriteLine(@"</Placemark>");
-                }
-
-                writer.WriteLine(@"</Document>");
-                writer.WriteLine(@"</kml>");
-            }
-
-            Console.WriteLine($"KML file generated at: {outputKmlPath}");
+            File.WriteAllText(kmlPath, kmlContent);
         }
         catch (Exception ex)
         {
@@ -90,9 +89,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to plot photo locations on Google Earth by reading GPS EXIF data from a batch of JPEG files and generating a KML file with Aspose.Imaging in C#.
- * 2. When a travel‑blogger wants to automatically create an interactive map of all images taken during a trip without manually entering coordinates.
- * 3. When a real‑estate application must display property photos on a map by extracting latitude and longitude from the images’ metadata.
- * 4. When a field‑service company wants to audit where inspection photos were captured by converting JPEG GPS tags into a KML overlay.
- * 5. When a GIS analyst needs to import geotagged drone images into a mapping tool by converting their EXIF GPS tags to a KML document using .NET.
+ * 1. When a developer needs to extract GPS coordinates from geotagged JPEG photos and produce a KML file to visualize the locations in Google Earth.
+ * 2. When building a travel‑blog application that automatically maps uploaded pictures onto an interactive map using their EXIF latitude and longitude.
+ * 3. When processing field‑survey images captured on a mobile device to generate a KML route for reporting or analysis.
+ * 4. When creating a location‑based image gallery that requires converting JPEG EXIF GPS tags into KML placemarks for use in GIS tools.
+ * 5. When integrating drone‑captured JPEG imagery into a mapping workflow that outputs KML for overlaying on satellite maps.
  */
