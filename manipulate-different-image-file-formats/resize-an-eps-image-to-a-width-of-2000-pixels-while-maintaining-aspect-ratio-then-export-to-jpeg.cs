@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -13,12 +13,12 @@ using Aspose.Imaging.ImageOptions;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
             string inputPath = "input.eps";
-            string outputPath = "output.jpg";
+            string outputPath = "output/output.jpg";
 
             if (!File.Exists(inputPath))
             {
@@ -28,27 +28,13 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (var epsImage = (Aspose.Imaging.FileFormats.Eps.EpsImage)Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                int originalWidth = epsImage.Width;
-                int originalHeight = epsImage.Height;
-
                 int newWidth = 2000;
-                int newHeight = (int)Math.Round((double)originalHeight * newWidth / originalWidth);
-
-                var rasterOptions = new VectorRasterizationOptions
-                {
-                    PageWidth = newWidth,
-                    PageHeight = newHeight
-                };
-
-                var jpegOptions = new JpegOptions
-                {
-                    VectorRasterizationOptions = rasterOptions,
-                    Quality = 90
-                };
-
-                epsImage.Save(outputPath, jpegOptions);
+                int newHeight = (int)Math.Round((double)image.Height * newWidth / image.Width);
+                image.Resize(newWidth, newHeight, ResizeType.LanczosResample);
+                var jpegOptions = new JpegOptions();
+                image.Save(outputPath, jpegOptions);
             }
         }
         catch (Exception ex)
@@ -60,9 +46,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a web application must display a high‑resolution EPS logo as a JPEG thumbnail sized to 2000 px wide.
- * 2. When an e‑commerce platform needs to convert vendor‑supplied EPS product drawings into web‑friendly JPEGs with a fixed width for consistent page layout.
- * 3. When a printing workflow requires scaling vector EPS artwork to a specific pixel width before rasterizing it for preview images.
- * 4. When a content management system automatically processes uploaded EPS files, resizing them to 2000 px wide JPEGs for faster loading on mobile devices.
- * 5. When a batch script generates marketing assets by converting EPS illustrations to JPEGs with a uniform width while preserving the original aspect ratio.
+ * 1. When you need to generate web‑ready thumbnails from high‑resolution EPS artwork by scaling them to a fixed width while preserving the original aspect ratio.
+ * 2. When a printing workflow requires converting vector EPS files to compressed JPEG images for preview in a browser or email.
+ * 3. When an automated batch process must downsize large EPS logos to a 2000‑pixel width before uploading to a content‑management system.
+ * 4. When a desktop application needs to display EPS diagrams on screens with limited resolution by resizing and converting them to JPEG on the fly.
+ * 5. When you want to integrate Aspose.Imaging in a C# service that transforms EPS files into JPEGs with consistent dimensions for downstream image analysis.
  */
