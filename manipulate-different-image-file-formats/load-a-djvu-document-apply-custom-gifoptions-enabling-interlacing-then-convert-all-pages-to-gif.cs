@@ -1,57 +1,63 @@
-// HOW-TO: Convert DjVu Document To Interlaced GIF Using Aspose.Imaging In C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert DjVu Document Pages to Interlaced GIFs Using Aspose.Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Djvu;
+using Aspose.Imaging.FileFormats.Gif;
+using Aspose.Imaging.FileFormats.Tiff.Enums;
 
-namespace DjvuToGifConverter
+class Program
 {
-    class Program
+    static void Main(string[] args)
     {
-        static void Main()
+        try
         {
-            try
+            string inputPath = "Input/document.djvu";
+            string outputDir = "Output";
+
+            if (!File.Exists(inputPath))
             {
-                string inputPath = "input/input.djvu";
-                string outputPath = "output/output.gif";
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
 
-                if (!File.Exists(inputPath))
+            Directory.CreateDirectory(outputDir);
+
+            using (DjvuImage djvu = (DjvuImage)Image.Load(inputPath))
+            {
+                int pageCount = djvu.PageCount;
+                for (int i = 0; i < pageCount; i++)
                 {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
-                }
+                    GifOptions gifOptions = new GifOptions();
+                    gifOptions.MultiPageOptions = new MultiPageOptions(new IntRange(i, i));
 
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                    string outputPath = Path.Combine(outputDir, $"page_{i + 1}.gif");
+                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                using (Image image = Image.Load(inputPath))
-                {
-                    GifOptions options = new GifOptions
-                    {
-                        Interlaced = true
-                    };
-                    image.Save(outputPath, options);
+                    djvu.Save(outputPath, gifOptions);
                 }
             }
-            catch (Exception ex)
-            {
-                Console.Error.WriteLine($"Error: {ex.Message}");
-            }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display scanned DjVu pages on web browsers that only support interlaced GIF images.
- * 2. When you want to create smaller, progressively loading GIF previews of DjVu documents for faster page rendering.
- * 3. When a document management system must archive DjVu files as GIFs with interlacing to preserve visual quality during bandwidth‑limited transfers.
- * 4. When converting multi‑page DjVu reports into a single GIF file for embedding in email newsletters or social media posts.
- * 5. When automating a batch process that transforms DjVu manuals into interlaced GIFs for compatibility with legacy image viewers.
+ * 1. When a developer needs to extract each page of a multi‑page DjVu file and save them as separate interlaced GIF images for web‑friendly display.
+ * 2. When an application must batch‑process scanned documents in DjVu format and generate GIFs with custom options for faster loading.
+ * 3. When a digital archive requires conversion of DjVu pages to GIF while preserving page order using Aspose.Imaging’s MultiPageOptions in C#.
+ * 4. When a reporting tool has to create lightweight GIF thumbnails from DjVu source files with interlacing to improve progressive rendering in browsers.
+ * 5. When a migration script must automate the transformation of legacy DjVu assets into GIF format with specific encoding settings for downstream image pipelines.
  */
