@@ -1,9 +1,9 @@
-// HOW-TO: Apply Perspective Warp to EPS Vector and Export High-Resolution PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Perspective Warp To SVG And Export High-Resolution PNG In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,78 +11,59 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Png;
+using Aspose.Imaging.FileFormats.Svg;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.svg";
+        string outputPath = "output.png";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
         try
         {
-            string inputPath = Path.Combine("Input", "vector.eps");
-            string outputPath = Path.Combine("Output", "warped.png");
-            string tempPngPath = Path.Combine("Output", "temp.png");
-
-            if (!File.Exists(inputPath))
-            {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-            Directory.CreateDirectory(Path.GetDirectoryName(tempPngPath));
-
-            // Load vector image and rasterize to high‑resolution PNG
             using (Image vectorImage = Image.Load(inputPath))
             {
-                var rasterOptions = new PngOptions
+                var pngOptions = new PngOptions
                 {
-                    ColorType = PngColorType.TruecolorWithAlpha,
-                    VectorRasterizationOptions = new VectorRasterizationOptions
+                    VectorRasterizationOptions = new SvgRasterizationOptions
                     {
-                        BackgroundColor = Color.White,
                         PageWidth = 2000,
                         PageHeight = 2000
                     }
                 };
-                vectorImage.Save(tempPngPath, rasterOptions);
-            }
 
-            // Load the rasterized image
-            using (RasterImage sourceRaster = (RasterImage)Image.Load(tempPngPath))
-            {
-                // Create a blank canvas for the warped result
-                var canvasOptions = new PngOptions
+                using (MemoryStream ms = new MemoryStream())
                 {
-                    ColorType = PngColorType.TruecolorWithAlpha
-                };
-                using (RasterImage canvas = (RasterImage)Image.Create(canvasOptions, sourceRaster.Width, sourceRaster.Height))
-                {
-                    // Define destination quadrilateral points for perspective warp
-                    var destPoints = new PointF[]
+                    vectorImage.Save(ms, pngOptions);
+                    ms.Position = 0;
+
+                    using (RasterImage raster = (RasterImage)Image.Load(ms))
                     {
-                        new PointF(0, 0),
-                        new PointF(sourceRaster.Width * 0.9f, sourceRaster.Height * 0.1f),
-                        new PointF(sourceRaster.Width * 0.8f, sourceRaster.Height),
-                        new PointF(sourceRaster.Width * 0.2f, sourceRaster.Height * 0.9f)
-                    };
+                        Point[] destPoints = new Point[]
+                        {
+                            new Point(100, 0),
+                            new Point(raster.Width - 100, 50),
+                            new Point(raster.Width - 50, raster.Height - 100),
+                            new Point(50, raster.Height - 50)
+                        };
 
-                    // Draw the source image onto the canvas with the warp
-                    Graphics graphics = new Graphics(canvas);
-                    graphics.DrawImage(
-                        sourceRaster,
-                        destPoints,
-                        new Rectangle(0, 0, sourceRaster.Width, sourceRaster.Height),
-                        GraphicsUnit.Pixel);
-
-                    // Save the warped image as high‑resolution PNG
-                    canvas.Save(outputPath, new PngOptions());
+                        using (PngImage canvas = (PngImage)Image.Create(new PngOptions(), raster.Width, raster.Height))
+                        {
+                            Graphics graphics = new Graphics(canvas);
+                            graphics.DrawImage(raster, destPoints);
+                            canvas.Save(outputPath);
+                        }
+                    }
                 }
-            }
-
-            // Optional cleanup of temporary file
-            if (File.Exists(tempPngPath))
-            {
-                try { File.Delete(tempPngPath); } catch { }
             }
         }
         catch (Exception ex)
@@ -94,9 +75,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display a scalable EPS logo on a 3-D product mockup, you can rasterize it and apply a perspective warp to generate a high-resolution PNG for the web.
- * 2. When converting architectural vector drawings to realistic angled views for presentation slides, this code rasterizes the EPS and warps it to simulate depth before saving as PNG.
- * 3. When creating printable marketing materials that require a vector illustration to appear as if photographed from an angle, the perspective transformation produces a high-quality PNG ready for print.
- * 4. When building an e‑commerce platform that shows product packaging designs in a tilted view, you can use this routine to turn EPS artwork into a warped PNG thumbnail.
- * 5. When generating game assets where a flat vector texture must be shown with perspective on a UI element, the code rasterizes the EPS and warps it to a PNG with alpha transparency.
+ * 1. When you need to convert a scalable vector logo (SVG) into a high‑resolution PNG thumbnail with a 3‑D perspective effect for a website banner.
+ * 2. When generating product mockups that require a flat SVG illustration to be displayed as if viewed from an angle, such as packaging designs.
+ * 3. When creating printable marketing materials where a vector diagram must be rasterized at 2000×2000 pixels and warped to fit a brochure layout.
+ * 4. When developing a C# application that transforms architectural floor‑plan SVG files into perspective‑correct PNG images for interactive presentations.
+ * 5. When automating the batch processing of SVG icons to produce high‑quality PNG assets with a simulated depth effect for mobile app UI assets.
  */
