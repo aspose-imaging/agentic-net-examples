@@ -1,9 +1,9 @@
-// HOW-TO: Convert JPEG to PNG and Verify Viewability in C# (Aspose.Imaging for .NET)
+// HOW-TO: Validate JPEG to PNG Conversion and Viewability in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -20,7 +20,7 @@ namespace ImageConversionValidator
             try
             {
                 string inputPath = "input.jpg";
-                string outputPath = "output/output.png";
+                string outputPath = "output.png";
 
                 if (!File.Exists(inputPath))
                 {
@@ -32,16 +32,21 @@ namespace ImageConversionValidator
 
                 using (Image image = Image.Load(inputPath))
                 {
-                    PngOptions options = new PngOptions();
-                    image.Save(outputPath, options);
+                    var pngOptions = new PngOptions();
+                    image.Save(outputPath, pngOptions);
                 }
 
-                using (Image png = Image.Load(outputPath))
+                using (Image pngImage = Image.Load(outputPath))
                 {
-                    // Loaded successfully; assume viewable.
+                    if (pngImage.Width > 0 && pngImage.Height > 0)
+                    {
+                        Console.WriteLine("PNG file is viewable.");
+                    }
+                    else
+                    {
+                        Console.Error.WriteLine("PNG file loaded but has invalid dimensions.");
+                    }
                 }
-
-                Console.WriteLine("PNG conversion and validation succeeded.");
             }
             catch (Exception ex)
             {
@@ -53,9 +58,9 @@ namespace ImageConversionValidator
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate PNG thumbnails from user‑uploaded JPEG photos and ensure the files open in standard image viewers.
- * 2. When an automated pipeline must convert JPEG assets to lossless PNG format before archiving and confirm the conversion succeeded.
- * 3. When a web service creates PNG versions of product images from JPEG sources and validates they are readable to avoid broken links.
- * 4. When a desktop application migrates legacy JPEG graphics to PNG for better compatibility and performs a quick load test to catch corrupt outputs.
- * 5. When a batch job processes a directory of JPEG files, saves them as PNG, and checks each result can be opened without errors.
+ * 1. When you need to programmatically convert user‑uploaded JPEG photos to PNG and ensure the resulting files can be opened by standard image viewers.
+ * 2. When a batch processing service must verify that each converted PNG has valid dimensions before publishing to a web gallery.
+ * 3. When integrating Aspose.Imaging into a C# application to confirm that image format conversion does not corrupt the file.
+ * 4. When building an automated quality‑check pipeline that flags PNG files with zero width or height after conversion from JPEG.
+ * 5. When creating a desktop utility that saves JPEGs as PNGs and immediately tests the output to guarantee compatibility across operating systems.
  */

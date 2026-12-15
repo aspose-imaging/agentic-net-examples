@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -20,37 +20,44 @@ namespace DicomToPngConverter
         {
             try
             {
+                // Hardcoded input and output paths
                 string inputPath = "input.dcm";
                 string outputPath = "output/output.png";
 
+                // Verify input file exists
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
 
+                // Ensure output directory exists
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                int maxAttempts = 3;
+                const int maxAttempts = 3;
                 int attempt = 0;
                 while (true)
                 {
                     try
                     {
+                        // Load DICOM image and save as PNG
                         using (Image image = Image.Load(inputPath))
                         {
                             var pngOptions = new PngOptions();
                             image.Save(outputPath, pngOptions);
                         }
+                        // Success, exit loop
                         break;
                     }
-                    catch (Exception ex) when (IsTransient(ex))
+                    catch (Exception ex)
                     {
                         attempt++;
                         if (attempt >= maxAttempts)
                         {
+                            // Rethrow after max attempts to be caught by outer handler
                             throw;
                         }
+                        // Optional: small delay before retry
                         Thread.Sleep(500);
                     }
                 }
@@ -60,19 +67,14 @@ namespace DicomToPngConverter
                 Console.Error.WriteLine($"Error: {ex.Message}");
             }
         }
-
-        static bool IsTransient(Exception ex)
-        {
-            return ex is IOException || ex is System.Net.WebException;
-        }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When a hospital's PACS system stores DICOM files on a network share that may temporarily be unavailable, a developer can use this code to reliably convert them to PNG for web viewing.
- * 2. When building a medical imaging web portal that needs to display patient scans as PNG thumbnails, the retry logic ensures occasional IO errors don't interrupt the conversion pipeline.
- * 3. When automating a nightly batch job that processes large numbers of DICOM files, the code protects against transient file‑system or network glitches by attempting the conversion up to three times.
- * 4. When integrating Aspose.Imaging into a diagnostic application that receives DICOM images over HTTP, the retry mechanism handles brief network failures before saving the images as PNG.
- * 5. When creating a desktop tool for radiologists that converts DICOM studies to PNG for annotation, the retry loop helps maintain a smooth user experience despite occasional disk read errors.
+ * 1. When a hospital’s PACS system occasionally fails to read a DICOM file, you can use this code to retry the conversion to PNG and avoid losing the image.
+ * 2. When building a medical imaging web service that must deliver PNG thumbnails even if the network or file system experiences temporary glitches, the retry loop ensures the conversion succeeds after transient errors.
+ * 3. When automating a nightly batch job that converts thousands of DICOM scans to PNG for archival, the code protects against occasional I/O timeouts by attempting the conversion up to three times.
+ * 4. When integrating Aspose.Imaging into a diagnostic application that needs to display patient scans as PNGs, the retry mechanism helps handle sporadic library exceptions without crashing the app.
+ * 5. When deploying a containerized image‑processing microservice, the retry logic allows the service to recover from brief storage or permission issues while converting DICOM files to PNG format.
  */

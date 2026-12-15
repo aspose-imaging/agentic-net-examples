@@ -1,9 +1,9 @@
-// HOW-TO: Report Progress While Converting DICOM Files to PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert DICOM to PNG with Progress Reporting in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -26,6 +26,11 @@ namespace DicomBatchConverter
                 // Get all DICOM files in the input directory
                 string[] dicomFiles = Directory.GetFiles(inputDirectory, "*.dcm");
                 int totalFiles = dicomFiles.Length;
+                if (totalFiles == 0)
+                {
+                    Console.WriteLine("No DICOM files found to convert.");
+                    return;
+                }
 
                 // Progress reporter
                 IProgress<int> progress = new Progress<int>(percent =>
@@ -44,6 +49,8 @@ namespace DicomBatchConverter
                     int percentComplete = (int)(((i + 1) / (double)totalFiles) * 100);
                     progress.Report(percentComplete);
                 }
+
+                Console.WriteLine("Batch conversion completed.");
             }
             catch (Exception ex)
             {
@@ -62,7 +69,6 @@ namespace DicomBatchConverter
             // Ensure the output directory exists
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            // Load DICOM image and save as PNG
             using (Image image = Image.Load(inputPath))
             {
                 var pngOptions = new PngOptions();
@@ -74,9 +80,9 @@ namespace DicomBatchConverter
 
 /*
  * Real-World Use Cases:
- * 1. When a radiology software needs to batch‑convert thousands of DICOM scans to PNG for web preview while showing users a percentage complete.
- * 2. When a medical research pipeline processes DICOM images on a server and wants to log conversion progress to monitor performance.
- * 3. When a desktop application lets clinicians select a folder of DICOM files and displays real‑time progress as each image is saved as PNG.
- * 4. When an automated build script converts DICOM assets to PNG for documentation and needs a simple progress callback to detect stalls.
- * 5. When a cloud service ingests DICOM uploads, converts them to PNG thumbnails, and reports conversion status back to the client UI.
+ * 1. When a medical imaging application needs to convert a folder of DICOM scans to PNG thumbnails while showing conversion progress to the user.
+ * 2. When a hospital's data pipeline must export radiology images to a web‑friendly format for integration with electronic health records.
+ * 3. When a research project processes large batches of DICOM files and wants real‑time feedback on how many images have been converted.
+ * 4. When a developer builds a command‑line tool that transforms diagnostic images into PNG for downstream AI analysis and needs progress updates.
+ * 5. When an IT automation script migrates legacy DICOM archives to PNG for archival storage and wants to log conversion percentages.
  */

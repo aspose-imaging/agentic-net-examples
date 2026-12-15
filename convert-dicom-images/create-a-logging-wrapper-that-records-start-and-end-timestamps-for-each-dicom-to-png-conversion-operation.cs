@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,68 +12,59 @@ using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Dicom;
 
-class Program
+namespace DicomToPngConverter
 {
-    static void Main(string[] args)
+    class Program
     {
-        try
+        static void Main()
         {
-            string baseDir = Directory.GetCurrentDirectory();
-            string inputDirectory = Path.Combine(baseDir, "Input");
-            string outputDirectory = Path.Combine(baseDir, "Output");
-
-            if (!Directory.Exists(inputDirectory))
+            try
             {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add DICOM files and rerun.");
-                return;
-            }
+                string inputPath = "input.dcm";
+                string outputPath = "output.png";
 
-            if (!Directory.Exists(outputDirectory))
-            {
-                Directory.CreateDirectory(outputDirectory);
-            }
-
-            string[] files = Directory.GetFiles(inputDirectory, "*.dcm");
-
-            foreach (string inputPath in files)
-            {
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
-                    continue;
+                    return;
                 }
 
-                string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".png");
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                DateTime start = DateTime.Now;
-                Console.WriteLine($"Starting conversion: {inputPath} at {start}");
-
-                using (DicomImage dicom = (DicomImage)Image.Load(inputPath))
-                {
-                    using (var pngOptions = new PngOptions())
-                    {
-                        dicom.Save(outputPath, pngOptions);
-                    }
-                }
-
-                DateTime end = DateTime.Now;
-                Console.WriteLine($"Finished conversion: {outputPath} at {end}");
+                ConversionLogger logger = new ConversionLogger();
+                logger.Convert(inputPath, outputPath);
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Error: {ex.Message}");
             }
         }
-        catch (Exception ex)
+    }
+
+    class ConversionLogger
+    {
+        public void Convert(string inputPath, string outputPath)
         {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            DateTime start = DateTime.Now;
+            Console.WriteLine($"Conversion started at {start:O} for {inputPath}");
+
+            using (DicomImage image = (DicomImage)Image.Load(inputPath))
+            {
+                PngOptions options = new PngOptions();
+                image.Save(outputPath, options);
+            }
+
+            DateTime end = DateTime.Now;
+            Console.WriteLine($"Conversion ended at {end:O} for {outputPath}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When a hospital IT system needs to batch‑convert DICOM scans to PNG while keeping an audit log of each conversion’s start and finish times.
- * 2. When a developer wants to monitor performance of image‑processing pipelines by recording timestamps for every DICOM to PNG transformation.
- * 3. When regulatory compliance requires a timestamped record of every medical image conversion for traceability.
- * 4. When a research project processes large numbers of DICOM files and needs to identify slow or failed conversions by reviewing logged start and end times.
- * 5. When integrating Aspose.Imaging into a C# application and you need a simple console‑based wrapper that reports when each DICOM file begins and completes conversion to PNG.
+ * 1. When you need to audit how long each DICOM to PNG conversion takes in a medical imaging pipeline.
+ * 2. When you want to generate a simple console log of conversion timestamps for troubleshooting batch processing of radiology files.
+ * 3. When you must record conversion start and finish times to comply with regulatory reporting for image handling in healthcare applications.
+ * 4. When you are building a performance monitoring tool that tracks the duration of image format conversions in a C# service.
+ * 5. When you need to verify that a DICOM file was successfully transformed to PNG and capture the exact timestamps for logging or debugging purposes.
  */

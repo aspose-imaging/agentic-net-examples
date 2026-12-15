@@ -1,78 +1,91 @@
-// HOW-TO: Watch Folder for New DICOM Files and Convert to PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Automatically Convert New DICOM Files to PNG in C# Background Service (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using System.Threading;
+using System.Threading.Tasks;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Dicom;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            // Hardcoded paths
-            string watchFolder = @"C:\InputDICOM";
-            string outputFolder = @"C:\OutputPNG";
+            string baseDir = Directory.GetCurrentDirectory();
+            string inputDirectory = Path.Combine(baseDir, "Input");
+            string outputDirectory = Path.Combine(baseDir, "Output");
 
-            // Ensure the watch folder exists
-            if (!Directory.Exists(watchFolder))
+            if (!Directory.Exists(inputDirectory))
             {
-                Console.Error.WriteLine($"Watch folder not found: {watchFolder}");
+                Directory.CreateDirectory(inputDirectory);
+                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
                 return;
             }
 
-            // Set up FileSystemWatcher
-            FileSystemWatcher watcher = new FileSystemWatcher
+            if (!Directory.Exists(outputDirectory))
             {
-                Path = watchFolder,
-                Filter = "*.dcm",
-                NotifyFilter = NotifyFilters.FileName | NotifyFilters.CreationTime,
-                EnableRaisingEvents = true,
-                IncludeSubdirectories = false
-            };
+                Directory.CreateDirectory(outputDirectory);
+            }
 
-            watcher.Created += (sender, e) =>
+            // Process existing DICOM files
+            string[] existingFiles = Directory.GetFiles(inputDirectory, "*.dcm");
+            foreach (string filePath in existingFiles)
             {
-                // Small delay to ensure file is fully written
-                Thread.Sleep(500);
-
-                string inputPath = e.FullPath;
-                if (!File.Exists(inputPath))
+                if (!File.Exists(filePath))
                 {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
+                    Console.Error.WriteLine($"File not found: {filePath}");
+                    continue;
                 }
 
-                string outputPath = Path.Combine(outputFolder, Path.GetFileNameWithoutExtension(inputPath) + ".png");
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                try
+                using (DicomImage dicom = (DicomImage)Image.Load(filePath))
                 {
-                    using (DicomImage dicomImage = (DicomImage)Image.Load(inputPath))
+                    using (var pngOptions = new PngOptions())
                     {
-                        PngOptions pngOptions = new PngOptions();
-                        dicomImage.Save(outputPath, pngOptions);
-                        Console.WriteLine($"Converted: {inputPath} -> {outputPath}");
+                        string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(filePath) + ".png");
+                        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                        dicom.Save(outputPath, pngOptions);
                     }
                 }
-                catch (Exception ex)
-                {
-                    Console.Error.WriteLine($"Error converting file '{inputPath}': {ex.Message}");
-                }
-            };
+            }
 
-            // Keep the application running
-            Console.WriteLine("Monitoring folder for new DICOM files. Press Enter to exit.");
-            Console.ReadLine();
+            // Watch for new DICOM files
+            using (var watcher = new FileSystemWatcher(inputDirectory, "*.dcm"))
+            {
+                watcher.Created += (s, e) =>
+                {
+                    // Small delay to ensure file is fully written
+                    Thread.Sleep(500);
+                    string newFilePath = e.FullPath;
+                    if (!File.Exists(newFilePath))
+                    {
+                        Console.Error.WriteLine($"File not found: {newFilePath}");
+                        return;
+                    }
+
+                    using (DicomImage dicom = (DicomImage)Image.Load(newFilePath))
+                    {
+                        using (var pngOptions = new PngOptions())
+                        {
+                            string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(newFilePath) + ".png");
+                            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                            dicom.Save(outputPath, pngOptions);
+                        }
+                    }
+                };
+                watcher.EnableRaisingEvents = true;
+
+                // Keep the service alive for a short period
+                Task.Delay(TimeSpan.FromSeconds(30)).Wait();
+            }
         }
         catch (Exception ex)
         {
@@ -83,9 +96,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a hospital’s PACS system needs an automated process that watches a drop‑folder and turns incoming DICOM scans into PNGs for quick web preview.
- * 2. When a research lab wants a background Windows service that detects newly saved DICOM images and creates PNG thumbnails for inclusion in reports.
- * 3. When a tele‑medicine application must instantly convert patient DICOM files placed in a shared directory to PNG so they can be displayed in a browser without additional plugins.
- * 4. When a radiology workflow requires a C# service that monitors a folder, loads each DICOM with Aspose.Imaging, and saves a lossless PNG for archival or AI analysis.
- * 5. When a developer needs to integrate file‑system monitoring with Aspose.Imaging to automatically generate PNG assets from incoming DICOM files for a medical imaging dashboard.
+ * 1. When a hospital’s PACS system needs to generate PNG thumbnails for every newly received DICOM scan without manual intervention.
+ * 2. When a research lab wants to automatically convert incoming DICOM files from imaging equipment into PNG for easy viewing in web applications.
+ * 3. When a cloud‑based service must monitor an upload folder and transform each DICOM image to PNG for downstream processing pipelines.
+ * 4. When a desktop application requires a background task that watches a directory and saves converted PNGs for archiving or reporting purposes.
+ * 5. When a developer needs to integrate Aspose.Imaging’s DICOM to PNG conversion into a Windows service that handles real‑time file arrivals.
  */
