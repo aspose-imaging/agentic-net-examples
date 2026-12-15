@@ -1,9 +1,9 @@
-// HOW-TO: Sharpen SVG and Save as PNG in Same Folder C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert SVG to PNG, Apply Sharpen Filter, and Overwrite Original File in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,8 +12,6 @@ using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Svg;
 using Aspose.Imaging.FileFormats.Png;
-using Aspose.Imaging.ImageFilters.FilterOptions;
-using Aspose.Imaging.ImageFilters.Convolution;
 
 class Program
 {
@@ -22,7 +20,7 @@ class Program
         try
         {
             string inputPath = "templates/input.svg";
-            string outputPath = "templates/input.png";
+            string outputPath = "templates/input.svg";
 
             if (!File.Exists(inputPath))
             {
@@ -36,30 +34,26 @@ class Program
             {
                 SvgImage svgImage = (SvgImage)image;
 
-                using (MemoryStream ms = new MemoryStream())
+                using (var memoryStream = new MemoryStream())
                 {
-                    var pngOptions = new PngOptions
-                    {
-                        VectorRasterizationOptions = new SvgRasterizationOptions
-                        {
-                            PageWidth = svgImage.Width,
-                            PageHeight = svgImage.Height
-                        }
-                    };
-                    image.Save(ms, pngOptions);
-                    ms.Position = 0;
+                    var pngOptions = new PngOptions();
+                    svgImage.Save(memoryStream, pngOptions);
+                    memoryStream.Position = 0;
 
-                    using (RasterImage raster = (RasterImage)Image.Load(ms))
+                    using (RasterImage raster = (RasterImage)Image.Load(memoryStream))
                     {
-                        double[,] kernel = new double[,]
+                        double[,] customKernel = new double[,]
                         {
                             { 0, -1, 0 },
                             { -1, 5, -1 },
                             { 0, -1, 0 }
                         };
-                        var filterOptions = new ConvolutionFilterOptions(kernel);
+
+                        var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(customKernel);
                         raster.Filter(raster.Bounds, filterOptions);
-                        raster.Save(outputPath, new PngOptions());
+
+                        var saveOptions = new PngOptions();
+                        raster.Save(outputPath, saveOptions);
                     }
                 }
             }
@@ -73,9 +67,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert an SVG template to a high‑resolution PNG and apply a sharpening filter before using it in a web page.
- * 2. When you want to automate batch processing of vector graphics stored in a templates folder, preserving original filenames while outputting filtered PNGs.
- * 3. When a reporting tool requires raster images with enhanced edges, you can load SVGs, rasterize them, sharpen, and save as PNGs programmatically.
- * 4. When integrating dynamic graphics into a .NET application, you may need to convert user‑provided SVGs to PNGs with custom convolution filters for better visual quality.
- * 5. When preparing assets for email newsletters, you can transform SVG logos into sharpened PNG files without manually editing each image.
+ * 1. When you need to programmatically convert an SVG template to a PNG, apply a sharpening convolution, and save the result using the same filename for downstream web rendering.
+ * 2. When automating a batch process that updates vector graphics with raster filters before publishing them to a content management system.
+ * 3. When generating high‑contrast thumbnails from SVG icons by rendering them to PNG and enhancing edges with a custom kernel in a C# application.
+ * 4. When integrating image preprocessing into a reporting tool that replaces original SVG assets with filtered PNG versions to improve print quality.
+ * 5. When building a server‑side service that receives SVG files, applies a sharpen filter, and stores the processed image back to the same location for consistency with existing file references.
  */
