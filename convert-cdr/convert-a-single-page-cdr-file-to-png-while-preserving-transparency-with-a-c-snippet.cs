@@ -1,42 +1,37 @@
-// HOW-TO: Convert Single Page CDR To Transparent PNG In C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert CDR File to PNG With Transparency Using C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Cdr;
-using Aspose.Imaging.FileFormats.Png;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "Input/sample.cdr";
-        string outputPath = "Output/sample.png";
-
-        if (!File.Exists(inputPath))
-        {
-            Console.Error.WriteLine($"File not found: {inputPath}");
-            return;
-        }
-
-        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
         try
         {
-            using (CdrImage cdr = (CdrImage)Image.Load(inputPath))
+            string inputPath = "Input\\sample.cdr";
+            string outputPath = "Output\\sample.png";
+
+            if (!File.Exists(inputPath))
             {
-                PngOptions options = new PngOptions
-                {
-                    ColorType = PngColorType.TruecolorWithAlpha
-                };
-                cdr.Save(outputPath, options);
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            using (Image image = Image.Load(inputPath))
+            {
+                PngOptions options = new PngOptions();
+                image.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -48,9 +43,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to export a CorelDRAW (CDR) illustration to a PNG file while keeping its alpha channel for web graphics in a C# application.
- * 2. When an automated workflow must convert single‑page CDR assets to transparent PNGs for inclusion in UI mockups or documentation.
- * 3. When a batch process generates PNG previews of CDR designs for e‑commerce product listings without losing background transparency.
- * 4. When a desktop tool needs to load a CDR file, preserve its vector transparency, and save it as a raster PNG for further image processing in .NET.
- * 5. When integrating Aspose.Imaging into a C# service that converts client‑uploaded CDR files to PNGs for thumbnail generation while maintaining transparent backgrounds.
+ * 1. When you need to display a CorelDRAW illustration on a web page that only supports PNG images with an alpha channel.
+ * 2. When you are building a batch conversion tool that extracts transparent graphics from single‑page CDR designs for use in mobile apps.
+ * 3. When you must generate printable assets from a CDR logo while preserving its transparent background for overlay in marketing materials.
+ * 4. When an automated workflow imports CDR assets into a content management system that stores images as PNG files with transparency.
+ * 5. When you are creating a custom viewer that loads CDR files and renders them as PNG thumbnails without losing transparent regions.
  */

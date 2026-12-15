@@ -1,9 +1,9 @@
-// HOW-TO: Set A4 PDF Page Size When Converting Multi-Page CDR to PDF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert Multi‑Page CDR to PDF with A4 Page Size in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,6 +11,7 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Pdf;
+using Aspose.Imaging.FileFormats.Cdr;
 
 class Program
 {
@@ -19,7 +20,7 @@ class Program
         try
         {
             string inputPath = "Input\\sample.cdr";
-            string outputPath = "Output\\Converted.pdf";
+            string outputPath = "Output\\result.pdf";
 
             if (!File.Exists(inputPath))
             {
@@ -31,17 +32,17 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                PdfOptions pdfOptions = new PdfOptions
+                using (PdfOptions pdfOptions = new PdfOptions())
                 {
-                    VectorRasterizationOptions = new VectorRasterizationOptions
+                    pdfOptions.VectorRasterizationOptions = new VectorRasterizationOptions
                     {
                         BackgroundColor = Color.White,
                         PageWidth = 595,
                         PageHeight = 842
-                    }
-                };
-
-                image.Save(outputPath, pdfOptions);
+                    };
+                    pdfOptions.PageSize = new SizeF(595, 842);
+                    image.Save(outputPath, pdfOptions);
+                }
             }
         }
         catch (Exception ex)
@@ -53,9 +54,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate printable A4 PDFs from CorelDRAW (.cdr) files for document archiving.
- * 2. When a batch conversion tool must preserve the original layout of multi‑page designs while fitting them to standard A4 dimensions.
- * 3. When integrating Aspose.Imaging into a C# application that creates PDF reports from vector graphics and requires a specific page size.
- * 4. When automating the preparation of marketing materials where each CDR page must be exported as an A4 PDF for consistent printing.
- * 5. When a developer wants to ensure the converted PDF uses a white background and exact A4 measurements to meet publishing guidelines.
+ * 1. When a designer needs to batch‑export multi‑page CorelDRAW (CDR) files to printable A4 PDFs using C#.
+ * 2. When an automated workflow must generate PDF reports from CDR assets while ensuring the output matches standard A4 dimensions.
+ * 3. When a web service converts user‑uploaded CDR drawings to PDF for printing, requiring consistent page size across all pages.
+ * 4. When a desktop application needs to preserve vector quality while rasterizing CDR pages into A4‑sized PDF documents.
+ * 5. When a document management system archives CDR drawings as PDFs and must set the page size to A4 to comply with corporate printing standards.
  */
