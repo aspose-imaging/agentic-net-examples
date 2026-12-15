@@ -3,15 +3,13 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Png;
-using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -20,7 +18,7 @@ class Program
         try
         {
             string inputPath = "input.png";
-            string outputPath = "output/output.png";
+            string outputPath = "output.png";
 
             if (!File.Exists(inputPath))
             {
@@ -32,19 +30,14 @@ class Program
 
             using (RasterImage raster = (RasterImage)Image.Load(inputPath))
             {
-                // Gaussian blur kernel
-                double[,] gaussianKernel = Aspose.Imaging.ImageFilters.Convolution.ConvolutionFilter.GetGaussian(3, 1.2);
-                var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(gaussianKernel);
-                raster.Filter(raster.Bounds, blurOptions);
+                var gaussianOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(1, 1.2);
+                raster.Filter(raster.Bounds, gaussianOptions);
 
-                // Deconvolution with the same kernel
-                var deconvOptions = new Aspose.Imaging.ImageFilters.FilterOptions.DeconvolutionFilterOptions(gaussianKernel);
+                var kernel = Aspose.Imaging.ImageFilters.Convolution.ConvolutionFilter.GetGaussian(3, 1.2);
+                var deconvOptions = new Aspose.Imaging.ImageFilters.FilterOptions.DeconvolutionFilterOptions(kernel);
                 raster.Filter(raster.Bounds, deconvOptions);
 
-                var saveOptions = new PngOptions
-                {
-                    Source = new FileCreateSource(outputPath, false)
-                };
+                var saveOptions = new PngOptions();
                 raster.Save(outputPath, saveOptions);
             }
         }
@@ -57,9 +50,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to reduce noise in a PNG photograph before analysis by applying a Gaussian blur with a specific sigma.
- * 2. When you want to restore the original sharpness of a blurred PNG by performing deconvolution with the same kernel.
- * 3. When you are building an automated C# pipeline that preprocesses scanned documents, blurs them to hide sensitive details, then reverses the blur for quality checks.
- * 4. When you need to demonstrate image processing concepts such as convolution and deconvolution in a .NET tutorial using Aspose.Imaging.
- * 5. When you are creating a batch job that processes PNG assets, applies a controlled blur for artistic effect, and then attempts to recover details to compare before‑and‑after results.
+ * 1. When you want to smooth a PNG image to remove high‑frequency noise and then restore its original sharpness using deconvolution in a C# application.
+ * 2. When you are building a preprocessing pipeline that applies a Gaussian blur with a specific sigma before performing edge detection on PNG files in .NET.
+ * 3. When you need to simulate a camera’s point‑spread function on a PNG and later reverse it to evaluate deconvolution algorithms using Aspose.Imaging.
+ * 4. When you are creating a batch‑processing tool that automatically blurs and de‑blurs PNG assets for visual effects in a C# game engine.
+ * 5. When you must compare the visual quality of raw versus deconvolved PNG images for a scientific imaging workflow in .NET.
  */
