@@ -1,23 +1,22 @@
-// HOW-TO: Extract a Rectangular Region from DjVu and Save as PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Extract a Rectangle from DjVu and Save as PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Djvu;
-using Aspose.Imaging.FileFormats.Png;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "Input\\sample.djvu";
-        string outputPath = "Output\\portion.png";
+        string inputPath = "input.djvu";
+        string outputPath = "output.png";
 
         try
         {
@@ -27,15 +26,14 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
 
-            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
+            using (Aspose.Imaging.FileFormats.Djvu.DjvuImage djvuImage = (Aspose.Imaging.FileFormats.Djvu.DjvuImage)Aspose.Imaging.Image.Load(inputPath))
             {
-                using (PngOptions pngOptions = new PngOptions())
-                {
-                    pngOptions.MultiPageOptions = new DjvuMultiPageOptions(0, new Aspose.Imaging.Rectangle(50, 50, 300, 300));
-                    image.Save(outputPath, pngOptions);
-                }
+                var pngOptions = new PngOptions();
+                var rect = new Aspose.Imaging.Rectangle(50, 50, 300, 300);
+                pngOptions.MultiPageOptions = new DjvuMultiPageOptions(0, rect);
+                djvuImage.Save(outputPath, pngOptions);
             }
         }
         catch (Exception ex)
@@ -47,9 +45,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a PNG thumbnail of a specific area of a scanned DjVu file for display in a web application.
- * 2. When extracting a diagram or illustration from a multi‑page DjVu document to embed in a PDF report.
- * 3. When creating preview images of selected sections of large DjVu archives for a document management system.
- * 4. When converting a portion of a DjVu map to PNG for use in a GIS or mapping application.
- * 5. When producing a high‑resolution PNG snippet of a DjVu e‑book chapter for offline viewing on mobile devices.
+ * 1. When you need to display only a specific region of a scanned DjVu page on a web page, you can extract that area and convert it to a lightweight PNG.
+ * 2. When generating thumbnails for a document viewer, extracting a defined rectangle from the first DjVu page and saving it as PNG provides a fast preview.
+ * 3. When processing legal documents stored as DjVu, you may need to isolate a signature block by cropping a rectangle and exporting it to PNG for verification.
+ * 4. When creating assets for a mobile app, you can pull a particular diagram section from a DjVu file and convert it to PNG to reduce file size and improve compatibility.
+ * 5. When automating archival workflows, extracting a region of interest from a DjVu file and saving it as PNG enables downstream OCR or image analysis tools to work with a standard format.
  */
