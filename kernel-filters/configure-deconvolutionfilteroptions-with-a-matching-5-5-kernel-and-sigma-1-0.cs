@@ -1,25 +1,27 @@
-// HOW-TO: Apply Custom 5x5 Deconvolution Filter to JPEG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply 5x5 Gaussian Deconvolution Filter to JPEG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
+using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.ImageFilters.FilterOptions;
+using Aspose.Imaging.ImageFilters.Convolution;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.jpg";
-        string outputPath = "output.jpg";
-
         try
         {
+            string inputPath = "input.jpg";
+            string outputPath = "output.jpg";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -30,18 +32,15 @@ class Program
 
             using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                double[,] kernel = new double[,]
-                {
-                    { 1.0/273.0, 4.0/273.0, 7.0/273.0, 4.0/273.0, 1.0/273.0 },
-                    { 4.0/273.0,16.0/273.0,26.0/273.0,16.0/273.0, 4.0/273.0 },
-                    { 7.0/273.0,26.0/273.0,41.0/273.0,26.0/273.0, 7.0/273.0 },
-                    { 4.0/273.0,16.0/273.0,26.0/273.0,16.0/273.0, 4.0/273.0 },
-                    { 1.0/273.0, 4.0/273.0, 7.0/273.0, 4.0/273.0, 1.0/273.0 }
-                };
+                if (!image.IsCached)
+                    image.CacheData();
 
+                double[,] kernel = ConvolutionFilter.GetGaussian(5, 1.0);
                 var deconvOptions = new DeconvolutionFilterOptions(kernel);
                 image.Filter(image.Bounds, deconvOptions);
-                image.Save(outputPath);
+
+                var saveOptions = new JpegOptions();
+                image.Save(outputPath, saveOptions);
             }
         }
         catch (Exception ex)
@@ -53,9 +52,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to sharpen a JPEG photo by applying a custom 5×5 deconvolution kernel using Aspose.Imaging in C#.
- * 2. When you want to reduce blur in scanned documents by configuring a specific sigma value with DeconvolutionFilterOptions in a .NET application.
- * 3. When you are building an automated image‑processing pipeline that must apply the same Gaussian‑like kernel to multiple images before saving them as JPEG files.
- * 4. When you require precise control over the convolution matrix for scientific imaging or medical scans and need to implement it programmatically in C#.
- * 5. When you are converting raw image data to a raster image, applying a custom filter, and then exporting the result without losing quality in a Windows service.
+ * 1. When you need to sharpen a blurred photograph by applying a Gaussian deconvolution filter before saving it as a JPEG file.
+ * 2. When processing scanned documents in a C# application to enhance text clarity using a 5×5 deconvolution kernel.
+ * 3. When preparing satellite imagery for analysis by reducing atmospheric blur with a Gaussian deconvolution filter.
+ * 4. When improving medical X‑ray images in a .NET workflow to aid diagnosis by applying a Gaussian deconvolution filter.
+ * 5. When building a forensic tool that restores details in low‑resolution security camera footage using Aspose.Imaging’s deconvolution filter.
  */
