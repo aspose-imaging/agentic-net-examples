@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -20,7 +20,7 @@ namespace CorelDrawToPdf
             try
             {
                 string inputPath = "input.cdr";
-                string outputPath = "output.pdf";
+                string outputPath = "output/output.pdf";
 
                 if (!File.Exists(inputPath))
                 {
@@ -28,8 +28,7 @@ namespace CorelDrawToPdf
                     return;
                 }
 
-                var outputDir = Path.GetDirectoryName(outputPath);
-                Directory.CreateDirectory(outputDir ?? ".");
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                 using (Image image = Image.Load(inputPath))
                 {
@@ -47,9 +46,9 @@ namespace CorelDrawToPdf
 
 /*
  * Real-World Use Cases:
- * 1. When a design team needs to programmatically export CDR artwork to PDF for client review while keeping the original layout intact.
- * 2. When an automated build pipeline must generate printable PDFs from CorelDRAW source files without manual conversion.
- * 3. When a web service receives uploaded CDR files and must return PDF versions for cross‑platform viewing.
- * 4. When a desktop application needs to batch‑process multiple CorelDRAW drawings into PDFs for archival storage.
- * 5. When a reporting tool requires embedding CorelDRAW graphics into PDF reports while preserving vector quality.
+ * 1. When a design studio needs to batch‑convert client‑supplied CorelDRAW CDR files into printable PDF documents without losing the original layout.
+ * 2. When an automated build pipeline must generate PDF previews of CDR assets for documentation or web preview purposes.
+ * 3. When a desktop application has to export a user's edited CorelDRAW drawing to a PDF for easy sharing or archiving.
+ * 4. When a server‑side service processes uploaded CDR files and returns PDF versions for downstream workflows such as e‑signing or printing.
+ * 5. When a migration tool moves legacy CorelDRAW artwork into a PDF‑based repository while preserving exact page dimensions and vector fidelity.
  */
