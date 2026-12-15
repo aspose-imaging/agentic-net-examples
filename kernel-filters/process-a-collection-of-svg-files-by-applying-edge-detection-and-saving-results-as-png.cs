@@ -1,9 +1,9 @@
-// HOW-TO: Batch Apply Edge Detection to SVG Files and Save as PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert SVG Files to PNG With Edge Detection In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,6 +11,7 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.ImageFilters.FilterOptions;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -18,13 +19,23 @@ class Program
     {
         try
         {
-            string inputFolder = "input_svgs";
-            string outputFolder = "output_pngs";
+            string inputDirectory = "InputSvg";
+            string outputDirectory = "OutputPng";
 
-            Directory.CreateDirectory(outputFolder);
-            string[] svgFiles = Directory.GetFiles(inputFolder, "*.svg");
+            if (!Directory.Exists(inputDirectory))
+            {
+                Directory.CreateDirectory(inputDirectory);
+                Console.WriteLine($"Input directory created at: {inputDirectory}. Add SVG files and rerun.");
+                return;
+            }
 
-            foreach (var inputPath in svgFiles)
+            if (!Directory.Exists(outputDirectory))
+            {
+                Directory.CreateDirectory(outputDirectory);
+            }
+
+            string[] files = Directory.GetFiles(inputDirectory, "*.svg");
+            foreach (string inputPath in files)
             {
                 if (!File.Exists(inputPath))
                 {
@@ -32,16 +43,12 @@ class Program
                     return;
                 }
 
-                string fileName = Path.GetFileNameWithoutExtension(inputPath);
-                string outputPath = Path.Combine(outputFolder, fileName + ".png");
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                using (Image svgImage = Image.Load(inputPath))
+                using (Image image = Image.Load(inputPath))
                 {
                     using (MemoryStream ms = new MemoryStream())
                     {
-                        var pngOptions = new PngOptions();
-                        svgImage.Save(ms, pngOptions);
+                        var tempPngOptions = new PngOptions();
+                        image.Save(ms, tempPngOptions);
                         ms.Position = 0;
 
                         using (RasterImage raster = (RasterImage)Image.Load(ms))
@@ -49,12 +56,20 @@ class Program
                             double[,] customKernel = new double[,]
                             {
                                 { -1, -1, -1 },
-                                { -1, 8, -1 },
+                                { -1,  8, -1 },
                                 { -1, -1, -1 }
                             };
                             var filterOptions = new ConvolutionFilterOptions(customKernel);
                             raster.Filter(raster.Bounds, filterOptions);
-                            raster.Save(outputPath, new PngOptions());
+
+                            string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".png");
+                            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                            var outOptions = new PngOptions
+                            {
+                                Source = new FileCreateSource(outputPath, false)
+                            };
+                            raster.Save(outputPath, outOptions);
                         }
                     }
                 }
@@ -69,9 +84,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically highlight outlines of vector graphics before publishing them as raster images.
- * 2. When a web service must convert a folder of SVG icons into PNG thumbnails with edge‑enhanced visuals.
- * 3. When preparing print‑ready assets, you want to detect edges in SVG diagrams and export them as high‑contrast PNGs.
- * 4. When building a batch processing tool that transforms user‑uploaded SVG drawings into PNGs with a custom convolution filter for computer‑vision preprocessing.
- * 5. When integrating Aspose.Imaging into a CI pipeline to verify SVG quality by generating edge‑detected PNG snapshots for visual regression testing.
+ * 1. When you need to automatically rasterize a folder of SVG icons and highlight their outlines for use in a UI, you can batch‑process them with edge detection and save as PNG.
+ * 2. When generating printable schematics from vector drawings, applying a convolution filter to emphasize edges before exporting to PNG ensures clear line definition.
+ * 3. When preparing SVG logos for web thumbnails that require a stylized edge‑enhanced look, this code converts and applies the filter in one pass.
+ * 4. When building a server‑side service that receives SVG uploads and must return PNG previews with emphasized contours, the example shows how to do it efficiently in C#.
+ * 5. When creating a dataset of edge‑detected PNG images from a collection of SVG diagrams for machine‑learning training, this batch conversion automates the process.
  */
