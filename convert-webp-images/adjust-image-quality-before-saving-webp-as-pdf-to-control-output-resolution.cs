@@ -1,51 +1,58 @@
-// HOW-TO: Resize WebP Image and Save as PDF with Custom DPI in C# (Aspose.Imaging for .NET)
+// HOW-TO: Adjust WebP Quality and Convert to PDF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Webp;
+using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            // Hardcoded input and output paths
-            string inputPath = "input.webp";
-            string outputPath = "output/output.pdf";
+            string inputPath = Path.Combine("Input", "input.webp");
+            string outputPath = Path.Combine("Output", "output.pdf");
+            string tempWebPPath = Path.Combine("Output", "temp.webp");
 
-            // Verify input file exists
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            // Ensure output directory exists
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(tempWebPPath));
 
-            // Load the WebP image
-            using (WebPImage webp = (WebPImage)Image.Load(inputPath))
+            // Load original WebP and re-encode with desired quality
+            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
             {
-                // Adjust image quality by resizing (example: reduce dimensions by 50%)
-                int newWidth = webp.Width / 2;
-                int newHeight = webp.Height / 2;
-                webp.Resize(newWidth, newHeight);
+                var webpOptions = new WebPOptions
+                {
+                    Quality = 80,
+                    Lossless = false
+                };
+                image.Save(tempWebPPath, webpOptions);
+            }
 
-                // Optionally set resolution (DPI) to control output resolution
-                webp.SetResolution(72, 72);
+            // Load the re-encoded WebP and save as PDF
+            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(tempWebPPath))
+            {
+                var pdfOptions = new PdfOptions();
+                image.Save(outputPath, pdfOptions);
+            }
 
-                // Save the image as PDF
-                PdfOptions pdfOptions = new PdfOptions();
-                webp.Save(outputPath, pdfOptions);
+            // Cleanup temporary file
+            if (File.Exists(tempWebPPath))
+            {
+                File.Delete(tempWebPPath);
             }
         }
         catch (Exception ex)
@@ -57,9 +64,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to reduce the file size of a high‑resolution WebP before embedding it in a PDF report.
- * 2. When you must generate PDFs from WebP assets while controlling the output DPI for print‑ready documents.
- * 3. When an application processes user‑uploaded WebP images and must resize them to fit a predefined layout in a PDF invoice.
- * 4. When a batch conversion tool has to standardize image dimensions and resolution before archiving WebP files as PDFs.
- * 5. When a web service creates downloadable PDFs from WebP thumbnails and wants to ensure consistent on‑screen quality across devices.
+ * 1. When you need to reduce the file size of a WebP image before embedding it in a PDF report.
+ * 2. When you must ensure consistent visual quality of WebP graphics across different PDF viewers.
+ * 3. When generating PDF invoices that include product photos stored as WebP and you want to control resolution.
+ * 4. When creating e‑books that combine WebP illustrations with text and need to balance quality and PDF size.
+ * 5. When automating a batch process that converts user‑uploaded WebP images to PDFs with a specific compression level.
  */
