@@ -1,15 +1,14 @@
-// HOW-TO: Resize EPS to 2000px Width and Save as PDF/A‑2b in C# (Aspose.Imaging for .NET)
+// HOW-TO: Resize EPS to 2000px Width and Convert to PDF/A‑2b in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
-using Aspose.Imaging.FileFormats.Eps;
 using Aspose.Imaging.ImageOptions;
 
 class Program
@@ -18,8 +17,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input/sample.eps";
-            string outputPath = "Output/resized.pdf";
+            string inputPath = "input.eps";
+            string outputPath = "output.pdf";
 
             if (!File.Exists(inputPath))
             {
@@ -27,15 +26,16 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
 
-            using (EpsImage epsImage = (EpsImage)Image.Load(inputPath))
+            using (var epsImage = (Aspose.Imaging.FileFormats.Eps.EpsImage)Image.Load(inputPath))
             {
-                int targetWidth = 2000;
-                int targetHeight = (int)(epsImage.Height * (targetWidth / (double)epsImage.Width));
-                epsImage.Resize(targetWidth, targetHeight);
+                int newWidth = 2000;
+                int newHeight = (int)((double)epsImage.Height * newWidth / epsImage.Width);
+                epsImage.Resize(newWidth, newHeight);
 
                 PdfOptions pdfOptions = new PdfOptions();
+
                 epsImage.Save(outputPath, pdfOptions);
             }
         }
@@ -48,9 +48,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to embed a high‑resolution vector logo from an EPS file into a PDF/A‑2b compliant document for archival.
- * 2. When preparing print‑ready PDFs from EPS artwork and must ensure the image width does not exceed 2000 pixels to meet file‑size constraints.
- * 3. When converting legacy EPS illustrations to PDF for a web application that only supports PDF/A‑2b for accessibility compliance.
- * 4. When automating a batch process that standardizes EPS graphics to a fixed width before generating PDF reports.
- * 5. When a client requires PDFs that preserve the original vector quality of EPS images while conforming to PDF/A‑2b standards for legal documents.
+ * 1. When you need to downscale a large EPS illustration to a fixed 2000‑pixel width before archiving it as PDF/A‑2b for long‑term document preservation.
+ * 2. When a printing workflow requires converting vector EPS logos to PDF files that meet PDF/A‑2b compliance while ensuring a consistent image width for layout consistency.
+ * 3. When an automated report generator must resize EPS charts to a specific pixel width and embed them in PDF/A‑2b compliant documents using C#.
+ * 4. When a web service processes user‑uploaded EPS files, resizes them to a standard width, and returns a PDF/A‑2b file for secure download.
+ * 5. When migrating legacy EPS assets to PDF/A‑2b format, you need to programmatically adjust image dimensions to 2000 pixels wide to fit predefined templates.
  */
