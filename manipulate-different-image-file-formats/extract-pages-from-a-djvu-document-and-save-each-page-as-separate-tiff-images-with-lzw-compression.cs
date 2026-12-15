@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,7 +11,6 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Djvu;
-using Aspose.Imaging.FileFormats.Tiff;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
 
 class Program
@@ -33,13 +32,16 @@ class Program
 
             using (DjvuImage djvu = (DjvuImage)Image.Load(inputPath))
             {
-                for (int i = 0; i < djvu.Pages.Length; i++)
+                int pageCount = djvu.Pages.Length;
+                for (int i = 0; i < pageCount; i++)
                 {
                     string outputPath = Path.Combine(outputDirectory, $"page_{i + 1}.tif");
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                     TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.TiffLzwRgb);
-                    djvu.Pages[i].Save(outputPath, tiffOptions);
+                    tiffOptions.MultiPageOptions = new DjvuMultiPageOptions(i);
+
+                    djvu.Save(outputPath, tiffOptions);
                 }
             }
         }
@@ -52,9 +54,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert each page of a multi‑page DjVu document into individual LZW‑compressed TIFF files for lossless archival or printing.
- * 2. When a document‑management system must split scanned DjVu books into separate TIFF images to feed an OCR engine that only accepts TIFF input.
- * 3. When a web service processes user‑uploaded DjVu files and stores each page as a compressed TIFF to reduce storage while preserving image quality.
- * 4. When you are preparing DjVu technical manuals for inclusion in a legacy workflow that requires TIFF images with LZW compression for compatibility with older software.
- * 5. When a batch job extracts pages from DjVu lecture notes and saves them as TIFF files to be imported into a slide‑show or e‑learning platform that only supports TIFF format.
+ * 1. When a digital archivist needs to convert each page of a scanned DjVu manuscript into individual LZW‑compressed TIFF images for lossless storage and archival compatibility.
+ * 2. When a web application must generate thumbnail previews by extracting DjVu pages and saving them as separate TIFF files that can be efficiently displayed in browsers.
+ * 3. When a printing workflow requires converting DjVu pages to high‑quality TIFF files with LZW compression before sending them to a RIP printer.
+ * 4. When a document management system needs to split a multi‑page DjVu file into separate TIFF pages to index and search each page individually.
+ * 5. When a developer wants to automate batch processing of DjVu files, extracting each page as a compressed TIFF for further image analysis or OCR processing.
  */
