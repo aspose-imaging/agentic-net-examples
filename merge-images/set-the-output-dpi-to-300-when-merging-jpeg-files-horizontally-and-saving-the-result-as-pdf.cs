@@ -1,9 +1,9 @@
-// HOW-TO: Merge JPEG Images Horizontally Into PDF With 300 DPI C# (Aspose.Imaging for .NET)
+// HOW-TO: Merge JPEG Images Horizontally into a 300 DPI PDF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-24
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -14,7 +14,6 @@ using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Jpeg;
 using Aspose.Imaging.FileFormats.Pdf;
-using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -22,55 +21,60 @@ class Program
     {
         try
         {
-            string inputDir = "Input";
-            string outputPdfPath = "Output/merged.pdf";
-            string tempJpegPath = "Output/temp.jpg";
+            string inputDirectory = "Input";
+            string outputDirectory = "Output";
+            string outputPath = Path.Combine(outputDirectory, "merged.pdf");
 
-            if (!Directory.Exists(inputDir))
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            if (!Directory.Exists(inputDirectory))
             {
-                Directory.CreateDirectory(inputDir);
-                Console.WriteLine($"Input directory created at: {inputDir}. Add files and rerun.");
+                Directory.CreateDirectory(inputDirectory);
+                Console.WriteLine($"Input directory created at: {inputDirectory}. Add JPEG files and rerun.");
                 return;
             }
 
-            string outputDir = Path.GetDirectoryName(outputPdfPath);
-            if (!string.IsNullOrEmpty(outputDir))
-            {
-                Directory.CreateDirectory(outputDir);
-            }
+            string[] imageFiles = Directory.GetFiles(inputDirectory, "*.jpg")
+                .Concat(Directory.GetFiles(inputDirectory, "*.jpeg"))
+                .ToArray();
 
-            string[] jpegFiles = Directory.GetFiles(inputDir, "*.jpg");
-            if (jpegFiles.Length == 0)
+            if (imageFiles.Length == 0)
             {
-                Console.WriteLine("No JPEG files found in input directory.");
+                Console.WriteLine("No JPEG files found in the input directory.");
                 return;
             }
 
-            var imagesInfo = new List<(string path, int width, int height)>();
-            foreach (var file in jpegFiles)
+            List<Size> sizes = new List<Size>();
+            foreach (string file in imageFiles)
             {
                 if (!File.Exists(file))
                 {
                     Console.Error.WriteLine($"File not found: {file}");
                     return;
                 }
-                using (JpegImage img = (JpegImage)Image.Load(file))
+
+                using (RasterImage img = (RasterImage)Image.Load(file))
                 {
-                    imagesInfo.Add((file, img.Width, img.Height));
+                    sizes.Add(img.Size);
                 }
             }
 
-            int canvasWidth = imagesInfo.Sum(i => i.width);
-            int canvasHeight = imagesInfo.Max(i => i.height);
+            int totalWidth = sizes.Sum(s => s.Width);
+            int maxHeight = sizes.Max(s => s.Height);
 
-            Source tempSource = new FileCreateSource(tempJpegPath, false);
-            JpegOptions jpegOptions = new JpegOptions() { Source = tempSource, Quality = 100 };
-            using (JpegImage canvas = (JpegImage)Image.Create(jpegOptions, canvasWidth, canvasHeight))
+            JpegOptions canvasOptions = new JpegOptions() { Quality = 100 };
+            using (RasterImage canvas = (RasterImage)Image.Create(canvasOptions, totalWidth, maxHeight))
             {
                 int offsetX = 0;
-                foreach (var info in imagesInfo)
+                foreach (string file in imageFiles)
                 {
-                    using (JpegImage img = (JpegImage)Image.Load(info.path))
+                    if (!File.Exists(file))
+                    {
+                        Console.Error.WriteLine($"File not found: {file}");
+                        return;
+                    }
+
+                    using (RasterImage img = (RasterImage)Image.Load(file))
                     {
                         Rectangle bounds = new Rectangle(offsetX, 0, img.Width, img.Height);
                         canvas.SaveArgb32Pixels(bounds, img.LoadArgb32Pixels(img.Bounds));
@@ -78,14 +82,11 @@ class Program
                     }
                 }
 
-                PdfOptions pdfOptions = new PdfOptions();
-                pdfOptions.ResolutionSettings = new Aspose.Imaging.ResolutionSetting(300, 300);
-                canvas.Save(outputPdfPath, pdfOptions);
-            }
+                canvas.HorizontalResolution = 300;
+                canvas.VerticalResolution = 300;
 
-            if (File.Exists(tempJpegPath))
-            {
-                File.Delete(tempJpegPath);
+                PdfOptions pdfOptions = new PdfOptions();
+                canvas.Save(outputPath, pdfOptions);
             }
         }
         catch (Exception ex)
@@ -97,9 +98,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to combine multiple scanned JPEG pages into a single high‑resolution PDF for printing or archiving.
- * 2. When generating a printable catalog by stitching product photos side‑by‑side and exporting them as a 300‑DPI PDF.
- * 3. When creating a PDF report that includes horizontally aligned screenshots saved as JPEGs with consistent DPI.
- * 4. When automating the preparation of legal documents that require JPEG evidence images merged into a single PDF at print‑quality resolution.
- * 5. When developing a batch process that converts a folder of JPEG receipts into a single PDF with 300 DPI for accounting audits.
+ * 1. When you need to combine product photos side‑by‑side into a single high‑resolution PDF for a printable catalog.
+ * 2. When generating a landscape‑oriented PDF report that stitches scanned receipts or invoices stored as JPEGs while preserving 300 DPI quality.
+ * 3. When creating a composite banner image from multiple JPEG assets and exporting it as a PDF for marketing materials that require exact DPI settings.
+ * 4. When automating the preparation of legal evidence PDFs by merging JPEG screenshots horizontally with a fixed 300 DPI resolution.
+ * 5. When building a batch process that consolidates daily camera captures into a single PDF page for archival storage with consistent DPI.
  */
