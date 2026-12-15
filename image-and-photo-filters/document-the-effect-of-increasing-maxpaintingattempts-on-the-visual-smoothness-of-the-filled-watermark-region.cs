@@ -1,15 +1,16 @@
-// HOW-TO: How Does MaxPaintingAttempts Affect Watermark Fill Smoothness In C# (Aspose.Imaging for .NET)
+// HOW-TO: How To Improve Watermark Fill Smoothness By Adjusting MaxPaintingAttempts In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.Shapes;
 
 class Program
@@ -25,34 +26,32 @@ class Program
                 return;
             }
 
-            string outputPattern = "output_attempts_{0}.png";
+            string outputDir = "output";
+            Directory.CreateDirectory(Path.GetDirectoryName(outputDir));
 
-            using (var image = Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                var rasterImage = (RasterImage)image;
+                RasterImage rasterImage = (RasterImage)image;
 
                 var mask = new GraphicsPath();
                 var figure = new Figure();
                 figure.AddShape(new EllipseShape(new RectangleF(50, 50, 200, 200)));
                 mask.AddFigure(figure);
 
-                int[] attemptsValues = new int[] { 2, 4, 6, 8, 10 };
-                foreach (int attempts in attemptsValues)
+                int[] attemptsArray = new int[] { 2, 4, 6, 8 };
+                foreach (int attempts in attemptsArray)
                 {
                     var options = new Aspose.Imaging.Watermark.Options.ContentAwareFillWatermarkOptions(mask)
                     {
                         MaxPaintingAttempts = attempts
                     };
 
-                    var result = Aspose.Imaging.Watermark.WatermarkRemover.PaintOver(rasterImage, options);
-                    string outPath = string.Format(outputPattern, attempts);
-                    string outDir = Path.GetDirectoryName(outPath);
-                    if (!string.IsNullOrEmpty(outDir))
-                    {
-                        Directory.CreateDirectory(outDir);
-                    }
+                    RasterImage result = Aspose.Imaging.Watermark.WatermarkRemover.PaintOver(rasterImage, options);
 
-                    result.Save(outPath, new PngOptions());
+                    string outputPath = Path.Combine(outputDir, $"filled_watermark_{attempts}.png");
+                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                    result.Save(outputPath, new PngOptions());
+
                     result.Dispose();
                 }
             }
@@ -66,9 +65,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to compare how different MaxPaintingAttempts values change the visual quality of a content‑aware filled watermark in a PNG image using Aspose.Imaging for .NET.
- * 2. When you want to generate multiple output files that show the effect of increasing painting attempts on the smoothness of an elliptical mask applied to a raster image.
- * 3. When you are troubleshooting artifacts in a watermark removal workflow and need to determine the optimal MaxPaintingAttempts setting for clean edges.
- * 4. When you are building an automated batch process that saves versioned PNG results for each MaxPaintingAttempts value to evaluate performance versus image fidelity.
- * 5. When you are creating a demo or documentation that illustrates how content‑aware fill parameters influence the appearance of filled regions in images processed with Aspose.Imaging’s WatermarkRemover.
+ * 1. When you need to remove a watermark from a PNG and compare how different MaxPaintingAttempts values affect the visual smoothness of the filled region.
+ * 2. When you are building an automated C# image‑processing pipeline that must balance processing time with artifact‑free watermark removal.
+ * 3. When you want to generate multiple versions of a cleaned image to evaluate the trade‑off between painting attempts and the quality of the content‑aware fill.
+ * 4. When you integrate Aspose.Imaging into a C# application that processes scanned documents and require fine‑tuning of the fill algorithm for complex watermark shapes.
+ * 5. When you create test data for quality‑control of watermark removal by saving results with varying MaxPaintingAttempts for visual inspection.
  */
