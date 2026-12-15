@@ -1,9 +1,9 @@
-// HOW-TO: Compare Custom Sobel Edge Detection With Emboss3x3 Using Aspose.Imaging C# (Aspose.Imaging for .NET)
+// HOW-TO: Compare Custom Sobel Edge Detection To Emboss3x3 Filter In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,8 +18,8 @@ class Program
         try
         {
             string inputPath = "input.jpg";
-            string edgeOutputPath = "output_edge.png";
-            string embossOutputPath = "output_emboss.png";
+            string edgeOutputPath = "output_edge.jpg";
+            string embossOutputPath = "output_emboss.jpg";
 
             if (!File.Exists(inputPath))
             {
@@ -27,46 +27,32 @@ class Program
                 return;
             }
 
-            // Edge detection using custom kernel
-            using (Image image = Image.Load(inputPath))
-            {
-                RasterImage raster = (RasterImage)image;
-                if (!raster.IsCached)
-                    raster.CacheData();
+            // Ensure output directories exist
+            Directory.CreateDirectory(Path.GetDirectoryName(edgeOutputPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(embossOutputPath));
 
+            // Load image as RasterImage
+            using (RasterImage image = (RasterImage)Image.Load(inputPath))
+            {
+                // Edge detection custom kernel
                 double[,] edgeKernel = new double[,]
                 {
                     { -1, -1, -1 },
                     { -1,  8, -1 },
                     { -1, -1, -1 }
                 };
-
                 var edgeOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(edgeKernel);
-                raster.Filter(raster.Bounds, edgeOptions);
-
-                Directory.CreateDirectory(Path.GetDirectoryName(edgeOutputPath));
-                raster.Save(edgeOutputPath, new PngOptions());
+                image.Filter(image.Bounds, edgeOptions);
+                image.Save(edgeOutputPath);
             }
 
-            // Emboss using Emboss3x3 kernel
-            using (Image image = Image.Load(inputPath))
+            // Reload original image for emboss filter
+            using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                RasterImage raster = (RasterImage)image;
-                if (!raster.IsCached)
-                    raster.CacheData();
-
-                double[,] embossKernel = new double[,]
-                {
-                    { -2, -1, 0 },
-                    { -1,  1, 1 },
-                    {  0,  1, 2 }
-                };
-
+                var embossKernel = Aspose.Imaging.ImageFilters.Convolution.ConvolutionFilter.Emboss3x3;
                 var embossOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(embossKernel);
-                raster.Filter(raster.Bounds, embossOptions);
-
-                Directory.CreateDirectory(Path.GetDirectoryName(embossOutputPath));
-                raster.Save(embossOutputPath, new PngOptions());
+                image.Filter(image.Bounds, embossOptions);
+                image.Save(embossOutputPath);
             }
         }
         catch (Exception ex)
@@ -78,9 +64,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to highlight edges in a JPEG photo for computer‑vision preprocessing using a custom convolution kernel in C#.
- * 2. When you want to create a stylized emboss effect on an image for UI thumbnails or marketing graphics with Aspose.Imaging.
- * 3. When you must generate two separate output files—one showing edge detection and another showing emboss—to compare visual results side‑by‑side.
- * 4. When you are working with raster images that must be cached before applying filters to avoid performance issues in .NET applications.
- * 5. When you need to save processed images in lossless PNG format after applying convolution filters for further analysis or archiving.
+ * 1. When you need to highlight edges in a JPEG image for computer‑vision preprocessing, you can apply a custom Sobel‑like convolution filter using Aspose.Imaging in C#.
+ * 2. When you want to create a stylized embossed effect on photos for UI thumbnails, you can use the built‑in Emboss3x3 kernel with Aspose.Imaging.
+ * 3. When evaluating which filter produces clearer contours for defect detection in manufacturing images, you can compare the custom edge kernel against the emboss kernel side‑by‑side.
+ * 4. When building an automated batch‑processing pipeline that saves both edge‑detected and embossed versions of each input file, this code shows how to load, filter, and save images efficiently.
+ * 5. When troubleshooting image‑processing algorithms and need to verify that convolution kernels are applied correctly, you can use this example to test and visualize the results on a sample JPEG.
  */
