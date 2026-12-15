@@ -3,14 +3,14 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Linq;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Jpeg;
 
 class Program
 {
@@ -30,43 +30,46 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputZipPath) ?? ".");
 
-            string[] imageFiles = Directory.GetFiles(inputDirectory)
-                .Where(f => f.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||
-                            f.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase))
-                .ToArray();
-
-            using (FileStream zipStream = new FileStream(outputZipPath, FileMode.Create))
-            using (var archive = new System.IO.Compression.ZipArchive(zipStream, System.IO.Compression.ZipArchiveMode.Create, true))
+            var jpegFiles = Directory.GetFiles(inputDirectory, "*.*", SearchOption.TopDirectoryOnly);
+            using (var zip = new System.IO.Compression.ZipArchive(File.Open(outputZipPath, FileMode.Create), System.IO.Compression.ZipArchiveMode.Create))
             {
-                foreach (string inputPath in imageFiles)
+                foreach (var filePath in jpegFiles)
                 {
-                    if (!File.Exists(inputPath))
+                    if (!File.Exists(filePath))
                     {
-                        Console.Error.WriteLine($"File not found: {inputPath}");
+                        Console.Error.WriteLine($"File not found: {filePath}");
                         return;
                     }
 
-                    using (Image image = Image.Load(inputPath))
-                    using (RasterImage raster = (RasterImage)image)
+                    string extension = Path.GetExtension(filePath).ToLowerInvariant();
+                    if (extension != ".jpg" && extension != ".jpeg")
                     {
-                        int thumbWidth = 100;
-                        int thumbHeight = 100;
-                        raster.Resize(thumbWidth, thumbHeight, ResizeType.NearestNeighbourResample);
+                        continue;
+                    }
 
-                        using (MemoryStream ms = new MemoryStream())
+                    using (JpegImage image = (JpegImage)Image.Load(filePath))
+                    {
+                        const int maxSize = 100;
+                        double ratio = Math.Min((double)maxSize / image.Width, (double)maxSize / image.Height);
+                        int thumbWidth = Math.Max(1, (int)(image.Width * ratio));
+                        int thumbHeight = Math.Max(1, (int)(image.Height * ratio));
+
+                        image.Resize(thumbWidth, thumbHeight);
+
+                        using (var ms = new MemoryStream())
                         {
-                            JpegOptions jpegOptions = new JpegOptions
+                            var jpegOptions = new JpegOptions
                             {
-                                Quality = 80
+                                Quality = 75
                             };
-                            raster.Save(ms, jpegOptions);
-                            ms.Position = 0;
+                            image.Save(ms, jpegOptions);
+                            byte[] thumbBytes = ms.ToArray();
 
-                            string entryName = Path.GetFileNameWithoutExtension(inputPath) + "_thumb.jpg";
-                            var entry = archive.CreateEntry(entryName);
+                            string entryName = Path.GetFileNameWithoutExtension(filePath) + "_thumb.jpg";
+                            var entry = zip.CreateEntry(entryName);
                             using (var entryStream = entry.Open())
                             {
-                                ms.CopyTo(entryStream);
+                                entryStream.Write(thumbBytes, 0, thumbBytes.Length);
                             }
                         }
                     }
@@ -82,9 +85,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate small preview images for a large collection of JPEG photos and package them for quick download or distribution.
- * 2. When an e‑commerce site wants to create product thumbnail galleries from high‑resolution JPEG uploads and deliver them as a single archive to reduce HTTP requests.
- * 3. When a digital asset management system must batch‑process user‑submitted JPEG files, resize them to a uniform thumbnail size, and store the results in a zip for backup or archival.
- * 4. When a mobile app backend has to prepare lightweight thumbnail bundles from user‑uploaded JPEG images for offline viewing on devices with limited storage.
- * 5. When a reporting tool requires extracting thumbnail snapshots of JPEG charts, resizing them, and bundling them into a zip file to attach to email summaries.
+ * 1. When you need to generate small preview images of a batch of JPEG photos for a web gallery and deliver them as a single downloadable zip archive.
+ * 2. When an e‑commerce platform wants to create fixed‑size thumbnail versions of product JPEG images to reduce page load time and bundle them for bulk upload.
+ * 3. When a desktop application must process user‑selected JPEG files, resize them to a consistent thumbnail dimension, and store the results in a zip file for backup or sharing.
+ * 4. When a digital asset management system requires automated thumbnail creation for newly added JPEG assets and archives the thumbnails for offline review.
+ * 5. When a reporting tool needs to embed compact JPEG thumbnails inside a zipped attachment that is sent via email to stakeholders.
  */
