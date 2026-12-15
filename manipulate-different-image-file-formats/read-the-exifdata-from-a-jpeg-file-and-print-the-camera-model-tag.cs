@@ -1,9 +1,9 @@
-// HOW-TO: Read EXIF Camera Model from JPEG using Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Read JPEG Exif Camera Model Tag in C# with Aspose.Imaging (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,7 +17,7 @@ class Program
     {
         try
         {
-            string inputPath = "Input/sample.jpg";
+            string inputPath = "input.jpg";
 
             if (!File.Exists(inputPath))
             {
@@ -25,24 +25,11 @@ class Program
                 return;
             }
 
-            using (Image image = Image.Load(inputPath))
+            using (JpegImage image = (JpegImage)Image.Load(inputPath))
             {
-                JpegImage jpegImage = image as JpegImage;
-                if (jpegImage == null)
-                {
-                    Console.Error.WriteLine("The file is not a JPEG image.");
-                    return;
-                }
-
-                var exif = jpegImage.ExifData;
-                if (exif == null)
-                {
-                    Console.Error.WriteLine("No EXIF data found.");
-                    return;
-                }
-
-                string cameraModel = exif.Model;
-                Console.WriteLine($"Camera Model: {cameraModel}");
+                var exif = image.ExifData;
+                string model = exif?.Model;
+                Console.WriteLine($"Camera Model: {model ?? "N/A"}");
             }
         }
         catch (Exception ex)
@@ -54,9 +41,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display the camera model of uploaded JPEG photos in a web gallery using Aspose.Imaging for .NET.
- * 2. When you want to verify that JPEG images contain correct EXIF metadata before processing them in a batch job with C#.
- * 3. When building a photo‑organizing tool that groups pictures by the device that captured them by reading the Model tag.
- * 4. When extracting camera information to generate a report of equipment usage for a photography studio from JPEG files.
- * 5. When troubleshooting image files to ensure the JPEG contains EXIF data and the Model tag is readable in a .NET application.
+ * 1. When you need to display the camera model of uploaded JPEG photos in a .NET web application.
+ * 2. When building a photo catalog that groups images by the device that captured them using C#.
+ * 3. When validating image metadata before processing to ensure the source camera matches required specifications.
+ * 4. When generating reports that list camera information for forensic analysis of JPEG files.
+ * 5. When creating a batch script that logs camera models from a folder of images for inventory tracking.
  */
