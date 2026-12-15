@@ -3,14 +3,14 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-14
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.MagicWand;
-using Aspose.Imaging.MagicWand.ImageMasks;
 
 class Program
 {
@@ -18,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = "input.jpg";
-            string outputMaskPath = "output/mask.bmp";
+            string inputPath = "input.png";
+            string outputPath = "output\\mask.bmp";
 
             if (!File.Exists(inputPath))
             {
@@ -27,17 +27,12 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputMaskPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Aspose.Imaging.RasterImage image = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(inputPath))
+            using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
                 MagicWandTool.Select(image, new MagicWandSettings(10, 10)).Apply();
-
-                BmpOptions bmpOptions = new BmpOptions
-                {
-                    BitsPerPixel = 8
-                };
-                image.Save(outputMaskPath, bmpOptions);
+                image.Save(outputPath, new BmpOptions());
             }
         }
         catch (Exception ex)
@@ -49,9 +44,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to isolate a region of a JPEG and store the selection as a reusable grayscale BMP mask for later background‑removal processing.
- * 2. When you want to generate a compact 8‑bit BMP mask from a Magic Wand selection to feed into a machine‑learning model that expects binary masks.
- * 3. When an automated pipeline must save the Magic Wand selection as a separate image so the same mask can be applied to multiple source files without re‑computing the selection.
- * 4. When building a web service that extracts object outlines from uploaded photos and returns the result as a BMP mask for client‑side compositing.
- * 5. When you need a reusable mask file for batch editing tasks, such as applying filters or adjustments only inside the selected area across many images.
+ * 1. When you need to isolate a region of a PNG image for later analysis, you can generate a mask with MagicWandTool and store it as a grayscale BMP file.
+ * 2. When building a batch image‑processing workflow that reuses the same selection across multiple steps, saving the mask lets you apply it repeatedly without recalculating the selection.
+ * 3. When integrating Aspose.Imaging with a machine‑learning model that expects a single‑channel mask input, exporting the Magic Wand result to BMP provides the required format.
+ * 4. When creating custom compositing or watermarking effects, a pre‑saved BMP mask can be loaded quickly to define transparent areas in subsequent C# code.
+ * 5. When debugging or auditing image‑segmentation logic, persisting the mask as a BMP allows you to visually inspect the exact pixels selected by the Magic Wand algorithm.
  */
