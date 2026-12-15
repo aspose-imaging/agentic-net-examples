@@ -3,21 +3,22 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Cdr;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         string inputPath = "input.cdr";
-        string outputPath = "output/output.tiff";
+        string outputPath = "output.tiff";
 
         try
         {
@@ -29,15 +30,16 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image image = Image.Load(inputPath))
+            using (CdrImage cdr = (CdrImage)Image.Load(inputPath))
             {
-                if (image is RasterImage raster)
+                cdr.RotateFlip(RotateFlipType.RotateNoneFlipX);
+                TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
+                tiffOptions.VectorRasterizationOptions = new CdrRasterizationOptions
                 {
-                    raster.RotateFlip(RotateFlipType.RotateNoneFlipX);
-                }
-
-                var tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
-                image.Save(outputPath, tiffOptions);
+                    PageWidth = cdr.Width,
+                    PageHeight = cdr.Height
+                };
+                cdr.Save(outputPath, tiffOptions);
             }
         }
         catch (Exception ex)
@@ -49,9 +51,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to mirror a vector illustration from a CorelDRAW (CDR) file before printing it on a sheet‑fed press, they can load the file, flip it horizontally, and export to TIFF for the RIP.
- * 2. When an automated workflow must convert legacy CDR assets to a lossless TIFF format while applying a horizontal flip for correct orientation in a web gallery, this code provides the transformation.
- * 3. When a document‑generation system has to embed a reversed CorelDRAW logo into a PDF and requires the image as a TIFF, the snippet loads the CDR, flips it, and saves the result.
- * 4. When a batch‑processing tool processes design files and needs to create mirrored TIFF previews for a review portal, the code demonstrates how to perform the flip and conversion in .NET.
- * 5. When a developer integrates Aspose.Imaging into a C# application to prepare printable artwork that must be mirrored for a specific layout, this example shows loading the CDR, applying RotateFlip, and saving as TIFF.
+ * 1. When you need to programmatically mirror a CorelDRAW (CDR) design before converting it to a high‑resolution TIFF for printing or archival.
+ * 2. When an automated workflow must process multiple CDR files, flip each horizontally, and output them as TIFFs for compatibility with downstream imaging tools.
+ * 3. When you want to integrate Aspose.Imaging into a C# application to transform vector artwork into raster TIFF images while applying a horizontal flip for layout adjustments.
+ * 4. When a batch conversion script has to ensure the output TIFF retains the original CorelDRAW page dimensions after flipping the artwork.
+ * 5. When you are building a server‑side service that receives CDR uploads, applies a mirror effect, and returns TIFF files for web display or further editing.
  */
