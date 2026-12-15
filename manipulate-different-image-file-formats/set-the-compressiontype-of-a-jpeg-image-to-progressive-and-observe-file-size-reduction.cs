@@ -1,9 +1,9 @@
-// HOW-TO: How to Convert JPEG to Progressive JPEG for Smaller File Size in C# (Aspose.Imaging for .NET)
+// HOW-TO: How To Convert JPEG To Progressive JPEG For Smaller File Size In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -14,12 +14,12 @@ using Aspose.Imaging.FileFormats.Jpeg;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            string inputPath = "input.jpg";
-            string outputPath = "output.jpg";
+            string inputPath = "Input/sample.jpg";
+            string outputPath = "Output/sample_progressive.jpg";
 
             if (!File.Exists(inputPath))
             {
@@ -27,15 +27,15 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image image = Image.Load(inputPath))
+            using (JpegImage image = (JpegImage)Image.Load(inputPath))
             {
-                var jpegOptions = new JpegOptions
+                JpegOptions options = new JpegOptions
                 {
                     CompressionType = JpegCompressionMode.Progressive
                 };
-                image.Save(outputPath, jpegOptions);
+                image.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -47,9 +47,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to serve JPEG images on a website that load progressively, reducing perceived load time and bandwidth usage.
- * 2. When you are building a photo‑gallery app that must shrink image file size without sacrificing quality by switching to progressive JPEG compression.
- * 3. When you want to batch‑process existing JPEG files to create progressive versions for faster preview in mobile apps.
- * 4. When you need to comply with a content‑delivery network’s requirement for progressive JPEGs to improve caching efficiency.
- * 5. When you are integrating Aspose.Imaging in a C# backend to automatically optimize uploaded user photos for storage savings.
+ * 1. When you need to serve web images that load progressively, improving perceived speed while reducing the file size.
+ * 2. When optimizing photos for a mobile app to lower data consumption and accelerate download times.
+ * 3. When preparing product pictures for an e‑commerce site that requires progressive JPEGs for better user experience on slow connections.
+ * 4. When archiving large photo libraries and want to shrink storage requirements without altering image dimensions.
+ * 5. When building a batch processing pipeline that converts existing JPEGs to progressive format to meet SEO and performance guidelines.
  */
