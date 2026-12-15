@@ -1,9 +1,9 @@
-// HOW-TO: Load WMF from URL and Convert to BMP Byte Array in C# (Aspose.Imaging for .NET)
+// HOW-TO: Load WMF From URL and Convert To BMP Byte Array In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -14,31 +14,32 @@ using Aspose.Imaging.ImageOptions;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            // Hardcoded URL to the WMF file
+            // Hardcoded input URL and output file path
             string url = "https://example.com/sample.wmf";
+            string outputPath = "output.bmp";
 
+            // Load WMF from URL stream
             using (HttpClient client = new HttpClient())
-            using (Stream urlStream = client.GetStreamAsync(url).Result)
+            using (Stream urlStream = client.GetAsync(url).Result.Content.ReadAsStreamAsync().Result)
+            using (Image image = Image.Load(urlStream))
             {
-                // Load WMF image from the stream
-                using (Image image = Image.Load(urlStream))
+                // Save image to BMP format in a memory stream
+                using (MemoryStream ms = new MemoryStream())
                 {
-                    // Set BMP save options
-                    var bmpOptions = new BmpOptions();
+                    BmpOptions bmpOptions = new BmpOptions();
+                    image.Save(ms, bmpOptions);
+                    byte[] bmpBytes = ms.ToArray();
 
-                    // Save image to a memory stream in BMP format
-                    using (MemoryStream memoryStream = new MemoryStream())
-                    {
-                        image.Save(memoryStream, bmpOptions);
-                        byte[] bmpBytes = memoryStream.ToArray();
+                    // Ensure output directory exists
+                    string? dir = Path.GetDirectoryName(outputPath);
+                    Directory.CreateDirectory(dir ?? ".");
 
-                        // Output the size of the resulting byte array
-                        Console.WriteLine($"BMP byte array length: {bmpBytes.Length}");
-                    }
+                    // Write byte array to file
+                    File.WriteAllBytes(outputPath, bmpBytes);
                 }
             }
         }
@@ -51,9 +52,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to download a WMF vector graphic from a web service and store it as a BMP byte array for embedding in a PDF document.
- * 2. When a server‑side C# application must convert legacy WMF icons retrieved via HTTP into BMP data to send to a client‑side canvas.
- * 3. When you want to cache a remote WMF image in memory as BMP bytes for fast repeated rendering without writing temporary files.
- * 4. When an API endpoint receives a WMF URL and must return the image in BMP format as a byte stream for downstream processing.
- * 5. When you are building a batch job that reads WMF files from URLs and saves them as BMP byte arrays for archival in a binary database.
+ * 1. When you need to download a WMF graphic from a web service and embed it as a BMP in a PDF or other document without saving intermediate files.
+ * 2. When a web application must convert vector WMF icons to raster BMP data for display in legacy Windows controls that only accept BMP streams.
+ * 3. When you are building an image processing pipeline that receives WMF images via HTTP and stores them as byte arrays for caching or database storage.
+ * 4. When you want to generate BMP thumbnails on the fly from remote WMF files for use in a gallery or preview feature.
+ * 5. When you need to programmatically transform WMF files from an external source into BMP format for compatibility with third‑party libraries that only accept BMP byte streams.
  */

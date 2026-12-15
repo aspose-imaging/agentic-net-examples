@@ -1,9 +1,9 @@
-// HOW-TO: Convert WMF to PNG with Transparent Background in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert WMF to PNG with Transparent Background and Alpha Channel in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -16,27 +16,26 @@ class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.wmf";
+        string outputPath = "output.png";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
         try
         {
-            string inputPath = "input.wmf";
-            string outputPath = "output.png";
-
-            if (!File.Exists(inputPath))
-            {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
             using (Image image = Image.Load(inputPath))
             {
                 var rasterOptions = new WmfRasterizationOptions
                 {
-                    BackgroundColor = Aspose.Imaging.Color.Transparent,
+                    BackgroundColor = Color.Transparent,
                     PageWidth = image.Width,
-                    PageHeight = image.Height,
-                    RenderMode = WmfRenderMode.Auto
+                    PageHeight = image.Height
                 };
 
                 var pngOptions = new PngOptions
@@ -56,9 +55,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display legacy WMF vector graphics on a web page that requires PNG images with alpha transparency.
- * 2. When converting WMF icons for a mobile app that only supports PNG files with a transparent background.
- * 3. When generating PDF reports that embed WMF diagrams as PNGs while preserving their transparent layers for overlay effects.
- * 4. When automating a batch process that replaces WMF logos with PNG versions for a branding pipeline that needs proper alpha channel handling.
- * 5. When integrating legacy Windows Metafile assets into a modern C# WPF application that expects PNG images with transparent backgrounds.
+ * 1. When you need to display legacy WMF vector graphics on a web page that requires PNG images with transparent backgrounds, this code converts them while preserving the alpha channel.
+ * 2. When generating PDF reports that embed PNG images derived from WMF icons, you can use this snippet to ensure the icons retain transparency.
+ * 3. When migrating a Windows desktop application's resources from WMF to PNG for high‑DPI support, the code rasterizes the vectors with a transparent background.
+ * 4. When creating a sprite sheet from multiple WMF assets for a game UI, you can convert each file to PNG with alpha transparency using this approach.
+ * 5. When automating batch processing of design assets to replace WMF logos with PNG versions that keep their transparent edges, this C# routine handles the conversion reliably.
  */

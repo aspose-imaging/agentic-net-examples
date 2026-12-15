@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,7 +11,6 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Png;
-using Aspose.Imaging.FileFormats.Wmf;
 
 class Program
 {
@@ -35,7 +34,8 @@ class Program
                 var rasterOptions = new WmfRasterizationOptions
                 {
                     PageWidth = 800,
-                    PageHeight = 800
+                    PageHeight = 800,
+                    BackgroundColor = Color.White
                 };
 
                 var pngOptions = new PngOptions
@@ -55,9 +55,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate thumbnail PNGs from legacy WMF icons for a web gallery, ensuring each thumbnail is exactly 800 × 800 pixels.
- * 2. When a reporting system must convert vector WMF charts into raster PNG images of a fixed size for inclusion in PDF documents.
- * 3. When an application imports user‑provided WMF drawings and must store them as uniformly sized PNG files for consistent display on mobile devices.
- * 4. When a batch‑processing job has to resize and rasterize WMF logos to 800 × 800 PNGs before uploading them to a content‑delivery network.
- * 5. When you want to programmatically enforce a maximum image dimension while converting WMF files to PNGs in a C# automation script.
+ * 1. When you need to generate thumbnail PNGs from vector WMF files for a web gallery.
+ * 2. When you must ensure consistent image dimensions for printing labels that require 800‑pixel squares.
+ * 3. When converting legacy WMF icons to PNG format while preserving a white background for UI assets.
+ * 4. When automating batch processing of WMF diagrams to fit into a fixed‑size report layout.
+ * 5. When preparing WMF drawings for mobile apps that only support raster PNG images of a specific size.
  */

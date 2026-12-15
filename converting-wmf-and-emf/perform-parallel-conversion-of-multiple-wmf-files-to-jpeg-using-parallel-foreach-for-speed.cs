@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -25,26 +25,22 @@ namespace WmfToJpegParallel
                 string outputDirectory = @"C:\OutputJpeg";
 
                 // Get all WMF files in the input directory
-                string[] wmfFiles = Directory.GetFiles(inputDirectory, "*.wmf");
+                string[] inputFiles = Directory.GetFiles(inputDirectory, "*.wmf");
 
-                Parallel.ForEach(wmfFiles, wmfPath =>
+                Parallel.ForEach(inputFiles, inputPath =>
                 {
-                    // Verify input file exists
-                    if (!File.Exists(wmfPath))
+                    if (!File.Exists(inputPath))
                     {
-                        Console.Error.WriteLine($"File not found: {wmfPath}");
+                        Console.Error.WriteLine($"File not found: {inputPath}");
                         return;
                     }
 
-                    // Determine output file path
-                    string outputPath = Path.Combine(outputDirectory,
-                        Path.GetFileNameWithoutExtension(wmfPath) + ".jpg");
+                    string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".jpg");
 
-                    // Ensure output directory exists
+                    // Ensure the output directory exists
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                    // Load WMF and save as JPEG
-                    using (Image image = Image.Load(wmfPath))
+                    using (Image image = Image.Load(inputPath))
                     {
                         var jpegOptions = new JpegOptions();
                         image.Save(outputPath, jpegOptions);
@@ -61,9 +57,9 @@ namespace WmfToJpegParallel
 
 /*
  * Real-World Use Cases:
- * 1. When you need to batch‑convert a folder of legacy WMF drawings to JPEG images quickly for web publishing.
- * 2. When you want to speed up image conversion on a multi‑core server by processing WMF files in parallel.
- * 3. When you must generate JPEG thumbnails from vector WMF assets as part of an automated build pipeline.
- * 4. When you are migrating old Windows Metafile graphics to a modern format for a mobile app without blocking the UI thread.
- * 5. When you require a simple C# script that loads WMF files, applies default JPEG options, and saves them to a separate output directory.
+ * 1. When a desktop application needs to quickly generate thumbnail JPEGs from a large collection of legacy WMF icons for a UI gallery.
+ * 2. When a server‑side batch job must convert thousands of WMF diagrams to JPEG for web publishing while minimizing processing time.
+ * 3. When an automated build pipeline has to transform WMF assets into JPEG format for inclusion in a mobile app’s resource bundle.
+ * 4. When a document‑management system imports WMF drawings and stores them as JPEGs to enable preview in browsers.
+ * 5. When a data‑migration script processes user‑uploaded WMF files in parallel to reduce latency before storing them in a cloud storage bucket.
  */
