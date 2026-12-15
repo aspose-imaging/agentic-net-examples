@@ -1,9 +1,9 @@
-// HOW-TO: Apply Vertical Edge Detection to SVG and Save as PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Vertical Edge Detection Filter to PNG in C# with Aspose.Imaging (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-14
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -19,40 +19,35 @@ class Program
     {
         try
         {
-            string inputPath = "input.svg";
+            string inputPath = "input.png";
+            string outputPath = "output/output.png";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            string outputPath = "output\\result.png";
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image image = Image.Load(inputPath))
+            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
             {
-                RasterImage raster = image as RasterImage;
-                if (raster == null)
-                {
-                    Console.Error.WriteLine("The loaded image is not a raster image.");
-                    return;
-                }
-
-                double[,] verticalEdgeKernel = new double[,]
+                double[,] verticalKernel = new double[,]
                 {
                     { -1, 0, 1 },
                     { -2, 0, 2 },
                     { -1, 0, 1 }
                 };
 
-                var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(verticalEdgeKernel);
+                var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(verticalKernel);
                 raster.Filter(raster.Bounds, filterOptions);
 
                 var pngOptions = new PngOptions
                 {
                     Source = new FileCreateSource(outputPath, false)
                 };
-                image.Save(outputPath, pngOptions);
+
+                raster.Save(outputPath, pngOptions);
             }
         }
         catch (Exception ex)
@@ -64,9 +59,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to highlight vertical lines in a vector drawing (SVG) before converting it to a raster PNG for web thumbnails.
- * 2. When generating edge‑enhanced previews of architectural diagrams stored as SVG for inclusion in PDF reports.
- * 3. When creating a custom filter pipeline that applies a Sobel vertical edge kernel to SVG assets for computer‑vision preprocessing.
- * 4. When converting SVG icons to PNG while emphasizing vertical features to improve visibility on high‑contrast UI themes.
- * 5. When automating batch processing of SVG illustrations to produce PNGs with emphasized edges for printing or OCR preparation.
+ * 1. When you need to highlight vertical edges in a scanned drawing and output the result as a PNG file using C#.
+ * 2. When you want to preprocess architectural blueprints to emphasize structural lines before further analysis.
+ * 3. When you are building a document‑to‑image conversion pipeline that requires edge‑enhanced PNG thumbnails.
+ * 4. When you need to apply a custom convolution kernel for vertical edge detection on raster images in a .NET application.
+ * 5. When you are creating a visual effect that isolates vertical features in photographs for a reporting dashboard.
  */
