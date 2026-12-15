@@ -1,26 +1,23 @@
-// HOW-TO: Apply Custom Edge Detection Kernel to SVG and Export as PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Custom Edge Detection Kernel to SVG and Save as PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Svg;
-using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.ImageFilters.FilterOptions;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input/input.svg";
-        string outputPath = "output/output.png";
-        string tempPath = "output/temp.png";
+        string inputPath = "input.svg";
+        string outputPath = "output.png";
 
         if (!File.Exists(inputPath))
         {
@@ -32,33 +29,39 @@ class Program
 
         try
         {
-            using (Image svgImage = Image.Load(inputPath))
+            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
             {
-                var pngOptions = new PngOptions
+                SvgImage svgImage = (SvgImage)image;
+
+                var rasterOptions = new SvgRasterizationOptions();
+                rasterOptions.PageWidth = svgImage.Width;
+                rasterOptions.PageHeight = svgImage.Height;
+
+                var pngOptions = new PngOptions();
+                pngOptions.VectorRasterizationOptions = rasterOptions;
+
+                using (MemoryStream ms = new MemoryStream())
                 {
-                    VectorRasterizationOptions = new SvgRasterizationOptions
+                    svgImage.Save(ms, pngOptions);
+                    ms.Position = 0;
+
+                    using (Aspose.Imaging.Image rasterImg = Aspose.Imaging.Image.Load(ms))
                     {
-                        PageWidth = svgImage.Width,
-                        PageHeight = svgImage.Height,
-                        BackgroundColor = Color.White
+                        Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)rasterImg;
+
+                        double[,] customKernel = new double[,]
+                        {
+                            { -1, -1, -1 },
+                            { -1,  8, -1 },
+                            { -1, -1, -1 }
+                        };
+
+                        var convOptions = new ConvolutionFilterOptions(customKernel);
+                        raster.Filter(raster.Bounds, convOptions);
+
+                        raster.Save(outputPath, new PngOptions());
                     }
-                };
-
-                svgImage.Save(tempPath, pngOptions);
-            }
-
-            using (RasterImage raster = (RasterImage)Image.Load(tempPath))
-            {
-                double[,] customKernel = new double[,]
-                {
-                    { -1, -1, -1 },
-                    { -1,  8, -1 },
-                    { -1, -1, -1 }
-                };
-
-                var filterOptions = new ConvolutionFilterOptions(customKernel);
-                raster.Filter(raster.Bounds, filterOptions);
-                raster.Save(outputPath, new PngOptions());
+                }
             }
         }
         catch (Exception ex)
@@ -70,9 +73,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to highlight outlines in vector graphics by converting an SVG to a raster PNG with an edge‑detecting convolution filter.
- * 2. When generating thumbnails for a web gallery that require sharp edge emphasis on SVG icons using a custom kernel.
- * 3. When preprocessing SVG diagrams for OCR or computer‑vision pipelines that need clear edge contrast before analysis.
- * 4. When creating print‑ready PNG assets from SVG logos where edge detection improves visual separation on a white background.
- * 5. When automating batch conversion of SVG files to PNG with custom edge detection for a scientific visualization workflow.
+ * 1. When you need to rasterize an SVG diagram and highlight its outlines for a technical report, you can apply a custom edge‑detection kernel and export the result as a PNG using C#.
+ * 2. When building a web service that generates stylized icons from vector assets, applying a convolution filter to emphasize edges before saving the PNG ensures the icons stand out at small sizes.
+ * 3. When preprocessing vector graphics for a computer‑vision model, converting the SVG to a raster image and applying an edge‑detecting filter in C# helps the algorithm detect shape boundaries more reliably.
+ * 4. When creating printable schematics where the lines must be crisp, you can rasterize the SVG, run a custom convolution filter to sharpen edges, and save the high‑contrast PNG for publishing.
+ * 5. When automating batch conversion of SVG logos to PNG thumbnails with enhanced edge contrast, using Aspose.Imaging’s ConvolutionFilter in C# streamlines the workflow without manual image editing.
  */
