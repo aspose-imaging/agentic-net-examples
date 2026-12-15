@@ -3,14 +3,14 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Pdf;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -35,23 +35,27 @@ class Program
             }
 
             string[] files = Directory.GetFiles(inputDirectory, "*.png");
+
             foreach (string inputPath in files)
             {
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
+                    continue;
                 }
 
-                string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".pdf");
+                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
+                string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".pdf");
+
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                using (Image image = Image.Load(inputPath))
+                using (RasterImage image = (RasterImage)Image.Load(inputPath))
                 {
                     image.Resize(500, 500);
-                    using (PdfOptions pdfOptions = new PdfOptions())
+                    using (PdfOptions options = new PdfOptions())
                     {
-                        image.Save(outputPath, pdfOptions);
+                        options.Source = new FileCreateSource(outputPath, false);
+                        image.Save(outputPath, options);
                     }
                 }
             }
@@ -65,9 +69,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate standardized 500 × 500 thumbnails of many PNG files and save each as a separate PDF for reporting or archival purposes.
- * 2. When an application must automatically process a folder of product images, resize them for uniform layout, and deliver them as PDF documents to clients.
- * 3. When a batch conversion tool is required to shrink large PNG graphics to a fixed size before embedding them into PDF invoices or catalogs.
- * 4. When you want to automate the preparation of PNG screenshots for legal evidence, ensuring each image is resized and stored as an individual PDF file.
- * 5. When a server‑side service must read PNG files from a directory, resize them to a specific dimension, and output PDF versions for downstream document workflows.
+ * 1. When you need to generate uniformly sized PDF thumbnails from a folder of PNG screenshots for a reporting dashboard.
+ * 2. When you must prepare a batch of product photos by resizing them to 500×500 pixels and saving each as an individual PDF for print‑ready catalogs.
+ * 3. When an automated workflow has to convert user‑uploaded PNG logos into fixed‑size PDF assets for branding guidelines.
+ * 4. When a document management system requires all incoming PNG scans to be resized and stored as separate PDF files for archival compliance.
+ * 5. When a desktop utility must process a large collection of PNG graphics, standardize their dimensions, and output each as a PDF for easy sharing with non‑technical stakeholders.
  */

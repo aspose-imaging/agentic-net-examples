@@ -1,9 +1,9 @@
-// HOW-TO: Resize BMP, Apply Median Filter, and Save as PDF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Resize BMP to 640x480, Apply Median Filter and Save as PDF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-12-10
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,49 +12,50 @@ using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Pdf;
 
-class Program
+namespace ImagingNet
 {
-    static void Main(string[] args)
+    class Program
     {
-        try
+        static void Main(string[] args)
         {
-            string inputPath = Path.Combine("Input", "input.bmp");
-            string outputPath = Path.Combine("Output", "output.pdf");
-
-            if (!File.Exists(inputPath))
+            try
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
+                string inputPath = "input.bmp";
+                string outputPath = "output/output.pdf";
+
+                if (!File.Exists(inputPath))
+                {
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
+                }
+
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                using (RasterImage image = (RasterImage)Image.Load(inputPath))
+                {
+                    if (!image.IsCached)
+                        image.CacheData();
+
+                    image.Resize(640, 480);
+                    image.Filter(image.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.MedianFilterOptions(3));
+
+                    var pdfOptions = new PdfOptions();
+                    image.Save(outputPath, pdfOptions);
+                }
             }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (RasterImage image = (RasterImage)Image.Load(inputPath))
+            catch (Exception ex)
             {
-                if (!image.IsCached)
-                    image.CacheData();
-
-                image.Resize(640, 480);
-
-                var medianOptions = new Aspose.Imaging.ImageFilters.FilterOptions.MedianFilterOptions(3);
-                image.Filter(image.Bounds, medianOptions);
-
-                PdfOptions pdfOptions = new PdfOptions();
-                image.Save(outputPath, pdfOptions);
+                Console.Error.WriteLine($"Error: {ex.Message}");
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert high‑resolution BMP scans into smaller PDF documents while reducing noise for easier sharing.
- * 2. When generating printable PDF reports from raw bitmap images that must be resized to standard 640×480 dimensions.
- * 3. When preprocessing scanned forms by applying a median filter to remove speckles before embedding them in a PDF.
- * 4. When automating batch conversion of legacy BMP assets to PDF for archiving with consistent image size.
- * 5. When integrating image cleanup and format conversion into a C# web service that delivers PDF previews of uploaded BMP files.
+ * 1. When you need to convert high‑resolution BMP scans into a smaller, filtered PDF for easier sharing or archiving.
+ * 2. When preparing product images for a catalog, you may resize BMP files, reduce noise with a median filter, and output them as PDF pages.
+ * 3. When automating a workflow that ingests legacy BMP assets, applies noise reduction, and generates PDF reports for compliance.
+ * 4. When creating printable PDFs from BMP screenshots, you can downscale them to 640×480 and smooth artifacts before saving.
+ * 5. When integrating image processing into a .NET service that receives BMP uploads, you can standardize size, clean the image, and store it as a PDF document.
  */

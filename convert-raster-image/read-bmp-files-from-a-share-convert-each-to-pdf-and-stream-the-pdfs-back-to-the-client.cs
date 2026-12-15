@@ -1,9 +1,9 @@
-// HOW-TO: Batch Convert BMP Images To PDF Files In C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert Multiple BMP Images to PDF Files in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -49,8 +49,9 @@ class Program
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                 using (Image image = Image.Load(inputPath))
+                using (PdfOptions pdfOptions = new PdfOptions())
                 {
-                    image.Save(outputPath, new PdfOptions());
+                    image.Save(outputPath, pdfOptions);
                 }
             }
         }
@@ -63,9 +64,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically convert a folder of scanned BMP receipts into PDF documents for archival in a C# application.
- * 2. When a Windows service must process incoming BMP graphics from a network share and generate PDF reports without manual intervention.
- * 3. When an ASP.NET backend has to batch‑convert user‑uploaded BMP images to PDF before storing them in a document management system.
- * 4. When a desktop utility should read BMP files from a shared directory, convert them to PDF, and place the results in an output folder for downstream workflows.
- * 5. When a scheduled C# job must transform legacy BMP assets into PDF format to reduce storage size and improve compatibility with modern viewers.
+ * 1. When you need to batch‑convert scanned BMP documents into PDF files for easy viewing or printing in a C# web application.
+ * 2. When a legacy system stores graphics as BMP and you must generate PDF invoices from those images using Aspose.Imaging.
+ * 3. When you want to create searchable PDF archives of BMP screenshots taken from a Windows workstation.
+ * 4. When an automated service must transform BMP engineering drawings into PDF format before sending them to clients.
+ * 5. When a cloud function processes uploaded BMP files and saves them as PDFs for downstream processing or download.
  */

@@ -3,11 +3,12 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
 class Program
@@ -17,7 +18,7 @@ class Program
         try
         {
             string inputPath = "Input\\sample.png";
-            string outputPath = "Output\\sample.svg";
+            string outputPath = "Output\\result.svg";
 
             if (!File.Exists(inputPath))
             {
@@ -27,19 +28,18 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                var svgOptions = new SvgOptions
+                using (SvgOptions options = new SvgOptions())
                 {
-                    VectorRasterizationOptions = new SvgRasterizationOptions
+                    options.VectorRasterizationOptions = new VectorRasterizationOptions
                     {
-                        BackgroundColor = Aspose.Imaging.Color.LightGray,
+                        BackgroundColor = Color.FromArgb(211, 211, 211),
                         PageWidth = image.Width,
                         PageHeight = image.Height
-                    }
-                };
-
-                image.Save(outputPath, svgOptions);
+                    };
+                    image.Save(outputPath, options);
+                }
             }
         }
         catch (Exception ex)
@@ -51,9 +51,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to embed a raster PNG into a scalable SVG for a web page and want a uniform light‑gray canvas behind the image.
- * 2. When preparing graphics for print or PDF export and require the SVG to have a consistent background color that matches a design palette.
- * 3. When converting UI icons from PNG to SVG so they scale without loss while preserving a light‑gray background for visual consistency across themes.
- * 4. When generating email newsletters that use SVG images and need a solid background to ensure the image displays correctly in clients that ignore PNG transparency.
- * 5. When building a responsive design system that stores assets as SVG files with a predefined background color to simplify theming and layout calculations.
+ * 1. When you need to embed a raster PNG into a scalable SVG for web pages while ensuring a consistent light‑gray canvas behind the image.
+ * 2. When generating vector graphics from user‑uploaded photos and you want the output SVG to have a uniform background color for printing or branding.
+ * 3. When converting product thumbnails to SVG format for responsive design and you must fill transparent areas with a light gray background to avoid visual gaps.
+ * 4. When creating SVG assets from legacy PNG icons and you need to set a specific background color to match the application’s theme.
+ * 5. When automating batch processing of images to SVG for a design system and you require each SVG to include a predefined light gray background for consistency.
  */

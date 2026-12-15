@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = Path.Combine("Input", "image.png");
-            string outputPath = Path.Combine("Output", "result.pdf");
+            string inputPath = "Input\\image.png";
+            string outputPath = "Output\\result.pdf";
 
             if (!File.Exists(inputPath))
             {
@@ -31,18 +31,12 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                RasterImage raster = image as RasterImage;
-                if (raster == null)
-                {
-                    Console.Error.WriteLine("Loaded image is not a raster image.");
-                    return;
-                }
-
+                RasterImage raster = (RasterImage)image;
                 raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.MedianFilterOptions(3));
 
                 using (PdfOptions pdfOptions = new PdfOptions())
                 {
-                    image.Save(outputPath, pdfOptions);
+                    raster.Save(outputPath, pdfOptions);
                 }
             }
         }
@@ -55,9 +49,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to reduce noise in a scanned PNG diagram before embedding it into a PDF report.
- * 2. When generating printable PDFs from PNG assets while applying a median filter to smooth out speckles.
- * 3. When creating archival PDFs from PNG screenshots and want to improve image quality with a median filter.
- * 4. When automating a workflow that converts PNG logos to PDF pages with built‑in noise reduction using Aspose.Imaging for .NET.
- * 5. When preparing marketing materials that require PNG images to be filtered and packaged as PDF documents programmatically.
+ * 1. When you need to reduce salt‑and‑pepper noise in a scanned PNG before distributing it as a PDF report.
+ * 2. When generating printable PDFs from user‑uploaded PNG images that require smoothing to improve visual quality.
+ * 3. When creating archival PDFs of medical scans stored as PNGs and you want to apply a median filter to preserve details while removing artifacts.
+ * 4. When automating a workflow that converts noisy PNG screenshots into clean PDF documentation for software manuals.
+ * 5. When building a C# service that processes product photos in PNG format, applies a median filter for noise reduction, and embeds the result into a PDF invoice.
  */

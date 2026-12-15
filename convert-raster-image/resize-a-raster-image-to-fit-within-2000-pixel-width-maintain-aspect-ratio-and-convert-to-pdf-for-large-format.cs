@@ -1,15 +1,16 @@
-// HOW-TO: Resize Image to 2000 Pixels Width and Convert to PDF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Resize Image to 2000px Width and Convert to PDF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
 {
@@ -17,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = Path.Combine("Input", "source.png");
-            string outputPath = Path.Combine("Output", "result.pdf");
+            string inputPath = "Input\\sample.png";
+            string outputPath = "Output\\sample.pdf";
 
             if (!File.Exists(inputPath))
             {
@@ -28,27 +29,22 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (RasterImage image = (RasterImage)Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                int originalWidth = image.Width;
-                int originalHeight = image.Height;
+                int newWidth = image.Width;
+                int newHeight = image.Height;
 
-                int newWidth = originalWidth;
-                int newHeight = originalHeight;
-
-                if (originalWidth > 2000)
+                if (image.Width > 2000)
                 {
                     newWidth = 2000;
-                    newHeight = (int)Math.Round((double)originalHeight * 2000 / originalWidth);
+                    newHeight = (int)(image.Height * (2000.0 / image.Width));
+                    image.Resize(newWidth, newHeight);
                 }
 
-                if (newWidth != originalWidth || newHeight != originalHeight)
+                using (PdfOptions pdfOptions = new PdfOptions())
                 {
-                    image.Resize(newWidth, newHeight, ResizeType.LanczosResample);
+                    image.Save(outputPath, pdfOptions);
                 }
-
-                PdfOptions pdfOptions = new PdfOptions();
-                image.Save(outputPath, pdfOptions);
             }
         }
         catch (Exception ex)
@@ -60,9 +56,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to shrink a high‑resolution PNG to a printable size of 2000 px width before generating a PDF for large‑format posters.
- * 2. When an e‑commerce platform must automatically resize user‑uploaded product photos and bundle them into a single PDF catalog.
- * 3. When a document workflow requires converting raster images to PDF while preserving aspect ratio to avoid distortion in printouts.
- * 4. When a printing service wants to ensure all images fit within a 2000‑pixel width limit to reduce PDF file size and improve rendering speed.
- * 5. When a C# application processes scanned images, resizes them for consistent layout, and saves the result as a PDF for archival.
+ * 1. When a developer needs to downsize a high‑resolution PNG for a 200‑inch banner while preserving aspect ratio before generating a PDF for print‑ready output.
+ * 2. When an e‑commerce platform must automatically shrink product photos to a maximum width of 2000 pixels and bundle them into a PDF catalog for offline viewing.
+ * 3. When a document management system converts user‑uploaded raster scans into PDFs, ensuring the images fit within printer limits without distortion.
+ * 4. When a marketing automation tool prepares large‑format posters by resizing source images and exporting them as PDFs for professional printing services.
+ * 5. When a desktop application offers a “Print to PDF” feature that first scales any raster image to a safe width for large‑format printers to avoid memory overload.
  */

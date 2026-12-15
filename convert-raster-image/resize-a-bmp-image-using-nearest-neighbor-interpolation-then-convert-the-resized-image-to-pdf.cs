@@ -3,59 +3,58 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Png; // Required for PdfOptions dependency
-using Aspose.Imaging.FileFormats.Jpeg; // Ensure PDF saving works
+using Aspose.Imaging.FileFormats.Pdf;
 
-class Program
+namespace ImageProcessingApp
 {
-    static void Main()
+    class Program
     {
-        string inputPath = "input.bmp";
-        string outputPath = "output.pdf";
-
-        try
+        static void Main()
         {
-            if (!File.Exists(inputPath))
+            string inputPath = "input.bmp";
+            string outputPdfPath = "output.pdf";
+
+            try
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
+                if (!File.Exists(inputPath))
+                {
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
+                }
+
+                using (Image image = Image.Load(inputPath))
+                {
+                    int newWidth = Math.Max(1, image.Width / 2);
+                    int newHeight = Math.Max(1, image.Height / 2);
+
+                    image.Resize(newWidth, newHeight, ResizeType.NearestNeighbourResample);
+
+                    Directory.CreateDirectory(Path.GetDirectoryName(outputPdfPath) ?? string.Empty);
+
+                    var pdfOptions = new PdfOptions();
+                    image.Save(outputPdfPath, pdfOptions);
+                }
             }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (Image image = Image.Load(inputPath))
+            catch (Exception ex)
             {
-                // Define desired dimensions for resizing
-                int newWidth = 200;   // example width
-                int newHeight = 200;  // example height
-
-                // Resize using nearest‑neighbor interpolation
-                image.Resize(newWidth, newHeight, ResizeType.NearestNeighbourResample);
-
-                // Convert the resized image to PDF
-                var pdfOptions = new PdfOptions();
-                image.Save(outputPath, pdfOptions);
+                Console.Error.WriteLine($"Error: {ex.Message}");
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to shrink a large BMP graphic for a printable PDF report without smoothing the pixels.
- * 2. When generating thumbnails of legacy BMP assets for inclusion in PDF documentation while preserving hard edges.
- * 3. When converting scanned BMP maps to PDF while keeping the original pixelated style for GIS applications.
- * 4. When automating batch processing of BMP icons to fit a fixed 200×200 size before embedding them in a PDF catalog.
- * 5. When creating a PDF preview of a BMP image in a web application that requires fast nearest‑neighbor resizing for performance.
+ * 1. When you need to generate a smaller PDF preview of a large BMP diagram for faster web loading.
+ * 2. When a legacy application stores scanned documents as BMP files and you must produce PDF reports without losing pixel accuracy.
+ * 3. When creating thumbnails of BMP graphics for inclusion in PDF catalogs while preserving sharp edges using nearest‑neighbor scaling.
+ * 4. When automating batch conversion of high‑resolution BMP assets to PDF format for archival storage with reduced file dimensions.
+ * 5. When integrating image processing into a C# service that resizes BMP icons before embedding them into PDF invoices.
  */

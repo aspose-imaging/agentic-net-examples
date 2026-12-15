@@ -1,50 +1,71 @@
-// HOW-TO: Batch Convert BMP to SVG with Timestamped Filenames in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert BMP Files to SVG with Timestamped Filenames in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-12-10
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Svg;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            // Hardcoded input and output directories
-            string inputDirectory = @"C:\InputBmp";
-            string outputDirectory = @"C:\OutputSvg";
+            string baseDir = Directory.GetCurrentDirectory();
+            string inputDirectory = Path.Combine(baseDir, "Input");
+            string outputDirectory = Path.Combine(baseDir, "Output");
 
-            // Get all BMP files in the input directory
-            string[] bmpFiles = Directory.GetFiles(inputDirectory, "*.bmp");
-
-            foreach (string inputPath in bmpFiles)
+            if (!Directory.Exists(inputDirectory))
             {
+                Directory.CreateDirectory(inputDirectory);
+                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
+                return;
+            }
+
+            if (!Directory.Exists(outputDirectory))
+            {
+                Directory.CreateDirectory(outputDirectory);
+            }
+
+            string[] files = Directory.GetFiles(inputDirectory, "*.*");
+
+            foreach (string inputPath in files)
+            {
+                if (!inputPath.EndsWith(".bmp", StringComparison.OrdinalIgnoreCase))
+                    continue;
+
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
-                    continue;
+                    return;
                 }
 
-                // Create a timestamp prefix for uniqueness
                 string timestamp = DateTime.Now.ToString("yyyyMMddHHmmssfff");
-                string outputFileName = $"{timestamp}_{Path.GetFileNameWithoutExtension(inputPath)}.svg";
+                string fileName = Path.GetFileNameWithoutExtension(inputPath);
+                string outputFileName = $"{timestamp}_{fileName}.svg";
                 string outputPath = Path.Combine(outputDirectory, outputFileName);
 
-                // Ensure the output directory exists
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                // Load BMP and save as SVG
                 using (Image image = Image.Load(inputPath))
                 {
-                    var svgOptions = new SvgOptions();
-                    image.Save(outputPath, svgOptions);
+                    using (SvgOptions svgOptions = new SvgOptions())
+                    {
+                        svgOptions.VectorRasterizationOptions = new VectorRasterizationOptions
+                        {
+                            BackgroundColor = Color.White,
+                            PageWidth = image.Width,
+                            PageHeight = image.Height
+                        };
+                        image.Save(outputPath, svgOptions);
+                    }
                 }
             }
         }
@@ -57,9 +78,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to migrate a folder of legacy BMP icons to scalable SVG format while ensuring each output file has a unique timestamp to avoid overwriting existing assets.
- * 2. When an automated build process must convert user‑uploaded BMP drawings into SVG for web display and requires unique filenames to prevent naming collisions.
- * 3. When a desktop application processes scanned BMP documents in bulk and saves them as SVG with timestamp prefixes for easy chronological tracking.
- * 4. When a content management system needs to generate SVG versions of BMP graphics for responsive design and wants each file uniquely identified by its creation time.
- * 5. When a data‑archiving script must preserve original BMP files while creating timestamped SVG copies for long‑term storage and version control.
+ * 1. When you need to automatically transform a folder of legacy BMP graphics into scalable SVG vectors while ensuring each output file has a unique timestamped name.
+ * 2. When a build pipeline must generate web‑ready SVG assets from BMP sources and avoid filename collisions across multiple runs.
+ * 3. When an application processes user‑uploaded BMP images and stores the converted SVGs with a time‑based prefix for audit tracking.
+ * 4. When you want to migrate a legacy asset library from bitmap to vector format without manually renaming each file.
+ * 5. When a reporting tool requires batch conversion of BMP charts to SVG for high‑resolution printing and needs unique filenames for version control.
  */

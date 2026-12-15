@@ -3,23 +3,22 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Svg;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
             string inputPath = "input.bmp";
-            string outputPath = "output.svg";
+            string outputPath = "output/output.svg";
 
             if (!File.Exists(inputPath))
             {
@@ -31,15 +30,17 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                RasterImage raster = (RasterImage)image;
+                if (image is RasterImage raster && !raster.IsCached)
+                {
+                    raster.CacheData();
+                }
 
-                int newWidth = raster.Width * 2;
-                int newHeight = raster.Height * 2;
+                int newWidth = image.Width * 2;
+                int newHeight = image.Height * 2;
+                image.Resize(newWidth, newHeight, ResizeType.NearestNeighbourResample);
 
-                raster.Resize(newWidth, newHeight, ResizeType.NearestNeighbourResample);
-
-                var svgOptions = new SvgOptions();
-                raster.Save(outputPath, svgOptions);
+                SvgOptions svgOptions = new SvgOptions();
+                image.Save(outputPath, svgOptions);
             }
         }
         catch (Exception ex)
@@ -51,9 +52,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to double the size of a legacy BMP graphic for a web‑friendly SVG icon without smoothing artifacts.
- * 2. When an application must convert raster BMP assets into scalable SVG files while preserving pixel‑perfect edges for UI design.
- * 3. When a batch‑processing tool has to upscale bitmap textures for high‑resolution displays and output them as vector SVGs for further editing.
- * 4. When a game‑engine pipeline requires converting old BMP sprites to SVG format using nearest‑neighbor scaling to keep the retro pixel art style.
- * 5. When a reporting system generates SVG charts from BMP logos, needing a quick resize and format change directly in C#.
+ * 1. When you need to double the resolution of a legacy BMP graphic for a web‑based vector illustration and output it as scalable SVG using C#.
+ * 2. When converting pixel‑based BMP icons to SVG for high‑DPI displays while preserving sharp edges with nearest‑neighbor interpolation.
+ * 3. When processing scanned BMP maps in a batch job and generating SVG files that can be zoomed without loss of detail.
+ * 4. When integrating Aspose.Imaging into a .NET application to cache raster data, resize images, and produce SVG assets for responsive UI components.
+ * 5. When automating the transformation of BMP assets from a desktop application into SVG format for use in modern HTML5 canvases.
  */

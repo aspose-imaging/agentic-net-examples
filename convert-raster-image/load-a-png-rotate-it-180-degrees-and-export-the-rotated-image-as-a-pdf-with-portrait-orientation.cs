@@ -1,9 +1,9 @@
-// HOW-TO: Rotate a PNG 180 Degrees and Save as PDF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Rotate PNG 180 Degrees and Save as PDF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,7 +18,7 @@ class Program
         try
         {
             string inputPath = "input.png";
-            string outputPath = "output/output.pdf";
+            string outputPath = "output/rotated.pdf";
 
             if (!File.Exists(inputPath))
             {
@@ -44,9 +44,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to flip scanned receipts upside-down and archive them as PDF documents for accounting systems.
- * 2. When a web service receives user-uploaded PNG logos that must be rotated 180° before being stored as PDF for printing.
- * 3. When generating printable PDFs from rotated screenshots taken on mobile devices using C# and Aspose.Imaging.
- * 4. When converting upside-down PNG maps into portrait-oriented PDF files for inclusion in a GIS report.
- * 5. When automating the preparation of portrait-oriented PDF portfolios from rotated product images in an e‑commerce pipeline.
+ * 1. When you need to generate a printable PDF from an existing PNG that must be upside-down for correct orientation in a report.
+ * 2. When a web service receives user‑uploaded PNG images and must rotate them 180° before archiving them as PDF documents.
+ * 3. When automating batch processing of scanned receipts stored as PNG files that require rotation and conversion to PDF for accounting systems.
+ * 4. When creating PDF portfolios where each page is a rotated PNG image, ensuring the PDF uses portrait layout.
+ * 5. When integrating image manipulation into a C# desktop application that needs to display a rotated PNG and export it as a PDF for sharing with clients.
  */

@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -27,21 +27,17 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
             using (Image image = Image.Load(inputPath))
             {
-                RasterImage raster = (RasterImage)image;
+                int newWidth = image.Width * 2;
+                int newHeight = image.Height * 2;
 
-                // Desired size (example: double the original dimensions)
-                int newWidth = raster.Width * 2;
-                int newHeight = raster.Height * 2;
+                image.Resize(newWidth, newHeight, ResizeType.LanczosResample);
 
-                // High‑quality bicubic interpolation (using LanczosResample as the closest high‑quality option)
-                raster.Resize(newWidth, newHeight, ResizeType.LanczosResample);
-
-                SvgOptions svgOptions = new SvgOptions();
-                raster.Save(outputPath, svgOptions);
+                var svgOptions = new SvgOptions();
+                image.Save(outputPath, svgOptions);
             }
         }
         catch (Exception ex)
@@ -53,9 +49,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to enlarge a PNG logo for a high‑resolution web banner while preserving sharp edges, you can resize it with Lanczos interpolation and export it as scalable SVG.
- * 2. When converting raster icons to vector format for responsive UI designs, resizing the PNG first ensures the SVG retains visual fidelity on larger screens.
- * 3. When preparing print‑ready graphics, you may upscale a PNG artwork using high‑quality bicubic interpolation before saving it as an SVG to avoid pixelation in the final print.
- * 4. When integrating image processing into a C# automation pipeline, you can programmatically resize PNG files and output them as SVGs for downstream vector‑based workflows.
- * 5. When optimizing assets for a mobile app that requires scalable vector images, resizing the source PNG with Lanczos resampling and converting it to SVG reduces file size while maintaining quality.
+ * 1. When you need to double the resolution of a PNG logo before converting it to a scalable SVG for responsive web design.
+ * 2. When you want to upscale raster graphics with Lanczos resampling to preserve detail and then embed them in vector‑based reports.
+ * 3. When an application must generate high‑quality SVG icons from user‑uploaded PNG files for retina displays.
+ * 4. When a batch process must convert legacy PNG assets to scalable SVG while maintaining sharpness using bicubic interpolation.
+ * 5. When a C# service prepares printable SVG diagrams from low‑resolution PNG diagrams by enlarging them without pixelation.
  */

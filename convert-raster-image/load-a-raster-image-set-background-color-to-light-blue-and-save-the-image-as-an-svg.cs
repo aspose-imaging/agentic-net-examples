@@ -3,22 +3,23 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.jpg";
+        string outputPath = "output.svg";
+
         try
         {
-            string inputPath = "input.jpg";
-            string outputPath = "output.svg";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -27,10 +28,10 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                var svgOptions = new SvgOptions();
-                image.Save(outputPath, svgOptions);
+                var options = new SvgOptions();
+                image.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -42,9 +43,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to embed a raster photograph in a vector‑based web page, you can convert the JPEG to SVG using Aspose.Imaging in C#.
- * 2. When a graphics pipeline requires scalable assets for high‑resolution displays, this code transforms raster images into SVG without losing quality.
- * 3. When an automated batch job must prepare image assets for print‑ready PDFs, converting JPEG files to SVG ensures they remain resolution‑independent.
- * 4. When a cloud service generates thumbnails and also needs a vector version for responsive design, the snippet provides a simple C# conversion.
- * 5. When integrating legacy photo archives into a modern UI that relies on SVG icons, this code lets you programmatically convert each JPEG to SVG.
+ * 1. When you need to generate scalable SVG files from user‑uploaded JPEG photos for responsive web design.
+ * 2. When a desktop application must export raster images to SVG to allow infinite‑resolution printing without quality loss.
+ * 3. When an automated build pipeline converts image assets from JPEG to SVG to reduce file size for mobile apps.
+ * 4. When you want to programmatically transform existing bitmap logos into SVG so they can be styled with CSS.
+ * 5. When a server‑side service creates SVG versions of product images for use in vector‑based marketing materials.
  */

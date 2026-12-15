@@ -3,15 +3,13 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Pdf;
-using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -19,31 +17,35 @@ class Program
     {
         try
         {
-            string inputFolder = "InputPngs";
-            string outputFolder = "OutputPdfs";
+            string baseDir = Directory.GetCurrentDirectory();
+            string inputDirectory = Path.Combine(baseDir, "Input");
+            string outputDirectory = Path.Combine(baseDir, "Output");
 
-            if (!Directory.Exists(inputFolder))
+            if (!Directory.Exists(inputDirectory))
             {
-                Directory.CreateDirectory(inputFolder);
-                Console.WriteLine($"Input directory created at: {inputFolder}. Add files and rerun.");
+                Directory.CreateDirectory(inputDirectory);
+                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
                 return;
             }
 
-            if (!Directory.Exists(outputFolder))
+            if (!Directory.Exists(outputDirectory))
             {
-                Directory.CreateDirectory(outputFolder);
+                Directory.CreateDirectory(outputDirectory);
             }
 
-            string[] files = Directory.GetFiles(inputFolder, "*.png");
+            string[] files = Directory.GetFiles(inputDirectory, "*.png");
+
             foreach (string inputPath in files)
             {
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
-                    continue;
+                    return;
                 }
 
-                string outputPath = Path.Combine(outputFolder, Path.GetFileNameWithoutExtension(inputPath) + ".pdf");
+                string fileName = Path.GetFileNameWithoutExtension(inputPath);
+                string outputPath = Path.Combine(outputDirectory, fileName + ".pdf");
+
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                 using (RasterImage raster = (RasterImage)Image.Load(inputPath))
@@ -66,9 +68,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to clean up a large collection of scanned PNG receipts by removing salt‑and‑pepper noise before archiving them as searchable PDF documents.
- * 2. When a web service must automatically process user‑uploaded PNG screenshots, apply a median blur to smooth artifacts, and deliver the results as PDF reports.
- * 3. When a desktop utility has to convert a folder of PNG medical images into PDF files while preserving image quality by applying a noise‑reduction filter.
- * 4. When an automated workflow requires batch conversion of PNG product photos to PDF catalogs, using a median filter to improve visual consistency.
- * 5. When a document management system needs to ingest PNG diagrams, reduce speckle noise with a median filter, and store them as PDF files for easier viewing and printing.
+ * 1. When you need to clean up noisy PNG scans of receipts and archive them as searchable PDF files.
+ * 2. When a web service must automatically process a folder of uploaded PNG screenshots, reduce speckle noise, and store them as PDFs for long‑term storage.
+ * 3. When a desktop application has to prepare a batch of PNG product photos for printing by applying a median filter and converting each image to PDF for the print shop.
+ * 4. When an automated reporting tool generates PNG charts, and you want to denoise them and bundle each chart into a PDF report without manual intervention.
+ * 5. When a migration script moves legacy PNG assets to PDF format while improving image quality with a median filter using Aspose.Imaging in C#.
  */

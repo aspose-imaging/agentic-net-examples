@@ -1,61 +1,74 @@
-// HOW-TO: Crop Center 200x200 Region from PNG and Save as PDF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Crop Center of PNG and Save as PDF Using Aspose.Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
-class Program
+namespace ImagingNet
 {
-    static void Main(string[] args)
+    class Program
     {
-        try
+        static void Main(string[] args)
         {
-            string inputPath = Path.Combine("Input", "input.png");
-            string outputPath = Path.Combine("Output", "cropped.pdf");
-
-            if (!File.Exists(inputPath))
+            try
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
+                string inputPath = Path.Combine("Input", "image.png");
+                string outputPath = Path.Combine("Output", "cropped.pdf");
+
+                if (!File.Exists(inputPath))
+                {
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
+                }
+
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                using (Image image = Image.Load(inputPath))
+                {
+                    RasterImage raster = image as RasterImage;
+                    if (raster == null)
+                    {
+                        Console.Error.WriteLine("Loaded image is not a raster image.");
+                        return;
+                    }
+
+                    if (!raster.IsCached)
+                        raster.CacheData();
+
+                    int cropWidth = 200;
+                    int cropHeight = 200;
+                    int x = (raster.Width - cropWidth) / 2;
+                    int y = (raster.Height - cropHeight) / 2;
+
+                    Aspose.Imaging.Rectangle cropRect = new Aspose.Imaging.Rectangle(x, y, cropWidth, cropHeight);
+                    raster.Crop(cropRect);
+
+                    using (PdfOptions pdfOptions = new PdfOptions())
+                    {
+                        raster.Save(outputPath, pdfOptions);
+                    }
+                }
             }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (Aspose.Imaging.RasterImage image = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(inputPath))
+            catch (Exception ex)
             {
-                if (!image.IsCached)
-                    image.CacheData();
-
-                int cropWidth = 200;
-                int cropHeight = 200;
-                int x = (image.Width - cropWidth) / 2;
-                int y = (image.Height - cropHeight) / 2;
-
-                Aspose.Imaging.Rectangle rect = new Aspose.Imaging.Rectangle(x, y, cropWidth, cropHeight);
-                image.Crop(rect);
-
-                var pdfOptions = new PdfOptions();
-                image.Save(outputPath, pdfOptions);
+                Console.Error.WriteLine($"Error: {ex.Message}");
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to extract a fixed‑size thumbnail from the middle of a PNG and deliver it as a PDF report.
- * 2. When generating printable PDF previews of scanned documents by cropping a central area of the source image.
- * 3. When creating a PDF brochure that shows only the central portion of a high‑resolution raster graphic.
- * 4. When automating a workflow that converts user‑uploaded images into PDF files with a standardized 200 × 200 crop.
- * 5. When preparing assets for a web application that requires a centered image crop saved in PDF format for archival.
+ * 1. When you need to extract a specific 200 × 200 area from a large PNG and deliver it as a PDF document for reporting or printing.
+ * 2. When an application must generate a PDF preview of the central portion of a scanned raster image without loading the entire file into memory.
+ * 3. When a web service receives user‑uploaded images and must return a cropped PDF thumbnail for email attachments or invoices.
+ * 4. When you want to automate the creation of PDF certificates that contain only the central logo or seal from a PNG source.
+ * 5. When a desktop tool needs to batch‑process images, cropping the middle region and saving each result as a searchable PDF for archival purposes.
  */
