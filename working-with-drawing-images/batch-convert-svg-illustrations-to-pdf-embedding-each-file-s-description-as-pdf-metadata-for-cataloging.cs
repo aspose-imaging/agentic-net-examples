@@ -1,16 +1,15 @@
-// HOW-TO: Batch Convert SVG Files to PDF with Metadata Using Aspose.Imaging C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert SVG Files to PDF with Description Metadata in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-13
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Svg;
 using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
@@ -35,7 +34,7 @@ class Program
                 Directory.CreateDirectory(outputDirectory);
             }
 
-            string[] files = Directory.GetFiles(inputDirectory, "*.*");
+            string[] files = Directory.GetFiles(inputDirectory, "*.svg");
 
             foreach (string inputPath in files)
             {
@@ -45,26 +44,37 @@ class Program
                     return;
                 }
 
-                if (!string.Equals(Path.GetExtension(inputPath), ".svg", StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-
                 string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
                 string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".pdf");
 
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
+                string description = "";
+                try
+                {
+                    string svgContent = File.ReadAllText(inputPath);
+                    int start = svgContent.IndexOf("<desc>", StringComparison.OrdinalIgnoreCase);
+                    int end = svgContent.IndexOf("</desc>", StringComparison.OrdinalIgnoreCase);
+                    if (start != -1 && end != -1 && end > start)
+                    {
+                        start += "<desc>".Length;
+                        description = svgContent.Substring(start, end - start).Trim();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.Error.WriteLine($"Error reading description from {inputPath}: {ex.Message}");
+                }
+
                 using (Image image = Image.Load(inputPath))
                 {
-                    SvgImage svgImage = image as SvgImage;
-
                     using (PdfOptions pdfOptions = new PdfOptions())
                     {
-                        pdfOptions.PdfDocumentInfo = new PdfDocumentInfo
+                        pdfOptions.PdfDocumentInfo = new PdfDocumentInfo();
+                        if (!string.IsNullOrEmpty(description))
                         {
-                            Title = fileNameWithoutExt
-                        };
+                            pdfOptions.PdfDocumentInfo.Title = description;
+                        }
 
                         image.Save(outputPath, pdfOptions);
                     }
@@ -80,9 +90,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate printable PDFs from a collection of SVG illustrations for a product catalog, preserving each image’s description as PDF metadata.
- * 2. When automating the creation of PDF assets from design assets stored as SVGs in a CI/CD pipeline, ensuring the title field reflects the original file name.
- * 3. When building a document management system that indexes SVG graphics by their embedded descriptions, requiring conversion to searchable PDF files.
- * 4. When preparing marketing materials where SVG logos must be delivered as PDFs with proper metadata for SEO and archival purposes.
- * 5. When migrating legacy SVG assets to PDF format in bulk while retaining descriptive information for compliance reporting.
+ * 1. When you need to generate printable PDFs from a collection of SVG illustrations while preserving each image’s <desc> tag as searchable PDF metadata for a product catalog.
+ * 2. When an automated build process must convert design assets stored as SVG into PDF documents and embed their descriptions for compliance reporting.
+ * 3. When a web service has to batch‑process user‑uploaded SVG icons into PDF brochures, adding the icon’s description to the PDF’s metadata for SEO indexing.
+ * 4. When a desktop application must export a library of vector graphics to PDF and retain the original SVG descriptions for later retrieval in a document management system.
+ * 5. When a migration script moves SVG artwork to PDF format and needs to keep the embedded description for archival and cataloging purposes.
  */
