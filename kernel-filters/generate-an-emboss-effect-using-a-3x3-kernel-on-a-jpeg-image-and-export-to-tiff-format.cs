@@ -3,48 +3,49 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.ImageFilters.FilterOptions;
+using Aspose.Imaging.FileFormats.Tiff;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
+using Aspose.Imaging.ImageFilters.FilterOptions;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "Input/input.jpg";
+        string outputPath = "Output/output.tiff";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
         try
         {
-            string inputPath = "input.jpg";
-            string outputPath = "output.tiff";
-
-            if (!File.Exists(inputPath))
+            double[,] embossKernel = new double[,]
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+                { -2, -1, 0 },
+                { -1, 1, 1 },
+                { 0, 1, 2 }
+            };
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
-
-            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
+            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
             {
-                Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)image;
+                raster.Filter(raster.Bounds, new ConvolutionFilterOptions(embossKernel));
 
-                double[,] embossKernel = new double[,]
+                using (TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default))
                 {
-                    { -2, -1, 0 },
-                    { -1, 1, 1 },
-                    { 0, 1, 2 }
-                };
-
-                var filterOptions = new ConvolutionFilterOptions(embossKernel);
-                raster.Filter(raster.Bounds, filterOptions);
-
-                TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
-                raster.Save(outputPath, tiffOptions);
+                    raster.Save(outputPath, tiffOptions);
+                }
             }
         }
         catch (Exception ex)
@@ -57,8 +58,8 @@ class Program
 /*
  * Real-World Use Cases:
  * 1. When you need to add a stylized emboss effect to user‑uploaded JPEG photos before archiving them as lossless TIFF files.
- * 2. When a document‑management system must convert scanned JPEG images into TIFF while enhancing edges for better OCR readability.
- * 3. When a web service generates printable TIFF assets from JPEG product images and wants a quick 3×3 convolution to highlight texture.
- * 4. When a batch‑processing tool applies a custom kernel to JPEG graphics to create a raised‑look preview and stores the result in TIFF for downstream workflows.
- * 5. When a desktop application needs to demonstrate Aspose.Imaging’s convolution filter by embossing a JPEG and exporting the result to a TIFF for archival quality.
+ * 2. When a desktop application must convert scanned JPEG documents into TIFF while highlighting edges with a 3×3 convolution kernel.
+ * 3. When a batch‑processing service generates printable TIFF images with an embossed look from original JPEG assets.
+ * 4. When you want to preprocess JPEG images for OCR by emphasizing texture using an emboss filter and then saving in TIFF for better compatibility.
+ * 5. When a photo‑editing tool requires applying a custom kernel filter to a JPEG and exporting the result in TIFF format for downstream workflows.
  */
