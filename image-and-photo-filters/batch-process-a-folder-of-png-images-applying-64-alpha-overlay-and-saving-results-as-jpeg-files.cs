@@ -1,18 +1,18 @@
-// HOW-TO: Batch Apply 64 Alpha White Overlay to PNGs and Save as JPEG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Apply 64% Transparent Overlay To PNGs And Convert To JPEG In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Jpeg;
 using Aspose.Imaging.Sources;
+using Aspose.Imaging.Brushes;
 
 class Program
 {
@@ -45,38 +45,23 @@ class Program
                     return;
                 }
 
+                string fileName = Path.GetFileNameWithoutExtension(inputPath);
+                string outputPath = Path.Combine(outputDirectory, fileName + ".jpg");
+
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
                 using (RasterImage background = (RasterImage)Image.Load(inputPath))
                 {
-                    // Create overlay image with same dimensions
-                    string overlayTempPath = Path.GetTempFileName();
-                    Source overlaySource = new FileCreateSource(overlayTempPath, false);
-                    JpegOptions overlayOptions = new JpegOptions() { Source = overlaySource };
-                    using (RasterImage overlay = (RasterImage)Image.Create(overlayOptions, background.Width, background.Height))
-                    {
-                        int pixelCount = overlay.Width * overlay.Height;
-                        int[] pixels = new int[pixelCount];
-                        int argb = (64 << 24) | (255 << 16) | (255 << 8) | 255; // 64-alpha white
-                        for (int i = 0; i < pixelCount; i++)
-                        {
-                            pixels[i] = argb;
-                        }
-                        overlay.SaveArgb32Pixels(overlay.Bounds, pixels);
+                    Graphics graphics = new Graphics(background);
+                    SolidBrush brush = new SolidBrush(Color.FromArgb(64, 255, 255, 255));
+                    graphics.FillRectangle(brush, new Rectangle(0, 0, background.Width, background.Height));
 
-                        // Blend overlay onto background
-                        background.Blend(new Point(0, 0), overlay, 255);
-                    }
-
-                    // Prepare output path
-                    string outputFileName = Path.GetFileNameWithoutExtension(inputPath) + ".jpg";
-                    string outputPath = Path.Combine(outputDirectory, outputFileName);
-                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                    // Save as JPEG
-                    JpegOptions jpegOptions = new JpegOptions()
+                    JpegOptions jpegOptions = new JpegOptions
                     {
                         Source = new FileCreateSource(outputPath, false),
                         Quality = 90
                     };
+
                     background.Save(outputPath, jpegOptions);
                 }
             }
@@ -90,9 +75,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to watermark a large set of product photos with a semi‑transparent white overlay before publishing them as JPEGs.
- * 2. When converting scanned PNG documents to JPEG for web delivery while applying a consistent 64‑alpha fade effect.
- * 3. When preparing thumbnail previews from PNG assets by adding a subtle overlay and saving them in a smaller JPEG format.
- * 4. When automating the reduction of PNG file size by overlaying and re‑encoding them as JPEGs for mobile apps.
- * 5. When integrating Aspose.Imaging into a C# service that processes user‑uploaded PNG images, adds a low‑opacity overlay, and stores the results as JPEG files.
+ * 1. When you need to add a semi‑transparent white watermark to a collection of PNG assets before delivering them as smaller JPEG files for web use.
+ * 2. When you want to automate the conversion of product‑catalog PNG images into JPEGs with a consistent 64‑alpha overlay for brand‑consistent background shading.
+ * 3. When a photo‑editing tool must process user‑uploaded PNG screenshots, apply a light overlay, and store the results as compressed JPEGs for faster loading.
+ * 4. When you are preparing a batch of PNG icons for an email campaign and need to ensure they appear with a subtle translucent overlay while being saved in JPEG format to meet size limits.
+ * 5. When a server‑side service has to read PNG files from a directory, apply a uniform 64‑alpha fill, and output JPEG versions for downstream reporting or archival.
  */
