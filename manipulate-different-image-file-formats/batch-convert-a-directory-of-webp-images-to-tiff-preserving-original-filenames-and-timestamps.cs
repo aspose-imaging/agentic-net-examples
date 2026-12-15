@@ -1,9 +1,9 @@
-// HOW-TO: Batch Convert WebP Images to TIFF While Preserving Filenames and Timestamps in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert WebP Images to TIFF with Original Filenames and Timestamps in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,6 +11,7 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -34,7 +35,7 @@ class Program
                 Directory.CreateDirectory(outputDirectory);
             }
 
-            string[] files = Directory.GetFiles(inputDirectory, "*.webp", SearchOption.TopDirectoryOnly);
+            string[] files = Directory.GetFiles(inputDirectory, "*.*");
 
             foreach (string inputPath in files)
             {
@@ -44,23 +45,30 @@ class Program
                     return;
                 }
 
+                if (!string.Equals(Path.GetExtension(inputPath), ".webp", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
                 string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
                 string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".tiff");
 
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
+                DateTime creationTime = File.GetCreationTime(inputPath);
+                DateTime lastWriteTime = File.GetLastWriteTime(inputPath);
+
                 using (Image image = Image.Load(inputPath))
                 {
                     using (TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default))
                     {
+                        tiffOptions.Source = new FileCreateSource(outputPath, false);
                         image.Save(outputPath, tiffOptions);
                     }
                 }
 
-                DateTime creationTime = File.GetCreationTimeUtc(inputPath);
-                DateTime lastWriteTime = File.GetLastWriteTimeUtc(inputPath);
-                File.SetCreationTimeUtc(outputPath, creationTime);
-                File.SetLastWriteTimeUtc(outputPath, lastWriteTime);
+                File.SetCreationTime(outputPath, creationTime);
+                File.SetLastWriteTime(outputPath, lastWriteTime);
             }
         }
         catch (Exception ex)
@@ -72,9 +80,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to archive a collection of WebP photos as lossless TIFF files for long‑term storage while keeping the original creation and modification dates.
- * 2. When an image‑processing pipeline must convert user‑uploaded WebP assets to TIFF before feeding them into a legacy system that only accepts TIFF format.
- * 3. When a batch script is required to rename and convert WebP screenshots to TIFF for inclusion in a PDF report, ensuring the file timestamps match the source images.
- * 4. When migrating a website’s media library from WebP to TIFF to comply with a regulatory requirement that mandates preserving original file metadata.
- * 5. When automating the preparation of WebP textures for a printing workflow that requires TIFF files with exact original timestamps for version control.
+ * 1. When you need to archive a collection of WebP photos as lossless TIFF files while keeping the original file names and creation dates.
+ * 2. When a medical imaging workflow requires converting WebP scans to TIFF for compatibility with legacy analysis software without altering timestamps.
+ * 3. When a digital asset management system must migrate web‑optimized images to a high‑resolution TIFF format for printing, preserving metadata and timestamps.
+ * 4. When an automated build process has to batch‑process screenshots saved as WebP into TIFF for inclusion in documentation, keeping the original timestamps for version tracking.
+ * 5. When a cloud‑based service ingests user‑uploaded WebP images and stores them as TIFF files on disk, ensuring the file system timestamps match the upload times.
  */
