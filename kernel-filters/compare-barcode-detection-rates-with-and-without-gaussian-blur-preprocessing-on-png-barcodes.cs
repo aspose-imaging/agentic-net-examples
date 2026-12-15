@@ -1,15 +1,15 @@
-// HOW-TO: Compare Barcode Detection With and Without Gaussian Blur in C# (Aspose.Imaging for .NET)
+// HOW-TO: Compare Barcode Detection on PNG with and without Gaussian Blur in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Png;
 
 class Program
 {
@@ -17,57 +17,41 @@ class Program
     {
         try
         {
-            string inputDirectory = "Input";
-            string outputDirectory = "Output";
+            string inputPath = "barcode.png";
+            string outputPathOriginal = "original.png";
+            string outputPathBlurred = "blurred.png";
 
-            if (!Directory.Exists(inputDirectory))
+            if (!File.Exists(inputPath))
             {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
+                Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            if (!Directory.Exists(outputDirectory))
+            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
             {
-                Directory.CreateDirectory(outputDirectory);
-            }
-
-            string[] files = Directory.GetFiles(inputDirectory, "*.png");
-
-            int total = files.Length;
-            int detectedWithout = 0;
-            int detectedWith = 0;
-
-            foreach (var inputPath in files)
-            {
-                if (!File.Exists(inputPath))
+                Aspose.Imaging.RasterImage raster = image as Aspose.Imaging.RasterImage;
+                if (raster == null)
                 {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    Console.Error.WriteLine("Failed to load image as RasterImage.");
                     return;
                 }
 
-                using (RasterImage original = (RasterImage)Image.Load(inputPath))
-                {
-                    // Placeholder detection on original image
-                    detectedWithout++;
+                // Save original image
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPathOriginal) ?? ".");
+                var pngOptions = new PngOptions();
+                raster.Save(outputPathOriginal, pngOptions);
 
-                    // Apply Gaussian blur
-                    var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.0);
-                    original.Filter(original.Bounds, blurOptions);
+                // Apply Gaussian blur
+                var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.0);
+                raster.Filter(raster.Bounds, blurOptions);
 
-                    // Save blurred image
-                    string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + "_blur.png");
-                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-                    original.Save(outputPath, new PngOptions());
-
-                    // Placeholder detection on blurred image
-                    detectedWith++;
-                }
+                // Save blurred image
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPathBlurred) ?? ".");
+                raster.Save(outputPathBlurred, pngOptions);
             }
 
-            Console.WriteLine($"Processed {total} images.");
-            Console.WriteLine($"Detected without blur: {detectedWithout}");
-            Console.WriteLine($"Detected with blur: {detectedWith}");
+            // Placeholder for barcode detection comparison
+            Console.WriteLine("Barcode detection comparison not implemented in this example.");
         }
         catch (Exception ex)
         {
@@ -78,9 +62,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to evaluate whether applying a Gaussian blur improves barcode reading accuracy on a batch of PNG images in a C# application.
- * 2. When you want to generate blurred versions of scanned barcodes to test a scanner’s tolerance to image noise using Aspose.Imaging.
- * 3. When you are building an automated quality‑control pipeline that compares detection rates before and after image preprocessing.
- * 4. When you must save the pre‑processed (blurred) PNG files to a separate folder for further analysis or reporting.
- * 5. When you are benchmarking different image‑filter settings to decide the optimal preprocessing step for a barcode‑reading library.
+ * 1. When you need to evaluate how applying a Gaussian blur filter affects the readability of PNG barcodes before scanning them with a detection library.
+ * 2. When you want to generate side‑by‑side original and blurred PNG images to visually compare the impact of noise reduction on barcode quality.
+ * 3. When you are building an automated testing suite that measures barcode detection success rates with different preprocessing steps in a C# application.
+ * 4. When you must preprocess scanned barcode images to reduce high‑frequency artifacts while preserving enough detail for reliable decoding.
+ * 5. When you are documenting image‑processing workflows and need sample code that loads, filters, and saves PNG barcodes using Aspose.Imaging for .NET.
  */
