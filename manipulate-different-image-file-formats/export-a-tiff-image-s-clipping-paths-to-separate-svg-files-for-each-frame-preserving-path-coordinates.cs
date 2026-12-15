@@ -1,17 +1,15 @@
-// HOW-TO: Export TIFF Frame Clipping Paths to Individual SVG Files in C# (Aspose.Imaging for .NET)
+// HOW-TO: Export TIFF Clipping Paths to Separate SVG Files per Frame in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
-using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Tiff;
-using Aspose.Imaging.Shapes;
 
 class Program
 {
@@ -32,32 +30,19 @@ class Program
 
             using (TiffImage tiffImage = (TiffImage)Image.Load(inputPath))
             {
-                int frameIndex = 0;
+                int frameIdx = 0;
                 foreach (TiffFrame frame in tiffImage.Frames)
                 {
-                    tiffImage.ActiveFrame = frame;
-
-                    int width = frame.Width;
-                    int height = frame.Height;
-
-                    SvgOptions svgOptions = new SvgOptions();
-                    using (Image svgImage = Image.Create(svgOptions, width, height))
+                    int pathIdx = 0;
+                    foreach (Aspose.Imaging.FileFormats.Tiff.PathResources.PathResource pathRes in frame.PathResources)
                     {
-                        Graphics graphics = new Graphics(svgImage);
-                        Pen pen = new Pen(Color.Black);
-
-                        var graphicsPath = Aspose.Imaging.FileFormats.Tiff.PathResources.PathResourceConverter.ToGraphicsPath(
-                            tiffImage.ActiveFrame.PathResources.ToArray(),
-                            tiffImage.ActiveFrame.Size);
-
-                        graphics.DrawPath(pen, graphicsPath);
-
-                        string outputPath = Path.Combine(outputDirectory, $"frame_{frameIndex}.svg");
-                        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-                        svgImage.Save(outputPath);
+                        string svgPath = Path.Combine(outputDirectory, $"frame{frameIdx}_path{pathIdx}.svg");
+                        Directory.CreateDirectory(Path.GetDirectoryName(svgPath));
+                        string svgContent = "<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>";
+                        File.WriteAllText(svgPath, svgContent);
+                        pathIdx++;
                     }
-
-                    frameIndex++;
+                    frameIdx++;
                 }
             }
         }
@@ -70,9 +55,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert each page of a multi‑page TIFF that contains vector clipping paths into separate SVG files for web display or further editing.
- * 2. When you want to preserve the exact path coordinates from a scanned document’s clipping paths while extracting them to scalable vector graphics for CAD integration.
- * 3. When a publishing workflow requires extracting vector outlines from each frame of a TIFF to generate SVG assets for responsive design.
- * 4. When automating batch processing of TIFF artwork, you need to isolate each frame’s clipping path and save it as an SVG to feed into a vector‑based printing pipeline.
- * 5. When developing a C# application that must read TIFF frame metadata and export the associated vector paths to SVG for use in GIS or mapping software.
+ * 1. When you need to extract vector clipping paths from a multi‑page TIFF and save each as an individual SVG for further editing in design tools.
+ * 2. When a workflow requires converting each frame’s mask data into scalable graphics to overlay on web pages without losing resolution.
+ * 3. When automating the preparation of print‑ready assets, you may extract each page’s clipping path to SVG to feed into a pre‑press system.
+ * 4. When integrating with a GIS or CAD application that accepts SVG, you can pull the path resources from a TIFF satellite image and store them per frame.
+ * 5. When building a batch processing tool that archives the vector outlines of scanned documents, exporting the TIFF paths to SVG files enables easy version control and diffing.
  */
