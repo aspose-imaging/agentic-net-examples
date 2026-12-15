@@ -1,16 +1,16 @@
-// HOW-TO: Batch Apply Motion Wiener Filter to PNG Images in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Apply Motion Wiener Filter to Low Light PNGs in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.ImageFilters.FilterOptions;
+using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.Sources;
 
 class Program
@@ -19,9 +19,8 @@ class Program
     {
         try
         {
-            string baseDir = Directory.GetCurrentDirectory();
-            string inputDirectory = Path.Combine(baseDir, "Input");
-            string outputDirectory = Path.Combine(baseDir, "Output");
+            string inputDirectory = "Input";
+            string outputDirectory = "Output";
 
             if (!Directory.Exists(inputDirectory))
             {
@@ -45,19 +44,16 @@ class Program
                     return;
                 }
 
-                string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + "_filtered.png");
+                string fileName = Path.GetFileName(inputPath);
+                string outputPath = Path.Combine(outputDirectory, fileName);
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                using (Image image = Image.Load(inputPath))
+                using (RasterImage raster = (RasterImage)Image.Load(inputPath))
                 {
-                    RasterImage raster = (RasterImage)image;
-                    raster.Filter(raster.Bounds, new MotionWienerFilterOptions(5, 1.0, 0.0));
+                    raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.MotionWienerFilterOptions(5, 0.5, 0.5));
 
-                    using (PngOptions options = new PngOptions())
-                    {
-                        options.Source = new FileCreateSource(outputPath, false);
-                        raster.Save(outputPath, options);
-                    }
+                    PngOptions options = new PngOptions();
+                    raster.Save(outputPath, options);
                 }
             }
         }
@@ -70,9 +66,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to clean up low‑light photos taken with a handheld camera by removing motion blur from a folder of PNG files.
- * 2. When you want to automatically process surveillance footage frames saved as PNGs to improve clarity before analysis.
- * 3. When you are building a desktop utility that prepares a batch of PNG screenshots for printing by reducing motion artifacts.
- * 4. When you need to integrate image‑enhancement into a C# backend that receives PNG uploads from mobile devices captured in dim lighting.
- * 5. When you are creating a preprocessing step for a machine‑learning pipeline that requires denoised PNG images from a low‑light dataset.
+ * 1. When a developer needs to clean up security‑camera PNG snapshots taken at night to remove motion blur before archiving them.
+ * 2. When processing astrophotography PNG images captured with long exposures to reduce star trailing caused by slight camera movement.
+ * 3. When preparing low‑light scanned documents for OCR by applying a motion‑Wiener filter to improve text clarity.
+ * 4. When enhancing dash‑cam footage frames saved as PNGs after a night‑time drive to make motion artifacts less distracting.
+ * 5. When batch‑optimizing product photos taken in dim lighting for an e‑commerce site, reducing blur while preserving detail.
  */
