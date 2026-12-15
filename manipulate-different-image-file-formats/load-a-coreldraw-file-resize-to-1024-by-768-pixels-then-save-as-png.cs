@@ -1,27 +1,26 @@
-// HOW-TO: Resize CorelDRAW CDR to PNG 1024x768 Using Aspose Imaging In C# (Aspose.Imaging for .NET)
+// HOW-TO: Resize CorelDRAW CDR to 1024x768 PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Cdr;
 using Aspose.Imaging.FileFormats.Png;
-using Aspose.Imaging.Sources;
-using Aspose.Imaging;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            string inputPath = "input.cdr";
-            string outputPath = "output.png";
+            string inputPath = "Input\\input.cdr";
+            string outputPath = "Output\\output.png";
 
             if (!File.Exists(inputPath))
             {
@@ -29,20 +28,19 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image image = Image.Load(inputPath))
+            using (CdrImage cdr = (CdrImage)Image.Load(inputPath))
             {
-                if (image is RasterImage raster)
+                var pngOptions = new PngOptions
                 {
-                    raster.Resize(1024, 768, ResizeType.LanczosResample);
-                    var pngOptions = new PngOptions();
-                    raster.Save(outputPath, pngOptions);
-                }
-                else
-                {
-                    Console.Error.WriteLine("Loaded image is not a raster image and cannot be resized.");
-                }
+                    VectorRasterizationOptions = new CdrRasterizationOptions
+                    {
+                        PageWidth = 1024,
+                        PageHeight = 768
+                    }
+                };
+                cdr.Save(outputPath, pngOptions);
             }
         }
         catch (Exception ex)
@@ -54,9 +52,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to convert legacy CorelDRAW CDR files into web‑friendly PNG thumbnails of a specific size.
- * 2. When an application must generate preview images for CDR documents to display in a gallery or CMS.
- * 3. When a batch process has to resize imported CDR artwork to 1024 × 768 pixels before printing or further raster editing.
- * 4. When a .NET service integrates Aspose.Imaging to transform client‑uploaded CDR files into standardized PNG assets for mobile apps.
- * 5. When a developer wants to ensure consistent image dimensions while converting design files to PNG for email newsletters.
+ * 1. When you need to generate web‑ready thumbnail PNGs from a CorelDRAW design.
+ * 2. When converting a multi‑page CDR document to a single raster image with a specific resolution for printing previews.
+ * 3. When automating a batch process that extracts a fixed‑size PNG snapshot from CDR files for a product catalog.
+ * 4. When integrating CorelDRAW assets into a .NET application that only supports PNG images at 1024×768 dimensions.
+ * 5. When preparing CDR artwork for email newsletters that require PNG format and a consistent pixel size.
  */
