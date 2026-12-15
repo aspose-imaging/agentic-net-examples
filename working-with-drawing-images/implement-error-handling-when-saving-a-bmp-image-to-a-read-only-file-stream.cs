@@ -1,9 +1,9 @@
-// HOW-TO: Handle Error When Saving BMP With Aspose.Imaging To Read‑Only Stream In C# (Aspose.Imaging for .NET)
+// HOW-TO: How To Handle Error Saving BMP To Read‑Only Stream In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,53 +11,47 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
-namespace AsposeImagingExample
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main()
+        const string outputPath = "output/output.bmp";
+
+        try
         {
-            try
-            {
-                // Hardcoded input and output paths
-                string inputPath = "input.jpg";
-                string outputPath = "output/output.bmp";
+            // Ensure output directory exists
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                // Verify input file exists
-                if (!File.Exists(inputPath))
+            // Create a simple BMP image in memory
+            var bmpOptions = new BmpOptions();
+            using (Image image = Image.Create(bmpOptions, 100, 100))
+            {
+                // Ensure the output file exists so we can open it as read‑only
+                using (var createStream = new FileStream(outputPath, FileMode.Create, FileAccess.Write))
                 {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
+                    // Create an empty placeholder file
                 }
 
-                // Ensure output directory exists
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                // Load the source image
-                using (Image image = Image.Load(inputPath))
+                // Open the file as a read‑only stream
+                using (var readOnlyStream = new FileStream(outputPath, FileMode.Open, FileAccess.Read))
                 {
-                    // Open a read‑only file stream for the output path
-                    using (FileStream readOnlyStream = new FileStream(outputPath, FileMode.OpenOrCreate, FileAccess.Read))
-                    {
-                        // Attempt to save as BMP to the read‑only stream
-                        BmpOptions bmpOptions = new BmpOptions();
-                        image.Save(readOnlyStream, bmpOptions);
-                    }
+                    // Attempt to save the image to the read‑only stream (will raise an exception)
+                    image.Save(readOnlyStream);
                 }
             }
-            catch (Exception ex)
-            {
-                Console.Error.WriteLine($"Error: {ex.Message}");
-            }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to convert a JPEG image to BMP using Aspose.Imaging but must write the result to a file that may be opened with read‑only permissions.
- * 2. When an application processes user‑uploaded photos and saves them as BMP files on a network share where the file system enforces read‑only access.
- * 3. When a background service generates thumbnail BMPs and must gracefully handle cases where the destination stream cannot be written.
- * 4. When integrating Aspose.Imaging into a legacy system that opens output files with FileAccess.Read for compatibility, requiring proper exception handling.
- * 5. When debugging image conversion pipelines and you want to capture and log errors caused by insufficient write permissions on the output stream.
+ * 1. When a program needs to generate a BMP image and write it to a file that might already be opened as read‑only by another process.
+ * 2. When you want your image‑processing code to catch and report permission errors instead of crashing when the destination file is locked.
+ * 3. When deploying an application that saves BMP files to a network share with restricted write permissions and you must handle the resulting exception.
+ * 4. When writing unit tests that deliberately save to a read‑only stream to verify your error‑handling logic works correctly.
+ * 5. When integrating Aspose.Imaging into a workflow that must log detailed error messages if saving a BMP fails due to insufficient file access rights.
  */
