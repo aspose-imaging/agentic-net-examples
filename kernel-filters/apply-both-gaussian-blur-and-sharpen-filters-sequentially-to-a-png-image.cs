@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -51,9 +51,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to soften a PNG image to reduce noise and then enhance its edges for a clearer preview in a C# application.
- * 2. When preparing product photos for an e‑commerce site, applying blur to hide background details and sharpening the subject to make it stand out using Aspose.Imaging.
- * 3. When creating thumbnails that require a gentle blur to avoid aliasing followed by a sharpen pass to retain crispness, all in .NET.
- * 4. When processing scanned documents where a Gaussian blur removes speckles and a subsequent sharpen filter restores text sharpness before saving as PNG.
- * 5. When building an automated image pipeline that sequentially applies blur and sharpen filters to improve visual quality of PNG assets in a Windows service.
+ * 1. When you need to reduce noise in a PNG photo before enhancing its edges for a web gallery.
+ * 2. When preparing product images for an e‑commerce site and want to smooth background details then sharpen the product outline using C#.
+ * 3. When processing scanned documents to soften grainy areas and then clarify text edges before archiving as PNG files.
+ * 4. When creating thumbnail previews that require a subtle blur to hide imperfections followed by a sharpen to keep the thumbnail crisp.
+ * 5. When automating a batch workflow that applies a Gaussian blur and a sharpen filter to PNG assets for a mobile app’s UI assets.
  */
