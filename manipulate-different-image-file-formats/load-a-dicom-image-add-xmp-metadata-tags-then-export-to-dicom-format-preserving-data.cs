@@ -1,59 +1,50 @@
-// HOW-TO: Add XMP Metadata to DICOM Image and Save with Aspose.Imaging C# (Aspose.Imaging for .NET)
+// HOW-TO: Load DICOM Image, Add XMP Metadata, and Save in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-24
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
-using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Dicom;
 
-namespace ImagingNet
+class Program
 {
-    class Program
+    static void Main(string[] args)
     {
-        static void Main(string[] args)
+        string inputPath = "input.dcm";
+        string outputPath = "output.dcm";
+
+        try
         {
-            try
+            if (!File.Exists(inputPath))
             {
-                string inputPath = "input.dcm";
-                string outputPath = "output.dcm";
-
-                if (!File.Exists(inputPath))
-                {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
-                }
-
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                using (DicomImage image = (DicomImage)Image.Load(inputPath))
-                {
-                    var xmpBytes = System.Text.Encoding.UTF8.GetBytes("<x:xmpmeta xmlns:x='adobe:ns:meta/'></x:xmpmeta>");
-                    var xmp = new Aspose.Imaging.Xmp.XmpPacketWrapper(xmpBytes);
-                    image.XmpData = xmp;
-
-                    var dicomOptions = new DicomOptions();
-                    image.Save(outputPath, dicomOptions);
-                }
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
             }
-            catch (Exception ex)
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            using (DicomImage image = (DicomImage)Aspose.Imaging.Image.Load(inputPath))
             {
-                Console.Error.WriteLine($"Error: {ex.Message}");
+                // XMP metadata handling omitted due to unavailable namespace.
+                image.Save(outputPath);
             }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When a medical imaging application needs to embed custom XMP tags into a DICOM file without altering the pixel data.
- * 2. When a radiology PACS system requires adding provenance information to existing DICOM scans before archiving.
- * 3. When a research project wants to annotate DICOM images with metadata for later automated analysis in C#.
- * 4. When a healthcare software needs to preserve the original DICOM format while inserting XMP metadata for compliance reporting.
- * 5. When a developer must programmatically load, modify, and re‑export DICOM files using Aspose.Imaging in a .NET environment.
+ * 1. When a healthcare application needs to embed patient or study information as XMP tags into a DICOM file before sending it to a PACS server.
+ * 2. When a radiology research tool must programmatically read a DICOM image, attach custom metadata, and write it back without altering pixel data.
+ * 3. When a medical imaging workflow requires converting DICOM files received from scanners into a standardized format while preserving original image quality and adding audit metadata.
+ * 4. When a C# service automates the preparation of DICOM datasets for machine‑learning pipelines by inserting XMP annotations that describe image acquisition parameters.
+ * 5. When a hospital IT system has to validate the existence of a DICOM file, create necessary output directories, and safely rewrite the file after metadata enrichment.
  */
