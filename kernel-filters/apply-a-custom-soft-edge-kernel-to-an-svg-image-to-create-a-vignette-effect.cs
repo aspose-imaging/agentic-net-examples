@@ -1,9 +1,9 @@
-// HOW-TO: Apply Custom Soft Edge Vignette to SVG and Save as PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Custom Soft Edge Kernel to SVG and Export PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,6 +11,7 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Svg;
+using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.ImageFilters.FilterOptions;
 
 class Program
@@ -30,37 +31,46 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image svgImage = Image.Load(inputPath))
+            using (Image svgImg = Image.Load(inputPath))
             {
-                string tempPngPath = Path.Combine(Path.GetTempPath(), "temp_raster.png");
-                Directory.CreateDirectory(Path.GetDirectoryName(tempPngPath));
+                SvgImage svgImage = (SvgImage)svgImg;
 
-                var rasterOptions = new PngOptions
+                using (var ms = new MemoryStream())
                 {
-                    VectorRasterizationOptions = new SvgRasterizationOptions
+                    SvgRasterizationOptions rasterOptions = new SvgRasterizationOptions
                     {
                         PageWidth = svgImage.Width,
-                        PageHeight = svgImage.Height
-                    }
-                };
-                svgImage.Save(tempPngPath, rasterOptions);
-
-                using (RasterImage raster = (RasterImage)Image.Load(tempPngPath))
-                {
-                    double[,] customKernel = new double[,]
-                    {
-                        { 0.0125, 0.0250, 0.0375, 0.0250, 0.0125 },
-                        { 0.0250, 0.0500, 0.0750, 0.0500, 0.0250 },
-                        { 0.0375, 0.0750, 0.1000, 0.0750, 0.0375 },
-                        { 0.0250, 0.0500, 0.0750, 0.0500, 0.0250 },
-                        { 0.0125, 0.0250, 0.0375, 0.0250, 0.0125 }
+                        PageHeight = svgImage.Height,
+                        BackgroundColor = Color.White
                     };
+                    PngOptions pngOptions = new PngOptions
+                    {
+                        VectorRasterizationOptions = rasterOptions
+                    };
+                    svgImage.Save(ms, pngOptions);
+                    ms.Position = 0;
 
-                    raster.Filter(raster.Bounds, new ConvolutionFilterOptions(customKernel));
-                    raster.Save(outputPath, new PngOptions());
+                    using (RasterImage raster = (RasterImage)Image.Load(ms))
+                    {
+                        double[,] kernel = new double[,]
+                        {
+                            { 0.0, 0.0, 0.1, 0.0, 0.0 },
+                            { 0.0, 0.2, 0.3, 0.2, 0.0 },
+                            { 0.1, 0.3, 0.5, 0.3, 0.1 },
+                            { 0.0, 0.2, 0.3, 0.2, 0.0 },
+                            { 0.0, 0.0, 0.1, 0.0, 0.0 }
+                        };
+                        double sum = 0;
+                        foreach (double v in kernel) sum += v;
+                        for (int i = 0; i < kernel.GetLength(0); i++)
+                            for (int j = 0; j < kernel.GetLength(1); j++)
+                                kernel[i, j] /= sum;
+
+                        ConvolutionFilterOptions filterOptions = new ConvolutionFilterOptions(kernel);
+                        raster.Filter(raster.Bounds, filterOptions);
+                        raster.Save(outputPath);
+                    }
                 }
-
-                File.Delete(tempPngPath);
             }
         }
         catch (Exception ex)
@@ -72,9 +82,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to add a subtle vignette border to vector graphics before publishing them as PNG thumbnails.
- * 2. When you want to convert an SVG logo to a raster image and apply a soft‑edge filter for UI overlays.
- * 3. When a web service must generate PNG previews of SVG diagrams with a built‑in vignette for visual emphasis.
- * 4. When automating batch processing of SVG assets to produce PNGs with consistent edge fading using Aspose.Imaging in C#.
- * 5. When creating custom image effects, such as a soft‑focus border, on SVG‑derived PNGs for marketing materials.
+ * 1. When you need to add a vignette or soft‑edge border to an SVG logo before using it on a website, you can rasterize the SVG and apply a custom kernel to create the effect.
+ * 2. When generating thumbnails for a gallery where the original vector graphics must be converted to PNG with a subtle fade‑out around the edges, this code provides the required processing.
+ * 3. When preparing print‑ready assets that require a smooth edge transition on vector illustrations, the example shows how to rasterize the SVG and apply a soft‑edge filter in C#.
+ * 4. When building a batch‑processing tool that converts multiple SVG files to PNG while automatically adding a vignette effect for a consistent visual style, the code demonstrates the necessary steps.
+ * 5. When creating dynamic graphics in a .NET application where you need to programmatically apply a custom convolution kernel to an SVG‑derived image for UI overlays or watermarks, this approach can be used.
  */

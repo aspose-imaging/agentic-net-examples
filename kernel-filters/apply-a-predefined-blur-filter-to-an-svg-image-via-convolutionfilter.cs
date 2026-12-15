@@ -1,15 +1,18 @@
-// HOW-TO: Apply Box Blur Filter to SVG and Save as PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Blur Filter to SVG and Save as PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Png;
+using Aspose.Imaging.FileFormats.Svg;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -17,6 +20,7 @@ class Program
     {
         string inputPath = "input.svg";
         string outputPath = "output.png";
+        string tempPngPath = "temp.png";
 
         if (!File.Exists(inputPath))
         {
@@ -24,31 +28,34 @@ class Program
             return;
         }
 
-        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
         try
         {
-            string tempPng = Path.Combine(Path.GetDirectoryName(outputPath), "temp.png");
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+            Directory.CreateDirectory(Path.GetDirectoryName(tempPngPath) ?? ".");
 
             using (Image svgImage = Image.Load(inputPath))
             {
+                int width = svgImage.Width;
+                int height = svgImage.Height;
+
                 var pngOptions = new PngOptions();
-                svgImage.Save(tempPng, pngOptions);
+                var rasterOptions = new SvgRasterizationOptions
+                {
+                    PageWidth = width,
+                    PageHeight = height,
+                    BackgroundColor = Color.White
+                };
+                pngOptions.VectorRasterizationOptions = rasterOptions;
+
+                svgImage.Save(tempPngPath, pngOptions);
             }
 
-            using (RasterImage raster = (RasterImage)Image.Load(tempPng))
+            using (RasterImage raster = (RasterImage)Image.Load(tempPngPath))
             {
-                var kernel = Aspose.Imaging.ImageFilters.Convolution.ConvolutionFilter.GetBlurBox(5);
-                var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(kernel);
-                raster.Filter(raster.Bounds, filterOptions);
-
-                var outOptions = new PngOptions();
-                raster.Save(outputPath, outOptions);
-            }
-
-            if (File.Exists(tempPng))
-            {
-                try { File.Delete(tempPng); } catch { }
+                double[,] kernel = Aspose.Imaging.ImageFilters.Convolution.ConvolutionFilter.GetBlurBox(5);
+                var convOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(kernel);
+                raster.Filter(raster.Bounds, convOptions);
+                raster.Save(outputPath);
             }
         }
         catch (Exception ex)
@@ -60,9 +67,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to soften vector graphics before embedding them in a web page, you can blur an SVG and export it as a PNG using Aspose.Imaging in C#.
- * 2. When generating thumbnails for a design portfolio, applying a box blur to SVG icons ensures a consistent visual style while converting them to PNG format.
- * 3. When preparing assets for a mobile app that requires raster images with a subtle blur effect, this code converts SVG logos to blurred PNGs programmatically.
- * 4. When automating a batch process that adds a privacy blur to confidential vector diagrams before sharing, the ConvolutionFilter can be applied in C# and saved as PNG.
- * 5. When creating background images with a softened look for UI components, you can use Aspose.Imaging to blur an SVG and output a high‑quality PNG in a .NET application.
+ * 1. When you need to generate a blurred thumbnail of an SVG for a web preview.
+ * 2. When you want to preprocess vector graphics by applying a blur filter before rasterizing them to PNG for a UI.
+ * 3. When you must convert an SVG logo to a PNG with a soft‑focus effect for print layouts.
+ * 4. When you are building an automated pipeline that adds a convolution blur to SVG icons before embedding them in a mobile app.
+ * 5. When you need to programmatically apply a blur filter to an SVG and output a raster image for PDF generation.
  */

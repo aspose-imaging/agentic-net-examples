@@ -1,16 +1,17 @@
-// HOW-TO: Apply 10 Pixel Motion Blur to BMP and Save as JPEG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply 10‑pixel Motion Blur to BMP and Save as JPEG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.Sources;
+using Aspose.Imaging.ImageFilters.FilterOptions;
+using Aspose.Imaging.ImageFilters.Convolution;
 
 class Program
 {
@@ -27,30 +28,20 @@ class Program
                 return;
             }
 
-            string outputDir = Path.GetDirectoryName(outputPath);
-            if (!string.IsNullOrEmpty(outputDir))
+            string outDir = Path.GetDirectoryName(outputPath);
+            if (!string.IsNullOrEmpty(outDir))
             {
-                Directory.CreateDirectory(outputDir);
+                Directory.CreateDirectory(outDir);
             }
 
-            using (Image img = Image.Load(inputPath))
+            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
             {
-                if (img is RasterImage raster)
-                {
-                    var kernel = Aspose.Imaging.ImageFilters.Convolution.ConvolutionFilter.GetBlurMotion(10, 0);
-                    var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(kernel);
-                    raster.Filter(raster.Bounds, filterOptions);
+                var kernel = ConvolutionFilter.GetBlurMotion(10, 0);
+                var filterOptions = new ConvolutionFilterOptions(kernel);
+                raster.Filter(raster.Bounds, filterOptions);
 
-                    var jpegOptions = new JpegOptions
-                    {
-                        Source = new FileCreateSource(outputPath, false)
-                    };
-                    raster.Save(outputPath, jpegOptions);
-                }
-                else
-                {
-                    Console.Error.WriteLine("Loaded image is not a raster image.");
-                }
+                var jpegOptions = new JpegOptions();
+                raster.Save(outputPath, jpegOptions);
             }
         }
         catch (Exception ex)
@@ -62,9 +53,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to add a subtle motion effect to a scanned BMP before delivering it as a compressed JPEG for web publishing.
- * 2. When converting legacy BMP assets to JPEG while applying a 10‑pixel motion blur to reduce sharp edges for a smoother visual transition.
- * 3. When preprocessing product photos stored as BMP to simulate camera movement and then saving them as JPEG for e‑commerce catalogs.
- * 4. When automating batch processing of BMP files to apply a consistent motion blur filter and output JPEGs for mobile app thumbnails.
- * 5. When preparing BMP screenshots for email attachments, applying motion blur to hide sensitive details and converting them to JPEG to keep file size low.
+ * 1. When you need to add a realistic motion‑blur effect to a BMP photo before converting it to a smaller JPEG for web publishing.
+ * 2. When an automated image‑processing pipeline must transform legacy BMP assets into compressed JPEGs while applying a 10‑pixel directional blur.
+ * 3. When a desktop application creates thumbnails with motion blur from high‑resolution BMP scans to simulate camera movement.
+ * 4. When you are preparing product screenshots in BMP format for an e‑commerce site and want to soften edges with motion blur before saving as JPEG.
+ * 5. When a batch job processes scanned documents, applying a motion‑blur filter to reduce noise and then saving them as JPEGs for archival storage.
  */

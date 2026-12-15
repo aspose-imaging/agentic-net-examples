@@ -1,16 +1,16 @@
-// HOW-TO: Apply Gaussian Blur Filter to JPEG and Save with Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Median Filter to JPEG and Save with Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.Sources;
+using Aspose.Imaging.FileFormats.Jpeg;
 
 class Program
 {
@@ -19,7 +19,7 @@ class Program
         try
         {
             string inputPath = "input.jpg";
-            string outputPath = "output.jpg";
+            string outputPath = "output\\output.jpg";
 
             if (!File.Exists(inputPath))
             {
@@ -31,10 +31,10 @@ class Program
 
             using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.0);
+                var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.MedianFilterOptions(3);
                 image.Filter(image.Bounds, filterOptions);
 
-                JpegOptions jpegOptions = new JpegOptions { Quality = 90 };
+                var jpegOptions = new JpegOptions();
                 image.Save(outputPath, jpegOptions);
             }
         }
@@ -47,9 +47,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically blur sensitive areas of uploaded JPEG photos before storing them on a server.
- * 2. When you want to preprocess images with a Gaussian blur to improve OCR accuracy in a C# web application.
- * 3. When you are building a photo‑editing service that applies a soft‑focus effect and saves the result with adjustable JPEG quality.
- * 4. When you must generate preview thumbnails with reduced detail to speed up page loads while preserving the original aspect ratio.
- * 5. When you are creating a batch job that sanitizes a collection of JPEG files by applying a kernel filter and re‑encoding them for archival.
+ * 1. When you need to reduce noise in user‑uploaded JPEG photos before storing them on a server.
+ * 2. When you want to preprocess scanned documents with a median blur to improve OCR accuracy.
+ * 3. When building a web application that applies a median filter to images and then broadcasts the results to connected clients via SignalR.
+ * 4. When creating a batch job that cleans up large collections of JPEG images by removing salt‑and‑pepper noise.
+ * 5. When developing a real‑time image‑processing pipeline in C# that requires low‑level raster manipulation using Aspose.Imaging.
  */

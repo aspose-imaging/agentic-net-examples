@@ -3,22 +3,24 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-14
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.Sources;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "template.png";
+        string outputPath = "output.png";
+
         try
         {
-            string inputPath = "template.png";
-            string outputPath = "output\\output.png";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -29,18 +31,21 @@ class Program
 
             double[,] customKernel = new double[,]
             {
-                { 0.04, 0.04, 0.04, 0.04, 0.04 },
-                { 0.04, 0.04, 0.04, 0.04, 0.04 },
-                { 0.04, 0.04, 0.04, 0.04, 0.04 },
-                { 0.04, 0.04, 0.04, 0.04, 0.04 },
-                { 0.04, 0.04, 0.04, 0.04, 0.04 }
+                {0.04, 0.04, 0.04, 0.04, 0.04},
+                {0.04, 0.04, 0.04, 0.04, 0.04},
+                {0.04, 0.04, 0.04, 0.04, 0.04},
+                {0.04, 0.04, 0.04, 0.04, 0.04},
+                {0.04, 0.04, 0.04, 0.04, 0.04}
             };
 
-            using (Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(inputPath))
+            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
             {
                 raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(customKernel));
 
-                PngOptions options = new PngOptions();
+                PngOptions options = new PngOptions
+                {
+                    Source = new FileCreateSource(outputPath, false)
+                };
                 raster.Save(outputPath, options);
             }
         }
@@ -53,9 +58,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to reduce noise in a PNG template before overlaying dynamic graphics in a C# web application.
- * 2. When you want to create a uniformly blurred background for a game UI using Aspose.Imaging’s convolution filter.
- * 3. When preprocessing scanned PNG documents to smooth pixel variations for better OCR accuracy in a .NET service.
- * 4. When generating thumbnail previews that require a subtle smoothing effect to improve visual consistency across different devices.
- * 5. When applying a custom kernel to a PNG logo to achieve a consistent soft‑edge effect for branding materials in an automated build pipeline.
+ * 1. When you need to smooth a PNG template by averaging neighboring pixels to reduce noise before further processing.
+ * 2. When you want to implement a custom 5x5 kernel for uniform blur in a .NET image‑processing pipeline.
+ * 3. When you must apply a convolution filter to a raster image and save the result as a new PNG file using Aspose.Imaging.
+ * 4. When you are building a C# application that programmatically enhances scanned forms by applying a gentle blur to improve OCR accuracy.
+ * 5. When you require a simple way to verify that a custom kernel produces a consistent smoothing effect across an entire image.
  */

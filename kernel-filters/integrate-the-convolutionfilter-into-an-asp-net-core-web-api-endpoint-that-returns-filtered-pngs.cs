@@ -1,15 +1,16 @@
-// HOW-TO: Apply Emboss Convolution Filter to PNG in ASP.NET Core Web API (Aspose.Imaging for .NET)
+// HOW-TO: Apply Emboss Convolution Filter to PNG Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Png;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -26,25 +27,18 @@ class Program
                 return;
             }
 
-            string outputDir = Path.GetDirectoryName(outputPath);
-            if (!string.IsNullOrEmpty(outputDir))
-                Directory.CreateDirectory(outputDir);
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
+            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
             {
-                Aspose.Imaging.RasterImage raster = image as Aspose.Imaging.RasterImage;
-                if (raster == null)
+                raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(
+                    Aspose.Imaging.ImageFilters.Convolution.ConvolutionFilter.Emboss3x3));
+
+                PngOptions options = new PngOptions
                 {
-                    Console.Error.WriteLine("Input image is not a raster image.");
-                    return;
-                }
+                    Source = new FileCreateSource(outputPath, false)
+                };
 
-                var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(
-                    Aspose.Imaging.ImageFilters.Convolution.ConvolutionFilter.Emboss3x3);
-
-                raster.Filter(raster.Bounds, filterOptions);
-
-                var options = new PngOptions();
                 raster.Save(outputPath, options);
             }
         }
@@ -57,9 +51,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to provide an on‑the‑fly emboss effect for user‑uploaded PNG images via a RESTful ASP.NET Core endpoint.
- * 2. When a web service must return a filtered PNG for thumbnails that require a 3×3 emboss convolution without storing intermediate files.
- * 3. When integrating Aspose.Imaging into a microservice that processes product photos and applies a visual enhancement before sending them to the client.
- * 4. When building a server‑side image editor that applies a convolution filter to PNGs and streams the result directly to browsers.
- * 5. When automating batch processing of PNG assets in a cloud API that adds an emboss effect for artistic styling.
+ * 1. When you need to add an emboss effect to user‑uploaded PNG images in an ASP.NET Core Web API before sending them back to the client.
+ * 2. When you want to generate stylized thumbnails with a 3×3 emboss convolution filter for product catalog images stored as PNG files.
+ * 3. When you must process scanned documents in PNG format on the server and apply edge‑enhancement to improve readability.
+ * 4. When you are building a photo‑editing service that applies real‑time convolution filters, such as emboss, to PNG images using Aspose.Imaging in C#.
+ * 5. When you require a reliable way to programmatically apply a convolution filter and save the result as a new PNG without losing image quality.
  */

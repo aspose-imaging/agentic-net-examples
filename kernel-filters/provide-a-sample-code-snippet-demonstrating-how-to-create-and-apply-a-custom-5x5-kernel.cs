@@ -3,17 +3,16 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
-public class Program
+class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
@@ -28,22 +27,22 @@ public class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (RasterImage image = (RasterImage)Image.Load(inputPath))
+            double[,] customKernel = new double[,]
             {
-                if (!image.IsCached) image.CacheData();
+                { 0.04, 0.04, 0.04, 0.04, 0.04 },
+                { 0.04, 0.04, 0.04, 0.04, 0.04 },
+                { 0.04, 0.04, 0.04, 0.04, 0.04 },
+                { 0.04, 0.04, 0.04, 0.04, 0.04 },
+                { 0.04, 0.04, 0.04, 0.04, 0.04 }
+            };
 
-                double[,] customKernel = new double[,]
-                {
-                    { 0.04, 0.04, 0.04, 0.04, 0.04 },
-                    { 0.04, 0.04, 0.04, 0.04, 0.04 },
-                    { 0.04, 0.04, 0.04, 0.04, 0.04 },
-                    { 0.04, 0.04, 0.04, 0.04, 0.04 },
-                    { 0.04, 0.04, 0.04, 0.04, 0.04 }
-                };
+            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
+            {
+                Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)image;
 
-                var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(customKernel);
-                image.Filter(image.Bounds, filterOptions);
-                image.Save(outputPath);
+                raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(customKernel));
+
+                raster.Save(outputPath, new PngOptions());
             }
         }
         catch (Exception ex)
@@ -55,9 +54,9 @@ public class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to blur a PNG image uniformly using a custom 5x5 averaging kernel in a C# application.
- * 2. When you want to experiment with different convolution matrices for edge detection or smoothing on raster images loaded with Aspose.Imaging.
- * 3. When you must process large batches of PNG files and apply the same custom filter before saving them to a new directory.
- * 4. When you are building a photo‑editing tool that lets users apply user‑defined kernels to images without external libraries.
- * 5. When you need to ensure the image data is cached before applying a convolution filter to avoid runtime performance issues.
+ * 1. When you need to smooth a PNG image with a uniform 5×5 blur to reduce noise before further processing in a C# application.
+ * 2. When you want to apply a custom convolution filter using Aspose.Imaging to create a consistent softening effect across all channels of an image.
+ * 3. When you are building an automated image‑pre‑processing pipeline that requires a specific kernel size for batch‑processing PNG files in .NET.
+ * 4. When you need to experiment with custom kernel values for prototyping edge‑detection or sharpening algorithms on raster images in C#.
+ * 5. When you must ensure the filtered image is saved back to PNG format with Aspose.Imaging while preserving transparency and color depth.
  */

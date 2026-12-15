@@ -1,15 +1,14 @@
-// HOW-TO: Batch Sharpen All PNG Images in a Folder Using Aspose.Imaging C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Sharpen All PNG Images In A Folder Using C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
-using Aspose.Imaging.ImageFilters.FilterOptions;
 
 class Program
 {
@@ -41,21 +40,14 @@ class Program
                     continue;
                 }
 
-                string outputPath = Path.Combine(outputDirectory,
-                    Path.GetFileNameWithoutExtension(inputPath) + "_sharpened.png");
-
+                string fileName = Path.GetFileName(inputPath);
+                string outputPath = Path.Combine(outputDirectory, fileName);
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                 using (RasterImage raster = (RasterImage)Image.Load(inputPath))
                 {
-                    double[,] sharpenKernel = new double[,]
-                    {
-                        {  0, -1,  0 },
-                        { -1,  5, -1 },
-                        {  0, -1,  0 }
-                    };
-
-                    raster.Filter(raster.Bounds, new ConvolutionFilterOptions(sharpenKernel));
+                    var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.SharpenFilterOptions();
+                    raster.Filter(raster.Bounds, filterOptions);
                     raster.Save(outputPath);
                 }
             }
@@ -69,9 +61,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically enhance the clarity of dozens of product photos stored as PNGs before uploading them to an e‑commerce site.
- * 2. When a desktop application must improve the sharpness of scanned documents in a folder to make text more readable.
- * 3. When a server‑side service processes user‑uploaded PNG screenshots and applies a sharpening filter to prepare them for archival.
- * 4. When a batch script is required to sharpen PNG assets for a game’s UI without manually opening each file.
- * 5. When you want to integrate Aspose.Imaging into a C# build pipeline to apply a predefined convolution kernel to all PNG files in a directory.
+ * 1. When you need to improve the clarity of a large set of product photos stored as PNGs before uploading them to an e‑commerce site.
+ * 2. When you want to automatically enhance scanned documents in PNG format by applying a sharpen filter during a nightly batch job.
+ * 3. When you are building a desktop tool that prepares PNG assets for a game engine by sharpening each image in a specified directory.
+ * 4. When you have a collection of PNG screenshots that require quick post‑processing to make details more visible before archiving.
+ * 5. When you must process user‑uploaded PNG avatars in bulk to increase edge definition before saving them to a server folder.
  */

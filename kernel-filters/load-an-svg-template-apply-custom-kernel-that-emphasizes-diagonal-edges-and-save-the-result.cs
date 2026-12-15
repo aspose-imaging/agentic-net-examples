@@ -1,49 +1,73 @@
-// HOW-TO: Convert SVG Template to PNG with White Background in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Custom Diagonal Edge Kernel to SVG and Save as PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-14
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Svg;
+using Aspose.Imaging.FileFormats.Png;
+using Aspose.Imaging.ImageFilters.FilterOptions;
+using Aspose.Imaging.ImageFilters.Convolution;
+using Aspose.Imaging.Sources;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.svg";
-        string outputPath = "output.png";
-
-        if (!File.Exists(inputPath))
-        {
-            Console.Error.WriteLine($"File not found: {inputPath}");
-            return;
-        }
-
-        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
         try
         {
-            using (Image image = Image.Load(inputPath))
+            string inputPath = "input/template.svg";
+            string tempPath = "temp/temp.png";
+            string outputPath = "output/result.png";
+
+            if (!File.Exists(inputPath))
+            {
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(tempPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            // Load SVG and rasterize to temporary PNG
+            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
             {
                 SvgImage svgImage = (SvgImage)image;
 
-                var pngOptions = new PngOptions
+                var pngOptions = new PngOptions();
+                var rasterOptions = new SvgRasterizationOptions();
+
+                // Set rasterization size based on SVG dimensions if available
+                rasterOptions.PageWidth = svgImage.Width > 0 ? svgImage.Width : 800;
+                rasterOptions.PageHeight = svgImage.Height > 0 ? svgImage.Height : 600;
+
+                pngOptions.VectorRasterizationOptions = rasterOptions;
+
+                svgImage.Save(tempPath, pngOptions);
+            }
+
+            // Load raster image, apply custom kernel filter, and save final result
+            using (Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(tempPath))
+            {
+                double[,] customKernel = new double[,]
                 {
-                    VectorRasterizationOptions = new SvgRasterizationOptions
-                    {
-                        PageWidth = svgImage.Width,
-                        PageHeight = svgImage.Height,
-                        BackgroundColor = Color.White
-                    }
+                    { 0.25, 0,    0,    0,    0 },
+                    { 0,    0.2,  0,    0,    0 },
+                    { 0,    0,    0.1,  0,    0 },
+                    { 0,    0,    0,    0.2,  0 },
+                    { 0,    0,    0,    0,    0.25 }
                 };
 
-                image.Save(outputPath, pngOptions);
+                var filterOptions = new ConvolutionFilterOptions(customKernel);
+                raster.Filter(new Aspose.Imaging.Rectangle(0, 0, raster.Width, raster.Height), filterOptions);
+
+                var outPngOptions = new PngOptions();
+                raster.Save(outputPath, outPngOptions);
             }
         }
         catch (Exception ex)
@@ -55,9 +79,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a raster PNG preview of an SVG logo for web display using C#.
- * 2. When an automated report generator must embed vector graphics as PNG images in PDF documents.
- * 3. When a server‑side service converts user‑uploaded SVG icons to fixed‑size PNG thumbnails with a white background.
- * 4. When a batch job processes a folder of SVG templates and saves them as PNG files for legacy applications that only support bitmap formats.
- * 5. When you want to ensure consistent dimensions by rasterizing an SVG at its original width and height before further image processing in .NET.
+ * 1. When you need to convert a vector logo (SVG) into a raster PNG with enhanced diagonal edges for sharper print quality.
+ * 2. When generating thumbnails of SVG diagrams and want to highlight diagonal lines using a custom convolution filter in a C# web service.
+ * 3. When preprocessing SVG-based UI icons for a game engine, applying a diagonal edge kernel before saving them as PNG assets.
+ * 4. When creating batch scripts that rasterize SVG floor plans and emphasize structural diagonals for better visual analysis.
+ * 5. When building a C# desktop application that loads SVG templates, applies custom edge detection, and outputs PNGs for downstream OCR processing.
  */

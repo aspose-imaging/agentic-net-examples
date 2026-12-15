@@ -1,9 +1,9 @@
-// HOW-TO: Apply Custom 5x5 Convolution Kernel to SVG and Export PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Custom 5x5 Convolution Kernel to SVG and Save as PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-14
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,72 +11,56 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Svg;
+using Aspose.Imaging.ImageFilters.FilterOptions;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.svg";
-        string outputPath = "output.png";
-
-        if (!File.Exists(inputPath))
-        {
-            Console.Error.WriteLine($"File not found: {inputPath}");
-            return;
-        }
-
-        Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
-
         try
         {
-            // Load SVG and rasterize to temporary PNG
-            string tempPngPath = "temp.png";
-            Directory.CreateDirectory(Path.GetDirectoryName(tempPngPath) ?? ".");
+            string inputPath = "input.svg";
+            string outputPath = "output.png";
 
-            using (Image svgImg = Image.Load(inputPath))
+            if (!File.Exists(inputPath))
             {
-                SvgImage svgImage = svgImg as SvgImage;
-                if (svgImage == null)
-                {
-                    Console.Error.WriteLine("Input file is not a valid SVG image.");
-                    return;
-                }
-
-                PngOptions pngOptions = new PngOptions();
-                svgImage.Save(tempPngPath, pngOptions);
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
             }
 
-            // Load rasterized image
-            using (Image rasterImg = Image.Load(tempPngPath))
-            {
-                RasterImage raster = rasterImg as RasterImage;
-                if (raster == null)
-                {
-                    Console.Error.WriteLine("Failed to load raster image.");
-                    return;
-                }
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                // Define custom 5x5 kernel (central element = 5 * surrounding)
-                double[,] kernel = new double[5, 5];
-                for (int i = 0; i < 5; i++)
+            using (Image svgImage = Image.Load(inputPath))
+            {
+                using (MemoryStream ms = new MemoryStream())
                 {
-                    for (int j = 0; j < 5; j++)
+                    var pngOptions = new PngOptions
                     {
-                        kernel[i, j] = 1.0;
+                        VectorRasterizationOptions = new SvgRasterizationOptions
+                        {
+                            PageWidth = 800,
+                            PageHeight = 600
+                        }
+                    };
+                    svgImage.Save(ms, pngOptions);
+                    ms.Position = 0;
+
+                    using (RasterImage raster = (RasterImage)Image.Load(ms))
+                    {
+                        double[,] kernel = new double[5, 5];
+                        for (int i = 0; i < 5; i++)
+                        {
+                            for (int j = 0; j < 5; j++)
+                            {
+                                kernel[i, j] = 1.0;
+                            }
+                        }
+                        kernel[2, 2] = 5.0;
+
+                        raster.Filter(raster.Bounds, new ConvolutionFilterOptions(kernel));
+                        raster.Save(outputPath, new PngOptions());
                     }
                 }
-                kernel[2, 2] = 5.0; // central element
-
-                var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(kernel);
-                raster.Filter(raster.Bounds, filterOptions);
-
-                raster.Save(outputPath);
-            }
-
-            // Clean up temporary file
-            if (File.Exists("temp.png"))
-            {
-                File.Delete("temp.png");
             }
         }
         catch (Exception ex)
@@ -88,9 +72,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to enhance or sharpen an SVG graphic by applying a custom convolution filter before converting it to a raster PNG file.
- * 2. When you want to programmatically rasterize an SVG to PNG and apply a weighted 5x5 kernel to emphasize central pixels for edge detection.
- * 3. When you must generate a PNG thumbnail from an SVG with a specific blur or sharpening effect defined by a custom matrix.
- * 4. When you are building a C# image‑processing pipeline that requires custom kernel convolution on vector images converted to raster format.
- * 5. When you need to automate batch processing of SVG files, applying a custom filter to improve visual contrast before saving them as PNGs.
+ * 1. When you need to sharpen or emphasize details in an SVG before converting it to a high‑resolution PNG using Aspose.Imaging for .NET.
+ * 2. When you want to apply a custom 5×5 filter that boosts the central pixel relative to its neighbors to create a stylized effect on vector graphics during rasterization.
+ * 3. When automating a batch process that converts multiple SVG icons to PNG thumbnails with a specific convolution filter applied for consistent visual weighting.
+ * 4. When integrating image preprocessing into a C# web service that receives SVG files, applies a custom kernel for edge enhancement, and returns PNG output.
+ * 5. When testing or demonstrating how Aspose.Imaging’s ConvolutionFilterOptions can be used to manipulate rasterized vector images without external image editing tools.
  */

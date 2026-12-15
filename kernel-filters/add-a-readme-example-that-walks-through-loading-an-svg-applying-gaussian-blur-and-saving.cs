@@ -3,70 +3,61 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Svg;
-using Aspose.Imaging.ImageFilters.FilterOptions;
 
 class Program
 {
     static void Main(string[] args)
     {
         string inputPath = "input.svg";
-        string outputPath = "output.png";
+        string outputPath = "output/output.png";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
         try
         {
-            if (!File.Exists(inputPath))
+            using (Aspose.Imaging.Image svgImg = Aspose.Imaging.Image.Load(inputPath))
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+                var svgImage = (Aspose.Imaging.FileFormats.Svg.SvgImage)svgImg;
+                int width = svgImage.Width;
+                int height = svgImage.Height;
 
-            using (Image loadedImage = Image.Load(inputPath))
-            {
-                SvgImage svgImage = loadedImage as SvgImage;
-                if (svgImage == null)
+                var vectorOptions = new VectorRasterizationOptions
                 {
-                    Console.Error.WriteLine("The loaded file is not a valid SVG image.");
-                    return;
-                }
-
-                var rasterOptions = new SvgRasterizationOptions
-                {
-                    PageWidth = svgImage.Width,
-                    PageHeight = svgImage.Height,
-                    BackgroundColor = Color.White
+                    PageWidth = width,
+                    PageHeight = height,
+                    BackgroundColor = Aspose.Imaging.Color.White
                 };
 
                 var pngOptions = new PngOptions
                 {
-                    VectorRasterizationOptions = rasterOptions
+                    VectorRasterizationOptions = vectorOptions
                 };
 
-                Image imageCanvas = Image.Create(pngOptions, svgImage.Width, svgImage.Height);
-                RasterImage rasterImage = imageCanvas as RasterImage;
-                if (rasterImage == null)
+                using (var memoryStream = new MemoryStream())
                 {
-                    Console.Error.WriteLine("Failed to create raster image.");
-                    return;
-                }
+                    svgImage.Save(memoryStream, pngOptions);
+                    memoryStream.Position = 0;
 
-                using (rasterImage)
-                {
-                    Graphics graphics = new Graphics(rasterImage);
-                    graphics.DrawImage(svgImage, new Point(0, 0));
-
-                    var blurOptions = new GaussianBlurFilterOptions();
-                    rasterImage.Filter(rasterImage.Bounds, blurOptions);
-
-                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-                    rasterImage.Save(outputPath, pngOptions);
+                    using (Aspose.Imaging.Image rasterImg = Aspose.Imaging.Image.Load(memoryStream))
+                    {
+                        var raster = (Aspose.Imaging.RasterImage)rasterImg;
+                        var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.0);
+                        raster.Filter(raster.Bounds, blurOptions);
+                        raster.Save(outputPath, pngOptions);
+                    }
                 }
             }
         }
@@ -79,9 +70,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert an SVG logo into a blurred PNG thumbnail for a web gallery.
- * 2. When you want to programmatically add a soft focus effect to vector icons before embedding them in a mobile app.
- * 3. When you must generate rasterized images from SVG diagrams with a Gaussian blur for print‑ready PDFs.
- * 4. When you are automating batch processing of SVG assets to create blurred PNG placeholders for lazy loading.
- * 5. When you need to apply image filtering to vector graphics in a C# backend service that outputs PNG files for email newsletters.
+ * 1. When you need to convert vector SVG graphics to raster PNG files with a soft blur effect for web thumbnails.
+ * 2. When generating blurred background images from SVG logos for UI overlays in a C# desktop application.
+ * 3. When preprocessing SVG assets with a Gaussian blur before embedding them into PDF reports using Aspose.Imaging.
+ * 4. When creating stylized icons by rasterizing SVGs, applying a blur filter, and saving them as high‑quality PNGs in an automated build pipeline.
+ * 5. When implementing a server‑side service that receives SVG uploads, applies a blur for privacy masking, and returns PNG images to clients.
  */

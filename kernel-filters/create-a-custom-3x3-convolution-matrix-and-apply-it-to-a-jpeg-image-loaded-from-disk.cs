@@ -1,9 +1,9 @@
-// HOW-TO: Re-Encode JPEG Image with Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Custom 3x3 Convolution Filter to JPEG Image in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -19,21 +19,34 @@ class Program
         string inputPath = "input.jpg";
         string outputPath = "output.jpg";
 
-        if (!File.Exists(inputPath))
-        {
-            Console.Error.WriteLine($"File not found: {inputPath}");
-            return;
-        }
-
-        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
         try
         {
-            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
+            if (!File.Exists(inputPath))
             {
-                var jpegOptions = new JpegOptions();
-                jpegOptions.Source = new FileCreateSource(outputPath, false);
-                raster.Save(outputPath, jpegOptions);
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            using (RasterImage image = (RasterImage)Image.Load(inputPath))
+            {
+                double[,] customKernel = new double[,]
+                {
+                    { -2, -1, 0 },
+                    { -1, 1, 1 },
+                    { 0, 1, 2 }
+                };
+
+                var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(customKernel);
+                image.Filter(image.Bounds, filterOptions);
+
+                var jpegOptions = new JpegOptions
+                {
+                    Source = new FileCreateSource(outputPath, false),
+                    Quality = 90
+                };
+                image.Save(outputPath, jpegOptions);
             }
         }
         catch (Exception ex)
@@ -45,9 +58,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to load a JPEG file, apply Aspose.Imaging processing, and save it to a new location in a .NET application.
- * 2. When you want to automatically create the destination directory before writing the output JPEG to avoid file‑system errors.
- * 3. When you must verify that the source JPEG exists and provide a clear error message if it is missing.
- * 4. When you require custom JPEG encoding options (such as quality or progressive mode) before saving the image.
- * 5. When you need to catch and log any exceptions that occur during image loading or saving to keep the application stable.
+ * 1. When you need to enhance or detect edges in a JPEG photo by applying a custom 3x3 convolution kernel in a .NET application.
+ * 2. When you want to implement a proprietary image sharpening or embossing effect using a user‑defined matrix on images loaded from disk.
+ * 3. When processing a batch of JPEG files and you must apply the same custom filter before saving them with a specific compression quality.
+ * 4. When integrating image preprocessing into a computer‑vision pipeline that requires a specific convolution mask to highlight features.
+ * 5. When building a photo‑editing tool that lets users experiment with custom kernels to achieve artistic transformations on JPEG images.
  */

@@ -1,9 +1,9 @@
-// HOW-TO: Compress PNG with Maximum Lossless Compression and Compare File Size in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Gaussian Blur to PNG and Save with Maximum Compression in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-14
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,40 +11,39 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Png;
+using Aspose.Imaging.Sources;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
+        string inputPath = "input.png";
+        string outputPath = "output.png";
+
         try
         {
-            string inputPath = "input.png";
-            string outputPath = "output_compressed.png";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            // Ensure output directory exists
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (PngImage image = (PngImage)Image.Load(inputPath))
+            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
             {
-                // Set filter method and lossless compression level
-                PngOptions options = new PngOptions
-                {
-                    FilterType = PngFilterType.Adaptive,
-                    CompressionLevel = 9 // Maximum lossless compression
-                };
+                var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.0);
+                raster.Filter(raster.Bounds, filterOptions);
 
-                image.Save(outputPath, options);
+                var saveOptions = new PngOptions
+                {
+                    PngCompressionLevel = PngCompressionLevel.ZipLevel9
+                };
+                raster.Save(outputPath, saveOptions);
             }
 
             long originalSize = new FileInfo(inputPath).Length;
             long compressedSize = new FileInfo(outputPath).Length;
-
             Console.WriteLine($"Original size: {originalSize} bytes");
             Console.WriteLine($"Compressed size: {compressedSize} bytes");
         }
@@ -57,9 +56,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to reduce the storage size of high‑resolution PNG assets for a web application without sacrificing image quality, you can use this code to apply maximum lossless compression and verify the size reduction.
- * 2. When preparing PNG files for email attachments or API responses, this approach lets you compress the images to meet size limits while still preserving transparency and color fidelity.
- * 3. When building an automated image‑processing pipeline that archives screenshots or generated graphics, the code ensures each PNG is stored in the smallest possible lossless form and logs the before‑and‑after sizes.
- * 4. When optimizing assets for mobile apps where bandwidth is limited, you can compress PNG resources with Aspose.Imaging and compare the file sizes to decide whether further optimization is required.
- * 5. When creating a batch tool for designers to quickly evaluate the impact of different PNG filter types and compression levels, this snippet demonstrates how to apply the adaptive filter with level 9 and measure the resulting file size.
+ * 1. When you need to reduce the file size of a PNG after applying a blur effect for web thumbnails.
+ * 2. When you want to programmatically compare the original and compressed PNG sizes to evaluate compression efficiency.
+ * 3. When you are building an automated image processing pipeline that applies filters and stores images with lossless compression.
+ * 4. When you need to generate optimized PNG assets for mobile apps while preserving visual quality after filtering.
+ * 5. When you are creating a batch job that processes user‑uploaded PNGs, applies a Gaussian blur, and saves them with the highest ZIP compression level.
  */

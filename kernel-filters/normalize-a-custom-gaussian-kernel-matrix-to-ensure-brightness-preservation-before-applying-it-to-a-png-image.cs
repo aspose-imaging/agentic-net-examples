@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,6 +11,7 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Png;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -29,32 +30,37 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
+            double[,] kernel = new double[,]
             {
-                double[,] kernel = new double[,]
-                {
-                    { 1, 2, 1 },
-                    { 2, 4, 2 },
-                    { 1, 2, 1 }
-                };
+                { 1, 2, 1 },
+                { 2, 4, 2 },
+                { 1, 2, 1 }
+            };
 
-                double sum = 0;
-                foreach (double value in kernel)
-                {
-                    sum += value;
-                }
+            double sum = 0;
+            foreach (double value in kernel)
+                sum += value;
 
-                for (int y = 0; y < kernel.GetLength(0); y++)
+            if (sum != 0)
+            {
+                int rows = kernel.GetLength(0);
+                int cols = kernel.GetLength(1);
+                for (int i = 0; i < rows; i++)
                 {
-                    for (int x = 0; x < kernel.GetLength(1); x++)
+                    for (int j = 0; j < cols; j++)
                     {
-                        kernel[y, x] /= sum;
+                        kernel[i, j] /= sum;
                     }
                 }
+            }
 
-                raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(kernel));
+            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
+            {
+                var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(kernel);
+                raster.Filter(raster.Bounds, filterOptions);
 
-                PngOptions saveOptions = new PngOptions();
+                var saveOptions = new PngOptions();
+                saveOptions.Source = new FileCreateSource(outputPath, false);
                 raster.Save(outputPath, saveOptions);
             }
         }
@@ -67,9 +73,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to smooth a PNG photo without changing its overall brightness using a custom Gaussian blur in a C# application.
- * 2. When you want to preserve image luminance while applying a 3x3 convolution filter for noise reduction in a .NET image‑processing pipeline.
- * 3. When you are building a batch processor that normalizes custom kernels before filtering PNG assets to ensure consistent visual output.
- * 4. When you need to integrate Aspose.Imaging to apply a normalized Gaussian kernel for subtle edge softening in a Windows desktop app.
- * 5. When you must guarantee that a convolution operation on a PNG does not unintentionally brighten or darken the picture in an automated graphics workflow.
+ * 1. When you need to blur a PNG without darkening it, you can normalize a Gaussian kernel and apply a convolution filter using Aspose.Imaging in C#.
+ * 2. When processing scanned documents where consistent brightness is required after smoothing, this code ensures the kernel sums to one before filtering the image.
+ * 3. When building a photo‑editing tool that applies custom sharpening or softening effects to PNG files, normalizing the kernel prevents unintended exposure changes.
+ * 4. When automating batch image preprocessing for machine‑learning pipelines, the snippet guarantees that each PNG retains its original luminance after convolution.
+ * 5. When integrating image filters into a .NET web service, the example shows how to safely apply a Gaussian blur to uploaded PNGs while preserving visual quality.
  */

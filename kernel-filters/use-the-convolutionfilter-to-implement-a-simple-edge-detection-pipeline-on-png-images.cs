@@ -3,25 +3,24 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.Sources;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.png";
-        string outputPath = "output\\output.png";
-
         try
         {
+            string inputPath = "input.png";
+            string outputPath = "output/output.png";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -35,7 +34,7 @@ class Program
                 double[,] customKernel = new double[,]
                 {
                     { -1, -1, -1 },
-                    { -1, 8, -1 },
+                    { -1,  8, -1 },
                     { -1, -1, -1 }
                 };
 
@@ -58,9 +57,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to highlight object boundaries in scanned PNG documents for visual inspection or further analysis.
- * 2. When building a C# application that automatically extracts edges from PNG screenshots to create stylized outlines.
- * 3. When preprocessing PNG graphics before feeding them into a computer‑vision model that requires edge‑enhanced input.
- * 4. When generating printable line‑art versions of PNG photos for artistic effects or laser‑cutting designs.
- * 5. When developing a batch‑processing tool that converts a folder of PNG files into edge‑detected images for quality‑control reports.
+ * 1. When you need to highlight object boundaries in scanned PNG documents for OCR preprocessing.
+ * 2. When you want to create stylized edge‑outline thumbnails of product photos in a C# web application.
+ * 3. When you must detect defects on printed circuit board images saved as PNG for automated quality control.
+ * 4. When you are building a medical imaging tool that extracts vascular edges from PNG X‑ray images.
+ * 5. When you need to generate edge‑detected frames for video game sprites stored as PNG files before animation.
  */

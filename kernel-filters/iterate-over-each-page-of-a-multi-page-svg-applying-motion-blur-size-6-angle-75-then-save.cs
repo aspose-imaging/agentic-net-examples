@@ -3,15 +3,15 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-14
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Svg;
 using Aspose.Imaging.ImageFilters.FilterOptions;
-using Aspose.Imaging.ImageFilters.Convolution;
 
 class Program
 {
@@ -20,13 +20,15 @@ class Program
         try
         {
             string inputPath = "input.svg";
+            string outputPath = "output.svg";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            string outputDir = "output";
+            string outputDir = Path.GetDirectoryName(outputPath);
             if (!string.IsNullOrWhiteSpace(outputDir))
             {
                 Directory.CreateDirectory(outputDir);
@@ -39,42 +41,25 @@ class Program
                     for (int i = 0; i < multipageImage.PageCount; i++)
                     {
                         Image page = multipageImage.Pages[i];
-                        string pageOutputPath = Path.Combine(outputDir, $"page_{i + 1}.png");
-                        string pageOutputDir = Path.GetDirectoryName(pageOutputPath);
-                        if (!string.IsNullOrWhiteSpace(pageOutputDir))
+                        if (page is RasterImage raster)
                         {
-                            Directory.CreateDirectory(pageOutputDir);
-                        }
-
-                        // Rasterize the vector page to PNG in memory
-                        PngOptions pngOptions = new PngOptions();
-                        SvgRasterizationOptions rasterOptions = new SvgRasterizationOptions
-                        {
-                            PageWidth = page.Width,
-                            PageHeight = page.Height,
-                            BackgroundColor = Color.White
-                        };
-                        pngOptions.VectorRasterizationOptions = rasterOptions;
-
-                        using (MemoryStream ms = new MemoryStream())
-                        {
-                            page.Save(ms, pngOptions);
-                            ms.Position = 0;
-                            using (RasterImage raster = (RasterImage)Image.Load(ms))
+                            double[,] kernel = new double[6, 6];
+                            for (int y = 0; y < 6; y++)
                             {
-                                // Apply motion blur filter (size 6, angle 75)
-                                raster.Filter(raster.Bounds, new ConvolutionFilterOptions(ConvolutionFilter.GetBlurMotion(6, 75)));
-                                raster.Save(pageOutputPath, pngOptions);
+                                for (int x = 0; x < 6; x++)
+                                {
+                                    kernel[y, x] = (x == y) ? 1.0 / 6.0 : 0.0;
+                                }
                             }
-                        }
 
-                        page.Dispose();
+                            var filterOptions = new ConvolutionFilterOptions(kernel);
+                            raster.Filter(raster.Bounds, filterOptions);
+                        }
                     }
                 }
-                else
-                {
-                    Console.Error.WriteLine("The loaded image is not a multipage SVG.");
-                }
+
+                var svgOptions = new SvgOptions();
+                image.Save(outputPath, svgOptions);
             }
         }
         catch (Exception ex)
@@ -86,9 +71,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate blurred preview images for every page of a multi‑page SVG document in a web application.
- * 2. When creating thumbnail galleries where each SVG page must be rasterized to PNG with a consistent motion‑blur effect for visual consistency.
- * 3. When processing vector assets for a printing workflow that requires each page to be converted to raster format and softened with a specific blur angle.
- * 4. When automating the preparation of SVG diagrams for presentation slides, applying a motion blur to emphasize motion before exporting to PNG.
- * 5. When building a batch conversion tool that iterates through all pages of an SVG file, applies a size‑6, 75‑degree motion blur, and saves the results as separate PNG files.
+ * 1. When you need to add a consistent motion‑blur effect to every layer of a multi‑page SVG diagram before publishing it online.
+ * 2. When generating animated graphics where each frame is stored as a separate page in an SVG and you want to simulate camera movement across all frames.
+ * 3. When preprocessing vector assets for a printing workflow that requires rasterizing each SVG page and applying a blur to reduce visual noise.
+ * 4. When building a batch‑processing tool that automatically enhances scanned SVG illustrations by applying a 6‑pixel motion blur to each page.
+ * 5. When integrating Aspose.Imaging into a C# application to programmatically modify SVG files and ensure the blur filter is applied uniformly across all pages.
  */

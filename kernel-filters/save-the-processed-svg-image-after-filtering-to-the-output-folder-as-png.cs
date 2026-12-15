@@ -1,54 +1,70 @@
-// HOW-TO: Convert SVG to PNG and Save to Folder in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Gaussian Blur to SVG and Save as PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Svg;
+using Aspose.Imaging.Sources;
 
-namespace SvgToPngConverter
+class Program
 {
-    class Program
+    static void Main(string[] args)
     {
-        static void Main()
+        try
         {
-            try
+            string inputPath = "input.svg";
+            string outputPath = "output.png";
+
+            if (!File.Exists(inputPath))
             {
-                string inputPath = "input.svg";
-                string outputPath = "output/output.png";
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
 
-                if (!File.Exists(inputPath))
+            string outputDir = Path.GetDirectoryName(outputPath);
+            Directory.CreateDirectory(outputDir);
+
+            using (Image img = Image.Load(inputPath))
+            {
+                SvgImage svg = (SvgImage)img;
+                using (MemoryStream ms = new MemoryStream())
                 {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
-                }
+                    PngOptions pngOpts = new PngOptions();
+                    svg.Save(ms, pngOpts);
+                    ms.Position = 0;
 
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                    using (RasterImage raster = (RasterImage)Image.Load(ms))
+                    {
+                        raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.0));
 
-                using (Image image = Image.Load(inputPath))
-                {
-                    var pngOptions = new PngOptions();
-                    image.Save(outputPath, pngOptions);
+                        PngOptions outOpts = new PngOptions
+                        {
+                            Source = new FileCreateSource(outputPath, false)
+                        };
+                        raster.Save(outputPath, outOpts);
+                    }
                 }
             }
-            catch (Exception ex)
-            {
-                Console.Error.WriteLine($"Error: {ex.Message}");
-            }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate PNG thumbnails from SVG icons for a web UI.
- * 2. When you must batch‑process vector graphics into raster images for email newsletters.
- * 3. When an application requires converting user‑uploaded SVG files to PNG for compatibility with older browsers.
- * 4. When you want to store SVG diagrams as PNG files in a file system hierarchy for reporting.
- * 5. When you need to ensure the output directory exists before saving the converted PNG image.
+ * 1. When you need to convert vector SVG graphics to raster PNG files while applying a Gaussian blur for web thumbnails.
+ * 2. When generating blurred background images from SVG logos for mobile app splash screens in a C# backend.
+ * 3. When preprocessing SVG assets with a soft blur before embedding them into PDF reports using Aspose.Imaging.
+ * 4. When automating batch processing of SVG icons to create blurred PNG variants for UI hover effects.
+ * 5. When creating stylized PNG previews of SVG diagrams with a controlled blur radius for documentation portals.
  */

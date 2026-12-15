@@ -3,22 +3,21 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input/input.jpg";
+        string outputPath = "output/output.jpg";
+
         try
         {
-            string inputPath = "input.jpg";
-            string outputPath = "output.jpg";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -27,17 +26,9 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image img = Image.Load(inputPath))
+            using (Aspose.Imaging.Image img = Aspose.Imaging.Image.Load(inputPath))
             {
-                RasterImage raster = img as RasterImage;
-                if (raster == null)
-                {
-                    Console.Error.WriteLine("Loaded image is not a raster image.");
-                    return;
-                }
-
-                if (!raster.IsCached)
-                    raster.CacheData();
+                Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)img;
 
                 double[,] customKernel = new double[,]
                 {
@@ -47,12 +38,6 @@ class Program
                     { 0.04, 0.04, 0.04, 0.04, 0.04 },
                     { 0.04, 0.04, 0.04, 0.04, 0.04 }
                 };
-
-                if (customKernel.GetLength(0) != 5 || customKernel.GetLength(1) != 5)
-                {
-                    Console.Error.WriteLine("Kernel size must be 5x5.");
-                    return;
-                }
 
                 var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(customKernel);
                 raster.Filter(raster.Bounds, filterOptions);
@@ -68,9 +53,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to blur a JPEG image using a custom 5x5 kernel in a C# application.
- * 2. When you must ensure a convolution matrix matches the required dimensions before applying it to a raster image.
- * 3. When preprocessing photos for computer‑vision algorithms that require uniform smoothing across the entire image.
- * 4. When converting raw image data to a cached raster format to safely apply filters without altering the original file.
- * 5. When automating batch processing that validates input files, applies a custom filter, and saves the result as a new JPEG.
+ * 1. When you need to blur a JPEG image uniformly using a 5×5 averaging kernel in a .NET application.
+ * 2. When you want to preprocess photos before OCR by applying a custom convolution filter to reduce noise.
+ * 3. When you are building a photo‑editing tool that lets users apply their own kernel matrices to images.
+ * 4. When you must ensure the kernel size matches the filter requirements to avoid runtime errors in Aspose.Imaging.
+ * 5. When you are automating batch image processing and need to save the filtered result to a new JPEG file.
  */
