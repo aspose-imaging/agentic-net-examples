@@ -1,9 +1,9 @@
-// HOW-TO: Load TIFF From Stream And Append PNG Frame Using Aspose.Imaging In C# (Aspose.Imaging for .NET)
+// HOW-TO: Add PNG Frame to Existing TIFF Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -20,37 +20,36 @@ class Program
         try
         {
             string tiffInputPath = "input.tif";
-            string sourceImagePath = "frame2.png";
-            string outputPath = "output/output.tif";
+            string additionalImagePath = "add.png";
+            string outputPath = "output.tif";
 
             if (!File.Exists(tiffInputPath))
             {
                 Console.Error.WriteLine($"File not found: {tiffInputPath}");
                 return;
             }
-            if (!File.Exists(sourceImagePath))
+
+            if (!File.Exists(additionalImagePath))
             {
-                Console.Error.WriteLine($"File not found: {sourceImagePath}");
+                Console.Error.WriteLine($"File not found: {additionalImagePath}");
                 return;
             }
 
-            using (FileStream fs = new FileStream(tiffInputPath, FileMode.Open, FileAccess.Read))
-            using (MemoryStream ms = new MemoryStream())
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            using (FileStream tiffStream = new FileStream(tiffInputPath, FileMode.Open, FileAccess.Read))
             {
-                fs.CopyTo(ms);
-                ms.Position = 0;
-                using (TiffImage tiffImage = (TiffImage)Image.Load(ms))
-                using (RasterImage src = (RasterImage)Image.Load(sourceImagePath))
+                using (TiffImage tiffImage = (TiffImage)Image.Load(tiffStream))
                 {
-                    TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
-                    using (TiffFrame newFrame = new TiffFrame(tiffOptions, src.Width, src.Height))
+                    using (RasterImage addImg = (RasterImage)Image.Load(additionalImagePath))
                     {
-                        ((RasterImage)newFrame).SaveArgb32Pixels(newFrame.Bounds, src.LoadArgb32Pixels(src.Bounds));
+                        TiffOptions frameOptions = new TiffOptions(TiffExpectedFormat.Default);
+                        TiffFrame newFrame = new TiffFrame(frameOptions, addImg.Width, addImg.Height);
+                        newFrame.SaveArgb32Pixels(newFrame.Bounds, addImg.LoadArgb32Pixels(addImg.Bounds));
                         tiffImage.AddFrame(newFrame);
                     }
 
-                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-                    tiffImage.Save(outputPath);
+                    tiffImage.Save(outputPath, new TiffOptions(TiffExpectedFormat.Default));
                 }
             }
         }
@@ -63,9 +62,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to programmatically add a new page to an existing multi‑page TIFF by loading the original file from a stream and inserting a PNG image as an additional frame.
- * 2. When you want to combine scanned documents (TIFF) with generated graphics (PNG) into a single multipage TIFF without writing intermediate files to disk.
- * 3. When a web service receives TIFF data as a byte array and you must augment it with extra image layers before returning the updated file to the client.
- * 4. When automating archival workflows that require merging separate image assets into a single TIFF for compatibility with legacy imaging systems.
- * 5. When building a desktop application that lets users import extra images into an existing TIFF collection while preserving the original file’s metadata and compression settings.
+ * 1. When you need to combine a scanned document (TIFF) with a logo or watermark stored as a PNG into a single multi‑page TIFF file.
+ * 2. When a web service receives TIFF data as a stream and you must append additional image pages before saving the final document.
+ * 3. When generating a PDF‑compatible TIFF bundle where each page comes from different source formats, such as adding a PNG chart to an existing TIFF report.
+ * 4. When automating archival of medical images and you want to insert a supplemental PNG scan into the original TIFF series without loading the whole file into memory.
+ * 5. When building a desktop application that lets users enrich an existing TIFF slideshow by dragging and dropping PNG images as new frames.
  */
