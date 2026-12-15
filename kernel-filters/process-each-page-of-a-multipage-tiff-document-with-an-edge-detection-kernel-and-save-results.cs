@@ -1,83 +1,51 @@
-// HOW-TO: Apply Edge Detection to Each Page of a Multipage TIFF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Edge Detection To Each Page Of A Multi‑Page TIFF In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging;
 using Aspose.Imaging.FileFormats.Tiff;
-using Aspose.Imaging.FileFormats.Tiff.Enums;
+using Aspose.Imaging.ImageFilters.FilterOptions;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.tif";
+        string outputPath = "output\\processed.tif";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
         try
         {
-            string inputPath = "input.tif";
-            string outputPath = "output.tif";
-
-            if (!File.Exists(inputPath))
+            using (TiffImage tiff = (TiffImage)Image.Load(inputPath))
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
-
-            string outputDir = Path.GetDirectoryName(outputPath);
-            if (!string.IsNullOrWhiteSpace(outputDir))
-            {
-                Directory.CreateDirectory(outputDir);
-            }
-
-            Aspose.Imaging.Image inputImg = Aspose.Imaging.Image.Load(inputPath);
-            using (TiffImage inputTiff = (TiffImage)inputImg)
-            {
-                int firstWidth = inputTiff.Width;
-                int firstHeight = inputTiff.Height;
-
-                TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
-                Aspose.Imaging.Image outputImg = Aspose.Imaging.Image.Create(tiffOptions, firstWidth, firstHeight);
-                using (TiffImage outputTiff = (TiffImage)outputImg)
+                double[,] customKernel = new double[,]
                 {
-                    int frameIndex = 0;
-                    double[,] edgeKernel = new double[,]
-                    {
-                        { -1, -1, -1 },
-                        { -1,  8, -1 },
-                        { -1, -1, -1 }
-                    };
+                    { -1, -1, -1 },
+                    { -1,  8, -1 },
+                    { -1, -1, -1 }
+                };
 
-                    foreach (TiffFrame frame in inputTiff.Frames)
-                    {
-                        // Load frame pixels into a raster image
-                        using (Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)frame)
-                        {
-                            raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(edgeKernel));
-
-                            // Prepare a new frame for the output TIFF
-                            TiffFrame newFrame = new TiffFrame(tiffOptions, raster.Width, raster.Height);
-                            newFrame.SavePixels(newFrame.Bounds, raster.LoadPixels(raster.Bounds));
-
-                            if (frameIndex == 0)
-                            {
-                                // Replace the initially created frame
-                                outputTiff.Frames[0].SavePixels(outputTiff.Frames[0].Bounds, raster.LoadPixels(raster.Bounds));
-                            }
-                            else
-                            {
-                                outputTiff.AddFrame(newFrame);
-                            }
-                        }
-
-                        frameIndex++;
-                    }
-
-                    outputTiff.Save(outputPath);
+                foreach (TiffFrame frame in tiff.Frames)
+                {
+                    tiff.ActiveFrame = frame;
+                    RasterImage raster = (RasterImage)tiff;
+                    raster.Filter(raster.Bounds, new ConvolutionFilterOptions(customKernel));
                 }
+
+                tiff.Save(outputPath);
             }
         }
         catch (Exception ex)
@@ -89,9 +57,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to highlight outlines in scanned documents stored as a multi‑page TIFF for better visual analysis.
- * 2. When you want to preprocess each frame of a multi‑page TIFF before feeding it into a computer‑vision model that requires edge‑enhanced images.
- * 3. When you must generate a new TIFF where every page shows detected edges for printing or archival purposes.
- * 4. When you are building a C# utility that automatically applies a convolution filter to every page of a TIFF batch for quality‑control inspections.
- * 5. When you need to convert a multi‑page TIFF into an edge‑detected version to compare before‑and‑after effects in a document‑management system.
+ * 1. When you need to highlight edges in every frame of a scanned multi‑page document before OCR or analysis.
+ * 2. When you want to automatically enhance the outlines of each page in a TIFF archive for visual inspection.
+ * 3. When a batch process must apply a custom convolution filter to all pages of a multi‑page TIFF for quality control in a printing workflow.
+ * 4. When you are building a C# application that extracts and saves edge‑enhanced versions of each page for archival or comparison purposes.
+ * 5. When you need to preprocess each frame of a multi‑page medical image (e.g., radiology TIFF) with edge detection to improve feature visibility.
  */

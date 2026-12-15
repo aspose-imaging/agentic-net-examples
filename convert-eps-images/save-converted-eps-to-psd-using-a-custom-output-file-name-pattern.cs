@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -19,14 +19,14 @@ namespace EpsToPsdConverter
         {
             try
             {
-                string inputPath = @"C:\Images\sample.eps";
-                string outputPath = @"C:\Images\sample_converted.psd";
-
+                string inputPath = "input.eps";
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
+
+                string outputPath = $"output/{Path.GetFileNameWithoutExtension(inputPath)}_converted.psd";
 
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
@@ -46,9 +46,9 @@ namespace EpsToPsdConverter
 
 /*
  * Real-World Use Cases:
- * 1. When a designer needs to programmatically convert vector EPS artwork into a Photoshop PSD file with a specific naming convention for downstream editing.
- * 2. When an automated build pipeline must generate PSD previews from EPS assets and store them in a structured folder hierarchy using custom file names.
- * 3. When a web service receives EPS uploads and must save them as PSD files with unique identifiers to avoid filename collisions.
- * 4. When a batch processing tool processes a large collection of EPS logos and saves each as a PSD using a pattern that includes the original name and a conversion suffix.
- * 5. When integrating Aspose.Imaging into a C# application to convert EPS files to PSD while ensuring the output directory is created automatically if it does not exist.
+ * 1. When you need to batch‑process vector EPS artwork and save each file as a layered PSD with a naming convention that matches the original file name.
+ * 2. When an automated publishing pipeline must convert incoming EPS logos to PSD format and store them in a dedicated output folder using a generated file name.
+ * 3. When a desktop application allows users to import EPS drawings and export them as PSD files while preserving the original base name for easy identification.
+ * 4. When a server‑side service validates the existence of an EPS file, converts it to PSD using Aspose.Imaging, and creates the output directory on the fly.
+ * 5. When you want to handle conversion errors gracefully while converting EPS to PSD and logging any issues in a C# application.
  */

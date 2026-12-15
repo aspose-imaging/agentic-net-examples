@@ -1,17 +1,19 @@
-// HOW-TO: Convert CDR to JPEG With EXIF Metadata And Custom Quality In C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert CorelDRAW CDR to JPEG with EXIF Metadata in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Cdr;
 using Aspose.Imaging.FileFormats.Jpeg;
+using Aspose.Imaging.FileFormats.Cdr;
+using Aspose.Imaging.Sources;
+using Aspose.Imaging.Exif;
 
 class Program
 {
@@ -19,8 +21,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input/sample.cdr";
-            string outputPath = "Output/sample.jpg";
+            string inputPath = "Input\\sample.cdr";
+            string outputPath = "Output\\sample.jpg";
 
             if (!File.Exists(inputPath))
             {
@@ -30,22 +32,16 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (CdrImage cdrImage = (CdrImage)Image.Load(inputPath))
+            using (CdrImage cdr = (CdrImage)Image.Load(inputPath))
             {
-                JpegOptions jpegOptions = new JpegOptions
+                using (JpegOptions jpegOptions = new JpegOptions())
                 {
-                    Quality = 90,
-                    CompressionType = JpegCompressionMode.Baseline
-                };
+                    jpegOptions.Quality = 90;
+                    jpegOptions.Source = new FileCreateSource(outputPath, false);
+                    jpegOptions.ExifData = new JpegExifData();
 
-                Aspose.Imaging.Exif.JpegExifData exifData = new Aspose.Imaging.Exif.JpegExifData
-                {
-                    ImageDescription = "Converted from CDR"
-                };
-
-                jpegOptions.ExifData = exifData;
-
-                cdrImage.Save(outputPath, jpegOptions);
+                    cdr.Save(outputPath, jpegOptions);
+                }
             }
         }
         catch (Exception ex)
@@ -57,9 +53,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to batch‑convert CorelDRAW files to JPEG for web publishing while preserving descriptive EXIF tags.
- * 2. When a photo‑management system requires JPEG images generated from CDR designs with a specific compression quality.
- * 3. When you must embed custom image description metadata into JPEGs created from vector drawings for catalog indexing.
- * 4. When automating a workflow that converts client‑provided CDR artwork to JPEG thumbnails with baseline JPEG compression.
- * 5. When integrating Aspose.Imaging into a C# application to produce JPEGs that include EXIF data for downstream GIS or digital asset tools.
+ * 1. When you need to generate JPEG previews of CorelDRAW files while preserving camera‑style EXIF information for downstream image pipelines.
+ * 2. When an application must batch‑convert CDR artwork to web‑ready JPEGs with a specific quality setting and embed metadata for SEO or cataloging.
+ * 3. When a digital asset management system imports CorelDRAW designs and requires the output JPEGs to contain EXIF tags for sorting by date or author.
+ * 4. When a photo‑editing workflow expects JPEG input with EXIF data, and you need to transform CDR vectors into that format without losing metadata.
+ * 5. When automating report generation that includes CDR diagrams as JPEG images, and you want to embed EXIF metadata for traceability and version control.
  */

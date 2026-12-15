@@ -1,9 +1,9 @@
-// HOW-TO: Apply Custom Gamma Correction to PNG and Save as PDF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Gamma Correction to PNG and Save as PDF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -19,7 +19,7 @@ class Program
         try
         {
             string inputPath = "input.png";
-            string outputPath = "output/output.pdf";
+            string outputPath = "output.pdf";
 
             if (!File.Exists(inputPath))
             {
@@ -27,23 +27,16 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            string outputDir = Path.GetDirectoryName(outputPath) ?? ".";
+            Directory.CreateDirectory(outputDir);
 
-            using (Image image = Image.Load(inputPath))
+            using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                RasterImage raster = image as RasterImage;
-                if (raster == null)
-                {
-                    Console.Error.WriteLine("Loaded image is not a raster image.");
-                    return;
-                }
+                // Apply custom gamma correction (example gamma value 1.5)
+                image.AdjustGamma(1.5f);
 
-                // Apply custom gamma correction (example values)
-                raster.AdjustGamma(1.2f, 1.0f, 0.8f);
-
-                // Save the corrected image as PDF
                 var pdfOptions = new PdfOptions();
-                raster.Save(outputPath, pdfOptions);
+                image.Save(outputPath, pdfOptions);
             }
         }
         catch (Exception ex)
@@ -55,9 +48,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to enhance the brightness and contrast of a scanned PNG before embedding it in a PDF report.
- * 2. When you must convert product photos to PDF with specific gamma adjustments to match brand color standards.
- * 3. When generating printable PDFs from raster images that require gamma correction for accurate on‑screen preview.
- * 4. When automating a workflow that reads user‑uploaded images, applies custom gamma, and stores them as PDF invoices.
- * 5. When preparing digital assets for archival, applying gamma correction to preserve visual fidelity in PDF format.
+ * 1. When you need to improve the brightness of a scanned PNG before embedding it in a PDF report.
+ * 2. When you must convert product photos to PDF with consistent gamma for print‑ready documents.
+ * 3. When an application generates thumbnails and you want to apply gamma correction before saving them as searchable PDFs.
+ * 4. When you are building a batch process that normalizes image luminance and archives the results as PDF files.
+ * 5. When you need to programmatically adjust the gamma of medical images and store them in PDF for electronic health records.
  */

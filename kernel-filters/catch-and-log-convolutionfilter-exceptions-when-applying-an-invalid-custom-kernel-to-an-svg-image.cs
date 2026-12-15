@@ -1,67 +1,69 @@
-// HOW-TO: Handle Convolution Filter Exceptions When Applying Invalid Kernel to SVG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Handle Invalid Convolution Kernel Exceptions When Converting SVG to PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.ImageFilters.FilterOptions;
-using Aspose.Imaging.ImageFilters.Convolution;
 using Aspose.Imaging.FileFormats.Svg;
-using Aspose.Imaging.FileFormats.Png;
+using Aspose.Imaging.ImageFilters.FilterOptions;
+using Aspose.Imaging.Sources;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.svg";
+        string outputPath = "output.png";
+        string tempPath = "temp.png";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+        Directory.CreateDirectory(Path.GetDirectoryName(tempPath) ?? ".");
+
         try
         {
-            string inputPath = "input.svg";
-            string outputPath = "output.png";
-
-            if (!File.Exists(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            // Load SVG and rasterize to PNG
-            using (var image = Aspose.Imaging.Image.Load(inputPath))
-            {
-                var svgImage = (SvgImage)image;
-                string tempPngPath = Path.Combine(Path.GetDirectoryName(outputPath), "temp.png");
-                var pngOptions = new PngOptions();
-                svgImage.Save(tempPngPath, pngOptions);
-            }
-
-            // Load rasterized PNG and apply invalid convolution filter
-            using (var raster = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(Path.Combine(Path.GetDirectoryName(outputPath), "temp.png")))
-            {
-                double[,] invalidKernel = new double[,]
+                SvgImage svgImage = (SvgImage)image;
+                PngOptions pngOptions = new PngOptions
                 {
-                    { 1, 0 },
-                    { 0, 1 },
-                    { 1, 1 }
+                    Source = new FileCreateSource(tempPath, false)
+                };
+                svgImage.Save(tempPath, pngOptions);
+            }
+
+            using (Image tempImage = Image.Load(tempPath))
+            {
+                RasterImage rasterImage = (RasterImage)tempImage;
+
+                double[,] kernel = new double[2, 3]
+                {
+                    { 0.0, 0.0, 0.0 },
+                    { 0.0, 0.0, 0.0 }
                 };
 
                 try
                 {
-                    var filterOptions = new ConvolutionFilterOptions(invalidKernel);
-                    raster.Filter(raster.Bounds, filterOptions);
+                    rasterImage.Filter(rasterImage.Bounds, new ConvolutionFilterOptions(kernel));
                 }
                 catch (Exception ex)
                 {
-                    Console.Error.WriteLine($"Convolution filter error: {ex.Message}");
+                    Console.Error.WriteLine($"Error applying convolution filter: {ex.Message}");
                 }
 
-                var pngOptions = new PngOptions();
-                raster.Save(outputPath, pngOptions);
+                PngOptions outOptions = new PngOptions();
+                rasterImage.Save(outputPath, outOptions);
             }
         }
         catch (Exception ex)
@@ -73,9 +75,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert an SVG diagram to a PNG and ensure that any invalid convolution kernel applied during processing does not crash the application.
- * 2. When you want to log detailed errors from a custom image filter while rasterizing vector graphics for web thumbnails.
- * 3. When your automated pipeline applies user‑defined convolution kernels to SVG‑derived images and must gracefully handle malformed kernels.
- * 4. When debugging image‑processing scripts that use Aspose.Imaging to apply filters, you need to capture and record filter‑specific exceptions.
- * 5. When building a C# service that transforms SVG assets to PNG and applies image effects, you must safeguard against invalid filter parameters to maintain service stability.
+ * 1. When converting an SVG diagram to a PNG thumbnail and applying a custom convolution filter, you need to catch errors if the kernel dimensions are invalid.
+ * 2. When building an automated image‑processing pipeline that rasterizes SVG assets, logging filter exceptions prevents the whole job from failing.
+ * 3. When debugging a graphics application that uses Aspose.Imaging, capturing ConvolutionFilter errors helps identify mismatched kernel sizes before deployment.
+ * 4. When creating a web service that accepts user‑defined kernels for SVG images, handling exceptions ensures the service returns a clear error message instead of a crash.
+ * 5. When performing batch conversion of SVG files to PNG with custom sharpening or blurring, exception handling allows the process to continue even if some kernels are malformed.
  */

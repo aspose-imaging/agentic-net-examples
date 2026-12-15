@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-14
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -16,11 +16,11 @@ class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.svg";
+        string outputPath = "output/output.png";
+
         try
         {
-            string inputPath = "input.svg";
-            string outputPath = "output.png";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -31,28 +31,22 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                var svgImage = (SvgImage)image;
-
-                var rasterOptions = new Aspose.Imaging.ImageOptions.SvgRasterizationOptions
+                SvgImage svgImage = image as SvgImage;
+                if (svgImage == null)
                 {
-                    PageWidth = svgImage.Width,
-                    PageHeight = svgImage.Height,
-                    BackgroundColor = Color.White
-                };
+                    Console.Error.WriteLine("Input file is not a valid SVG image.");
+                    return;
+                }
 
-                var pngOptions = new PngOptions
+                using (MemoryStream ms = new MemoryStream())
                 {
-                    VectorRasterizationOptions = rasterOptions
-                };
-
-                using (var ms = new MemoryStream())
-                {
+                    PngOptions pngOptions = new PngOptions();
                     svgImage.Save(ms, pngOptions);
                     ms.Position = 0;
 
                     using (RasterImage raster = (RasterImage)Image.Load(ms))
                     {
-                        var kernel = Aspose.Imaging.ImageFilters.Convolution.ConvolutionFilter.GetBlurMotion(10, 120);
+                        double[,] kernel = Aspose.Imaging.ImageFilters.Convolution.ConvolutionFilter.GetBlurMotion(10, 120);
                         var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(kernel);
                         raster.Filter(raster.Bounds, filterOptions);
                         raster.Save(outputPath, new PngOptions());
@@ -69,9 +63,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to add a directional motion blur effect to a vector graphic before converting it to a raster image for web thumbnails.
- * 2. When you want to programmatically rasterize an SVG with a white background and then apply a custom convolution filter for visual enhancement in a C# application.
- * 3. When generating product catalog images where SVG logos must be blurred at a specific angle to match a design style.
- * 4. When automating batch processing of SVG files to create PNG assets with consistent motion‑blur filtering for a mobile app.
- * 5. When integrating Aspose.Imaging into a server‑side service that receives SVG uploads, applies a 10‑pixel, 120‑degree blur, and returns PNGs to clients.
+ * 1. When you need to add a directional motion blur to an SVG illustration and then render it as a PNG for use on a website.
+ * 2. When generating thumbnail previews of vector icons where a 10‑pixel, 120‑degree blur improves visual depth before saving them as PNG files in a .NET application.
+ * 3. When automating a batch process that converts SVG assets to raster PNGs with a consistent motion‑blur effect for a mobile app’s UI assets.
+ * 4. When creating marketing graphics that require a subtle motion‑blur filter applied to SVG logos before exporting them as high‑resolution PNGs for print or digital ads.
+ * 5. When integrating Aspose.Imaging into a C# service that receives SVG uploads, applies a custom convolution blur, and returns the processed image as a PNG response.
  */

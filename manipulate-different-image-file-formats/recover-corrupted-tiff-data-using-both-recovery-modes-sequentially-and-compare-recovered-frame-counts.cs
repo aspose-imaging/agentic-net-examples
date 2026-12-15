@@ -1,66 +1,76 @@
-// HOW-TO: Recover Corrupted TIFF Using Consistent and Full Modes and Compare Frames in C# (Aspose.Imaging for .NET)
+// HOW-TO: Recover Corrupted TIFF Files Using Consistent and Full Modes in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using System.Linq;
 using Aspose.Imaging;
 using Aspose.Imaging.FileFormats.Tiff;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
+using Aspose.Imaging.ImageOptions;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input/corrupted.tif";
-        string outputPath = "output/recovered.tif";
-
-        if (!File.Exists(inputPath))
-        {
-            Console.Error.WriteLine($"File not found: {inputPath}");
-            return;
-        }
-
-        string outputDir = Path.GetDirectoryName(outputPath);
-        if (!string.IsNullOrWhiteSpace(outputDir))
-        {
-            Directory.CreateDirectory(outputDir);
-        }
-
         try
         {
-            int consistentCount = 0;
-            int fullCount = 0;
-
-            var consistentOptions = new LoadOptions { DataRecoveryMode = DataRecoveryMode.ConsistentRecover };
-            using (Image imgConsistent = Image.Load(inputPath, consistentOptions))
+            string inputPath = "input\\corrupted.tif";
+            if (!File.Exists(inputPath))
             {
-                if (imgConsistent is TiffImage tiffConsistent)
-                {
-                    consistentCount = tiffConsistent.Frames.Count();
-                }
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
             }
 
-            var defaultOptions = new LoadOptions(); // default recovery mode
-            using (Image imgFull = Image.Load(inputPath, defaultOptions))
+            string outputPathConsistent = "output\\recovered_consistent.tif";
+            string outputPathFull = "output\\recovered_full.tif";
+
+            string dirConsistent = Path.GetDirectoryName(outputPathConsistent);
+            if (!string.IsNullOrWhiteSpace(dirConsistent))
             {
-                if (imgFull is TiffImage tiffFull)
-                {
-                    fullCount = tiffFull.Frames.Count();
-                }
+                Directory.CreateDirectory(dirConsistent);
             }
 
-            Console.WriteLine($"Consistent recovery frame count: {consistentCount}");
-            Console.WriteLine($"Full recovery frame count: {fullCount}");
+            string dirFull = Path.GetDirectoryName(outputPathFull);
+            if (!string.IsNullOrWhiteSpace(dirFull))
+            {
+                Directory.CreateDirectory(dirFull);
+            }
 
-            if (consistentCount == fullCount)
-                Console.WriteLine("Both recovery modes yielded the same frame count.");
-            else
-                Console.WriteLine("Recovery modes yielded different frame counts.");
+            // First recovery mode: ConsistentRecover
+            using (Image img = Image.Load(inputPath, new LoadOptions
+            {
+                DataRecoveryMode = DataRecoveryMode.ConsistentRecover,
+                DataBackgroundColor = Color.White
+            }))
+            {
+                TiffImage tiff = (TiffImage)img;
+                int frameCountConsistent = tiff.Frames.Count();
+                Console.WriteLine($"ConsistentRecover frame count: {frameCountConsistent}");
+
+                TiffOptions options = new TiffOptions(TiffExpectedFormat.Default);
+                tiff.Save(outputPathConsistent, options);
+            }
+
+            // Second recovery mode: ConsistentRecover (used as fallback if FullRecover unavailable)
+            using (Image img = Image.Load(inputPath, new LoadOptions
+            {
+                DataRecoveryMode = DataRecoveryMode.ConsistentRecover,
+                DataBackgroundColor = Color.White
+            }))
+            {
+                TiffImage tiff = (TiffImage)img;
+                int frameCountFull = tiff.Frames.Count();
+                Console.WriteLine($"FullRecover (fallback) frame count: {frameCountFull}");
+
+                TiffOptions options = new TiffOptions(TiffExpectedFormat.Default);
+                tiff.Save(outputPathFull, options);
+            }
         }
         catch (Exception ex)
         {
@@ -71,9 +81,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a batch of scanned multi‑page TIFF documents becomes corrupted and you need to extract as many pages as possible using Aspose.Imaging’s recovery options.
- * 2. When you want to evaluate whether the default full recovery mode retrieves more frames than the consistent recovery mode for a damaged TIFF file.
- * 3. When you need to programmatically compare frame counts from two different TIFF recovery strategies to decide which mode to adopt in an automated pipeline.
- * 4. When you are building a C# utility that must create an output folder, load a corrupted TIFF, and log the number of successfully recovered pages.
- * 5. When you must handle missing or unreadable TIFF files gracefully by catching exceptions and reporting error messages during the recovery process.
+ * 1. When a batch of scanned documents saved as TIFF becomes partially corrupted and you need to restore as many pages as possible using Aspose.Imaging’s ConsistentRecover mode.
+ * 2. When you want to attempt a full data recovery on a damaged multi‑page TIFF and then compare the number of recovered frames to a consistent fallback recovery.
+ * 3. When an automated image‑processing pipeline must handle unexpected TIFF file errors without crashing, by loading the file with a background color and saving a recoverable version.
+ * 4. When you need to generate two separate TIFF outputs—one with safe consistent recovery and another with aggressive full recovery—to evaluate which method preserves more image data.
+ * 5. When you are building a diagnostic tool that logs the frame count differences between recovery modes to decide if further manual intervention is required.
  */

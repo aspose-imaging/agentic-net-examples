@@ -1,14 +1,15 @@
-// HOW-TO: Recover Corrupted TIFF Using Consistent Recovery Mode in C# (Aspose.Imaging for .NET)
+// HOW-TO: Recover Corrupted TIFF Using Consistent Recover Mode in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-24
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
+using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Tiff;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
 
@@ -16,7 +17,7 @@ class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input/corrupted.tif";
+        string inputPath = "corrupted.tif";
         string outputPath = "output/recovered.tif";
 
         if (!File.Exists(inputPath))
@@ -35,13 +36,27 @@ class Program
                 DataBackgroundColor = Color.White
             };
 
-            using (TiffImage tiff = (TiffImage)Image.Load(inputPath, loadOptions))
+            using (Image image = Image.Load(inputPath, loadOptions))
             {
-                int index = 0;
+                TiffImage tiff = image as TiffImage;
+                if (tiff == null)
+                {
+                    Console.Error.WriteLine("Loaded image is not a TIFF.");
+                    return;
+                }
+
+                int frameIndex = 0;
                 foreach (TiffFrame frame in tiff.Frames)
                 {
-                    Console.WriteLine($"Frame {index}: {frame.Width}x{frame.Height}");
-                    index++;
+                    if (frame == null)
+                    {
+                        Console.Error.WriteLine($"Frame {frameIndex} is null.");
+                    }
+                    else if (frame.Width <= 0 || frame.Height <= 0)
+                    {
+                        Console.Error.WriteLine($"Frame {frameIndex} has invalid dimensions.");
+                    }
+                    frameIndex++;
                 }
 
                 tiff.Save(outputPath);
@@ -56,9 +71,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a batch of TIFF files from a scanner is damaged, you can use this code to automatically recover the images and continue processing them in a .NET application.
- * 2. If you need to extract and verify the dimensions of each frame in a multi‑page TIFF after a read error, the example shows how to load the file with Aspose.Imaging and enumerate its frames.
- * 3. When integrating a document management system that must handle partially corrupted TIFF archives, the second recovery mode (ConsistentRecover) ensures the maximum amount of usable data is restored.
- * 4. Developers building a photo‑archiving service can employ this snippet to salvage white‑background‑filled pixels for missing data while saving the repaired TIFF to a new location.
- * 5. In a diagnostic tool that reports on image integrity, the code demonstrates how to catch loading exceptions, list frame sizes, and save a cleaned‑up TIFF for further analysis.
+ * 1. When a document management system receives multi‑page TIFF files that may be partially corrupted, this Aspose.Imaging C# code can automatically recover the image data and keep the file usable.
+ * 2. When migrating legacy archives of scanned TIFF images to a new platform, developers can use this snippet to repair broken files before importing them.
+ * 3. When building a batch‑processing job that validates the integrity of each frame in a TIFF, the code checks for null frames and invalid dimensions after recovery.
+ * 4. When integrating Aspose.Imaging into a C# application that receives TIFF uploads from scanners prone to transmission errors, the ConsistentRecover mode ensures the image can still be displayed.
+ * 5. When creating an automated quality‑control pipeline for medical imaging TIFFs, the snippet recovers corrupted files and confirms that every frame has valid size.
  */

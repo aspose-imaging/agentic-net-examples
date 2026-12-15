@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,7 +11,6 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.MagicWand;
-using Aspose.Imaging.MagicWand.ImageMasks;
 
 class Program
 {
@@ -20,7 +19,7 @@ class Program
         try
         {
             string inputPath = "input.jpg";
-            string outputPath = "output.jpg";
+            string outputPath = "output\\output.jpg";
 
             if (!File.Exists(inputPath))
             {
@@ -32,7 +31,7 @@ class Program
 
             using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                MagicWandTool.Select(image, new MagicWandSettings(10, 10) { Threshold = 30 })
+                MagicWandTool.Select(image, new MagicWandSettings(100, 100) { Threshold = 30 })
                     .Apply();
 
                 JpegOptions jpegOptions = new JpegOptions();
@@ -48,9 +47,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically isolate a red-colored area in a JPEG photo for further editing or analysis in a C# application.
- * 2. When building a batch image processor that extracts specific color regions from scanned photos to create masks or overlays using Aspose.Imaging.
- * 3. When creating a custom photo‑filter that highlights red objects by selecting them with a Magic Wand threshold before applying effects in .NET.
- * 4. When developing a quality‑control tool that verifies the presence of red labels on product images by selecting the red region and saving the result.
- * 5. When implementing an automated cropping routine that identifies and retains only the red portion of an image for use in marketing materials.
+ * 1. When you need to automatically isolate a red-colored area in a JPEG image for further editing or analysis.
+ * 2. When you want to programmatically create a selection mask of a red region using the Magic Wand tool with a threshold setting.
+ * 3. When you are building a batch process that extracts red objects from photos to generate reports or drive quality‑control workflows.
+ * 4. When you need to prepare a JPEG for background removal by first selecting the red foreground with a C# Magic Wand operation.
+ * 5. When you are developing an image‑analysis application that detects red markers in scanned documents by selecting them with a threshold‑based Magic Wand.
  */

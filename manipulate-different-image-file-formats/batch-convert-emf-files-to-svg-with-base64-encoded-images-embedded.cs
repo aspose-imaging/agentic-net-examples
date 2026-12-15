@@ -1,9 +1,9 @@
-// HOW-TO: Batch Convert EMF to SVG with Embedded Base64 Images in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert Multiple EMF Files to SVG Using C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,48 +11,51 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Emf;
+using Aspose.Imaging.FileFormats.Svg;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            // Hardcoded input and output directories
-            string inputDirectory = @"C:\EmfInput";
-            string outputDirectory = @"C:\SvgOutput";
+            string baseDir = Directory.GetCurrentDirectory();
+            string inputDirectory = Path.Combine(baseDir, "Input");
+            string outputDirectory = Path.Combine(baseDir, "Output");
 
-            // Get all EMF files in the input directory
-            string[] emfFiles = Directory.GetFiles(inputDirectory, "*.emf", SearchOption.AllDirectories);
-
-            foreach (string inputPath in emfFiles)
+            if (!Directory.Exists(inputDirectory))
             {
-                // Check if the input file exists
+                Directory.CreateDirectory(inputDirectory);
+                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
+                return;
+            }
+
+            if (!Directory.Exists(outputDirectory))
+            {
+                Directory.CreateDirectory(outputDirectory);
+            }
+
+            string[] files = Directory.GetFiles(inputDirectory, "*.emf");
+
+            foreach (var inputPath in files)
+            {
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
                     continue;
                 }
 
-                // Determine output path with .svg extension
-                string outputPath = Path.Combine(
-                    outputDirectory,
-                    Path.GetFileNameWithoutExtension(inputPath) + ".svg");
-
-                // Ensure the output directory exists
+                string fileName = Path.GetFileNameWithoutExtension(inputPath);
+                string outputPath = Path.Combine(outputDirectory, fileName + ".svg");
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                // Load the EMF image
-                using (EmfImage emfImage = (EmfImage)Image.Load(inputPath))
+                using (Image image = Image.Load(inputPath))
                 {
-                    // Set SVG options (default behavior embeds raster images as Base64)
-                    SvgOptions svgOptions = new SvgOptions();
-
-                    // Save as SVG
-                    emfImage.Save(outputPath, svgOptions);
+                    using (SvgOptions options = new SvgOptions())
+                    {
+                        image.Save(outputPath, options);
+                    }
                 }
-
-                Console.WriteLine($"Converted: {inputPath} -> {outputPath}");
             }
         }
         catch (Exception ex)
@@ -64,9 +67,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to migrate a library of Windows Metafile (EMF) graphics to scalable SVG files for web display while preserving embedded raster content.
- * 2. When an application must generate SVG assets from EMF diagrams in bulk and ensure the raster parts are self‑contained using Base64 encoding.
- * 3. When a reporting tool exports charts as EMF and you want to convert them to SVG for inclusion in HTML emails without external image files.
- * 4. When a CI/CD pipeline processes design assets, converting all EMF files in a folder to SVG to streamline vector asset management.
- * 5. When a legacy CAD system outputs EMF drawings and you need an automated C# script to produce SVG files that embed images for cross‑platform viewing.
+ * 1. When you need to transform a collection of legacy Windows Metafile (EMF) graphics into scalable SVG files for web display without manual conversion.
+ * 2. When an automated build process must generate SVG assets from EMF diagrams stored in a folder to include in documentation pipelines.
+ * 3. When a desktop application imports user‑provided EMF icons and must export them as SVG for cross‑platform UI rendering.
+ * 4. When a server‑side service processes batch uploads of EMF charts and converts them to SVG for client‑side rendering in browsers.
+ * 5. When migrating a design repository from Windows‑only vector formats to web‑friendly SVG while preserving vector quality using C# and Aspose.Imaging.
  */

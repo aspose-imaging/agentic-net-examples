@@ -1,9 +1,9 @@
-// HOW-TO: Convert OTG File to SVG While Preserving Layer Names in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert OTG to SVG with Layer Names Preserved in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -13,30 +13,28 @@ using Aspose.Imaging.ImageOptions;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            // Hardcoded input and output paths
-            string inputPath = "input.otg";
-            string outputPath = "output/output.svg";
+            string baseDir = Directory.GetCurrentDirectory();
+            string inputPath = Path.Combine(baseDir, "Input", "sample.otg");
+            string outputPath = Path.Combine(baseDir, "Output", "sample.svg");
 
-            // Verify input file exists
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            // Ensure output directory exists
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            // Load the OTG file and save as SVG
             using (Image image = Image.Load(inputPath))
             {
-                var options = new SvgOptions();
-                // Preserve original layer names if supported (default behavior)
-                image.Save(outputPath, options);
+                using (SvgOptions options = new SvgOptions())
+                {
+                    image.Save(outputPath, options);
+                }
             }
         }
         catch (Exception ex)
@@ -48,9 +46,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to export a multi‑layer OTG design to a web‑friendly SVG while keeping the original layer names for later editing.
- * 2. When an automated build process must convert generated OTG assets into SVGs for inclusion in documentation or UI assets.
- * 3. When a migration tool has to batch‑convert legacy OTG files to SVG format without losing layer hierarchy information.
- * 4. When a C# application integrates Aspose.Imaging to transform OTG drawings into scalable vectors for printing or scaling without rasterizing.
- * 5. When a cloud service receives OTG uploads and must store them as SVGs with preserved layer metadata for downstream analytics.
+ * 1. When a CAD or GIS application needs to export an OTG design to a scalable SVG file while keeping the original layer names for later editing or styling.
+ * 2. When a web‑based map viewer requires vector graphics from an OTG source and the layer identifiers must remain intact to apply CSS or JavaScript interactions.
+ * 3. When an automated build pipeline converts batch OTG assets into SVGs for inclusion in documentation, ensuring that each SVG retains the same layer hierarchy as the source.
+ * 4. When a digital signage system imports OTG artwork and transforms it to SVG for resolution‑independent rendering, while preserving layer names for dynamic content updates.
+ * 5. When a developer integrates Aspose.Imaging into a C# service that migrates legacy OTG files to modern SVG format, needing the layer names to map to database records or UI controls.
  */

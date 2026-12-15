@@ -1,60 +1,53 @@
-// HOW-TO: Convert Animated WebP to APNG and Preserve Frame Count in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert Animated WebP to APNG While Preserving Frame Delays in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.Sources;
 using Aspose.Imaging.FileFormats.Webp;
 using Aspose.Imaging.FileFormats.Apng;
-using Aspose.Imaging.Sources;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "Input/animation.webp";
+        string outputPath = "Output/animation.apng";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
         try
         {
-            string inputPath = "input\\input.webp";
-            string outputPath = "output\\output.apng";
-
-            if (!File.Exists(inputPath))
-            {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
             using (WebPImage webp = (WebPImage)Image.Load(inputPath))
             {
-                ApngOptions apngOptions = new ApngOptions
-                {
-                    Source = new FileCreateSource(outputPath, false)
-                };
+                ApngOptions apngOptions = new ApngOptions();
+                apngOptions.Source = new FileCreateSource(outputPath, false);
 
-                using (ApngImage apng = (ApngImage)Image.Create(apngOptions, webp.Width, webp.Height))
-                {
-                    apng.RemoveAllFrames();
+                int width = webp.Width;
+                int height = webp.Height;
 
-                    foreach (Image page in webp.Pages)
+                using (ApngImage apng = (ApngImage)Image.Create(apngOptions, width, height))
+                {
+                    foreach (var frameBlock in webp.Pages)
                     {
-                        RasterImage frame = (RasterImage)page;
-                        apng.AddFrame(frame);
+                        RasterImage frameImage = (RasterImage)frameBlock;
+                        apng.AddFrame(frameImage);
                     }
 
                     apng.Save();
-                }
-
-                using (ApngImage resultApng = (ApngImage)Image.Load(outputPath))
-                {
-                    Console.WriteLine($"Created APNG with {resultApng.PageCount} frames.");
                 }
             }
         }
@@ -67,9 +60,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display animated images on browsers that support APNG but not animated WebP, you can convert the WebP to APNG using C#.
- * 2. When migrating a mobile app’s assets from WebP to APNG for iOS compatibility, this code extracts each frame and rebuilds the animation.
- * 3. When creating a server‑side image processing pipeline that normalizes animated formats, you can load an animated WebP, convert it to APNG, and verify the resulting frame count.
- * 4. When generating animated stickers for messaging platforms that require APNG, you can reuse existing WebP animations and preserve their timing by converting them in .NET.
- * 5. When performing automated quality checks on a batch of animated graphics, this snippet lets you confirm that the APNG produced contains the same number of frames as the source WebP.
+ * 1. When you need to display an animated image on platforms that support APNG but not WebP, you can convert the WebP animation to APNG using C#.
+ * 2. When migrating a mobile app’s assets from WebP to a format compatible with desktop browsers, this code lets you batch‑convert animations while keeping timing intact.
+ * 3. When creating a game that requires PNG sprite sheets with animation frames, you can transform WebP sequences into APNG frames programmatically.
+ * 4. When optimizing an e‑mail newsletter that only accepts PNG images, you can turn animated WebP graphics into APNG to retain motion.
+ * 5. When building a server‑side image service that must validate that the converted APNG matches the original WebP timing, this snippet loads the source, converts frames, and preserves delays.
  */

@@ -1,9 +1,9 @@
-// HOW-TO: Create Multi‑Layer PNG Drawing with Text and Export to PDF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Create Multi‑Layer PNG Canvas with Text and Export to PDF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,7 +11,6 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.Brushes;
-using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
 {
@@ -25,34 +24,40 @@ class Program
             int width = 800;
             int height = 600;
 
-            using (var canvas = Image.Create(new PngOptions(), width, height))
+            using (Image canvas = Image.Create(new PngOptions(), width, height))
             {
-                var graphics = new Graphics(canvas);
-                graphics.Clear(Color.White);
+                Graphics g = new Graphics(canvas);
+                g.Clear(Color.White);
 
-                // Layer 1
-                using (var brush1 = new SolidBrush(Color.Blue))
+                using (Image layer1 = Image.Create(new PngOptions(), width, height))
                 {
-                    graphics.FillRectangle(brush1, new Rectangle(50, 50, 300, 200));
-                }
-                using (var textBrush1 = new SolidBrush(Color.White))
-                {
-                    var font1 = new Font("Arial", 24);
-                    graphics.DrawString("Layer 1 Text", font1, textBrush1, new Point(60, 120));
-                }
-
-                // Layer 2
-                using (var brush2 = new SolidBrush(Color.Green))
-                {
-                    graphics.FillEllipse(brush2, new Rectangle(400, 100, 250, 250));
-                }
-                using (var textBrush2 = new SolidBrush(Color.Black))
-                {
-                    var font2 = new Font("Arial", 24);
-                    graphics.DrawString("Layer 2 Text", font2, textBrush2, new Point(420, 200));
+                    Graphics g1 = new Graphics(layer1);
+                    g1.Clear(Color.Transparent);
+                    Pen pen1 = new Pen(Color.Blue, 3);
+                    g1.DrawRectangle(pen1, new Rectangle(50, 50, 300, 200));
+                    Aspose.Imaging.Font font = new Aspose.Imaging.Font("Arial", 24);
+                    using (SolidBrush brush = new SolidBrush(Color.Blue))
+                    {
+                        g1.DrawString("Layer 1", font, brush, new PointF(60, 60));
+                    }
+                    ((RasterImage)canvas).Blend(new Point(0, 0), (RasterImage)layer1, 255);
                 }
 
-                var pdfOptions = new PdfOptions();
+                using (Image layer2 = Image.Create(new PngOptions(), width, height))
+                {
+                    Graphics g2 = new Graphics(layer2);
+                    g2.Clear(Color.Transparent);
+                    Pen pen2 = new Pen(Color.Red, 3);
+                    g2.DrawEllipse(pen2, new Rectangle(200, 150, 400, 300));
+                    Aspose.Imaging.Font font2 = new Aspose.Imaging.Font("Times New Roman", 24);
+                    using (SolidBrush brush2 = new SolidBrush(Color.Red))
+                    {
+                        g2.DrawString("Layer 2", font2, brush2, new PointF(210, 160));
+                    }
+                    ((RasterImage)canvas).Blend(new Point(0, 0), (RasterImage)layer2, 255);
+                }
+
+                PdfOptions pdfOptions = new PdfOptions();
                 canvas.Save(outputPath, pdfOptions);
             }
         }
@@ -65,9 +70,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a printable PDF report that contains layered graphics and labeled annotations directly from C# code.
- * 2. When you want to programmatically create a marketing flyer with colored shapes and custom text, then distribute it as a PDF file.
- * 3. When an application must combine multiple design elements (rectangles, ellipses) with captions into a single PDF for archival or sharing.
- * 4. When you are building a document‑generation service that requires dynamic drawing of shapes and text on a canvas before converting it to PDF.
- * 5. When you need to automate the creation of PDF certificates or badges that include background graphics and personalized text using Aspose.Imaging in .NET.
+ * 1. When you need to generate a printable report that combines several graphic layers with labeled shapes, you can draw each layer, add text, and save the result as a PDF.
+ * 2. When building a web service that creates custom certificates or badges with background graphics and personalized text, this code lets you compose the image on separate layers and output a PDF file.
+ * 3. When automating the creation of multi‑page diagrams where each page requires distinct annotations, you can use the layered drawing approach to keep elements independent before merging them into a PDF.
+ * 4. When a desktop application must export a design mockup that includes transparent overlays and captions, the sample shows how to blend PNG layers and produce a PDF for sharing.
+ * 5. When integrating Aspose.Imaging into a workflow that converts dynamic C# drawings into a PDF portfolio, this example demonstrates layering, text rendering, and final PDF export.
  */

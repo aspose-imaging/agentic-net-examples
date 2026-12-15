@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,7 +18,7 @@ class Program
         try
         {
             string inputPath = "input.eps";
-            string outputPath = "output/output.jpg";
+            string outputPath = "thumbnail.jpg";
 
             if (!File.Exists(inputPath))
             {
@@ -26,12 +26,22 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            string outputDir = Path.GetDirectoryName(outputPath);
+            Directory.CreateDirectory(outputDir);
 
-            using (Aspose.Imaging.FileFormats.Eps.EpsImage epsImage = (Aspose.Imaging.FileFormats.Eps.EpsImage)Image.Load(inputPath))
+            using (var epsImage = (Aspose.Imaging.FileFormats.Eps.EpsImage)Image.Load(inputPath))
             {
-                epsImage.Resize(150, 150);
-                JpegOptions jpegOptions = new JpegOptions();
+                var rasterOptions = new EpsRasterizationOptions
+                {
+                    PageWidth = 150,
+                    PageHeight = 150
+                };
+
+                var jpegOptions = new JpegOptions
+                {
+                    VectorRasterizationOptions = rasterOptions
+                };
+
                 epsImage.Save(outputPath, jpegOptions);
             }
         }
@@ -44,9 +54,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display a small preview of a vector EPS logo on a web page, you can generate a 150 × 150 JPEG thumbnail in C#.
- * 2. When an e‑commerce platform stores product artwork as EPS files but requires low‑resolution JPEG images for catalog listings, this code creates the needed thumbnails.
- * 3. When a document management system must show quick visual cues for uploaded EPS drawings, you can automatically resize and convert them to JPEG thumbnails.
- * 4. When a batch processing job has to prepare EPS files for email attachments that only support raster images, the snippet produces a compact JPEG preview.
- * 5. When a mobile app consumes image data from a server that stores EPS files, you can pre‑render 150 × 150 JPEG thumbnails on the server to reduce bandwidth.
+ * 1. When you need to generate a small 150 × 150 pixel preview of an EPS illustration for a web‑based image gallery.
+ * 2. When an e‑commerce site must convert designer‑supplied EPS logos into JPEG thumbnails to display next to product listings.
+ * 3. When a document management system creates quick‑view JPEG thumbnails of uploaded EPS files for users to browse without opening the original vector file.
+ * 4. When a batch job processes a folder of EPS drawings and produces fixed‑size JPEG thumbnails for inclusion in email newsletters.
+ * 5. When a mobile application requires low‑resolution JPEG thumbnails of EPS icons to minimise bandwidth and storage on the device.
  */

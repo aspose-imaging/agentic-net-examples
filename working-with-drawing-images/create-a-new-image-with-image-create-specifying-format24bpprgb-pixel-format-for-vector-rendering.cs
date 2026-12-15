@@ -1,32 +1,39 @@
-// HOW-TO: Create PNG Image With 800x600 Canvas Using Aspose Imaging C# (Aspose.Imaging for .NET)
+// HOW-TO: Create 24‑Bit BMP Image With Aspose.Imaging In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.Sources;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string outputPath = "output.png";
+            // Hardcoded output path
+            string outputPath = "output.bmp";
+
+            // Ensure the output directory exists
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
 
-            Source source = new FileCreateSource(outputPath, false);
-            PngOptions options = new PngOptions() { Source = source };
-
-            using (RasterImage canvas = (RasterImage)Image.Create(options, 800, 600))
+            // Create a new image with 24bpp RGB pixel format
+            var options = new BmpOptions
             {
-                canvas.Save();
+                BitsPerPixel = 24
+            };
+
+            // Create a 800x600 image
+            using (Image image = Image.Create(options, 800, 600))
+            {
+                // Save the image
+                image.Save(outputPath);
             }
         }
         catch (Exception ex)
@@ -38,9 +45,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a blank PNG file of a specific size for later drawing or overlay operations in a C# application.
- * 2. When you want to programmatically create a raster canvas to render vector graphics or charts before saving them as a PNG.
- * 3. When an automated report generator must produce a placeholder image file with exact dimensions for PDF or email attachments.
- * 4. When a web service needs to return a newly created PNG image stream without reading an existing file from disk.
- * 5. When you are testing image processing pipelines and require a known‑size PNG source to validate resizing or filtering algorithms.
+ * 1. When you need to generate a blank 24‑bit BMP canvas for drawing graphics programmatically in a C# application.
+ * 2. When you must produce a BMP file with a specific size (800×600) for legacy systems that only accept 24‑bpp images.
+ * 3. When you are preparing a background image for a game or UI where the pixel format must be 24‑bit RGB to ensure color fidelity.
+ * 4. When you want to automate batch creation of BMP files for testing image‑processing pipelines that require a known pixel depth.
+ * 5. When you need to create a BMP file on the fly before adding vector shapes or text using Aspose.Imaging’s rendering capabilities.
  */

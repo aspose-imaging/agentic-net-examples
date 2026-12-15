@@ -1,9 +1,9 @@
-// HOW-TO: Draw Parallel Lines at a Specific Angle on a BMP in C# (Aspose.Imaging for .NET)
+// HOW-TO: Draw Angled Parallel Lines on BMP with Aspose.Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -19,54 +19,57 @@ class Program
     {
         try
         {
-            string inputPath = "input.bmp";
+            // Hardcoded output path
             string outputPath = "output.bmp";
 
-            if (!File.Exists(inputPath))
-            {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+            // Ensure output directory exists
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+            // Image dimensions
+            int width = 800;
+            int height = 600;
 
-            int width = 500;
-            int height = 500;
-            double angleDegrees = 45.0;
-            int spacing = 20;
-
+            // Create BMP image with bound file source
             BmpOptions bmpOptions = new BmpOptions();
+            bmpOptions.BitsPerPixel = 24;
+            bmpOptions.Source = new FileCreateSource(outputPath, false);
             using (Image image = Image.Create(bmpOptions, width, height))
             {
+                // Initialize graphics
                 Graphics graphics = new Graphics(image);
                 graphics.Clear(Aspose.Imaging.Color.White);
 
-                double angleRad = angleDegrees * Math.PI / 180.0;
-                double dirX = Math.Cos(angleRad);
-                double dirY = Math.Sin(angleRad);
-                double perpX = -dirY;
-                double perpY = dirX;
-                double diagonal = Math.Sqrt(width * width + height * height);
+                // Parameters for parallel lines
+                double angleDegrees = 45.0;
+                double angleRadians = angleDegrees * Math.PI / 180.0;
+                double dx = Math.Cos(angleRadians);
+                double dy = Math.Sin(angleRadians);
+                double lineLength = Math.Sqrt(width * width + height * height) * 2.0;
+                double spacing = 20.0; // pixels between lines
 
-                double centerX = width / 2.0;
-                double centerY = height / 2.0;
+                // Number of lines to cover the canvas
+                int lineCount = (int)((width + height) / spacing) * 2;
 
-                int maxOffset = (int)diagonal;
-                for (int offset = -maxOffset; offset <= maxOffset; offset += spacing)
+                Pen pen = new Pen(Aspose.Imaging.Color.Black, 1);
+
+                for (int i = -lineCount; i <= lineCount; i++)
                 {
-                    double offsetX = centerX + offset * perpX;
-                    double offsetY = centerY + offset * perpY;
+                    double offset = i * spacing;
+                    // Point on the line shifted perpendicularly
+                    double cx = offset * (-dy);
+                    double cy = offset * dx;
 
-                    double startX = offsetX - dirX * diagonal;
-                    double startY = offsetY - dirY * diagonal;
-                    double endX = offsetX + dirX * diagonal;
-                    double endY = offsetY + dirY * diagonal;
+                    // Start and end points of the line
+                    double x1 = cx - dx * lineLength;
+                    double y1 = cy - dy * lineLength;
+                    double x2 = cx + dx * lineLength;
+                    double y2 = cy + dy * lineLength;
 
-                    Pen pen = new Pen(Aspose.Imaging.Color.Black, 2);
-                    graphics.DrawLine(pen, (int)Math.Round(startX), (int)Math.Round(startY), (int)Math.Round(endX), (int)Math.Round(endY));
+                    graphics.DrawLine(pen, (float)x1, (float)y1, (float)x2, (float)y2);
                 }
 
-                image.Save(outputPath, bmpOptions);
+                // Save the image (bound to the file source)
+                image.Save();
             }
         }
         catch (Exception ex)
@@ -78,9 +81,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a hatched background pattern for a BMP report or form in a .NET application.
- * 2. When creating custom grid overlays at a 45‑degree angle for engineering diagrams stored as BMP files.
- * 3. When programmatically adding watermark lines to a BMP image to indicate confidential status.
- * 4. When producing test images with evenly spaced diagonal lines to validate image‑processing algorithms in C#.
- * 5. When designing printable barcode or QR‑code guides that require parallel line markers on a BMP canvas.
+ * 1. When you need to generate a patterned background of diagonal hatch lines for a BMP report header.
+ * 2. When creating a printable grid overlay on a bitmap to assist in aligning scanned documents.
+ * 3. When producing a watermark consisting of evenly spaced parallel lines at a custom angle for branding images.
+ * 4. When simulating a road surface texture in a BMP map by drawing angled line strips.
+ * 5. When generating test images with known line spacing to validate image processing algorithms that detect line orientation.
  */

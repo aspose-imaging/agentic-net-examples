@@ -1,9 +1,9 @@
-// HOW-TO: Draw a Custom Five‑Point Star on BMP with Aspose.Imaging C# (Aspose.Imaging for .NET)
+// HOW-TO: Draw a Custom Star Shape on BMP Using Aspose.Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,6 +11,7 @@ using System.IO;
 using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Bmp;
 using Aspose.Imaging.Sources;
 
 class Program
@@ -22,38 +23,37 @@ class Program
             string outputPath = "output/star.bmp";
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            BmpOptions options = new BmpOptions();
-            options.Source = new FileCreateSource(outputPath, false);
+            var bmpOptions = new BmpOptions();
+            bmpOptions.Source = new FileCreateSource(outputPath, false);
 
             int width = 500;
             int height = 500;
 
-            using (Image image = Image.Create(options, width, height))
+            using (var image = Image.Create(bmpOptions, width, height))
             {
-                Graphics graphics = new Graphics(image);
-                graphics.Clear(Color.White);
+                var graphics = new Graphics(image);
+                graphics.Clear(Aspose.Imaging.Color.White);
 
-                int centerX = width / 2;
-                int centerY = height / 2;
-                double outerRadius = 200;
-                double innerRadius = 80;
-                int pointsCount = 5;
-                List<Point> points = new List<Point>();
+                double cx = width / 2.0;
+                double cy = height / 2.0;
+                double outerRadius = Math.Min(width, height) * 0.4;
+                double innerRadius = outerRadius * 0.5;
 
-                for (int i = 0; i < pointsCount * 2; i++)
+                var points = new List<Aspose.Imaging.Point>();
+                for (int i = 0; i < 10; i++)
                 {
-                    double angle = Math.PI / pointsCount * i - Math.PI / 2;
-                    double radius = (i % 2 == 0) ? outerRadius : innerRadius;
-                    int x = centerX + (int)(radius * Math.Cos(angle));
-                    int y = centerY + (int)(radius * Math.Sin(angle));
-                    points.Add(new Point(x, y));
+                    double angle = Math.PI / 2 + i * Math.PI / 5;
+                    double r = (i % 2 == 0) ? outerRadius : innerRadius;
+                    int x = (int)(cx + r * Math.Cos(angle));
+                    int y = (int)(cy - r * Math.Sin(angle));
+                    points.Add(new Aspose.Imaging.Point(x, y));
                 }
 
-                Pen pen = new Pen(Color.Yellow, 3);
+                var pen = new Aspose.Imaging.Pen(Aspose.Imaging.Color.Black, 2);
                 for (int i = 0; i < points.Count; i++)
                 {
-                    Point p1 = points[i];
-                    Point p2 = points[(i + 1) % points.Count];
+                    var p1 = points[i];
+                    var p2 = points[(i + 1) % points.Count];
                     graphics.DrawLine(pen, p1.X, p1.Y, p2.X, p2.Y);
                 }
 
@@ -69,9 +69,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a decorative star logo directly in a BMP file for a Windows desktop application.
- * 2. When you want to create dynamic badge icons with a star shape that can be customized by changing radius or point count at runtime.
- * 3. When you are building a game asset pipeline that requires programmatically drawing polygonal stars onto bitmap textures using C#.
- * 4. When you need to export a star‑shaped diagram to a BMP for printing or embedding in reports without using external design tools.
- * 5. When you are testing the Aspose.Imaging drawing API by rendering geometric shapes such as a multi‑segment star on a blank canvas.
+ * 1. When you need to generate a star‑shaped logo or icon programmatically and save it as a BMP file without using external design tools.
+ * 2. When creating dynamic graphics for a Windows desktop application that requires drawing custom polygonal shapes at runtime using Aspose.Imaging.
+ * 3. When generating test images with specific geometric patterns to validate image‑processing algorithms or OCR pipelines.
+ * 4. When producing printable assets such as badges or certificates that include a star motif and must be saved in a loss‑less BMP format.
+ * 5. When automating the creation of decorative graphics for games or educational software where the star’s size and colors are calculated on the fly.
  */

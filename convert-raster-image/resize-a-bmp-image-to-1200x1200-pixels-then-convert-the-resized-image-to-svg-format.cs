@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -13,26 +13,27 @@ using Aspose.Imaging.ImageOptions;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
+        string inputPath = "input.bmp";
+        string outputPath = "output/output.svg";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
         try
         {
-            string inputPath = "input.bmp";
-            string outputPath = "output.svg";
-
-            if (!File.Exists(inputPath))
-            {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
-
-            string outputDir = Path.GetDirectoryName(outputPath);
-            Directory.CreateDirectory(outputDir);
-
             using (Image image = Image.Load(inputPath))
             {
-                image.Resize(1200, 1200);
-                image.Save(outputPath, new SvgOptions());
+                RasterImage raster = (RasterImage)image;
+                raster.Resize(1200, 1200);
+                var svgOptions = new SvgOptions();
+                raster.Save(outputPath, svgOptions);
             }
         }
         catch (Exception ex)
@@ -44,9 +45,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to transform legacy BMP icons into scalable SVG files for responsive web pages.
- * 2. When you must standardize raster images to a 1200 × 1200 pixel size before converting them to vector format for high‑resolution printing.
- * 3. When an application requires converting user‑uploaded BMP photos into SVG graphics to enable unlimited scaling without quality loss.
- * 4. When you are building a batch‑processing tool that resizes bitmap assets and outputs them as SVGs for use in vector‑based design software.
- * 5. When you want to replace large BMP assets with smaller, uniformly sized SVG equivalents to improve load times and maintain visual fidelity across devices.
+ * 1. When you need to generate a scalable vector version of a legacy BMP logo for responsive web design, you can resize it to a fixed 1200 × 1200 pixel canvas and save it as SVG using C#.
+ * 2. When an automated batch process must prepare high‑resolution thumbnails from BMP files before converting them to SVG for inclusion in PDF reports, this code provides the required resizing and format conversion.
+ * 3. When a desktop application imports user‑provided BMP drawings and must output them as SVG graphics that scale without loss of quality, the snippet resizes the raster image and performs the conversion in .NET.
+ * 4. When migrating an old asset library of BMP icons to a modern vector‑based UI, you can programmatically resize each icon to a uniform size and convert it to SVG for use in XAML or HTML.
+ * 5. When a server‑side service receives BMP images from IoT devices and needs to store them as lightweight, resolution‑independent SVG files after normalizing them to 1200 × 1200 pixels, this example shows how to do it with Aspose.Imaging.
  */

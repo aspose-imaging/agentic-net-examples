@@ -1,9 +1,9 @@
-// HOW-TO: Convert Single Page CDR to High Quality JPG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert Single Page CDR To High Quality JPG In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,47 +11,44 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
-namespace CdrToJpgConverter
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main()
+        try
         {
-            try
+            string inputPath = "input.cdr";
+            string outputPath = "output/output.jpg";
+
+            if (!File.Exists(inputPath))
             {
-                string inputPath = "input.cdr";
-                string outputPath = "output.jpg";
-
-                if (!File.Exists(inputPath))
-                {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
-                }
-
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
-
-                using (Image image = Image.Load(inputPath))
-                {
-                    var jpegOptions = new JpegOptions
-                    {
-                        Quality = 100
-                    };
-                    image.Save(outputPath, jpegOptions);
-                }
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
             }
-            catch (Exception ex)
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            using (Image image = Image.Load(inputPath))
             {
-                Console.Error.WriteLine($"Error: {ex.Message}");
+                var options = new JpegOptions
+                {
+                    Quality = 100
+                };
+                image.Save(outputPath, options);
             }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When a designer needs to export a CorelDRAW (CDR) illustration as a high‑resolution JPEG for inclusion in a web page or marketing material.
- * 2. When an automated build pipeline must convert generated CDR assets to JPEGs to ensure compatibility with downstream image processing tools.
- * 3. When a legacy application only supports JPEG input, requiring conversion of single‑page CDR files before they can be displayed in the UI.
- * 4. When a content management system stores original CDR files but needs to create high‑quality JPG previews for end‑users without losing detail.
- * 5. When a batch script processes individual CDR drawings and saves them as 100‑percent quality JPEGs for archival or printing purposes.
+ * 1. When a developer needs to generate a printable JPEG preview of a CorelDRAW (CDR) illustration for web display.
+ * 2. When an automated pipeline must convert single‑page CDR assets into high‑resolution JPEGs for email newsletters.
+ * 3. When a desktop application requires extracting a CDR diagram and saving it as a maximum‑quality JPEG for archival.
+ * 4. When a batch job processes design files and needs to ensure the output JPEG retains full quality for client review.
+ * 5. When integrating Aspose.Imaging into a C# service that transforms vector CDR files into raster JPEGs for thumbnail generation.
  */

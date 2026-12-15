@@ -1,9 +1,9 @@
-// HOW-TO: Convert JPEG To HTML5 Canvas And Embed In Markdown With C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert JPEG to HTML5 Canvas and Embed in Markdown with C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -21,10 +21,10 @@ namespace ImageToHtml5Canvas
             {
                 // Hardcoded paths
                 string inputPath = "input.jpg";
-                string htmlOutputPath = "output.html";
+                string canvasOutputPath = "output.html";
                 string markdownOutputPath = "output.md";
 
-                // Validate input file existence
+                // Verify input file exists
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
@@ -32,20 +32,21 @@ namespace ImageToHtml5Canvas
                 }
 
                 // Ensure output directories exist
-                Directory.CreateDirectory(Path.GetDirectoryName(htmlOutputPath) ?? string.Empty);
-                Directory.CreateDirectory(Path.GetDirectoryName(markdownOutputPath) ?? string.Empty);
+                string canvasDir = Path.GetDirectoryName(canvasOutputPath) ?? ".";
+                Directory.CreateDirectory(canvasDir);
+                string markdownDir = Path.GetDirectoryName(markdownOutputPath) ?? ".";
+                Directory.CreateDirectory(markdownDir);
 
-                // Convert JPEG to HTML5 Canvas format
+                // Load JPEG image
                 using (Image image = Image.Load(inputPath))
                 {
+                    // Save as HTML5 Canvas
                     var options = new Html5CanvasOptions();
-                    image.Save(htmlOutputPath, options);
+                    image.Save(canvasOutputPath, options);
                 }
 
-                // Read generated HTML content
-                string htmlContent = File.ReadAllText(htmlOutputPath);
-
-                // Embed the canvas HTML into a Markdown document
+                // Read generated HTML (contains <canvas> element) and embed into Markdown
+                string htmlContent = File.ReadAllText(canvasOutputPath);
                 File.WriteAllText(markdownOutputPath, htmlContent);
             }
             catch (Exception ex)
@@ -58,9 +59,9 @@ namespace ImageToHtml5Canvas
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display a JPEG image on a web page using a canvas element and include that canvas directly in a Markdown‑based documentation or README file.
- * 2. When generating automated reports that combine images with Markdown content, converting the pictures to HTML5 canvas ensures they render consistently across browsers.
- * 3. When building a static site generator in C# that transforms source JPEG assets into embeddable canvas snippets for blog posts written in Markdown.
- * 4. When creating technical tutorials where the original JPEG must be shown as a canvas for interactive overlays, and the whole tutorial is authored in Markdown.
- * 5. When exporting product screenshots from a .NET application into a Markdown guide without relying on external image files, using Aspose.Imaging to convert them to canvas HTML first.
+ * 1. When you need to display a JPEG image as an interactive canvas in a Markdown‑based technical blog, this code converts the image to an HTML5 <canvas> element and inserts it directly into the Markdown file.
+ * 2. When generating automated documentation that combines images with code snippets, you can use this snippet to transform JPEG diagrams into canvas markup and embed them in Markdown pages without manual editing.
+ * 3. When building a C# tool that prepares product screenshots for a static site generator, the code converts the JPEG screenshots to HTML5 canvas and saves them in Markdown so the site can render them natively.
+ * 4. When creating a CI pipeline that converts design assets into web‑ready canvas elements for README files, this example shows how to automate the JPEG‑to‑canvas conversion and Markdown insertion using Aspose.Imaging.
+ * 5. When you want to embed high‑resolution JPEG graphics into a Markdown report while preserving vector‑like rendering via canvas, this program performs the conversion and embeds the result in a single step.
  */

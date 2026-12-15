@@ -1,21 +1,21 @@
-// HOW-TO: Use Graph Cut with Detected Objects for Precise Background Removal in C# (Aspose.Imaging for .NET)
+// HOW-TO: Use Detected Objects to Seed Graph Cut Background Removal in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using System.Collections.Generic;
 using Aspose.Imaging;
-using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Png;
-using Aspose.Imaging.Sources;
 using Aspose.Imaging.Masking;
 using Aspose.Imaging.Masking.Options;
 using Aspose.Imaging.Masking.Result;
+using Aspose.Imaging.FileFormats.Png;
+using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -34,13 +34,15 @@ class Program
 
         try
         {
+            // Load the source image
             using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
+                // Prepare assumed objects (example data)
                 var assumedObjects = new List<AssumedObjectData>();
-                assumedObjects.Add(new AssumedObjectData(
-                    DetectedObjectType.Human,
-                    new Rectangle(10, 10, 100, 100)));
+                assumedObjects.Add(new AssumedObjectData(DetectedObjectType.Human, new Rectangle(50, 50, 200, 300)));
+                // Add more assumed objects as needed...
 
+                // Configure auto masking options
                 var maskingOptions = new AutoMaskingGraphCutOptions
                 {
                     CalculateDefaultStrokes = true,
@@ -56,12 +58,17 @@ class Program
                     AssumedObjects = assumedObjects
                 };
 
-                var masking = new ImageMasking(image);
-                using (MaskingResult results = masking.Decompose(maskingOptions))
+                // Perform masking
+                using (MaskingResult results = new ImageMasking(image).Decompose(maskingOptions))
                 {
                     using (RasterImage foreground = (RasterImage)results[1].GetImage())
                     {
-                        foreground.Save(outputPath, new PngOptions { ColorType = PngColorType.TruecolorWithAlpha });
+                        // Save the foreground with transparency
+                        var saveOptions = new PngOptions
+                        {
+                            ColorType = PngColorType.TruecolorWithAlpha
+                        };
+                        foreground.Save(outputPath, saveOptions);
                     }
                 }
             }
@@ -75,9 +82,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically remove the background of a photo containing a person and export it as a PNG with transparency in a .NET application.
- * 2. When you want to improve segmentation accuracy by providing known object locations (e.g., a human rectangle) to the Graph Cut algorithm.
- * 3. When you are processing batch images and require a reliable way to generate foreground masks without manually drawing strokes.
- * 4. When you need to replace the original background with a transparent layer for compositing images in UI or web graphics.
- * 5. When you are building an image‑editing tool that must support JPEG input and output PNG with alpha channel while leveraging Aspose.Imaging’s auto‑masking features.
+ * 1. When you need to automatically remove the background of a JPEG photo while preserving a detected person, producing a transparent PNG.
+ * 2. When you want to improve segmentation accuracy by supplying known object locations to the Graph Cut algorithm in a C# application.
+ * 3. When you are building an e‑commerce pipeline that extracts product images from photos and requires precise cut‑outs using Aspose.Imaging’s auto‑masking features.
+ * 4. When you need to generate transparent PNG assets from mixed‑content images for UI design, leveraging assumed objects to guide the mask.
+ * 5. When you are creating a batch process that converts multiple JPEGs to PNGs with transparent backgrounds, using detected object lists to ensure consistent foreground extraction.
  */

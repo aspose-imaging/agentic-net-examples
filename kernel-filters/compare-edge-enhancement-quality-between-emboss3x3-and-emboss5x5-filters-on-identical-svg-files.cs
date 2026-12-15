@@ -1,13 +1,14 @@
-// HOW-TO: Compare Emboss3x3 Vs Emboss5x5 Edge Enhancement on SVG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Compare Emboss3x3 vs Emboss5x5 Edge Enhancement on SVG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Svg;
 
@@ -17,24 +18,24 @@ class Program
     {
         try
         {
-            string inputSvgPath = "input.svg";
-            string tempPngPath = "temp.png";
-            string outputEmboss3Path = "output_emboss3.png";
-            string outputEmboss5Path = "output_emboss5.png";
+            string inputPath = "input.svg";
+            string outputPathEmboss3 = "output_emboss3.png";
+            string outputPathEmboss5 = "output_emboss5.png";
+            string tempPath = "temp.png";
 
-            if (!File.Exists(inputSvgPath))
+            if (!File.Exists(inputPath))
             {
-                Console.Error.WriteLine($"File not found: {inputSvgPath}");
+                Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(tempPngPath));
-            Directory.CreateDirectory(Path.GetDirectoryName(outputEmboss3Path));
-            Directory.CreateDirectory(Path.GetDirectoryName(outputEmboss5Path));
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPathEmboss3));
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPathEmboss5));
+            Directory.CreateDirectory(Path.GetDirectoryName(tempPath));
 
-            using (Aspose.Imaging.Image svgImg = Aspose.Imaging.Image.Load(inputSvgPath))
+            using (Image image = Image.Load(inputPath))
             {
-                Aspose.Imaging.FileFormats.Svg.SvgImage svgImage = (Aspose.Imaging.FileFormats.Svg.SvgImage)svgImg;
+                SvgImage svgImage = (SvgImage)image;
 
                 PngOptions pngOptions = new PngOptions
                 {
@@ -42,32 +43,26 @@ class Program
                     {
                         PageWidth = svgImage.Width,
                         PageHeight = svgImage.Height,
-                        BackgroundColor = Aspose.Imaging.Color.White
+                        BackgroundColor = Color.White
                     }
                 };
 
-                svgImage.Save(tempPngPath, pngOptions);
+                svgImage.Save(tempPath, pngOptions);
             }
 
-            using (Aspose.Imaging.RasterImage raster3 = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(tempPngPath))
+            using (RasterImage raster = (RasterImage)Image.Load(tempPath))
             {
-                raster3.Filter(raster3.Bounds,
-                    new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(
-                        Aspose.Imaging.ImageFilters.Convolution.ConvolutionFilter.Emboss3x3));
-
-                PngOptions outOptions3 = new PngOptions();
-                raster3.Save(outputEmboss3Path, outOptions3);
+                raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(Aspose.Imaging.ImageFilters.Convolution.ConvolutionFilter.Emboss3x3));
+                raster.Save(outputPathEmboss3, new PngOptions());
             }
 
-            using (Aspose.Imaging.RasterImage raster5 = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(tempPngPath))
+            using (RasterImage raster = (RasterImage)Image.Load(tempPath))
             {
-                raster5.Filter(raster5.Bounds,
-                    new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(
-                        Aspose.Imaging.ImageFilters.Convolution.ConvolutionFilter.Emboss5x5));
-
-                PngOptions outOptions5 = new PngOptions();
-                raster5.Save(outputEmboss5Path, outOptions5);
+                raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(Aspose.Imaging.ImageFilters.Convolution.ConvolutionFilter.Emboss5x5));
+                raster.Save(outputPathEmboss5, new PngOptions());
             }
+
+            try { File.Delete(tempPath); } catch { }
         }
         catch (Exception ex)
         {
@@ -78,9 +73,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to evaluate which emboss filter produces sharper edges for vector graphics converted to raster PNGs.
- * 2. When a developer wants to generate side‑by‑side PNG previews of an SVG with different convolution filters for UI testing.
- * 3. When a developer must automate quality checks of embossed effects before publishing icons or logos.
- * 4. When a developer is building a batch process that applies specific edge‑enhancement filters to SVG assets for print preparation.
- * 5. When a developer needs to compare visual impact of 3×3 versus 5×5 emboss kernels to choose the optimal filter for a graphics‑intensive application.
+ * 1. When you need to evaluate which emboss filter (3x3 or 5x5) preserves more detail in rasterized SVG graphics for a web‑thumbnail generator.
+ * 2. When you want to generate side‑by‑side PNG previews of an SVG after applying different edge‑enhancement filters to decide the best visual effect for a UI theme.
+ * 3. When you are testing the visual impact of convolution filters on vector‑to‑raster conversion in an automated CI pipeline for a design‑system library.
+ * 4. When you must compare the performance and output quality of Emboss3x3 versus Emboss5x5 before selecting a filter for a batch‑processing tool that converts SVG icons to PNG assets.
+ * 5. When you are creating documentation that shows how Aspose.Imaging’s ConvolutionFilterOptions can be used to apply and compare emboss effects on identical SVG inputs.
  */

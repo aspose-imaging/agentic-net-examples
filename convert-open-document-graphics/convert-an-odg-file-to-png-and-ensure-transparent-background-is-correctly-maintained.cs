@@ -1,26 +1,25 @@
-// HOW-TO: Convert ODG to PNG with Transparent Background Using C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert ODG to PNG with Transparent Background Using Aspose.Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.OpenDocument;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
-        string inputPath = "Input/sample.odg";
-        string outputPath = "Output/sample.png";
-
         try
         {
+            string inputPath = "input.odg";
+            string outputPath = "output.png";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -31,12 +30,8 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                OdgImage odg = (OdgImage)image;
-
-                using (var options = new PngOptions())
-                {
-                    odg.Save(outputPath, options);
-                }
+                var pngOptions = new PngOptions();
+                image.Save(outputPath, pngOptions);
             }
         }
         catch (Exception ex)
@@ -48,9 +43,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display OpenDocument graphics on a website that only supports PNG images with alpha transparency.
- * 2. When generating thumbnails for ODG drawings to embed in reports or dashboards that require PNG format.
- * 3. When automating a batch process that converts designer‑created ODG assets into PNGs for use in mobile apps.
- * 4. When preserving the original transparent layers of an ODG illustration while exporting it for print‑ready PDFs that accept PNG overlays.
- * 5. When integrating Aspose.Imaging into a C# workflow to programmatically convert ODG files to PNG without losing background transparency.
+ * 1. When a developer needs to display OpenDocument graphics on a website that only supports PNG images with alpha transparency.
+ * 2. When an application must generate thumbnail previews of ODG drawings for a document management system while preserving their transparent background.
+ * 3. When converting user‑uploaded ODG files to PNG for email attachments so the images retain their original shape without a solid background.
+ * 4. When automating a batch process that transforms a library of ODG icons into PNG assets for use in a cross‑platform mobile app.
+ * 5. When integrating Aspose.Imaging into a C# service that converts design files to web‑ready PNGs without losing the transparent layers.
  */

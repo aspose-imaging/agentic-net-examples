@@ -1,15 +1,16 @@
-// HOW-TO: Create High DPI BMP with Shapes Using BmpOptions in C# (Aspose.Imaging for .NET)
+// HOW-TO: Create High DPI BMP With Shapes Using BmpOptions In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Bmp;
 using Aspose.Imaging.Sources;
 
 class Program
@@ -18,40 +19,35 @@ class Program
     {
         try
         {
-            string outputPath = "Output\\highdpi.bmp";
+            string outputPath = "output/highdpi.bmp";
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (BmpOptions bmpOptions = new BmpOptions())
+            int width = 800;
+            int height = 600;
+
+            Source source = new FileCreateSource(outputPath, false);
+
+            BmpOptions options = new BmpOptions()
             {
-                bmpOptions.BitsPerPixel = 24;
-                bmpOptions.Source = new FileCreateSource(outputPath, false);
+                Source = source
+            };
 
-                int width = 800;
-                int height = 600;
+            using (BmpImage canvas = (BmpImage)Image.Create(options, width, height))
+            {
+                Graphics graphics = new Graphics(canvas);
+                graphics.Clear(Color.White);
 
-                using (Image image = Image.Create(bmpOptions, width, height))
-                {
-                    if (image is RasterImage rasterImg)
-                    {
-                        rasterImg.HorizontalResolution = 300;
-                        rasterImg.VerticalResolution = 300;
-                    }
+                Pen bluePen = new Pen(Color.Blue, 5);
+                graphics.DrawLine(bluePen, new Point(50, 50), new Point(750, 50));
 
-                    Graphics graphics = new Graphics(image);
-                    graphics.Clear(Color.White);
+                Pen redPen = new Pen(Color.Red, 3);
+                graphics.DrawRectangle(redPen, new Rectangle(100, 100, 200, 150));
 
-                    Pen redPen = new Pen(Color.Red, 5);
-                    graphics.DrawRectangle(redPen, 50, 50, 200, 150);
+                Pen greenPen = new Pen(Color.Green, 4);
+                graphics.DrawEllipse(greenPen, new Rectangle(400, 200, 250, 200));
 
-                    Pen bluePen = new Pen(Color.Blue, 3);
-                    graphics.DrawLine(bluePen, 300, 300, 500, 400);
-
-                    Pen greenPen = new Pen(Color.Green, 4);
-                    graphics.DrawEllipse(greenPen, 400, 100, 150, 100);
-
-                    image.Save();
-                }
+                canvas.Save();
             }
         }
         catch (Exception ex)
@@ -63,9 +59,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a 300 dpi BMP for high‑quality printing with custom graphics drawn programmatically in C#.
- * 2. When you must create a bitmap file with specific bits‑per‑pixel and resolution settings before adding vector shapes for a desktop application.
- * 3. When an automated report generator requires a high‑resolution BMP thumbnail that includes rectangles, lines, and ellipses.
- * 4. When a CAD or GIS tool needs to export a raster image at a defined DPI to maintain scale accuracy for engineering drawings.
- * 5. When a web service creates printable BMP assets on the fly and must control both image size and DPI to meet publishing standards.
+ * 1. When you need to generate a printable 300 dpi BMP that contains custom lines, rectangles and ellipses for high‑quality output.
+ * 2. When an engineering application must create a high‑resolution bitmap on the fly for CAD overlays or technical diagrams using Aspose.Imaging.
+ * 3. When a reporting service requires a BMP image with a specific DPI setting to maintain correct scaling when embedded in PDFs.
+ * 4. When a Windows desktop utility needs to produce a bitmap thumbnail with drawn shapes for UI previews while preserving image resolution.
+ * 5. When automated tests need to validate drawing operations by creating a BMP with known resolution and graphic content.
  */

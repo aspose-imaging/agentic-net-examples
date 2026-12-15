@@ -1,9 +1,9 @@
-// HOW-TO: Load Multi-Page TIFF and Save with Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Load Multi-Page TIFF, Process Each Frame, and Save in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,11 +17,11 @@ class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.tif";
-        string outputPath = "output.tif";
-
         try
         {
+            string inputPath = "input\\multiframe.tif";
+            string outputPath = "output\\modified.tif";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -30,10 +30,16 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (TiffImage tiff = (TiffImage)Image.Load(inputPath))
+            using (TiffImage tiffImage = (TiffImage)Image.Load(inputPath))
             {
-                TiffOptions options = new TiffOptions(TiffExpectedFormat.Default);
-                tiff.Save(outputPath, options);
+                foreach (TiffFrame frame in tiffImage.Frames)
+                {
+                    tiffImage.ActiveFrame = frame;
+                    // Perform any desired per-frame operations here
+                }
+
+                TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
+                tiffImage.Save(outputPath, tiffOptions);
             }
         }
         catch (Exception ex)
@@ -45,9 +51,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to open a scanned multi-page TIFF document in a C# application, modify its metadata, and write it back to disk using Aspose.Imaging.
- * 2. When a workflow requires converting a multi-frame TIFF from one compression type to another while preserving all pages in .NET.
- * 3. When you want to validate that a TIFF file exists, load it, and re-save it to a new location to ensure it conforms to Aspose’s default TIFF format.
- * 4. When integrating a document management system that must read multi-page TIFFs and store them unchanged after processing in a C# service.
- * 5. When a medical imaging application needs to load a multi-page DICOM-derived TIFF, apply server-side handling, and save the file using Aspose.Imaging for further analysis.
+ * 1. When you need to open a multi‑page TIFF document, modify or analyze each page individually, and then write the result back to a new TIFF file using C#.
+ * 2. When you want to extract metadata or apply per‑frame operations such as watermarking or color correction on every page of a scanned PDF saved as a TIFF.
+ * 3. When a medical imaging application must iterate through each slice of a multi‑frame DICOM‑converted TIFF to adjust resolution‑dependent settings before saving.
+ * 4. When an archival system requires loading a multi‑frame TIFF, setting the active frame to perform frame‑specific processing, and preserving the original page order in the output file.
+ * 5. When a batch‑processing script needs to validate the existence of a TIFF, create missing output directories, and reliably re‑save the image with Aspose.Imaging’s TiffOptions.
  */

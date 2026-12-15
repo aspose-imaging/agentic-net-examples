@@ -1,9 +1,9 @@
-// HOW-TO: Convert BMP Image to Lossless WebP in C# with Aspose.Imaging (Aspose.Imaging for .NET)
+// HOW-TO: Convert BMP Image to Lossless WebP Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -15,7 +15,7 @@ namespace ImageConversion
 {
     class Program
     {
-        static void Main()
+        static void Main(string[] args)
         {
             try
             {
@@ -49,9 +49,9 @@ namespace ImageConversion
 
 /*
  * Real-World Use Cases:
- * 1. When you need to reduce the file size of legacy BMP assets while preserving exact pixel data for web delivery, you can convert them to lossless WebP using C# and Aspose.Imaging.
- * 2. When a game developer wants to batch‑process sprite sheets stored as BMP and store them as WebP to improve loading speed without visual degradation, this code provides the conversion.
- * 3. When an e‑commerce platform must generate high‑quality product thumbnails from BMP source files for browsers that support WebP, the snippet shows how to perform the lossless conversion in .NET.
- * 4. When a document‑management system archives scanned BMP images and wants to store them in a more efficient WebP format while keeping the original quality intact, the example demonstrates the required steps.
- * 5. When a mobile app backend receives BMP uploads and needs to serve them as WebP to reduce bandwidth, this C# routine converts and saves the images losslessly to an output folder.
+ * 1. When you need to reduce the file size of legacy BMP graphics while preserving exact pixel data for web delivery, you can convert them to lossless WebP with Aspose.Imaging in C#.
+ * 2. When a desktop application must batch‑process user‑uploaded BMP files and store them in a modern WebP format for faster loading in browsers, this code provides the conversion routine.
+ * 3. When an automated build pipeline generates thumbnails from BMP assets and requires a lossless WebP output to maintain visual fidelity, the snippet handles loading, converting, and saving the images.
+ * 4. When integrating image support into a C# service that receives BMP scans and needs to archive them efficiently without quality loss, the example shows how to use WebPOptions for lossless compression.
+ * 5. When migrating a legacy asset library from BMP to WebP to improve storage costs while keeping original colors unchanged, this code demonstrates the necessary steps with Aspose.Imaging.
  */

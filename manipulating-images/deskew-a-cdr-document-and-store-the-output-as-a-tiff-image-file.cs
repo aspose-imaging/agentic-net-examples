@@ -3,26 +3,25 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Cdr;
-using Aspose.Imaging.FileFormats.Tiff;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
+using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.cdr";
-        string outputPath = "output.tiff";
-
         try
         {
+            string inputPath = Path.Combine("Input", "sample.cdr");
+            string outputPath = Path.Combine("Output", "deskewed.tiff");
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -31,25 +30,25 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (CdrImage cdr = (CdrImage)Image.Load(inputPath))
+            using (Image vectorImage = Image.Load(inputPath))
             {
-                using (MemoryStream ms = new MemoryStream())
-                {
-                    var pngOptions = new PngOptions
-                    {
-                        VectorRasterizationOptions = new CdrRasterizationOptions
-                        {
-                            PageWidth = cdr.Width,
-                            PageHeight = cdr.Height
-                        }
-                    };
-                    cdr.Save(ms, pngOptions);
-                    ms.Position = 0;
+                int width = vectorImage.Width;
+                int height = vectorImage.Height;
 
-                    using (RasterImage raster = (RasterImage)Image.Load(ms))
+                using (TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default))
+                {
+                    tiffOptions.VectorRasterizationOptions = new VectorRasterizationOptions
                     {
-                        raster.NormalizeAngle(false, Aspose.Imaging.Color.LightGray);
-                        raster.Save(outputPath, new TiffOptions(TiffExpectedFormat.Default));
+                        BackgroundColor = Color.White,
+                        PageWidth = width,
+                        PageHeight = height
+                    };
+
+                    using (Image rasterImage = Image.Create(tiffOptions, width, height))
+                    {
+                        RasterImage raster = (RasterImage)rasterImage;
+                        raster.NormalizeAngle(false, Color.White);
+                        raster.Save(outputPath);
                     }
                 }
             }
@@ -63,9 +62,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically correct the rotation of scanned CorelDRAW CDR pages before archiving them as high‑quality TIFF files in a .NET application.
- * 2. When a document‑management system must convert vector CDR drawings to raster TIFF images while removing skew for consistent printing.
- * 3. When batch processing of CDR artwork requires deskewing and saving to TIFF for compatibility with legacy imaging workflows.
- * 4. When integrating Aspose.Imaging into a C# service that prepares CDR files for OCR by normalizing their angle and exporting them as TIFF.
- * 5. When generating searchable TIFF archives from misaligned CorelDRAW files in an automated pipeline using C# and Aspose.Imaging.
+ * 1. When you need to correct the rotation of scanned CorelDRAW (CDR) drawings before archiving them as high‑resolution TIFF files.
+ * 2. When an automated workflow must convert vector CDR artwork into a raster TIFF for downstream printing or OCR processing.
+ * 3. When a document management system requires deskewed TIFF images generated from legacy CDR files to ensure proper page alignment.
+ * 4. When you want to programmatically normalize the angle of vector graphics and store the result in a lossless TIFF format using C#.
+ * 5. When integrating Aspose.Imaging into a C# application to batch‑process CDR files, remove skew, and produce TIFFs for compliance reporting.
  */

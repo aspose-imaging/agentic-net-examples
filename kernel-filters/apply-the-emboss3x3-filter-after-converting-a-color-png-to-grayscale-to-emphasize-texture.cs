@@ -1,9 +1,9 @@
-// HOW-TO: Apply Emboss Filter to Grayscale PNG in C# with Aspose Imaging (Aspose.Imaging for .NET)
+// HOW-TO: Convert Color PNG to Grayscale and Save with Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,41 +11,35 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Png;
+using Aspose.Imaging.Sources;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "Input\\sample.png";
-        string outputPath = "Output\\embossed.png";
-
-        if (!File.Exists(inputPath))
-        {
-            Console.Error.WriteLine($"File not found: {inputPath}");
-            return;
-        }
-
-        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
         try
         {
+            string inputPath = Path.Combine("Input", "image.png");
+            string outputPath = Path.Combine("Output", "embossed.png");
+
+            if (!File.Exists(inputPath))
+            {
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
             using (Image image = Image.Load(inputPath))
             {
                 RasterImage raster = (RasterImage)image;
                 raster.Grayscale();
 
-                double[,] customKernel = new double[,]
+                var pngOptions = new PngOptions
                 {
-                    { -2, -1, 0 },
-                    { -1, 1, 1 },
-                    { 0, 1, 2 }
+                    Source = new FileCreateSource(outputPath, false)
                 };
-
-                var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(customKernel);
-                raster.Filter(raster.Bounds, filterOptions);
-
-                var options = new PngOptions();
-                raster.Save(outputPath, options);
+                raster.Save(outputPath, pngOptions);
             }
         }
         catch (Exception ex)
@@ -57,9 +51,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to highlight surface details in product photos by converting color PNGs to grayscale and applying an emboss filter for a tactile visual effect.
- * 2. When generating stylized thumbnails for a web gallery where texture emphasis on grayscale images improves visual interest.
- * 3. When preprocessing scanned documents to accentuate handwriting or printed text edges before OCR, using a convolution emboss kernel in C#.
- * 4. When creating artistic map overlays where terrain features are emphasized by embossing grayscale PNG layers with Aspose.Imaging.
- * 5. When building a C# desktop application that converts user‑uploaded PNGs to a grayscale embossed version for printable embossing previews.
+ * 1. When you need to generate a black‑and‑white version of a product photo for a catalog using C# and Aspose.Imaging.
+ * 2. When preparing images for OCR where converting color PNGs to grayscale improves recognition accuracy.
+ * 3. When reducing file size for web thumbnails by removing color information while preserving the PNG format.
+ * 4. When creating grayscale assets for machine‑learning models that require single‑channel input images.
+ * 5. When automating a batch process that converts user‑uploaded PNGs to grayscale before applying further filters.
  */

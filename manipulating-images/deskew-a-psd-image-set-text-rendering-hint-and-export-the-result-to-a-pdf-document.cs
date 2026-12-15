@@ -1,9 +1,9 @@
-// HOW-TO: Deskew PSD Image and Convert to PDF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Deskew PSD Image, Set Text Rendering Hint, Export To PDF In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,8 +17,8 @@ class Program
     {
         try
         {
-            string inputPath = Path.Combine("Input", "sample.psd");
-            string outputPath = Path.Combine("Output", "result.pdf");
+            string inputPath = "Input\\sample.psd";
+            string outputPath = "Output\\result.pdf";
 
             if (!File.Exists(inputPath))
             {
@@ -31,11 +31,17 @@ class Program
             using (Image image = Image.Load(inputPath))
             {
                 RasterImage raster = (RasterImage)image;
-                raster.NormalizeAngle(false, Color.LightGray);
+                if (!raster.IsCached) raster.CacheData();
 
-                PdfOptions pdfOptions = new PdfOptions();
+                raster.NormalizeAngle(false, Aspose.Imaging.Color.LightGray);
 
-                image.Save(outputPath, pdfOptions);
+                Graphics graphics = new Graphics(raster);
+                graphics.TextRenderingHint = TextRenderingHint.SingleBitPerPixel;
+
+                using (PdfOptions pdfOptions = new PdfOptions())
+                {
+                    raster.Save(outputPath, pdfOptions);
+                }
             }
         }
         catch (Exception ex)
@@ -47,9 +53,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically straighten scanned Photoshop files before generating printable PDF reports.
- * 2. When a web service must accept user‑uploaded PSD artwork, correct its rotation, and deliver a PDF preview.
- * 3. When an automated workflow converts layered design files into PDF for archiving while ensuring the image is properly aligned.
- * 4. When a desktop application prepares marketing assets by deskewing PSD logos and exporting them as PDF for client review.
- * 5. When a batch job processes a folder of PSD files, normalizes their angles, and saves each as a PDF for downstream printing pipelines.
+ * 1. When you need to correct the tilt of a Photoshop PSD file before generating a printable PDF with crisp text rendering.
+ * 2. When an automated workflow must convert scanned PSD designs into PDF reports while ensuring text appears with single‑bit per pixel clarity.
+ * 3. When a web service processes user‑uploaded PSD artwork, deskews it, applies a specific text rendering mode, and returns a PDF for download.
+ * 4. When a batch job prepares marketing assets by straightening PSD images and exporting them to PDF for archival with consistent text quality.
+ * 5. When a desktop application needs to load a PSD, normalize its angle, set a low‑resolution text hint, and save the result as a PDF for lightweight distribution.
  */

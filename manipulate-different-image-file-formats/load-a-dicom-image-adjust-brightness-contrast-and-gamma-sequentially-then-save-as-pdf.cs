@@ -1,9 +1,9 @@
-// HOW-TO: Adjust Brightness Contrast Gamma of DICOM and Save as PDF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Adjust Brightness Contrast and Gamma of DICOM and Save as PDF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,14 +12,14 @@ using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Dicom;
 
-class Program
+public class Program
 {
-    static void Main(string[] args)
+    public static void Main(string[] args)
     {
         try
         {
-            string inputPath = "Input\\sample.dcm";
-            string outputPath = "Output\\result.pdf";
+            string inputPath = "input.dcm";
+            string outputPath = "output/output.pdf";
 
             if (!File.Exists(inputPath))
             {
@@ -32,13 +32,11 @@ class Program
             using (DicomImage image = (DicomImage)Image.Load(inputPath))
             {
                 image.AdjustBrightness(50);
-                image.AdjustContrast(20f);
+                image.AdjustContrast(30f);
                 image.AdjustGamma(1.2f);
 
-                using (PdfOptions pdfOptions = new PdfOptions())
-                {
-                    image.Save(outputPath, pdfOptions);
-                }
+                PdfOptions pdfOptions = new PdfOptions();
+                image.Save(outputPath, pdfOptions);
             }
         }
         catch (Exception ex)
@@ -50,9 +48,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a medical imaging application needs to enhance a DICOM scan’s visibility before archiving it as a PDF report.
- * 2. When a radiology workflow requires batch processing to normalize brightness, contrast, and gamma of DICOM files for consistent print quality.
- * 3. When a healthcare web service must convert patient DICOM images to searchable PDF documents after applying visual adjustments.
- * 4. When a diagnostic tool wants to display clearer DICOM images on screens with varying lighting by programmatically tweaking image parameters and exporting to PDF.
- * 5. When a hospital’s document management system needs to store processed DICOM images as PDFs to integrate with non‑medical document viewers.
+ * 1. When a radiology application needs to enhance a DICOM X‑ray image’s visibility before archiving it as a searchable PDF report.
+ * 2. When a healthcare integration service must batch‑process DICOM scans, apply uniform brightness, contrast, and gamma adjustments, and export them to PDF for electronic health records.
+ * 3. When a medical imaging web portal wants to let users download adjusted DICOM images as PDF files that retain the visual improvements for easier viewing on any device.
+ * 4. When a diagnostic software developer needs to convert DICOM images to PDF after applying specific image‑processing settings to meet regulatory presentation standards.
+ * 5. When a hospital’s document management system requires automated conversion of DICOM files with calibrated brightness, contrast, and gamma into PDF format for printing and distribution.
  */

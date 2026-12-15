@@ -1,9 +1,9 @@
-// HOW-TO: Apply Median Filter and Auto Mask Image with GraphCut in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Median Filter and Auto Mask Image to PNG with Transparency in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,7 +12,6 @@ using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.Sources;
-using Aspose.Imaging.ImageFilters.FilterOptions;
 using Aspose.Imaging.Masking;
 using Aspose.Imaging.Masking.Options;
 using Aspose.Imaging.Masking.Result;
@@ -36,7 +35,7 @@ class Program
 
             using (RasterImage raster = (RasterImage)Image.Load(inputPath))
             {
-                var medianOptions = new MedianFilterOptions(5);
+                var medianOptions = new Aspose.Imaging.ImageFilters.FilterOptions.MedianFilterOptions(5);
                 raster.Filter(raster.Bounds, medianOptions);
 
                 var maskingOptions = new AutoMaskingGraphCutOptions
@@ -53,8 +52,8 @@ class Program
                     BackgroundReplacementColor = Color.Transparent
                 };
 
-                var imageMasking = new ImageMasking(raster);
-                using (MaskingResult results = imageMasking.Decompose(maskingOptions))
+                var masking = new ImageMasking(raster);
+                using (MaskingResult results = masking.Decompose(maskingOptions))
                 {
                     using (RasterImage foreground = (RasterImage)results[1].GetImage())
                     {
@@ -72,9 +71,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to remove background from a noisy JPEG photo and save the result as a transparent PNG in a C# application.
- * 2. When you want to improve segmentation accuracy on low‑quality scans by applying a 5‑pixel median filter before graph‑cut auto‑masking.
- * 3. When building an automated image‑processing pipeline that extracts foreground objects from batch images while reducing speckle noise.
- * 4. When creating a web service that receives user‑uploaded pictures, cleans them with a median filter, and returns a cut‑out with an alpha channel.
- * 5. When developing a desktop tool that prepares product images for e‑commerce by smoothing noise and generating a clean mask for background replacement.
+ * 1. When you need to remove salt‑and‑pepper noise from a JPEG before extracting the foreground for a transparent PNG overlay.
+ * 2. When you want to automatically generate a mask of a product photo to isolate it from the background for e‑commerce catalogs.
+ * 3. When you are preprocessing scanned documents to improve segmentation accuracy before applying graph‑cut based background removal.
+ * 4. When you require a C# solution that combines noise reduction and graph‑cut segmentation to create PNG assets with alpha channels for UI design.
+ * 5. When you must batch‑process images, applying a 5‑pixel median filter and auto‑masking to produce clean cut‑outs for machine‑learning training data.
  */

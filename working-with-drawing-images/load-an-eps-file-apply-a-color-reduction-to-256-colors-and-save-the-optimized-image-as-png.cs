@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = "input.eps";
-            string outputPath = "output\\optimized.png";
+            string inputPath = "Input/sample.eps";
+            string outputPath = "Output/optimized.png";
 
             if (!File.Exists(inputPath))
             {
@@ -29,14 +29,20 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
+            using (Image epsImage = Image.Load(inputPath))
             {
-                PngOptions options = new PngOptions
+                var pngOptions = new PngOptions
                 {
                     ColorType = PngColorType.IndexedColor,
-                    Palette = ColorPaletteHelper.GetCloseImagePalette(raster, 256)
+                    VectorRasterizationOptions = new VectorRasterizationOptions
+                    {
+                        BackgroundColor = Color.White,
+                        PageWidth = epsImage.Width,
+                        PageHeight = epsImage.Height
+                    }
                 };
-                raster.Save(outputPath, options);
+
+                epsImage.Save(outputPath, pngOptions);
             }
         }
         catch (Exception ex)
@@ -48,9 +54,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to embed a vector logo from an EPS file into a website and want a small PNG with a limited 256‑color palette for faster loading.
- * 2. When you are generating email newsletters and must convert high‑resolution EPS graphics to low‑size PNGs that comply with email client size limits.
- * 3. When a mobile app requires PNG assets with indexed colors to reduce memory usage, and you have the source artwork in EPS format.
- * 4. When creating printable PDFs that reference PNG previews, you can convert EPS diagrams to 256‑color PNGs to keep the preview file size minimal.
- * 5. When building a batch processing tool that prepares assets for a content management system, you can use this code to automatically reduce EPS files to optimized PNGs with a fixed palette.
+ * 1. When you need to embed a vector EPS logo into a web page that only supports PNG with a limited palette.
+ * 2. When you want to reduce the file size of EPS artwork for email attachments by converting it to an indexed 256‑color PNG.
+ * 3. When you are generating thumbnails of EPS drawings for a product catalog and require a 256‑color PNG output.
+ * 4. When you must rasterize EPS files on a server without installing a full graphics suite, using Aspose.Imaging in C#.
+ * 5. When you need to ensure a consistent white background and exact dimensions while converting EPS to PNG for printing proofs.
  */

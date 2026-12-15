@@ -1,9 +1,9 @@
-// HOW-TO: Adjust TIFF Brightness and Apply Gaussian Blur Then Save as PDF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Adjust Brightness And Apply Gaussian Blur To TIFF, Save As PDF In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -16,40 +16,31 @@ class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "Input\\sample.tif";
+        string outputPath = "Output\\result.pdf";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
         try
         {
-            string inputPath = "Input/sample.tif";
-            if (!File.Exists(inputPath))
+            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+                if (!raster.IsCached)
+                    raster.CacheData();
 
-            string outputPath = "Output/result.pdf";
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                raster.AdjustBrightness(50);
+                raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.0));
 
-            using (Image image = Image.Load(inputPath))
-            {
-                RasterImage rasterImage = (RasterImage)image;
-                if (!rasterImage.IsCached)
+                using (PdfOptions pdfOptions = new PdfOptions())
                 {
-                    rasterImage.CacheData();
+                    raster.Save(outputPath, pdfOptions);
                 }
-
-                // Adjust brightness (example value: 50)
-                rasterImage.AdjustBrightness(50);
-
-                // Apply Gaussian blur
-                var gaussianOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions
-                {
-                    Radius = 5,
-                    Sigma = 1.5
-                };
-                rasterImage.Filter(rasterImage.Bounds, gaussianOptions);
-
-                // Save as PDF
-                var pdfOptions = new PdfOptions();
-                image.Save(outputPath, pdfOptions);
             }
         }
         catch (Exception ex)
@@ -61,9 +52,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to enhance the visual quality of scanned TIFF documents by brightening them before converting to a searchable PDF.
- * 2. When you want to reduce noise and smooth edges of a TIFF image using Gaussian blur before archiving it as a PDF.
- * 3. When a batch process must standardize the brightness of multi‑page TIFF files and output them as PDFs for printing.
- * 4. When you are building a C# application that prepares medical imaging TIFFs for PDF reports with consistent illumination and softening effects.
- * 5. When you need to programmatically convert legacy TIFF graphics to PDF while applying image adjustments to meet publishing guidelines.
+ * 1. When you need to enhance a scanned TIFF document’s visibility by brightening it and smoothing noise before distributing it as a PDF.
+ * 2. When converting legacy multi‑page TIFF files to PDF while applying a Gaussian blur to protect sensitive details.
+ * 3. When preparing medical imaging TIFFs for archival PDF reports that require uniform brightness and a softening filter.
+ * 4. When automating a workflow that normalizes the lighting of TIFF graphics and outputs a searchable PDF for web publishing.
+ * 5. When creating printable PDFs from TIFF photographs that need brightness correction and a subtle blur to reduce grain.
  */

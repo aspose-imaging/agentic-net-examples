@@ -1,9 +1,9 @@
-// HOW-TO: Convert ODG to PNG with Gamma Correction in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert ODG to PNG and Apply Gamma Correction in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,52 +11,57 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
-class Program
+namespace ImagingNet
 {
-    static void Main(string[] args)
+    class Program
     {
-        try
+        static void Main(string[] args)
         {
-            string inputPath = Path.Combine("Input", "sample.odg");
-            string outputPath = Path.Combine("Output", "sample.png");
-
-            if (!File.Exists(inputPath))
+            try
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+                string inputPath = Path.Combine("Input", "sample.odg");
+                string outputPath = Path.Combine("Output", "sample.png");
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (Image odgImage = Image.Load(inputPath))
-            {
-                using (var ms = new MemoryStream())
+                if (!File.Exists(inputPath))
                 {
-                    var pngOptions = new PngOptions();
-                    odgImage.Save(ms, pngOptions);
-                    ms.Position = 0;
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
+                }
 
-                    using (RasterImage raster = (RasterImage)Image.Load(ms))
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                using (Image odgImage = Image.Load(inputPath))
+                {
+                    using (PngOptions pngOptions = new PngOptions())
                     {
-                        if (!raster.IsCached) raster.CacheData();
-                        raster.AdjustGamma(2.2f);
-                        raster.Save(outputPath);
+                        odgImage.Save(outputPath, pngOptions);
                     }
                 }
+
+                using (RasterImage raster = (RasterImage)Image.Load(outputPath))
+                {
+                    if (!raster.IsCached)
+                    {
+                        raster.CacheData();
+                    }
+
+                    raster.AdjustGamma(2.2f);
+                    raster.Save(outputPath);
+                }
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Error: {ex.Message}");
+            }
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display OpenDocument graphics on the web, you can convert the ODG file to a PNG image and adjust its gamma so the colors appear with correct brightness across browsers.
- * 2. When generating thumbnails for a document management system, you can use this code to transform ODG drawings into PNG thumbnails while applying gamma correction to ensure consistent visual quality.
- * 3. When preparing print‑ready assets from ODG source files, applying a 2.2 gamma correction before saving as PNG helps match the perceived brightness of the final printed output.
- * 4. When integrating Aspose.Imaging into a C# application that processes user‑uploaded ODG files, this snippet converts them to PNG and normalizes brightness, making the images suitable for further analysis or storage.
- * 5. When building a batch conversion tool for legacy OpenDocument graphics, you can automate the conversion to PNG and apply gamma correction to maintain accurate color representation on modern displays.
+ * 1. When you need to display OpenDocument graphics on the web, converting the .odg file to a .png image ensures browser compatibility.
+ * 2. When the original ODG artwork appears too dark after conversion, applying a 2.2 gamma correction restores accurate brightness for viewers.
+ * 3. When generating thumbnails for a document management system, converting ODG to PNG and adjusting gamma creates consistent, correctly lit preview images.
+ * 4. When preparing print‑ready assets from ODG files, the code lets you export to PNG and fine‑tune luminance to match the target output profile.
+ * 5. When automating batch processing of ODG drawings, this routine converts each file to PNG and normalizes gamma so the resulting images look the same on different devices.
  */

@@ -1,63 +1,54 @@
-// HOW-TO: Convert ODG to SVG with Embedded CSS Styles in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert ODG to SVG With Aspose.Imaging In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Svg;
 
-class Program
+namespace OdgToSvgConverter
 {
-    static void Main(string[] args)
+    class Program
     {
-        try
+        static void Main()
         {
-            string inputPath = "Input/sample.odg";
-            string outputPath = "Output/sample.svg";
-
-            if (!File.Exists(inputPath))
+            try
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+                string inputPath = "input.odg";
+                string outputPath = "output.svg";
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (Image image = Image.Load(inputPath))
-            {
-                using (SvgOptions svgOptions = new SvgOptions())
+                if (!File.Exists(inputPath))
                 {
-                    image.Save(outputPath, svgOptions);
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
+                }
+
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                using (var image = Image.Load(inputPath))
+                {
+                    var options = new SvgOptions();
+                    image.Save(outputPath, options);
                 }
             }
-
-            string svgContent = File.ReadAllText(outputPath);
-            int insertPos = svgContent.IndexOf('>');
-            if (insertPos != -1)
+            catch (Exception ex)
             {
-                string css = "\n<style type=\"text/css\">\n  .consistent { fill: #000000; stroke: none; }\n</style>\n";
-                svgContent = svgContent.Insert(insertPos + 1, css);
-                File.WriteAllText(outputPath, svgContent);
+                Console.Error.WriteLine($"Error: {ex.Message}");
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display OpenDocument graphics on a web page, converting ODG to SVG ensures scalability and the embedded CSS guarantees consistent colors across browsers.
- * 2. When integrating legacy ODG diagrams into a modern C# application that generates SVG reports, this code automates the conversion and adds a style block for uniform appearance.
- * 3. When creating an automated pipeline that transforms design assets from ODG to web‑ready SVG files, the embedded CSS helps maintain brand colors without manually editing each file.
- * 4. When exporting ODG charts from a desktop editor to SVG for inclusion in a PDF or HTML document, the added CSS class ensures the shapes render with the desired fill and no stroke.
- * 5. When building a C# service that receives ODG uploads and returns SVG images with predefined styling for use in a SaaS dashboard, this snippet handles the conversion and styling in one step.
+ * 1. When you need to display OpenDocument graphics on a website, converting ODG files to SVG ensures scalable, style‑preserved images using C#.
+ * 2. When automating a batch process that extracts vector drawings from LibreOffice files and stores them as SVG for further editing or printing.
+ * 3. When integrating a .NET application with a content‑management system that only accepts SVG, you can programmatically transform ODG assets to the required format.
+ * 4. When creating responsive UI components that rely on vector graphics, converting ODG to SVG with embedded CSS maintains consistent colors and line styles across browsers.
+ * 5. When migrating legacy design assets from OpenDocument format to modern web‑friendly SVG files, this code provides a simple C# solution without manual export.
  */

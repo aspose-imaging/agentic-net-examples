@@ -1,16 +1,15 @@
-// HOW-TO: Read JPEG EXIF Thumbnail and Compare Its Dimensions to Original Image in C# (Aspose.Imaging for .NET)
+// HOW-TO: Read JPEG Exif Thumbnail and Compare Its Dimensions to Original Image in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.FileFormats.Jpeg;
-using Aspose.Imaging.Exif;
 
 class Program
 {
@@ -18,70 +17,49 @@ class Program
     {
         try
         {
-            // Hardcoded paths
             string inputPath = "input.jpg";
-            string thumbnailOutputPath = "output\\thumbnail.jpg";
-            string reportOutputPath = "output\\report.txt";
+            string outputPath = "output/result.txt";
 
-            // Verify input file exists
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            // Load the JPEG image
-            using (Image image = Image.Load(inputPath))
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            using (Image img = Image.Load(inputPath))
             {
-                JpegImage jpeg = image as JpegImage;
+                // Ensure we are working with a JPEG image to access ExifData
+                JpegImage jpeg = img as JpegImage;
                 if (jpeg == null)
                 {
                     Console.Error.WriteLine("The provided file is not a JPEG image.");
                     return;
                 }
 
-                // Access EXIF data
-                ExifData exif = jpeg.ExifData;
-                if (exif == null || exif.Thumbnail == null)
-                {
-                    Console.Error.WriteLine("No EXIF thumbnail found in the image.");
-                    return;
-                }
-
-                // Get original and thumbnail dimensions
                 int originalWidth = jpeg.Width;
                 int originalHeight = jpeg.Height;
-                Image thumbImage = exif.Thumbnail;
-                int thumbWidth = thumbImage.Width;
-                int thumbHeight = thumbImage.Height;
 
-                // Build comparison report
-                string report = $"Original Image Size: {originalWidth}x{originalHeight}{Environment.NewLine}" +
-                                $"EXIF Thumbnail Size: {thumbWidth}x{thumbHeight}{Environment.NewLine}";
+                var exif = jpeg.ExifData;
+                Image thumbImg = exif?.Thumbnail;
 
-                if (thumbWidth < originalWidth && thumbHeight < originalHeight)
+                string result;
+
+                if (thumbImg != null)
                 {
-                    report += "Thumbnail is smaller than the original image.";
-                }
-                else if (thumbWidth == originalWidth && thumbHeight == originalHeight)
-                {
-                    report += "Thumbnail size equals the original image.";
+                    int thumbWidth = thumbImg.Width;
+                    int thumbHeight = thumbImg.Height;
+
+                    bool sameSize = (originalWidth == thumbWidth) && (originalHeight == thumbHeight);
+                    result = $"Original: {originalWidth}x{originalHeight}, Thumbnail: {thumbWidth}x{thumbHeight}, SameSize: {sameSize}";
                 }
                 else
                 {
-                    report += "Thumbnail is larger than the original image.";
+                    result = $"Original: {originalWidth}x{originalHeight}, Thumbnail: not present";
                 }
 
-                // Ensure output directories exist
-                Directory.CreateDirectory(Path.GetDirectoryName(thumbnailOutputPath));
-                Directory.CreateDirectory(Path.GetDirectoryName(reportOutputPath));
-
-                // Save thumbnail and report
-                thumbImage.Save(thumbnailOutputPath);
-                File.WriteAllText(reportOutputPath, report);
-
-                // Output to console
-                Console.WriteLine(report);
+                File.WriteAllText(outputPath, result);
             }
         }
         catch (Exception ex)
@@ -93,9 +71,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to verify that the embedded EXIF thumbnail is smaller than the full‑size JPEG for generating lightweight previews.
- * 2. When building a photo‑management tool that reports original and thumbnail dimensions to help users decide if thumbnails are sufficient for quick browsing.
- * 3. When creating a validation script that checks JPEG files for missing or incorrectly sized EXIF thumbnails before uploading to a web gallery.
- * 4. When extracting the EXIF thumbnail to a separate file and documenting the size difference for compliance with image‑archiving standards.
- * 5. When optimizing storage by comparing thumbnail and original image sizes to determine whether the thumbnail can replace the full image in low‑bandwidth scenarios.
+ * 1. When you need to verify whether a JPEG's embedded Exif thumbnail matches the full‑size image dimensions for quality‑control purposes.
+ * 2. When building a media library that flags images with missing or incorrectly sized Exif thumbnails.
+ * 3. When generating a report that lists original JPEG dimensions alongside its thumbnail dimensions for compliance auditing.
+ * 4. When optimizing storage by detecting thumbnails that are unnecessarily large and could be regenerated at a smaller size.
+ * 5. When creating a diagnostic tool that logs discrepancies between an image's main dimensions and its Exif thumbnail to troubleshoot camera firmware issues.
  */

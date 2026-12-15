@@ -3,76 +3,72 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Emf;
-using Aspose.Imaging.FileFormats.Tiff.Enums;
 
-class Program
+namespace EmfToPngConverter
 {
-    static void Main(string[] args)
+    class Program
     {
-        try
+        static void Main()
         {
-            string inputPath = "Input\\multi_page.emf";
-            if (!File.Exists(inputPath))
+            try
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+                string inputPath = "input.emf";
+                string outputDirectory = "output";
 
-            using (Image image = Image.Load(inputPath))
-            {
-                EmfImage emf = image as EmfImage;
-                if (emf == null)
+                if (!File.Exists(inputPath))
                 {
-                    Console.Error.WriteLine("Failed to load EMF image.");
+                    Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
 
-                int pageCount = 1;
-                if (image is IMultipageImage multipage)
-                {
-                    pageCount = multipage.PageCount;
-                }
+                // Ensure the output directory exists
+                Directory.CreateDirectory(outputDirectory);
 
-                for (int i = 0; i < pageCount; i++)
+                using (Image image = Image.Load(inputPath))
                 {
-                    string outputPath = Path.Combine("Output", $"page_{i + 1}.png");
-                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                    PngOptions options = new PngOptions
+                    var multipage = image as Aspose.Imaging.IMultipageImage;
+                    if (multipage != null)
                     {
-                        VectorRasterizationOptions = new VectorRasterizationOptions
+                        int pageIndex = 0;
+                        foreach (var page in multipage.Pages)
                         {
-                            BackgroundColor = Color.White,
-                            PageWidth = emf.Width,
-                            PageHeight = emf.Height
-                        },
-                        MultiPageOptions = new MultiPageOptions(new IntRange(i, 1))
-                    };
-
-                    emf.Save(outputPath, options);
+                            string outputPath = Path.Combine(outputDirectory, $"page_{pageIndex}.png");
+                            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                            var options = new PngOptions();
+                            page.Save(outputPath, options);
+                            pageIndex++;
+                        }
+                    }
+                    else
+                    {
+                        // Single‑page EMF
+                        string outputPath = Path.Combine(outputDirectory, "page_0.png");
+                        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                        var options = new PngOptions();
+                        image.Save(outputPath, options);
+                    }
                 }
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Error: {ex.Message}");
+            }
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to extract each page of a vector‑based EMF report as individual PNG images for web display.
- * 2. When converting multi‑page CAD drawings saved as EMF into raster PNG thumbnails for a document management system.
- * 3. When generating printable PNG assets from each page of an EMF brochure to embed in a PDF generation workflow.
- * 4. When creating separate PNG icons from a multi‑page EMF UI asset for use in different screen resolutions.
- * 5. When processing batch EMF files to produce per‑page PNGs for automated image analysis or machine‑learning pipelines.
+ * 1. When you need to extract each page of a multi‑page EMF report as individual PNG images for web preview.
+ * 2. When converting vector engineering drawings stored in EMF into raster PNG thumbnails for a document management system.
+ * 3. When generating separate PNG assets from a multi‑page EMF logo file to use in a mobile app’s image carousel.
+ * 4. When processing batch EMF files to create page‑by‑page PNGs for printing or archival workflows.
+ * 5. When handling single‑page EMF graphics but want a consistent C# code path that always outputs a PNG file.
  */

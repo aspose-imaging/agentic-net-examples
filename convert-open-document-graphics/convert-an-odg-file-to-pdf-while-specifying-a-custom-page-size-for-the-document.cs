@@ -1,9 +1,9 @@
-// HOW-TO: Convert ODG to PDF with Custom Page Size in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert ODG To PDF With Custom Page Size In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input/sample.odg";
-            string outputPath = "Output/sample.pdf";
+            string inputPath = Path.Combine("Input", "sample.odg");
+            string outputPath = Path.Combine("Output", "sample.pdf");
 
             if (!File.Exists(inputPath))
             {
@@ -31,17 +31,16 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                var pdfOptions = new PdfOptions
+                using (PdfOptions pdfOptions = new PdfOptions())
                 {
-                    VectorRasterizationOptions = new VectorRasterizationOptions
+                    pdfOptions.VectorRasterizationOptions = new VectorRasterizationOptions
                     {
-                        PageWidth = 595,   // custom width in points
-                        PageHeight = 842,  // custom height in points
+                        PageWidth = 595,
+                        PageHeight = 842,
                         BackgroundColor = Color.White
-                    }
-                };
-
-                image.Save(outputPath, pdfOptions);
+                    };
+                    image.Save(outputPath, pdfOptions);
+                }
             }
         }
         catch (Exception ex)
@@ -53,9 +52,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to generate printable PDF reports from OpenDocument graphics (ODG) files with a specific A4 page layout.
- * 2. When integrating a document conversion service that must preserve vector quality while fitting the output to a predefined page dimension.
- * 3. When automating batch processing of ODG diagrams into PDFs for archiving, requiring a uniform page size across all documents.
- * 4. When creating PDFs for mobile or web preview where the page width and height must match a custom design specification.
- * 5. When building a C# application that converts user‑uploaded ODG files to PDFs and needs to set a white background and exact page dimensions for consistent rendering.
+ * 1. When you need to generate printable PDF reports from LibreOffice Draw (ODG) drawings while enforcing A4 dimensions in a C# application.
+ * 2. When an automated document pipeline must convert user‑uploaded ODG graphics to PDF for archiving with a predefined page layout.
+ * 3. When a web service creates PDF brochures from ODG templates and must ensure the output matches a specific page width and height.
+ * 4. When a desktop tool batch‑processes ODG files into PDFs and requires a white background and consistent page size for downstream processing.
+ * 5. When integrating Aspose.Imaging into a C# workflow to transform vector ODG artwork into PDF files that conform to corporate page‑size standards.
  */

@@ -1,71 +1,74 @@
-// HOW-TO: Batch Convert EMF Files to SVG Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert EMF Files to SVG with External Images in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Svg;
 
-class Program
+namespace EmfToSvgBatch
 {
-    static void Main(string[] args)
+    class Program
     {
-        try
+        static void Main()
         {
-            string baseDir = Directory.GetCurrentDirectory();
-            string inputDirectory = Path.Combine(baseDir, "Input");
-            string outputDirectory = Path.Combine(baseDir, "Output");
-
-            if (!Directory.Exists(inputDirectory))
+            try
             {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
-                return;
-            }
+                // Hardcoded input and output directories
+                string inputDirectory = @"C:\InputEmf";
+                string outputDirectory = @"C:\OutputSvg";
 
-            if (!Directory.Exists(outputDirectory))
-            {
+                // Ensure output directory exists
                 Directory.CreateDirectory(outputDirectory);
+
+                // Get all EMF files in the input directory
+                string[] emfFiles = Directory.GetFiles(inputDirectory, "*.emf", SearchOption.TopDirectoryOnly);
+
+                foreach (string inputPath in emfFiles)
+                {
+                    // Verify input file exists
+                    if (!File.Exists(inputPath))
+                    {
+                        Console.Error.WriteLine($"File not found: {inputPath}");
+                        return;
+                    }
+
+                    // Determine output path with .svg extension
+                    string outputFileName = Path.GetFileNameWithoutExtension(inputPath) + ".svg";
+                    string outputPath = Path.Combine(outputDirectory, outputFileName);
+
+                    // Ensure the output directory exists
+                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                    // Load EMF image
+                    using (Image image = Image.Load(inputPath))
+                    {
+                        // Save as SVG with default options (fonts will be exported as external files if needed)
+                        var svgOptions = new SvgOptions();
+                        image.Save(outputPath, svgOptions);
+                    }
+
+                    Console.WriteLine($"Converted: {inputPath} -> {outputPath}");
+                }
             }
-
-            string[] files = Directory.GetFiles(inputDirectory, "*.*");
-
-            foreach (var file in files)
+            catch (Exception ex)
             {
-                string inputPath = file;
-                if (!File.Exists(inputPath))
-                {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
-                }
-
-                string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(file) + ".svg");
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                using (Image image = Image.Load(inputPath))
-                {
-                    image.Save(outputPath, new SvgOptions());
-                }
+                Console.Error.WriteLine($"Error: {ex.Message}");
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically transform a collection of Windows Metafile (EMF) graphics into scalable SVG files for web display.
- * 2. When you want to integrate Aspose.Imaging into a C# batch job that processes all images in a folder without manual selection.
- * 3. When you must preserve vector quality while converting legacy EMF assets to a format supported by modern browsers.
- * 4. When you are building a migration tool that extracts embedded raster images from EMF and references them in the resulting SVG.
- * 5. When you need to generate SVG output in a server‑side .NET application and store the results in a separate output directory.
+ * 1. When you need to migrate a library of Windows Metafile (EMF) graphics to scalable SVG format for web display while preserving linked images.
+ * 2. When an automated build process must convert multiple EMF diagrams into SVG files for inclusion in documentation pipelines.
+ * 3. When a desktop application generates reports as EMF and you want to provide lightweight SVG versions for mobile viewers.
+ * 4. When a GIS system stores map symbols as EMF and you require batch conversion to SVG to support modern vector mapping libraries.
+ * 5. When a design workflow needs to extract fonts as external resources while converting EMF logos to SVG for brand assets.
  */

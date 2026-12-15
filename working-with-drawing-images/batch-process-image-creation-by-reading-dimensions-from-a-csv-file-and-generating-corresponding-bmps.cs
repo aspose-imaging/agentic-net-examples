@@ -3,82 +3,74 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-13
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Globalization;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
-namespace BatchBmpGenerator
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main()
+        try
         {
-            try
+            // Hardcoded paths
+            string csvPath = "input.csv";
+            string outputDirectory = "output";
+
+            // Verify input CSV exists
+            if (!File.Exists(csvPath))
             {
-                // Hardcoded paths
-                string csvPath = "input.csv";
-                string outputDirectory = "output";
+                Console.Error.WriteLine($"File not found: {csvPath}");
+                return;
+            }
 
-                // Verify CSV file exists
-                if (!File.Exists(csvPath))
+            // Ensure output directory exists
+            Directory.CreateDirectory(outputDirectory);
+
+            // Read all lines from CSV
+            string[] lines = File.ReadAllLines(csvPath);
+            foreach (string line in lines)
+            {
+                if (string.IsNullOrWhiteSpace(line))
+                    continue;
+
+                string[] parts = line.Split(',');
+                if (parts.Length < 2)
+                    continue; // skip malformed lines
+
+                if (!int.TryParse(parts[0].Trim(), out int width))
+                    continue;
+                if (!int.TryParse(parts[1].Trim(), out int height))
+                    continue;
+
+                // Create BMP options
+                var bmpOptions = new BmpOptions();
+                // You can set additional options here if needed
+
+                // Create image with specified dimensions
+                using (Image image = Image.Create(bmpOptions, width, height))
                 {
-                    Console.Error.WriteLine($"File not found: {csvPath}");
-                    return;
-                }
-
-                // Ensure output base directory exists
-                Directory.CreateDirectory(outputDirectory);
-
-                // Read all lines from CSV
-                var lines = File.ReadAllLines(csvPath);
-                foreach (var line in lines)
-                {
-                    if (string.IsNullOrWhiteSpace(line))
-                        continue;
-
-                    // Expect format: width,height
-                    var parts = line.Split(',');
-                    if (parts.Length < 2)
-                        continue;
-
-                    if (!int.TryParse(parts[0].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int width) ||
-                        !int.TryParse(parts[1].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int height))
-                    {
-                        continue;
-                    }
-
-                    // Create BMP options
-                    var bmpOptions = new BmpOptions
-                    {
-                        BitsPerPixel = 24
-                    };
-
-                    // Create image
-                    using (var image = Image.Create(bmpOptions, width, height))
-                    {
-                        // Optional: fill with white background
-                        image.Save(Path.Combine(outputDirectory, $"image_{width}x{height}.bmp"));
-                    }
+                    // Optionally fill with a solid color (e.g., white)
+                    image.Save(Path.Combine(outputDirectory, $"image_{width}x{height}.bmp"));
                 }
             }
-            catch (Exception ex)
-            {
-                Console.Error.WriteLine($"Error: {ex.Message}");
-            }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically create placeholder BMP files of specific sizes listed in a CSV for testing UI layouts.
- * 2. When a batch job must produce a set of bitmap assets for a game engine based on dimensions stored in a CSV configuration file.
- * 3. When you want to generate printable thumbnail BMPs for a catalog where the required widths and heights are supplied by a data source.
- * 4. When an automated pipeline has to create blank canvas images for later drawing operations, reading size parameters from a CSV.
- * 5. When you need to pre‑populate a folder with BMP files of various resolutions for performance benchmarking of image‑processing code.
+ * 1. When you need to automatically create placeholder BMP files of specific sizes listed in a CSV for UI mock‑ups or testing.
+ * 2. When a build pipeline must generate a set of raster images with exact width‑height specifications supplied by a data source.
+ * 3. When a reporting tool requires pre‑sized BMP assets for each record and the dimensions are stored in a spreadsheet‑style CSV file.
+ * 4. When you want to bulk‑produce bitmap graphics for a game’s sprite sheet based on dimensions defined by designers in a CSV.
+ * 5. When an automated script must export a series of blank images for batch processing in downstream image‑analysis workflows.
  */

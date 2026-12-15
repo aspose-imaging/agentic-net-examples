@@ -1,9 +1,9 @@
-// HOW-TO: Create BMP with Outlined Diagonal Line Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Create BMP With Outlined Diagonal Line Using Aspose.Imaging In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -16,27 +16,24 @@ class Program
 {
     static void Main(string[] args)
     {
+        string outputPath = "output.bmp";
         try
         {
-            string outputPath = "output/output.bmp";
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+            BmpOptions options = new BmpOptions();
+            options.BitsPerPixel = 24;
+            options.Source = new FileCreateSource(outputPath, false);
 
-            BmpOptions bmpOptions = new BmpOptions();
-            bmpOptions.Source = new FileCreateSource(outputPath, false);
-
-            int width = 200;
-            int height = 200;
-
-            using (RasterImage image = (RasterImage)Image.Create(bmpOptions, width, height))
+            using (Image image = Image.Create(options, 200, 200))
             {
                 Graphics graphics = new Graphics(image);
-                graphics.Clear(Aspose.Imaging.Color.White);
+                graphics.Clear(Color.White);
 
-                Pen blackPen = new Pen(Aspose.Imaging.Color.Black, 10);
-                graphics.DrawLine(blackPen, new Aspose.Imaging.Point(20, 20), new Aspose.Imaging.Point(180, 180));
+                Pen blackPen = new Pen(Color.Black, 10);
+                graphics.DrawLine(blackPen, 20, 20, 180, 180);
 
-                Pen whitePen = new Pen(Aspose.Imaging.Color.White, 4);
-                graphics.DrawLine(whitePen, new Aspose.Imaging.Point(20, 20), new Aspose.Imaging.Point(180, 180));
+                Pen whitePen = new Pen(Color.White, 2);
+                graphics.DrawLine(whitePen, 20, 20, 180, 180);
 
                 image.Save();
             }
@@ -50,9 +47,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a BMP file with a highlighted diagonal line for a simple diagram or placeholder image in a .NET application.
- * 2. When you want to programmatically add an outlined line to a bitmap to emphasize edges in a UI component or report.
- * 3. When creating test images that require a thick black stroke with a contrasting white border to verify rendering pipelines.
- * 4. When automating the production of icons or markers that need a clear outline for visibility against varying backgrounds.
- * 5. When building a graphics utility that draws custom shapes on raster images and saves them directly as BMP without using external editors.
+ * 1. When you need to generate a BMP file with a highlighted diagonal line for a simple graphics placeholder in a .NET application.
+ * 2. When you want to programmatically draw a thick black line with a thin white border to create an outline effect for UI icons or diagrams.
+ * 3. When you must produce a 200 × 200 pixel bitmap for testing image processing pipelines that require both background clearing and layered drawing.
+ * 4. When you are building a reporting tool that adds a visual separator line to BMP charts and need precise control over line thickness and colors.
+ * 5. When you need to export a custom‑styled line graphic to BMP format for legacy systems that only accept 24‑bit bitmap images.
  */

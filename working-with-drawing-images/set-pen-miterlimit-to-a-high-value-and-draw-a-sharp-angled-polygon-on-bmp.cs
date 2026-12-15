@@ -1,9 +1,9 @@
-// HOW-TO: Create BMP With Sharp Polygon Using High Pen Miter Limit In C# (Aspose.Imaging for .NET)
+// HOW-TO: Create Sharp Polygon BMP with High Pen Miter Limit in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -16,36 +16,37 @@ class Program
 {
     static void Main(string[] args)
     {
-        string outputPath = "output.bmp";
-
         try
         {
+            string outputPath = "output/sharp_polygon.bmp";
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            BmpOptions bmpOptions = new BmpOptions();
-            bmpOptions.Source = new FileCreateSource(outputPath, false);
+            BmpOptions options = new BmpOptions();
+            options.Source = new FileCreateSource(outputPath, false);
 
-            int width = 300;
-            int height = 300;
-
-            using (Image image = Image.Create(bmpOptions, width, height))
+            using (Image image = Image.Create(options, 500, 500))
             {
                 Graphics graphics = new Graphics(image);
-                graphics.Clear(Color.White);
+                graphics.Clear(Aspose.Imaging.Color.White);
 
-                Pen pen = new Pen(Color.Black, 3);
-                pen.MiterLimit = 10f;
+                Pen pen = new Pen(Aspose.Imaging.Color.Black, 5);
+                pen.MiterLimit = 20;
 
                 Point[] points = new Point[]
                 {
-                    new Point(50, 250),
-                    new Point(150, 10),
-                    new Point(250, 250),
-                    new Point(150, 200)
+                    new Point(250, 50),
+                    new Point(260, 200),
+                    new Point(400, 210),
+                    new Point(280, 300),
+                    new Point(320, 450),
+                    new Point(250, 350),
+                    new Point(180, 450),
+                    new Point(220, 300),
+                    new Point(100, 210),
+                    new Point(240, 200)
                 };
 
                 graphics.DrawPolygon(pen, points);
-
                 image.Save();
             }
         }
@@ -58,9 +59,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a BMP diagram with crisp, sharp‑angled lines for technical documentation.
- * 2. When rendering a custom shape in a Windows desktop application that requires precise control over line joins.
- * 3. When creating high‑resolution bitmap assets for a game UI where the miter limit prevents beveled corners.
- * 4. When exporting vector‑style graphics to BMP for legacy systems that only support raster images.
- * 5. When programmatically drawing polygons with adjustable pen properties in a C# image‑processing pipeline.
+ * 1. When you need to generate a BMP illustration of a complex, sharp‑angled shape for a technical diagram or UI asset.
+ * 2. When you want to ensure crisp corners on thin lines by increasing the pen’s miter limit while drawing polygons programmatically.
+ * 3. When you are creating batch‑processed bitmap thumbnails that require precise polygon outlines without beveling artifacts.
+ * 4. When you need to export custom vector‑style graphics to BMP format for legacy systems that only accept raster images.
+ * 5. When you are testing Aspose.Imaging’s drawing API to verify that high‑miter limits preserve sharp angles in generated images.
  */

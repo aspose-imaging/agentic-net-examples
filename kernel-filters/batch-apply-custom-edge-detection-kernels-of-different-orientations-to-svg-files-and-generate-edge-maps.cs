@@ -1,18 +1,18 @@
-// HOW-TO: Batch Apply Horizontal and Vertical Edge Detection to SVGs in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Apply Custom Edge Detection Kernels to SVG Files in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-14
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using System.Collections.Generic;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Svg;
 using Aspose.Imaging.FileFormats.Png;
-using Aspose.Imaging.ImageFilters.FilterOptions;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -22,52 +22,78 @@ class Program
         {
             string inputFolder = "input_svgs";
             string outputFolder = "output_edges";
-
             Directory.CreateDirectory(outputFolder);
 
-            foreach (string svgPath in Directory.GetFiles(inputFolder, "*.svg"))
+            string[] svgFiles = Directory.GetFiles(inputFolder, "*.svg");
+            foreach (string svgPath in svgFiles)
             {
                 if (!File.Exists(svgPath))
                 {
                     Console.Error.WriteLine($"File not found: {svgPath}");
-                    return;
+                    continue;
                 }
 
-                using (Image svgImage = Image.Load(svgPath))
+                using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(svgPath))
                 {
-                    using (MemoryStream pngStream = new MemoryStream())
+                    Aspose.Imaging.FileFormats.Svg.SvgImage svgImage = image as Aspose.Imaging.FileFormats.Svg.SvgImage;
+                    if (svgImage == null)
+                        continue;
+
+                    // Rasterize SVG to PNG in memory
+                    using (MemoryStream ms = new MemoryStream())
                     {
                         PngOptions pngOptions = new PngOptions();
-                        svgImage.Save(pngStream, pngOptions);
-                        pngStream.Position = 0;
+                        pngOptions.Source = new StreamSource(ms);
+                        svgImage.Save(ms, pngOptions);
+                        ms.Position = 0;
 
-                        var kernels = new Dictionary<string, double[,]>
+                        using (Aspose.Imaging.Image rasterImg = Aspose.Imaging.Image.Load(ms))
                         {
-                            { "horizontal", new double[,] { { -1, 0, 1 }, { -2, 0, 2 }, { -1, 0, 1 } } },
-                            { "vertical",   new double[,] { { -1, -2, -1 }, { 0, 0, 0 }, { 1, 2, 1 } } }
-                        };
+                            Aspose.Imaging.RasterImage raster = rasterImg as Aspose.Imaging.RasterImage;
+                            if (raster == null)
+                                continue;
 
-                        foreach (var kvp in kernels)
-                        {
-                            string orientation = kvp.Key;
-                            double[,] kernel = kvp.Value;
-
-                            pngStream.Position = 0;
-                            using (Image rasterImg = Image.Load(pngStream))
+                            // Define custom edge detection kernels
+                            double[,] kernelHorizontal = new double[,]
                             {
-                                RasterImage raster = rasterImg as RasterImage;
-                                if (raster == null)
-                                {
-                                    Console.Error.WriteLine($"Failed to rasterize: {svgPath}");
+                                { -1, -2, -1 },
+                                {  0,  0,  0 },
+                                {  1,  2,  1 }
+                            };
+
+                            double[,] kernelVertical = new double[,]
+                            {
+                                { -1, 0, 1 },
+                                { -2, 0, 2 },
+                                { -1, 0, 1 }
+                            };
+
+                            // Apply horizontal edge detection
+                            raster.Filter(raster.Bounds,
+                                new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(kernelHorizontal));
+
+                            string horizontalOutput = Path.Combine(outputFolder,
+                                Path.GetFileNameWithoutExtension(svgPath) + "_horizontal.png");
+                            Directory.CreateDirectory(Path.GetDirectoryName(horizontalOutput));
+                            PngOptions outOptionsH = new PngOptions();
+                            raster.Save(horizontalOutput, outOptionsH);
+
+                            // Reload original raster for vertical kernel
+                            ms.Position = 0;
+                            using (Aspose.Imaging.Image rasterImg2 = Aspose.Imaging.Image.Load(ms))
+                            {
+                                Aspose.Imaging.RasterImage rasterV = rasterImg2 as Aspose.Imaging.RasterImage;
+                                if (rasterV == null)
                                     continue;
-                                }
 
-                                raster.Filter(raster.Bounds, new ConvolutionFilterOptions(kernel));
+                                rasterV.Filter(rasterV.Bounds,
+                                    new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(kernelVertical));
 
-                                string outputPath = Path.Combine(outputFolder,
-                                    Path.GetFileNameWithoutExtension(svgPath) + "_" + orientation + ".png");
-                                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-                                raster.Save(outputPath, new PngOptions());
+                                string verticalOutput = Path.Combine(outputFolder,
+                                    Path.GetFileNameWithoutExtension(svgPath) + "_vertical.png");
+                                Directory.CreateDirectory(Path.GetDirectoryName(verticalOutput));
+                                PngOptions outOptionsV = new PngOptions();
+                                rasterV.Save(verticalOutput, outOptionsV);
                             }
                         }
                     }
@@ -83,9 +109,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically generate edge maps from a collection of SVG icons for computer‑vision preprocessing.
- * 2. When you want to convert vector graphics to raster PNGs and extract horizontal and vertical edges for feature extraction in a machine‑learning pipeline.
- * 3. When you are building a batch workflow that creates stylized line‑art versions of SVG illustrations for printing or web thumbnails.
- * 4. When you must analyze the shape outlines of SVG diagrams by applying custom Sobel‑like kernels to detect edges in different orientations.
- * 5. When you require a C# solution that processes multiple SVG files, rasterizes them, and outputs edge‑detected images for quality‑control or visual testing.
+ * 1. When you need to generate edge maps for a batch of SVG icons to use as input for computer‑vision or OCR preprocessing.
+ * 2. When you want to rasterize SVG diagrams to PNG and apply orientation‑specific edge detection kernels to highlight vertical and horizontal features.
+ * 3. When you must convert vector graphics to raster images and immediately run custom convolution filters for high‑quality thumbnail creation.
+ * 4. When you are building an automated pipeline that extracts edge outlines from SVG logos for machine‑learning training datasets.
+ * 5. When you need to process a collection of SVG assets in a design system and output PNG edge maps for documentation, visual testing, or quality control.
  */

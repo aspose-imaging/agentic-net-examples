@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -15,34 +15,31 @@ using Aspose.Imaging.Sources;
 using Aspose.Imaging.Masking;
 using Aspose.Imaging.Masking.Options;
 using Aspose.Imaging.Masking.Result;
+using Aspose.Imaging.ImageFilters.FilterOptions;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input\\image.png";
+        string outputPath = "output\\result.png";
+
         try
         {
-            string inputPath = "input.jpg";
-            string outputPath = "output.png";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            string outputDir = Path.GetDirectoryName(outputPath);
-            if (!string.IsNullOrEmpty(outputDir))
-            {
-                Directory.CreateDirectory(outputDir);
-            }
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (RasterImage sourceImage = (RasterImage)Image.Load(inputPath))
+            using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
                 var maskingOptions = new AutoMaskingGraphCutOptions
                 {
                     CalculateDefaultStrokes = true,
-                    FeatheringRadius = (Math.Max(sourceImage.Width, sourceImage.Height) / 500) + 1,
+                    FeatheringRadius = (Math.Max(image.Width, image.Height) / 500) + 1,
                     Method = SegmentationMethod.GraphCut,
                     Decompose = false,
                     ExportOptions = new PngOptions
@@ -53,17 +50,19 @@ class Program
                     BackgroundReplacementColor = Color.Transparent
                 };
 
-                using (MaskingResult maskingResult = new ImageMasking(sourceImage).Decompose(maskingOptions))
-                using (RasterImage foreground = (RasterImage)maskingResult[1].GetImage())
+                ImageMasking masking = new ImageMasking(image);
+                using (MaskingResult maskResult = masking.Decompose(maskingOptions))
+                using (RasterImage foreground = (RasterImage)maskResult[1].GetImage())
                 {
-                    // Apply Gauss-Wiener deblurring
-                    foreground.Filter(foreground.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.GaussWienerFilterOptions());
+                    foreground.Filter(foreground.Bounds, new GaussWienerFilterOptions());
+                    foreground.Filter(foreground.Bounds, new BilateralSmoothingFilterOptions());
 
-                    // Apply Bilateral smoothing
-                    foreground.Filter(foreground.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.BilateralSmoothingFilterOptions());
-
-                    // Save the enhanced image
-                    foreground.Save(outputPath, new PngOptions { ColorType = PngColorType.TruecolorWithAlpha });
+                    var saveOptions = new PngOptions
+                    {
+                        ColorType = PngColorType.TruecolorWithAlpha,
+                        Source = new FileCreateSource(outputPath, false)
+                    };
+                    foreground.Save(outputPath, saveOptions);
                 }
             }
         }
@@ -76,9 +75,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to remove blur from a photographed document while preserving edges after extracting the foreground with graph‑cut masking, you can use this code.
- * 2. When preparing product photos for e‑commerce, you can automatically mask the item, deblur it with Gauss‑Wiener, and smooth skin or surface details with bilateral filtering before saving as PNG with transparency.
- * 3. When cleaning up scanned medical images, the combination of auto masking, deblurring, and bilateral smoothing helps enhance diagnostic details without affecting the surrounding background.
- * 4. When creating assets for a game, you can isolate characters, sharpen them using Gauss‑Wiener, and apply bilateral smoothing to reduce noise while keeping sharp edges, then export to a PNG with an alpha channel.
- * 5. When processing satellite or aerial imagery, this workflow lets you mask regions of interest, improve clarity with deblurring, and smooth terrain variations while retaining edge definition for further analysis.
+ * 1. When you need to remove a noisy background from a scanned PNG and sharpen the foreground for OCR preprocessing.
+ * 2. When you want to enhance a product photo by automatically extracting the object and reducing blur while preserving edge detail.
+ * 3. When you are preparing medical imaging slices for analysis and must isolate tissue regions before applying deblurring and smoothing filters.
+ * 4. When you are building a web service that receives user‑uploaded images, masks the subject, and outputs a clearer PNG for display.
+ * 5. When you need to improve the visual quality of archival photographs by separating the subject, reducing motion blur, and smoothing color gradients.
  */

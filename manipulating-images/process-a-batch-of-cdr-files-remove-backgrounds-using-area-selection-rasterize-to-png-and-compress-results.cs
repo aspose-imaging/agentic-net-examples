@@ -1,17 +1,21 @@
-// HOW-TO: Batch Convert CDR to Transparent PNG with Background Removal in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Remove Backgrounds from CDR Files and Convert to Compressed PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using System.Linq;
+using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Cdr;
 using Aspose.Imaging.FileFormats.Png;
+using Aspose.Imaging.FileFormats.Pdf;
+using Aspose.Imaging.MagicWand;
+using Aspose.Imaging.MagicWand.ImageMasks;
 
 class Program
 {
@@ -41,7 +45,7 @@ class Program
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
+                    continue;
                 }
 
                 string fileName = Path.GetFileNameWithoutExtension(inputPath);
@@ -49,26 +53,40 @@ class Program
 
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                using (CdrImage cdr = (CdrImage)Image.Load(inputPath))
+                using (Aspose.Imaging.FileFormats.Cdr.CdrImage cdr = (Aspose.Imaging.FileFormats.Cdr.CdrImage)Image.Load(inputPath))
                 {
-                    VectorImage vector = cdr as VectorImage;
-                    if (vector != null)
+                    using (MemoryStream ms = new MemoryStream())
                     {
-                        vector.RemoveBackground(new RemoveBackgroundSettings());
-                    }
-
-                    var pngOptions = new PngOptions()
-                    {
-                        ColorType = PngColorType.TruecolorWithAlpha,
-                        PngCompressionLevel = PngCompressionLevel.ZipLevel6,
-                        VectorRasterizationOptions = new VectorRasterizationOptions()
+                        var rasterizeOptions = new PngOptions
                         {
-                            BackgroundColor = Color.Transparent,
-                            PageSize = cdr.Size
-                        }
-                    };
+                            ColorType = PngColorType.TruecolorWithAlpha,
+                            VectorRasterizationOptions = new VectorRasterizationOptions
+                            {
+                                PageWidth = cdr.Width,
+                                PageHeight = cdr.Height,
+                                BackgroundColor = Color.Transparent
+                            }
+                        };
+                        cdr.Save(ms, rasterizeOptions);
+                        ms.Position = 0;
 
-                    cdr.Save(outputPath, pngOptions);
+                        using (RasterImage raster = (RasterImage)Image.Load(ms))
+                        {
+                            var wandSettings = new MagicWandSettings(0, 0);
+                            var mask = MagicWandTool.Select(raster, wandSettings)
+                                .Union(new RectangleMask(0, 0, 100, 100))
+                                .Invert();
+
+                            mask.Apply();
+
+                            var saveOptions = new PngOptions
+                            {
+                                ColorType = PngColorType.TruecolorWithAlpha,
+                                PngCompressionLevel = PngCompressionLevel.ZipLevel9
+                            };
+                            raster.Save(outputPath, saveOptions);
+                        }
+                    }
                 }
             }
         }
@@ -81,9 +99,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert a collection of CorelDRAW (CDR) logos to web‑ready PNGs, automatically stripping the background and applying lossless compression.
- * 2. When migrating legacy design assets to a modern UI library that requires transparent PNG images with consistent compression levels.
- * 3. When generating product catalog thumbnails from CDR illustrations, removing unwanted backgrounds and reducing file size for faster page loads.
- * 4. When preparing print‑ready artwork that originates as CDR vectors but must be delivered to a vendor that only accepts PNG files with no background.
- * 5. When building an automated batch tool in C# to rasterize multiple CDR files into compressed PNGs while preserving alpha transparency.
+ * 1. When you need to automatically strip the background from a collection of CorelDRAW (.cdr) illustrations before publishing them on a website.
+ * 2. When you must convert legacy CDR artwork into PNG thumbnails for a product catalog while keeping file size low.
+ * 3. When a design pipeline requires batch processing of vector drawings to generate transparent PNG assets for mobile apps.
+ * 4. When you want to integrate Aspose.Imaging into a build script that prepares print‑ready images by rasterizing CDR files and compressing them.
+ * 5. When you are migrating archival graphics and need to remove backgrounds and store them as optimized PNGs for cloud storage.
  */

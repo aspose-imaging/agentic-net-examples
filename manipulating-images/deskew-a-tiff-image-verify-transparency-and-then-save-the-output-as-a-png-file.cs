@@ -1,16 +1,15 @@
-// HOW-TO: Deskew a TIFF, Detect Transparency, and Save as PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Deskew TIFF Image, Preserve Transparency, and Save as PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Tiff;
 using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.Sources;
 
@@ -18,11 +17,11 @@ class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.tif";
+        string outputPath = "output.png";
+
         try
         {
-            string inputPath = "input.tif";
-            string outputPath = "output\\deskewed.png";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -31,33 +30,19 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image image = Image.Load(inputPath))
+            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
             {
-                RasterImage raster = (RasterImage)image;
-                if (!raster.IsCached)
-                {
-                    raster.CacheData();
-                }
-
                 raster.NormalizeAngle(false, Color.LightGray);
 
-                int[] pixels = raster.LoadArgb32Pixels(raster.Bounds);
-                bool hasTransparency = false;
-                foreach (int pixel in pixels)
-                {
-                    if ((pixel >> 24) != 255)
-                    {
-                        hasTransparency = true;
-                        break;
-                    }
-                }
-                Console.WriteLine($"Transparency detected: {hasTransparency}");
+                bool hasTransparency = raster.HasAlpha;
+                Console.WriteLine($"Transparency present: {hasTransparency}");
 
-                PngOptions pngOptions = new PngOptions
+                using (PngOptions pngOptions = new PngOptions())
                 {
-                    Source = new FileCreateSource(outputPath, false)
-                };
-                image.Save(outputPath, pngOptions);
+                    pngOptions.ColorType = PngColorType.TruecolorWithAlpha;
+                    pngOptions.Source = new FileCreateSource(outputPath, false);
+                    raster.Save(outputPath, pngOptions);
+                }
             }
         }
         catch (Exception ex)
@@ -69,9 +54,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to correct the rotation of scanned TIFF documents before converting them to web‑friendly PNGs.
- * 2. When you must verify whether a scanned image contains any transparent pixels prior to further processing.
- * 3. When an automated pipeline has to normalize the angle of multi‑page TIFF files and preserve any existing alpha channel.
- * 4. When you are building a C# service that receives TIFF uploads, deskews them, and stores the result as PNG for display in browsers.
- * 5. When you want to ensure a TIFF image is properly cached, deskewed, and saved with PNG compression while checking for transparency in a .NET application.
+ * 1. When you need to correct the rotation of scanned TIFF documents while keeping any existing alpha channel before converting them to PNG for web display.
+ * 2. When processing batch scans of engineering drawings stored as TIFFs, you must deskew each image, verify if they contain transparency, and output PNG files with alpha for overlay in CAD tools.
+ * 3. When building an archival system that receives TIFF files from scanners, you want to automatically straighten the images, detect transparency, and store them as lossless PNGs with preserved alpha.
+ * 4. When creating a document preview service that converts uploaded TIFFs to PNG thumbnails, you need to normalize the angle, check for transparency, and ensure the PNG retains the original alpha channel.
+ * 5. When integrating a legacy imaging workflow that outputs TIFFs with possible transparent regions, you must deskew the images, confirm the presence of transparency, and save them as PNGs for downstream processing in .NET applications.
  */

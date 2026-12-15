@@ -3,21 +3,23 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.Sources;
 
-class Program
+public class Program
 {
-    static void Main(string[] args)
+    public static void Main(string[] args)
     {
         try
         {
             string inputPath = "input.png";
-            string outputPath = "output.png";
+            string outputPath = "output\\scaled.png";
 
             if (!File.Exists(inputPath))
             {
@@ -25,23 +27,22 @@ class Program
                 return;
             }
 
-            string outputDir = Path.GetDirectoryName(outputPath);
-            if (!string.IsNullOrEmpty(outputDir))
-            {
-                Directory.CreateDirectory(outputDir);
-            }
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Aspose.Imaging.Image srcImage = Aspose.Imaging.Image.Load(inputPath))
+            using (RasterImage source = (RasterImage)Image.Load(inputPath))
             {
-                int newWidth = srcImage.Width * 2;
-                int newHeight = srcImage.Height * 2;
+                int newWidth = source.Width * 2;
+                int newHeight = source.Height * 2;
 
-                using (Aspose.Imaging.Image destImage = Aspose.Imaging.Image.Create(new PngOptions(), newWidth, newHeight))
+                PngOptions options = new PngOptions();
+                options.Source = new FileCreateSource(outputPath, false);
+
+                using (Image dest = Image.Create(options, newWidth, newHeight))
                 {
-                    Aspose.Imaging.Graphics graphics = new Aspose.Imaging.Graphics(destImage);
-                    graphics.InterpolationMode = Aspose.Imaging.InterpolationMode.HighQualityBicubic;
-                    graphics.DrawImage(srcImage, new Aspose.Imaging.Rectangle(0, 0, newWidth, newHeight));
-                    destImage.Save(outputPath);
+                    Graphics graphics = new Graphics(dest);
+                    graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                    graphics.DrawImage(source, new Rectangle(0, 0, newWidth, newHeight));
+                    dest.Save();
                 }
             }
         }
@@ -54,9 +55,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to double the resolution of a PNG while preserving visual quality for printing or high‑DPI displays.
- * 2. When generating thumbnails or preview images that require smooth scaling without jagged edges using Aspose.Imaging in a .NET application.
- * 3. When preparing assets for a responsive web design and want to upscale images with high‑quality bicubic interpolation to avoid pixelation.
- * 4. When converting low‑resolution scans into larger images for archival purposes, ensuring the upscaled result retains as much detail as possible.
- * 5. When automating batch image processing in C# and must create larger copies of existing PNG files with consistent high‑quality scaling.
+ * 1. When you need to enlarge a PNG thumbnail for printing while preserving smooth edges, you can use this code to double its size with high‑quality bicubic scaling.
+ * 2. When generating responsive web graphics, developers can upscale source PNGs to larger resolutions without pixelation by applying the HighQualityBicubic interpolation mode.
+ * 3. When preparing images for a slide deck, this approach lets you increase image dimensions while maintaining visual fidelity using Aspose.Imaging’s Graphics class.
+ * 4. When converting legacy low‑resolution PNG assets to higher‑resolution versions for a mobile app, the code provides a simple C# solution that scales and saves the result.
+ * 5. When automating batch processing of PNG files that require consistent scaling and anti‑aliasing, you can embed this routine in a .NET workflow to produce crisp, scaled outputs.
  */

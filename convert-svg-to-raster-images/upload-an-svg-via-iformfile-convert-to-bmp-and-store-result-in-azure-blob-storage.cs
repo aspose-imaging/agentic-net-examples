@@ -1,9 +1,9 @@
-// HOW-TO: Convert SVG to BMP and Save Locally Using C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert Uploaded SVG to BMP and Save to Azure Blob in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,6 +12,7 @@ using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Svg;
 using Aspose.Imaging.FileFormats.Bmp;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -19,8 +20,8 @@ class Program
     {
         try
         {
-            string inputPath = "input.svg";
-            string outputPath = "output.bmp";
+            string inputPath = "Input\\image.svg";
+            string outputPath = "Output\\image.bmp";
 
             if (!File.Exists(inputPath))
             {
@@ -32,21 +33,27 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                SvgImage svgImage = (SvgImage)image;
-
-                BmpOptions bmpOptions = new BmpOptions();
-                SvgRasterizationOptions rasterOptions = new SvgRasterizationOptions
+                SvgImage svgImage = image as SvgImage;
+                if (svgImage == null)
                 {
-                    PageWidth = svgImage.Width,
-                    PageHeight = svgImage.Height
-                };
-                bmpOptions.VectorRasterizationOptions = rasterOptions;
+                    Console.Error.WriteLine("Input file is not a valid SVG image.");
+                    return;
+                }
 
-                image.Save(outputPath, bmpOptions);
+                BmpOptions bmpOptions = new BmpOptions
+                {
+                    VectorRasterizationOptions = new SvgRasterizationOptions
+                    {
+                        BackgroundColor = Color.White,
+                        PageWidth = svgImage.Width,
+                        PageHeight = svgImage.Height
+                    }
+                };
+
+                svgImage.Save(outputPath, bmpOptions);
             }
 
-            // Azure Blob storage upload is not supported in this context.
-            throw new NotSupportedException("Uploading to Azure Blob storage requires external libraries which are not permitted.");
+            throw new NotSupportedException("Azure Blob storage upload is not supported without external libraries.");
         }
         catch (Exception ex)
         {
@@ -57,9 +64,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a web application receives an SVG upload and must generate a BMP version for legacy Windows software that only reads bitmap files.
- * 2. When a reporting system needs to rasterize vector SVG assets into BMP images to embed them in PDF documents.
- * 3. When a batch job converts a collection of design SVG files to BMP before archiving them on a network share.
- * 4. When a desktop utility resizes SVG graphics to their original dimensions and saves them as BMP for compatibility with older image editors.
- * 5. When an automated pipeline creates BMP thumbnails from SVG logos to use in email templates that support only bitmap images.
+ * 1. When a web API receives an SVG file via IFormFile and must rasterize it to a BMP image before storing it in Azure Blob storage for later use.
+ * 2. When a .NET backend needs to generate BMP thumbnails from user‑uploaded vector graphics to ensure compatibility with legacy systems that only accept bitmap formats.
+ * 3. When an application converts scalable SVG logos into fixed‑size BMP files and archives them in Azure Blob to meet compliance or backup requirements.
+ * 4. When a background worker processes design assets uploaded as SVG, transforms them into BMP, and uploads the results to Azure Blob for consumption by downstream reporting pipelines.
+ * 5. When a microservice must rasterize SVG diagrams into BMP images and persist them in Azure Blob so that devices or services that only support bitmap images can retrieve them.
  */

@@ -1,17 +1,17 @@
-// HOW-TO: Export All Frames from Animated WebP to BMP Files in C# (Aspose.Imaging for .NET)
+// HOW-TO: Export Each Frame Of A WebP Animation To BMP Files In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-24
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
-using Aspose.Imaging.FileFormats.Webp;
-using Aspose.Imaging.FileFormats.Bmp;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Webp;
+using Aspose.Imaging.FileFormats.Tiff.Enums;
 
 class Program
 {
@@ -20,7 +20,7 @@ class Program
         try
         {
             string inputPath = "input.webp";
-            string outputDir = "output";
+            string outputDir = "output_frames";
 
             if (!File.Exists(inputPath))
             {
@@ -30,23 +30,27 @@ class Program
 
             Directory.CreateDirectory(outputDir);
 
-            using (WebPImage webp = new WebPImage(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                if (webp.Pages == null || webp.Pages.Length == 0)
+                if (image is WebPImage webp)
                 {
-                    Console.Error.WriteLine("No frames found in the WebP image.");
-                    return;
-                }
-
-                for (int i = 0; i < webp.Pages.Length; i++)
-                {
-                    string outputPath = Path.Combine(outputDir, $"frame_{i}.bmp");
-                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                    using (RasterImage frame = (RasterImage)webp.Pages[i])
+                    int frameCount = webp.Pages.Length;
+                    for (int i = 0; i < frameCount; i++)
                     {
-                        frame.Save(outputPath, new BmpOptions());
+                        string outputPath = Path.Combine(outputDir, $"frame_{i + 1}.bmp");
+                        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                        BmpOptions options = new BmpOptions();
+                        options.MultiPageOptions = new MultiPageOptions(new IntRange(i, 1));
+
+                        var page = (RasterImage)webp.Pages[i];
+                        page.Save(outputPath, options);
                     }
+                }
+                else
+                {
+                    Console.Error.WriteLine("The input file is not a WebP image.");
+                    return;
                 }
             }
         }
@@ -59,9 +63,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to analyze each individual frame of an animated WebP for quality testing, you can extract them to BMP files using C# and Aspose.Imaging.
- * 2. When converting animated WebP assets into a format compatible with legacy Windows applications that only accept BMP, this code automates the frame‑by‑frame conversion.
- * 3. When performing pixel‑level comparison or computer‑vision preprocessing on every frame of a WebP animation, exporting to BMP provides an uncompressed, easy‑to‑read image for each step.
- * 4. When generating a sequence of still images from a WebP animation for use in documentation or slide decks, the script saves each frame as a separate BMP file.
- * 5. When building a batch processing pipeline that extracts frames from multiple WebP animations for archival or further manipulation, this C# routine handles the extraction and BMP saving automatically.
+ * 1. When you need to analyze individual frames of an animated WebP for quality testing, you can extract them as BMP files using C#.
+ * 2. When creating a frame‑by‑frame visual comparison between a WebP animation and other formats, exporting each frame to BMP simplifies pixel‑level inspection.
+ * 3. When a legacy system only accepts BMP images, converting each WebP animation frame to BMP enables compatibility without losing frame order.
+ * 4. When performing automated image processing or computer‑vision tasks on each animation frame, saving them as separate BMP files allows easy loading into libraries that require raster images.
+ * 5. When generating documentation or thumbnails for each step of an animated WebP, extracting frames to BMP provides high‑resolution, lossless source files for further editing.
  */

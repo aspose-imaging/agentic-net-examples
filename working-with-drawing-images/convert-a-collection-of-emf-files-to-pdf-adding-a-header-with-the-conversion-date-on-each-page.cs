@@ -3,14 +3,13 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Pdf;
-using Aspose.Imaging.Sources;
 using Aspose.Imaging.Brushes;
 
 class Program
@@ -19,12 +18,22 @@ class Program
     {
         try
         {
-            string inputFolder = "input_emf";
-            string outputFolder = "output_pdf";
+            string inputDir = "InputEmf";
+            string outputDir = "OutputPdf";
 
-            Directory.CreateDirectory(outputFolder);
+            if (!Directory.Exists(inputDir))
+            {
+                Directory.CreateDirectory(inputDir);
+                Console.WriteLine($"Input directory created at: {inputDir}. Add files and rerun.");
+                return;
+            }
 
-            string[] emfFiles = Directory.GetFiles(inputFolder, "*.emf");
+            if (!Directory.Exists(outputDir))
+            {
+                Directory.CreateDirectory(outputDir);
+            }
+
+            string[] emfFiles = Directory.GetFiles(inputDir, "*.emf");
             foreach (string emfPath in emfFiles)
             {
                 if (!File.Exists(emfPath))
@@ -33,33 +42,19 @@ class Program
                     return;
                 }
 
-                using (Aspose.Imaging.Image emfImage = Aspose.Imaging.Image.Load(emfPath))
+                using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(emfPath))
                 {
-                    int width = emfImage.Width;
-                    int height = emfImage.Height;
-                    int headerHeight = 50;
-                    int totalHeight = height + headerHeight;
-
-                    string outputPath = Path.Combine(outputFolder, Path.GetFileNameWithoutExtension(emfPath) + ".pdf");
-                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                    PdfOptions pdfOptions = new PdfOptions();
-                    pdfOptions.Source = new FileCreateSource(outputPath, false);
-
-                    using (Aspose.Imaging.Image pdfImage = Aspose.Imaging.Image.Create(pdfOptions, width, totalHeight))
+                    Aspose.Imaging.Graphics graphics = new Aspose.Imaging.Graphics(image);
+                    string headerText = $"Converted on {DateTime.Now:yyyy-MM-dd}";
+                    Aspose.Imaging.Font font = new Aspose.Imaging.Font("Arial", 24);
+                    using (SolidBrush brush = new SolidBrush(Aspose.Imaging.Color.Black))
                     {
-                        Aspose.Imaging.Graphics graphics = new Aspose.Imaging.Graphics(pdfImage);
-
-                        using (SolidBrush textBrush = new SolidBrush(Aspose.Imaging.Color.Black))
-                        {
-                            Aspose.Imaging.Font headerFont = new Aspose.Imaging.Font("Arial", 24);
-                            graphics.DrawString(DateTime.Now.ToString("yyyy-MM-dd"), headerFont, textBrush, new Aspose.Imaging.Point(10, 10));
-                        }
-
-                        graphics.DrawImage(emfImage, new Aspose.Imaging.Rectangle(0, headerHeight, width, height));
-
-                        pdfImage.Save();
+                        graphics.DrawString(headerText, font, brush, new Aspose.Imaging.PointF(10, 10));
                     }
+
+                    string outputPath = Path.Combine(outputDir, Path.GetFileNameWithoutExtension(emfPath) + ".pdf");
+                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                    image.Save(outputPath, new PdfOptions());
                 }
             }
         }
@@ -72,9 +67,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to batch‑convert legacy EMF vector drawings into PDF reports that automatically include the conversion date on each page.
- * 2. When an application must generate printable PDFs from EMF logos while adding a timestamp header for audit purposes.
- * 3. When a document‑management system requires converting user‑uploaded EMF diagrams to PDF and tagging each page with the current date for version control.
- * 4. When a reporting tool has to embed EMF charts into PDF invoices and display the generation date at the top of every page.
- * 5. When a migration script must transform a folder of EMF assets into PDF files and prepend a date header for compliance documentation.
+ * 1. When you need to batch‑convert a set of Windows Metafile (EMF) diagrams into PDF reports and include the conversion date on each page.
+ * 2. When generating archival PDFs from engineering drawings stored as EMF files and you want a timestamp header to track when the PDFs were created.
+ * 3. When automating the production of printable invoices that originate as EMF graphics and require a consistent date header for compliance purposes.
+ * 4. When building a document‑generation service that receives EMF assets, converts them to PDF, and adds a “Converted on” label for audit trails.
+ * 5. When creating a PDF portfolio of marketing assets originally saved as EMF and you need to display the conversion date on every page for version control.
  */

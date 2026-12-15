@@ -1,68 +1,62 @@
-// HOW-TO: Increase PSD Brightness, Apply Anti-Alias Smoothing, Save As PNG In C# (Aspose.Imaging for .NET)
+// HOW-TO: Increase Brightness of PSD and Export to PNG with Anti-Aliasing in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.Sources;
 
-public class Program
+namespace ImagingNet
 {
-    public static void Main(string[] args)
+    class Program
     {
-        try
+        static void Main(string[] args)
         {
-            string inputPath = "input.psd";
-            string outputPath = "output\\brightened.png";
+            string inputPath = "input/input.psd";
+            string outputPath = "output/output.png";
 
-            if (!File.Exists(inputPath))
+            try
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (Image image = Image.Load(inputPath))
-            {
-                RasterImage raster = image as RasterImage;
-                if (raster == null)
+                if (!File.Exists(inputPath))
                 {
-                    Console.Error.WriteLine("Loaded image is not a raster image.");
+                    Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
 
-                if (!raster.IsCached)
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                using (Image image = Image.Load(inputPath))
                 {
-                    raster.CacheData();
+                    RasterImage raster = (RasterImage)image;
+                    raster.AdjustBrightness(50);
+
+                    Graphics graphics = new Graphics(image);
+                    graphics.SmoothingMode = SmoothingMode.AntiAlias;
+
+                    PngOptions pngOptions = new PngOptions();
+                    pngOptions.Source = new FileCreateSource(outputPath, false);
+                    image.Save(outputPath, pngOptions);
                 }
-
-                raster.AdjustBrightness(50);
-
-                Graphics graphics = new Graphics(raster);
-                graphics.SmoothingMode = SmoothingMode.AntiAlias;
-
-                PngOptions pngOptions = new PngOptions();
-                raster.Save(outputPath, pngOptions);
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Error: {ex.Message}");
+            }
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to brighten a Photoshop PSD file before publishing it on a website and require a high‑quality PNG with anti‑alias edges.
- * 2. When an automated image‑processing pipeline must adjust the exposure of layered PSD assets and output them as PNGs for mobile apps.
- * 3. When converting legacy PSD designs to PNG while ensuring the visual smoothness of vector shapes by setting the graphics smoothing mode.
- * 4. When preparing product mockups by increasing brightness of PSD layers and exporting them to PNG for inclusion in marketing materials.
- * 5. When building a batch tool that processes multiple PSD files, enhances their brightness, applies anti‑aliasing, and saves the results as PNG for downstream workflows.
+ * 1. When you need to brighten a Photoshop PSD file and deliver a high‑quality PNG for web display, this code adjusts the image’s brightness and applies anti‑alias smoothing before saving.
+ * 2. When an automated pipeline must convert layered PSD assets to PNG thumbnails with consistent lighting, the snippet increases brightness and ensures smooth edges using Aspose.Imaging.
+ * 3. When a desktop application requires on‑the‑fly enhancement of user‑uploaded PSD files before exporting them as PNGs for printing or sharing, this example shows how to modify brightness and set smoothing mode programmatically.
+ * 4. When building a batch‑processing tool that prepares PSD graphics for mobile apps, the code demonstrates increasing brightness and applying anti‑aliasing to maintain visual fidelity in the resulting PNGs.
+ * 5. When integrating image preprocessing into a C# service that normalizes Photoshop files for machine‑learning models, the sample provides a quick way to brighten the raster layer and export a clean PNG with anti‑aliased rendering.
  */

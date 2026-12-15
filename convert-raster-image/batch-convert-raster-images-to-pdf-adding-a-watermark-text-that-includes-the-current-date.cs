@@ -1,16 +1,16 @@
-// HOW-TO: Batch Convert Images to PDF with Date Watermark in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert Images to PDF with Current Date Watermark in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Linq;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Pdf;
 using Aspose.Imaging.Brushes;
 
 class Program
@@ -35,41 +35,38 @@ class Program
                 Directory.CreateDirectory(outputDirectory);
             }
 
-            string[] files = Directory.GetFiles(inputDirectory, "*.*")
-                .Where(f =>
-                {
-                    string ext = Path.GetExtension(f).ToLowerInvariant();
-                    return ext == ".png" || ext == ".jpg" || ext == ".jpeg" || ext == ".bmp" || ext == ".gif" || ext == ".tif" || ext == ".tiff";
-                })
-                .ToArray();
+            string[] files = Directory.GetFiles(inputDirectory, "*.*");
 
             foreach (string inputPath in files)
             {
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
-                    continue;
+                    return;
                 }
 
-                string fileName = Path.GetFileNameWithoutExtension(inputPath);
-                string outputPath = Path.Combine(outputDirectory, fileName + ".pdf");
+                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
+                string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".pdf");
 
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                 using (Image image = Image.Load(inputPath))
                 {
-                    var raster = (RasterImage)image;
+                    string dateText = DateTime.Now.ToString("yyyy-MM-dd");
+                    string watermarkText = $"Generated on {dateText}";
 
-                    var graphics = new Graphics(raster);
-                    string watermarkText = $"Generated on {DateTime.Now:yyyy-MM-dd}";
                     var font = new Font("Arial", 24);
-                    var brush = new SolidBrush(Color.Yellow);
-                    float x = raster.Width - 200; // approximate position
-                    float y = raster.Height - 30;
-                    graphics.DrawString(watermarkText, font, brush, new PointF(x, y));
+                    var brush = new SolidBrush(Color.Black);
+                    var location = new PointF(image.Width - 200, image.Height - 30);
 
-                    var pdfOptions = new PdfOptions();
-                    image.Save(outputPath, pdfOptions);
+                    var graphics = new Graphics(image);
+                    graphics.DrawString(watermarkText, font, brush, location);
+
+                    using (PdfOptions pdfOptions = new PdfOptions())
+                    {
+                        pdfOptions.PdfDocumentInfo = new PdfDocumentInfo();
+                        image.Save(outputPath, pdfOptions);
+                    }
                 }
             }
         }
@@ -82,9 +79,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a company needs to archive daily scanned photos as PDF documents that show the generation date for compliance.
- * 2. When a developer wants to automate converting a folder of product photos (PNG, JPG, BMP, GIF, TIFF) into PDFs with a timestamp watermark.
- * 3. When an application must generate PDF reports from user‑uploaded images and include the current date as proof of creation.
- * 4. When a legal team requires batch processing of evidence images into PDFs that display the date they were processed.
- * 5. When a photographer wants to create watermarked PDF portfolios from a collection of raster images, automatically adding today’s date.
+ * 1. When you need to generate dated PDF reports from a folder of JPEG or PNG scans automatically.
+ * 2. When a document management system must add a "Generated on YYYY-MM-DD" stamp to every image before archiving as PDF.
+ * 3. When a batch job has to convert product photos to PDF catalogs while embedding the current date for compliance tracking.
+ * 4. When a legal workflow requires adding a timestamp watermark to scanned evidence images before converting them to PDF.
+ * 5. When an invoicing application must turn receipt images into PDF files and include the processing date as a watermark for audit trails.
  */

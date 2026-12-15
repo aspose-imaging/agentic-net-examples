@@ -1,64 +1,55 @@
-// HOW-TO: Rotate CorelDRAW CDR and Convert to Vector PDF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Rotate CDR Image 90 Degrees and Convert to PDF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Cdr;
 
-class Program
+namespace CdrToPdfConverter
 {
-    static void Main()
+    class Program
     {
-        try
+        static void Main()
         {
-            string inputPath = "input.cdr";
-            string outputPath = "output.pdf";
-
-            if (!File.Exists(inputPath))
+            try
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+                string inputPath = "input.cdr";
+                string outputPath = "output.pdf";
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (Image image = Image.Load(inputPath))
-            {
-                // Apply rotation (90 degrees clockwise)
-                image.RotateFlip(RotateFlipType.Rotate90FlipNone);
-
-                // Prepare PDF options to preserve vector quality
-                var pdfOptions = new PdfOptions
+                if (!File.Exists(inputPath))
                 {
-                    VectorRasterizationOptions = new VectorRasterizationOptions
-                    {
-                        PageWidth = image.Width,
-                        PageHeight = image.Height
-                    }
-                };
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
+                }
 
-                image.Save(outputPath, pdfOptions);
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                using (Image image = Image.Load(inputPath))
+                {
+                    image.RotateFlip(RotateFlipType.Rotate90FlipNone);
+                    var pdfOptions = new PdfOptions();
+                    image.Save(outputPath, pdfOptions);
+                }
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Error: {ex.Message}");
+            }
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When a design team needs to automatically rotate CorelDRAW drawings and export them as high‑resolution vector PDFs for print production.
- * 2. When a document‑generation service must convert uploaded CDR files to PDF while keeping the artwork editable as vectors.
- * 3. When a batch‑processing script has to re‑orient multiple CorelDRAW assets before creating PDF portfolios for a marketing campaign.
- * 4. When an engineering application requires converting rotated CDR schematics to PDF without rasterizing the graphics.
- * 5. When a web application needs to display rotated CorelDRAW illustrations as scalable PDFs for responsive viewing.
+ * 1. When you need to programmatically rotate a CorelDRAW (CDR) illustration and export it as a high‑quality PDF for printing or sharing.
+ * 2. When an automated workflow must convert legacy CDR assets to PDF while preserving vector data and applying a 90° orientation correction.
+ * 3. When a desktop application processes user‑uploaded CDR files, rotates them to match layout requirements, and saves them as PDFs without rasterizing the graphics.
+ * 4. When a batch job generates PDF catalogs from a collection of CDR designs, ensuring each page is correctly oriented and retains scalable vector quality.
+ * 5. When integrating Aspose.Imaging into a C# service that needs to transform rotated CDR graphics into PDF documents for downstream PDF‑based reporting tools.
  */

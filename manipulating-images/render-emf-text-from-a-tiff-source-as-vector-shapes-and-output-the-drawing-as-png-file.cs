@@ -1,58 +1,63 @@
-// HOW-TO: Convert TIFF to Vector EMF and Then to PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert TIFF to Vector EMF and Save as PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.Sources;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            // Hardcoded paths
-            string inputTiffPath = "input.tiff";
-            string intermediateEmfPath = "temp.emf";
-            string outputPngPath = "output.png";
+            string inputPath = "Input/source.tif";
+            string outputPath = "Output/result.png";
+            string tempEmfPath = "Output/temp.emf";
 
-            // Validate input file existence
-            if (!File.Exists(inputTiffPath))
+            if (!File.Exists(inputPath))
             {
-                Console.Error.WriteLine($"File not found: {inputTiffPath}");
+                Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            // Load TIFF image
-            using (Image tiffImage = Image.Load(inputTiffPath))
-            {
-                // Save as EMF (vector) using EmfOptions
-                var emfOptions = new EmfOptions();
-                tiffImage.Save(intermediateEmfPath, emfOptions);
-            }
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(tempEmfPath));
 
-            // Ensure output directory exists for PNG
-            string pngDir = Path.GetDirectoryName(outputPngPath);
-            Directory.CreateDirectory(pngDir ?? ".");
-
-            // Load the generated EMF image
-            using (Image emfImage = Image.Load(intermediateEmfPath))
+            using (Image tiffImage = Image.Load(inputPath))
             {
-                // Save as PNG
-                var pngOptions = new PngOptions();
-                emfImage.Save(outputPngPath, pngOptions);
-            }
+                RasterImage raster = (RasterImage)tiffImage;
+                int width = raster.Width;
+                int height = raster.Height;
 
-            // Optionally clean up intermediate EMF file
-            if (File.Exists(intermediateEmfPath))
-            {
-                try { File.Delete(intermediateEmfPath); } catch { /* ignore cleanup errors */ }
+                EmfOptions emfOptions = new EmfOptions
+                {
+                    Source = new FileCreateSource(tempEmfPath, false)
+                };
+
+                using (Image emfImage = Image.Create(emfOptions, width, height))
+                {
+                    Graphics graphics = new Graphics(emfImage);
+                    graphics.Clear(Color.White);
+                    graphics.DrawImage(raster, new Rectangle(0, 0, width, height));
+                    emfImage.Save();
+                }
+
+                using (Image emfLoaded = Image.Load(tempEmfPath))
+                {
+                    PngOptions pngOptions = new PngOptions
+                    {
+                        Source = new FileCreateSource(outputPath, false)
+                    };
+                    emfLoaded.Save(outputPath, pngOptions);
+                }
             }
         }
         catch (Exception ex)
@@ -64,9 +69,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to keep the text from a scanned TIFF document as scalable vector graphics before creating a PNG preview.
- * 2. When a reporting tool requires converting multi‑page TIFF charts into EMF vector files for high‑quality printing and then into PNG for web display.
- * 3. When an application must generate PNG thumbnails from TIFF images while preserving text clarity by first converting to EMF.
- * 4. When you want to automate batch processing of TIFF assets, turning them into vector EMF files to edit or annotate, then exporting the final result as PNG.
- * 5. When integrating Aspose.Imaging in a C# service that extracts vector shapes from TIFF files for GIS or CAD workflows and outputs them as PNG images.
+ * 1. When you need to preserve the quality of text from a scanned TIFF by converting it to vector EMF before creating a PNG for web display.
+ * 2. When generating printable PNG thumbnails from multi‑page TIFF documents while keeping text sharp by rendering it as vector shapes.
+ * 3. When integrating legacy TIFF assets into a modern C# application that requires vector‑based rendering for accurate scaling and then exporting to PNG.
+ * 4. When automating a workflow that extracts text graphics from TIFF files, converts them to EMF for editing, and finally produces PNG images for reporting.
+ * 5. When developing a document conversion service that must maintain text fidelity by rasterizing TIFF to EMF and delivering the result as a PNG file.
  */

@@ -1,19 +1,20 @@
-// HOW-TO: Unit Test Mask Inversion for White and Black PNG Masks in C# (Aspose.Imaging for .NET)
+// HOW-TO: Verify PNG Mask Inversion for White and Black Images in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using System.Linq;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Png;
+using Aspose.Imaging.Sources;
 using Aspose.Imaging.MagicWand;
 using Aspose.Imaging.MagicWand.ImageMasks;
-using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -21,94 +22,99 @@ class Program
     {
         try
         {
-            // Define paths
-            string inputWhitePath = "input/whiteMask.png";
-            string inputBlackPath = "input/blackMask.png";
-            string outputWhiteInvertedPath = "output/invertedWhite.png";
-            string outputBlackInvertedPath = "output/invertedBlack.png";
+            string baseDir = "output";
+            string whiteImagePath = Path.Combine(baseDir, "white.png");
+            string blackImagePath = Path.Combine(baseDir, "black.png");
+            string whiteInvertedPath = Path.Combine(baseDir, "white_inverted.png");
+            string blackInvertedPath = Path.Combine(baseDir, "black_inverted.png");
 
-            // Ensure input directories exist
-            Directory.CreateDirectory(Path.GetDirectoryName(inputWhitePath));
-            Directory.CreateDirectory(Path.GetDirectoryName(inputBlackPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(whiteImagePath));
+            Directory.CreateDirectory(Path.GetDirectoryName(blackImagePath));
+            Directory.CreateDirectory(Path.GetDirectoryName(whiteInvertedPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(blackInvertedPath));
 
-            // Ensure output directories exist
-            Directory.CreateDirectory(Path.GetDirectoryName(outputWhiteInvertedPath));
-            Directory.CreateDirectory(Path.GetDirectoryName(outputBlackInvertedPath));
-
-            // Create a white mask image (100x100)
-            using (RasterImage whiteImg = (RasterImage)Image.Create(
-                new PngOptions { ColorType = PngColorType.TruecolorWithAlpha, Source = new FileCreateSource(inputWhitePath, false) },
-                100, 100))
+            // Create white image
+            if (!File.Exists(whiteImagePath))
             {
-                int[] whitePixels = new int[100 * 100];
-                for (int i = 0; i < whitePixels.Length; i++) whitePixels[i] = unchecked((int)0xFFFFFFFF); // ARGB white
-                whiteImg.SaveArgb32Pixels(new Rectangle(0, 0, 100, 100), whitePixels);
-                whiteImg.Save();
+                using (RasterImage whiteImg = (RasterImage)Image.Create(
+                    new PngOptions
+                    {
+                        ColorType = PngColorType.TruecolorWithAlpha,
+                        Source = new FileCreateSource(whiteImagePath, false)
+                    }, 10, 10))
+                {
+                    int[] whitePixels = Enumerable.Repeat(Aspose.Imaging.Color.White.ToArgb(), 100).ToArray();
+                    whiteImg.SaveArgb32Pixels(new Rectangle(0, 0, 10, 10), whitePixels);
+                    whiteImg.Save();
+                }
             }
 
-            // Create a black mask image (100x100)
-            using (RasterImage blackImg = (RasterImage)Image.Create(
-                new PngOptions { ColorType = PngColorType.TruecolorWithAlpha, Source = new FileCreateSource(inputBlackPath, false) },
-                100, 100))
+            // Create black image
+            if (!File.Exists(blackImagePath))
             {
-                int[] blackPixels = new int[100 * 100];
-                for (int i = 0; i < blackPixels.Length; i++) blackPixels[i] = 0; // ARGB black
-                blackImg.SaveArgb32Pixels(new Rectangle(0, 0, 100, 100), blackPixels);
-                blackImg.Save();
+                using (RasterImage blackImg = (RasterImage)Image.Create(
+                    new PngOptions
+                    {
+                        ColorType = PngColorType.TruecolorWithAlpha,
+                        Source = new FileCreateSource(blackImagePath, false)
+                    }, 10, 10))
+                {
+                    int[] blackPixels = Enumerable.Repeat(Aspose.Imaging.Color.Black.ToArgb(), 100).ToArray();
+                    blackImg.SaveArgb32Pixels(new Rectangle(0, 0, 10, 10), blackPixels);
+                    blackImg.Save();
+                }
             }
 
-            // Verify input files exist
-            if (!File.Exists(inputWhitePath))
+            // Test inversion on white mask
+            if (!File.Exists(whiteImagePath))
             {
-                Console.Error.WriteLine($"File not found: {inputWhitePath}");
+                Console.Error.WriteLine($"File not found: {whiteImagePath}");
                 return;
             }
-            if (!File.Exists(inputBlackPath))
-            {
-                Console.Error.WriteLine($"File not found: {inputBlackPath}");
-                return;
-            }
-
-            // Process white mask inversion
-            using (RasterImage imgWhite = (RasterImage)Image.Load(inputWhitePath))
+            using (RasterImage imgWhite = (RasterImage)Image.Load(whiteImagePath))
             {
                 MagicWandTool.Select(imgWhite, new MagicWandSettings(0, 0))
                     .Invert()
                     .Apply();
-
-                imgWhite.Save(outputWhiteInvertedPath, new PngOptions { ColorType = PngColorType.TruecolorWithAlpha });
-                int[] resultWhite = imgWhite.LoadArgb32Pixels(new Rectangle(0, 0, imgWhite.Width, imgWhite.Height));
-                bool isBlack = true;
-                foreach (int pixel in resultWhite)
-                {
-                    if (pixel != 0)
-                    {
-                        isBlack = false;
-                        break;
-                    }
-                }
-                Console.WriteLine(isBlack ? "White mask inversion passed" : "White mask inversion failed");
+                imgWhite.Save(whiteInvertedPath, new PngOptions { ColorType = PngColorType.TruecolorWithAlpha });
+            }
+            if (!File.Exists(whiteInvertedPath))
+            {
+                Console.Error.WriteLine($"File not found: {whiteInvertedPath}");
+                return;
+            }
+            using (RasterImage resultWhite = (RasterImage)Image.Load(whiteInvertedPath))
+            {
+                var rect = new Rectangle(0, 0, resultWhite.Width, resultWhite.Height);
+                int[] pixels = resultWhite.LoadArgb32Pixels(rect);
+                bool allBlack = pixels.All(p => p == Aspose.Imaging.Color.Black.ToArgb());
+                Console.WriteLine(allBlack ? "TestWhiteInversionPassed" : "TestWhiteInversionFailed");
             }
 
-            // Process black mask inversion
-            using (RasterImage imgBlack = (RasterImage)Image.Load(inputBlackPath))
+            // Test inversion on black mask
+            if (!File.Exists(blackImagePath))
+            {
+                Console.Error.WriteLine($"File not found: {blackImagePath}");
+                return;
+            }
+            using (RasterImage imgBlack = (RasterImage)Image.Load(blackImagePath))
             {
                 MagicWandTool.Select(imgBlack, new MagicWandSettings(0, 0))
                     .Invert()
                     .Apply();
-
-                imgBlack.Save(outputBlackInvertedPath, new PngOptions { ColorType = PngColorType.TruecolorWithAlpha });
-                int[] resultBlack = imgBlack.LoadArgb32Pixels(new Rectangle(0, 0, imgBlack.Width, imgBlack.Height));
-                bool isWhite = true;
-                foreach (int pixel in resultBlack)
-                {
-                    if (pixel != unchecked((int)0xFFFFFFFF))
-                    {
-                        isWhite = false;
-                        break;
-                    }
-                }
-                Console.WriteLine(isWhite ? "Black mask inversion passed" : "Black mask inversion failed");
+                imgBlack.Save(blackInvertedPath, new PngOptions { ColorType = PngColorType.TruecolorWithAlpha });
+            }
+            if (!File.Exists(blackInvertedPath))
+            {
+                Console.Error.WriteLine($"File not found: {blackInvertedPath}");
+                return;
+            }
+            using (RasterImage resultBlack = (RasterImage)Image.Load(blackInvertedPath))
+            {
+                var rect = new Rectangle(0, 0, resultBlack.Width, resultBlack.Height);
+                int[] pixels = resultBlack.LoadArgb32Pixels(rect);
+                bool allWhite = pixels.All(p => p == Aspose.Imaging.Color.White.ToArgb());
+                Console.WriteLine(allWhite ? "TestBlackInversionPassed" : "TestBlackInversionFailed");
             }
         }
         catch (Exception ex)
@@ -120,9 +126,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to verify that a binary image mask correctly flips from opaque to transparent using Aspose.Imaging unit tests in C#.
- * 2. When automating quality checks for generated PNG masks that start fully white or fully black before applying image compositing.
- * 3. When ensuring that mask inversion logic works for both alpha‑filled and empty masks in a graphics pipeline that uses Aspose.Imaging.
- * 4. When creating CI/CD pipelines that run C# tests to detect regressions in mask processing for PNG files with truecolor with alpha.
- * 5. When debugging image‑mask transformations in a .NET application that relies on accurate inversion of white and black mask layers.
+ * 1. When you need to ensure that a mask inversion routine correctly flips a completely white mask to black in automated tests.
+ * 2. When validating that inverting a fully black mask produces a fully white mask before applying transparency effects in PNG files.
+ * 3. When building CI pipelines that must confirm Aspose.Imaging’s MagicWand mask operations behave predictably for extreme mask values.
+ * 4. When creating image processing libraries that rely on accurate mask handling for compositing or watermarking in .NET applications.
+ * 5. When debugging issues where mask inversion leads to unexpected pixel data in high‑contrast images saved as PNG.
  */

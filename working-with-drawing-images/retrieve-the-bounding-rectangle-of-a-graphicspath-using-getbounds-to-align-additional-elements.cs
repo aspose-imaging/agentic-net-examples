@@ -1,13 +1,14 @@
-// HOW-TO: Get Bounding Rectangle of GraphicsPath and Center an Ellipse in C# (Aspose.Imaging for .NET)
+// HOW-TO: Get Bounding Rectangle of GraphicsPath and Draw to PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.Shapes;
 
@@ -17,47 +18,33 @@ class Program
     {
         try
         {
-            string outputPath = "output.png";
+            string inputPath = "input.png";
+            string outputPath = "output/output.png";
+
+            if (!File.Exists(inputPath))
+            {
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
+
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
 
-            using (var image = Aspose.Imaging.Image.Create(new PngOptions(), 500, 500))
+            var graphicsPath = new GraphicsPath();
+            var figure = new Figure();
+            var rectShape = new RectangleShape(new RectangleF(50, 50, 200, 100));
+            figure.AddShape(rectShape);
+            graphicsPath.AddFigure(figure);
+
+            var bounds = graphicsPath.GetBounds(new Matrix());
+            Console.WriteLine($"Bounds: X={bounds.X}, Y={bounds.Y}, Width={bounds.Width}, Height={bounds.Height}");
+
+            using (var image = Image.Create(new PngOptions(), 300, 200))
             {
-                var graphics = new Aspose.Imaging.Graphics(image);
-                graphics.Clear(Aspose.Imaging.Color.White);
-
-                // Create a rectangle shape inside a figure and add to a GraphicsPath
-                var rectFigure = new Aspose.Imaging.Figure();
-                var rectShape = new RectangleShape(new Aspose.Imaging.RectangleF(100, 100, 200, 150));
-                rectFigure.AddShape(rectShape);
-
-                var path = new Aspose.Imaging.GraphicsPath();
-                path.AddFigure(rectFigure);
-
-                // Retrieve bounding rectangle of the path
-                Aspose.Imaging.RectangleF bounds = path.GetBounds(new Aspose.Imaging.Matrix());
-
-                // Draw the rectangle path
-                var penRect = new Aspose.Imaging.Pen(Aspose.Imaging.Color.Blue, 2);
-                graphics.DrawPath(penRect, path);
-
-                // Align an ellipse to the center of the bounding rectangle
-                float centerX = bounds.X + bounds.Width / 2;
-                float centerY = bounds.Y + bounds.Height / 2;
-                float radius = Math.Min(bounds.Width, bounds.Height) / 4;
-                var ellipseRect = new Aspose.Imaging.RectangleF(centerX - radius, centerY - radius, radius * 2, radius * 2);
-
-                var ellipseFigure = new Aspose.Imaging.Figure();
-                var ellipseShape = new EllipseShape(ellipseRect);
-                ellipseFigure.AddShape(ellipseShape);
-
-                var ellipsePath = new Aspose.Imaging.GraphicsPath();
-                ellipsePath.AddFigure(ellipseFigure);
-
-                var penEllipse = new Aspose.Imaging.Pen(Aspose.Imaging.Color.Red, 2);
-                graphics.DrawPath(penEllipse, ellipsePath);
-
-                // Save the image
-                image.Save(outputPath);
+                var graphics = new Graphics(image);
+                graphics.Clear(Color.White);
+                var pen = new Pen(Color.Black);
+                graphics.DrawPath(pen, graphicsPath);
+                image.Save(outputPath, new PngOptions());
             }
         }
         catch (Exception ex)
@@ -69,9 +56,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to calculate the exact area occupied by a complex shape in a PNG image to position other graphics precisely.
- * 2. When you want to automatically place a logo or watermark at the center of a drawn rectangle without hard‑coding coordinates.
- * 3. When generating dynamic diagrams where an annotation (ellipse) must be aligned to the middle of a user‑defined bounding box.
- * 4. When creating printable reports that require centering decorative elements inside variable‑size containers using Aspose.Imaging for .NET.
- * 5. When developing a UI thumbnail generator that must overlay a highlight circle exactly within the bounds of a detected shape.
+ * 1. When you need to calculate the exact area of a drawn shape to align text or other graphics precisely on a PNG image.
+ * 2. When you want to programmatically determine the bounding box of a custom vector path before exporting it as a raster PNG file.
+ * 3. When you are building a diagram editor that must place icons or labels relative to the outer edges of user‑drawn rectangles.
+ * 4. When you need to clear a canvas, draw a shape, and save the result while ensuring the shape fits within a known rectangle for further processing.
+ * 5. When you are generating thumbnails and must know the shape’s dimensions to add padding or crop the image consistently.
  */

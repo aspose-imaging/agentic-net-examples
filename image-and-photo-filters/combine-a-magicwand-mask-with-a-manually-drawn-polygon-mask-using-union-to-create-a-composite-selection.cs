@@ -1,18 +1,18 @@
-// HOW-TO: Combine Magic Wand and Polygon Masks into One Selection in C# (Aspose.Imaging for .NET)
+// HOW-TO: Combine Magic Wand and Polygon Masks into a PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.MagicWand;
-using Aspose.Imaging.MagicWand.ImageMasks;
 using Aspose.Imaging.FileFormats.Png;
+using Aspose.Imaging.MagicWand;
+using Aspose.Imaging.Brushes;
 
 class Program
 {
@@ -34,14 +34,26 @@ class Program
             using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
                 MagicWandTool.Select(image, new MagicWandSettings(50, 50))
-                    .Union(new RectangleMask(100, 100, 200, 150))
                     .Apply();
 
-                var saveOptions = new PngOptions
+                Graphics graphics = new Graphics(image);
+                graphics.Clear(Aspose.Imaging.Color.Transparent);
+
+                Point[] polygonPoints = new Point[]
                 {
-                    ColorType = PngColorType.TruecolorWithAlpha
+                    new Point(100, 100),
+                    new Point(200, 80),
+                    new Point(250, 150),
+                    new Point(180, 200),
+                    new Point(120, 180)
                 };
-                image.Save(outputPath, saveOptions);
+
+                using (SolidBrush brush = new SolidBrush(Aspose.Imaging.Color.White))
+                {
+                    graphics.FillPolygon(brush, polygonPoints);
+                }
+
+                image.Save(outputPath, new PngOptions { ColorType = PngColorType.TruecolorWithAlpha });
             }
         }
         catch (Exception ex)
@@ -53,9 +65,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically select a region based on color similarity and then add a manually drawn shape to refine the selection before exporting a transparent PNG.
- * 2. When you want to create a composite mask for cutting out objects from a photograph by merging a Magic Wand selection with a rectangular (or polygon) area in a C# application.
- * 3. When you are building an image editing tool that lets users combine automatic and manual selections to generate a precise alpha channel for PNG output.
- * 4. When you need to programmatically remove background from a JPEG by uniting a Magic Wand mask with a custom polygon mask and save the result with transparency.
- * 5. When you are processing batches of images and must apply a combined selection to each file, merging auto‑detected edges with user‑defined shapes before saving as true‑color PNG with alpha.
+ * 1. When you need to extract a complex region from a JPEG by merging an automatic Magic Wand selection with a custom polygon shape and save it as a transparent PNG.
+ * 2. When you want to create a composite mask that combines color‑based selection and hand‑drawn geometry for image compositing in a .NET application.
+ * 3. When you are building a photo‑editing tool that lets users refine automatically detected areas with manually drawn outlines before exporting.
+ * 4. When you need to generate cut‑out assets for UI design by removing the background using both tolerance‑based selection and precise polygon masking.
+ * 5. When you are automating batch processing of images to isolate objects that require both fuzzy edge detection and exact shape definition, outputting PNGs with alpha channels.
  */

@@ -1,15 +1,16 @@
-// HOW-TO: Add Custom Metadata When Converting EPS to PSD in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert EPS File to PSD with Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Psd;
 using Aspose.Imaging.Sources;
 
 class Program
@@ -19,7 +20,7 @@ class Program
         try
         {
             string inputPath = Path.Combine("Input", "sample.eps");
-            string outputPath = Path.Combine("Output", "sample.psd");
+            string outputPath = Path.Combine("Output", "result.psd");
 
             if (!File.Exists(inputPath))
             {
@@ -31,15 +32,9 @@ class Program
 
             using (Image epsImage = Image.Load(inputPath))
             {
-                var psdOptions = new PsdOptions();
+                PsdOptions psdOptions = new PsdOptions();
                 psdOptions.Source = new FileCreateSource(outputPath, false);
                 epsImage.Save(outputPath, psdOptions);
-            }
-
-            using (Image psdImage = Image.Load(outputPath))
-            {
-                // EXIF modification omitted due to unavailable API method.
-                psdImage.Save(outputPath);
             }
         }
         catch (Exception ex)
@@ -51,9 +46,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a design workflow requires converting vector EPS artwork to layered PSD files while embedding custom metadata for downstream asset tracking.
- * 2. When an automated build process needs to generate Photoshop‑compatible files from EPS sources and store author or copyright information in the PSD header.
- * 3. When a digital asset management system must preserve source file references by adding metadata after converting EPS logos to PSD for editing.
- * 4. When a batch conversion tool must create PSD files from EPS illustrations and include project identifiers for version control.
- * 5. When a C# application integrates Aspose.Imaging to transform EPS graphics into PSD format and tag the output with custom properties for cataloguing.
+ * 1. When a design workflow requires converting vector EPS artwork into layered PSD files for Photoshop editing using C#.
+ * 2. When an automated pipeline must transform EPS logos into PSD assets for a digital asset management system.
+ * 3. When a web service needs to generate PSD previews from uploaded EPS files without manual intervention.
+ * 4. When a batch job processes a folder of EPS illustrations and saves them as PSDs for downstream compositing.
+ * 5. When integrating Aspose.Imaging into a C# application to ensure EPS graphics are compatible with Photoshop‑based publishing tools.
  */

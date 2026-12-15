@@ -3,14 +3,14 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats;
+using Aspose.Imaging.FileFormats.Tiff;
 
 class Program
 {
@@ -18,37 +18,37 @@ class Program
     {
         try
         {
-            // Hardcoded input and output directories
             string inputDirectory = "input";
             string outputDirectory = "output";
 
-            // Ensure output directory exists
+            // Ensure the output base directory exists
             Directory.CreateDirectory(outputDirectory);
 
-            // Get all TIFF files in the input directory
-            string[] tiffFiles = Directory.GetFiles(inputDirectory, "*.tif");
-
-            foreach (string inputPath in tiffFiles)
+            string[] files = Directory.GetFiles(inputDirectory, "*.*", SearchOption.TopDirectoryOnly);
+            foreach (string file in files)
             {
-                // Verify input file exists
+                string ext = Path.GetExtension(file).ToLowerInvariant();
+                if (ext != ".tif" && ext != ".tiff")
+                    continue;
+
+                string inputPath = file;
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
 
-                // Determine output PNG path
                 string outputFileName = Path.GetFileNameWithoutExtension(inputPath) + ".png";
                 string outputPath = Path.Combine(outputDirectory, outputFileName);
 
-                // Ensure the output directory exists
+                // Ensure the directory for the output file exists
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                // Load the TIFF image, rotate, and save as PNG
-                using (Image image = Image.Load(inputPath))
+                using (RasterImage image = (RasterImage)Image.Load(inputPath))
                 {
                     image.RotateFlip(RotateFlipType.Rotate90FlipNone);
-                    image.Save(outputPath, new PngOptions());
+                    var pngOptions = new PngOptions();
+                    image.Save(outputPath, pngOptions);
                 }
             }
         }
@@ -61,9 +61,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically rotate a collection of scanned TIFF documents 90° and save them as PNG files for web display.
- * 2. When a photo‑processing pipeline must convert legacy TIFF assets to PNG while correcting orientation before uploading to a content management system.
- * 3. When a desktop application has to batch‑process medical imaging TIFF files, rotate them for proper viewing, and store the results in a lossless PNG format.
- * 4. When you want to streamline the preparation of TIFF maps for GIS software by rotating them and exporting to PNG for faster rendering.
- * 5. When an automated build script must ensure all TIFF icons are correctly oriented and converted to PNG for inclusion in a Windows application’s resources.
+ * 1. When you need to automatically rotate a collection of scanned TIFF documents by 90 degrees and store them as PNG files for web display.
+ * 2. When a migration script must convert legacy TIFF archives to PNG while correcting orientation for downstream image analysis.
+ * 3. When a desktop application processes user‑uploaded TIFF photos, rotates them to portrait orientation, and saves lightweight PNG versions for storage.
+ * 4. When a server‑side service batches medical imaging TIFF files, applies a standard rotation, and outputs PNGs for integration with a reporting system.
+ * 5. When an automated workflow prepares TIFF assets for a mobile app by rotating them and converting to PNG to reduce file size and improve compatibility.
  */

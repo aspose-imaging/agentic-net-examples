@@ -1,9 +1,9 @@
-// HOW-TO: Batch Convert BMP Files to PDF with Timestamped Filenames in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert BMP Images to PDF with Timestamped Filenames in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -20,35 +20,37 @@ namespace BatchBmpToPdf
             try
             {
                 // Hardcoded input and output directories
-                string inputDirectory = @"C:\InputImages";
-                string outputDirectory = @"C:\OutputPdfs";
+                string inputDirectory = @"C:\Images\Input";
+                string outputDirectory = @"C:\Images\Output";
 
                 // Get all BMP files in the input directory
                 string[] bmpFiles = Directory.GetFiles(inputDirectory, "*.bmp");
 
-                foreach (string inputPath in bmpFiles)
+                foreach (string bmpPath in bmpFiles)
                 {
-                    // Verify the input file exists
-                    if (!File.Exists(inputPath))
+                    // Verify input file exists
+                    if (!File.Exists(bmpPath))
                     {
-                        Console.Error.WriteLine($"File not found: {inputPath}");
+                        Console.Error.WriteLine($"File not found: {bmpPath}");
                         continue;
                     }
 
-                    // Create a timestamp prefix for uniqueness
+                    // Create a timestamp prefix
                     string timestamp = DateTime.Now.ToString("yyyyMMddHHmmssfff");
-                    string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
-                    string outputPath = Path.Combine(outputDirectory, $"{timestamp}_{fileNameWithoutExt}.pdf");
+                    string outputFileName = $"{timestamp}_{Path.GetFileNameWithoutExtension(bmpPath)}.pdf";
+                    string outputPath = Path.Combine(outputDirectory, outputFileName);
 
-                    // Ensure the output directory exists
+                    // Ensure output directory exists
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                    // Load BMP and save as PDF
-                    using (Image image = Image.Load(inputPath))
+                    // Load BMP image and save as PDF
+                    using (Image image = Image.Load(bmpPath))
                     {
                         var pdfOptions = new PdfOptions();
                         image.Save(outputPath, pdfOptions);
                     }
+
+                    Console.WriteLine($"Converted: {bmpPath} -> {outputPath}");
                 }
             }
             catch (Exception ex)
@@ -61,9 +63,9 @@ namespace BatchBmpToPdf
 
 /*
  * Real-World Use Cases:
- * 1. When you need to archive a collection of BMP screenshots as PDF documents while ensuring each file has a unique timestamped name.
- * 2. When an automated workflow must convert scanned BMP images from a scanner into PDF reports without overwriting existing files.
- * 3. When a server‑side application processes user‑uploaded BMP graphics and stores them as PDFs with a timestamp prefix for version control.
- * 4. When you want to generate PDF portfolios from BMP assets in a folder, using C# to create uniquely named output files for later retrieval.
- * 5. When a batch job must transform legacy BMP assets into PDF format for compliance, adding a precise timestamp to each filename to track processing time.
+ * 1. When you need to archive a large collection of legacy BMP screenshots as searchable PDF documents while ensuring each file has a unique timestamped name.
+ * 2. When an automated nightly job must transform newly uploaded BMP assets into PDF reports for compliance and the timestamp prevents overwriting.
+ * 3. When a document management system requires converting scanned BMP files to PDF and uses a timestamp prefix to maintain chronological order.
+ * 4. When a web service processes user‑submitted BMP drawings and stores them as PDF files with unique names to avoid naming collisions.
+ * 5. When migrating a legacy image repository to PDF format and you need a simple C# script that batches the conversion and timestamps each output for version tracking.
  */

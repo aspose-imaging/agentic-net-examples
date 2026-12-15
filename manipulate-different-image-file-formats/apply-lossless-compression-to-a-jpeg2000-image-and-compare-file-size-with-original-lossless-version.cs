@@ -3,11 +3,12 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
 class Program
@@ -16,8 +17,9 @@ class Program
     {
         try
         {
-            string inputPath = "input\\original.jp2";
-            string outputPath = "output\\compressed.jp2";
+            string baseDir = Directory.GetCurrentDirectory();
+            string inputPath = Path.Combine(baseDir, "Input", "image.jp2");
+            string outputPath = Path.Combine(baseDir, "Output", "compressed.jp2");
 
             if (!File.Exists(inputPath))
             {
@@ -27,14 +29,13 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            long originalSize = new FileInfo(inputPath).Length;
-
-            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
                 var options = new Jpeg2000Options();
                 image.Save(outputPath, options);
             }
 
+            long originalSize = new FileInfo(inputPath).Length;
             long compressedSize = new FileInfo(outputPath).Length;
 
             Console.WriteLine($"Original size: {originalSize} bytes");
@@ -49,9 +50,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to reduce storage space for archival JPEG2000 images without losing any visual quality.
- * 2. When you want to generate a smaller version of a lossless JPEG2000 file for faster transmission over a network.
- * 3. When you must verify that re‑saving a JPEG2000 image with default options actually decreases the file size.
- * 4. When building a batch processing tool that logs original and compressed sizes for compliance reporting.
- * 5. When integrating Aspose.Imaging into a C# application to compare image sizes before and after lossless compression for quality‑controlled workflows.
+ * 1. When you need to reduce the storage footprint of high‑resolution JPEG2000 images without losing any pixel data, such as archiving medical scans.
+ * 2. When you want to compare the size of a losslessly compressed JPEG2000 file against the original to evaluate storage savings before bulk migration.
+ * 3. When building a C# application that processes satellite imagery and must ensure the images remain lossless while minimizing download size.
+ * 4. When creating a digital asset management system that stores JPEG2000 assets and requires automated size reporting for each compressed file.
+ * 5. When optimizing a web service that serves JPEG2000 images and you need to verify that lossless compression does not degrade image quality while reducing bandwidth usage.
  */

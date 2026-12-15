@@ -1,52 +1,61 @@
-// HOW-TO: Add Thumbnail to JFIF and EXIF Segments of JPEG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Add Same Thumbnail to JFIF and EXIF Segments of JPEG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging;
 using Aspose.Imaging.FileFormats.Jpeg;
+using Aspose.Imaging.ImageOptions;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.jpg";
+        string outputPath = "output.jpg";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
         try
         {
-            string inputPath = "input.jpg";
-            string outputPath = "output/output.jpg";
-
-            if (!File.Exists(inputPath))
+            using (JpegImage image = (JpegImage)Image.Load(inputPath))
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (JpegImage jpegImage = (JpegImage)Aspose.Imaging.Image.Load(inputPath))
-            {
-                using (MemoryStream ms = new MemoryStream())
+                if (image.Jfif == null)
                 {
-                    var thumbOptions = new JpegOptions();
-                    jpegImage.Save(ms, thumbOptions);
-                    ms.Position = 0;
-                    using (JpegImage thumbImage = (JpegImage)Aspose.Imaging.Image.Load(ms))
-                    {
-                        thumbImage.Resize(100, 100, Aspose.Imaging.ResizeType.NearestNeighbourResample);
-                        jpegImage.Jfif.Thumbnail = thumbImage;
-                        if (jpegImage.ExifData != null)
-                        {
-                            jpegImage.ExifData.Thumbnail = thumbImage;
-                        }
-                    }
+                    image.Jfif = new JFIFData();
                 }
 
-                jpegImage.Save(outputPath);
+                int thumbWidth = image.Width / 4;
+                int thumbHeight = image.Height / 4;
+
+                JpegImage thumbnail = null;
+                using (MemoryStream ms = new MemoryStream())
+                {
+                    image.Save(ms, new JpegOptions());
+                    ms.Position = 0;
+                    thumbnail = (JpegImage)Image.Load(ms);
+                }
+
+                thumbnail.Resize(thumbWidth, thumbHeight);
+                image.Jfif.Thumbnail = thumbnail;
+                if (image.ExifData != null)
+                {
+                    image.ExifData.Thumbnail = thumbnail;
+                }
+
+                string outputDir = Path.GetDirectoryName(outputPath);
+                Directory.CreateDirectory(outputDir ?? ".");
+                image.Save(outputPath);
+                thumbnail.Dispose();
             }
         }
         catch (Exception ex)
@@ -58,9 +67,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to embed a small preview image in both the JFIF and EXIF metadata of a JPEG so that photo viewers can display thumbnails without loading the full image.
- * 2. When generating image galleries for web or mobile apps and want each JPEG to contain a built‑in thumbnail for faster loading on devices that read EXIF or JFIF data.
- * 3. When creating digital asset pipelines that require consistent thumbnail information across different JPEG standards for compatibility with legacy photo management software.
- * 4. When processing user‑uploaded photos in a C# backend and must add a 100×100 pixel thumbnail to satisfy third‑party APIs that read either the JFIF or EXIF thumbnail fields.
- * 5. When updating existing JPEG files with a new thumbnail after resizing, ensuring both JFIF and EXIF sections are synchronized to avoid mismatched previews.
+ * 1. When you need to embed a preview image that appears in both JFIF and EXIF metadata so any viewer can display the thumbnail.
+ * 2. When generating JPEG files for digital cameras or photo‑management software that expects a thumbnail in both JFIF and EXIF sections.
+ * 3. When creating web‑optimized JPEGs that must show a small preview in browsers and image editors that read either metadata block.
+ * 4. When updating existing JPEGs to include a consistent thumbnail after resizing the original image for faster cataloging.
+ * 5. When building a C# batch‑processing tool that adds or replaces thumbnails in large collections of JPEGs for searchable image databases.
  */

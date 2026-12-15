@@ -1,14 +1,14 @@
-// HOW-TO: Batch Convert JPEG Images to HTML5 Canvas and Combine into One Page in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert JPEGs to HTML5 Canvas and Create Gallery Page in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Collections.Generic;
+using System.Text;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
@@ -23,55 +23,73 @@ namespace BatchJpegToHtml5Canvas
                 // Hardcoded paths
                 string inputFolder = "input";
                 string outputFolder = "output";
-                string finalHtmlPath = Path.Combine(outputFolder, "index.html");
+                string masterHtmlPath = Path.Combine(outputFolder, "index.html");
 
                 // Ensure output directory exists
-                Directory.CreateDirectory(Path.GetDirectoryName(finalHtmlPath));
-
-                // Collect canvas HTML snippets
-                List<string> canvasSnippets = new List<string>();
+                Directory.CreateDirectory(Path.GetDirectoryName(masterHtmlPath));
 
                 // Get JPEG files
                 string[] jpegFiles = Directory.GetFiles(inputFolder, "*.jpg");
+                string[] jpegFilesUpper = Directory.GetFiles(inputFolder, "*.jpeg");
+                string[] allFiles = new string[jpegFiles.Length + jpegFilesUpper.Length];
+                jpegFiles.CopyTo(allFiles, 0);
+                jpegFilesUpper.CopyTo(allFiles, jpegFiles.Length);
 
-                foreach (string inputPath in jpegFiles)
+                // StringBuilder for the final HTML page
+                StringBuilder htmlBuilder = new StringBuilder();
+                htmlBuilder.AppendLine("<!DOCTYPE html>");
+                htmlBuilder.AppendLine("<html>");
+                htmlBuilder.AppendLine("<head>");
+                htmlBuilder.AppendLine("<meta charset=\"UTF-8\">");
+                htmlBuilder.AppendLine("<title>Canvas Gallery</title>");
+                htmlBuilder.AppendLine("</head>");
+                htmlBuilder.AppendLine("<body>");
+
+                foreach (string inputPath in allFiles)
                 {
+                    // Validate input file existence
                     if (!File.Exists(inputPath))
                     {
                         Console.Error.WriteLine($"File not found: {inputPath}");
                         return;
                     }
 
-                    string canvasFileName = Path.GetFileNameWithoutExtension(inputPath) + ".html";
-                    string canvasPath = Path.Combine(outputFolder, canvasFileName);
+                    // Prepare output HTML file path for this image
+                    string outputHtmlPath = Path.Combine(outputFolder, Path.GetFileNameWithoutExtension(inputPath) + ".html");
+                    Directory.CreateDirectory(Path.GetDirectoryName(outputHtmlPath));
 
-                    // Ensure directory for canvas file exists
-                    Directory.CreateDirectory(Path.GetDirectoryName(canvasPath));
-
-                    // Load JPEG and save as HTML5 Canvas
+                    // Convert JPEG to HTML5 Canvas using Aspose.Imaging
                     using (Image image = Image.Load(inputPath))
                     {
                         var options = new Html5CanvasOptions();
-                        image.Save(canvasPath, options);
+                        image.Save(outputHtmlPath, options);
                     }
 
-                    // Read generated canvas HTML
-                    string canvasHtml = File.ReadAllText(canvasPath);
-                    canvasSnippets.Add(canvasHtml);
+                    // Read generated HTML and extract body content
+                    string generatedContent = File.ReadAllText(outputHtmlPath);
+                    int bodyStart = generatedContent.IndexOf("<body>", StringComparison.OrdinalIgnoreCase);
+                    int bodyEnd = generatedContent.IndexOf("</body>", StringComparison.OrdinalIgnoreCase);
+                    string bodyContent;
+                    if (bodyStart >= 0 && bodyEnd > bodyStart)
+                    {
+                        bodyContent = generatedContent.Substring(bodyStart + 6, bodyEnd - (bodyStart + 6));
+                    }
+                    else
+                    {
+                        // Fallback to whole content if tags not found
+                        bodyContent = generatedContent;
+                    }
+
+                    // Append to master HTML
+                    htmlBuilder.AppendLine(bodyContent);
                 }
 
-                // Build final HTML page
-                string finalHtml = "<!DOCTYPE html>\n<html>\n<head>\n<title>Canvas Gallery</title>\n</head>\n<body>\n";
+                // Close master HTML
+                htmlBuilder.AppendLine("</body>");
+                htmlBuilder.AppendLine("</html>");
 
-                foreach (string snippet in canvasSnippets)
-                {
-                    finalHtml += snippet + "\n";
-                }
-
-                finalHtml += "</body>\n</html>";
-
-                // Write final HTML page
-                File.WriteAllText(finalHtmlPath, finalHtml);
+                // Write the combined HTML page
+                File.WriteAllText(masterHtmlPath, htmlBuilder.ToString());
             }
             catch (Exception ex)
             {
@@ -83,9 +101,9 @@ namespace BatchJpegToHtml5Canvas
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display a gallery of JPEG photos on a web page without loading external image files, you can convert them to HTML5 canvas snippets and embed them in a single HTML file.
- * 2. When an offline documentation generator must embed images directly into HTML to avoid broken links, this code batch‑processes JPEGs into canvas elements.
- * 3. When a web application requires all images to be rendered via canvas for pixel‑level manipulation or consistent styling, the batch conversion creates ready‑to‑use canvas markup.
- * 4. When you want to archive a collection of JPEG pictures as a self‑contained HTML report that can be opened in any browser, the program produces one HTML page with all canvases.
- * 5. When automating a build pipeline that needs to transform image assets into HTML5 canvas code for email newsletters or static sites, this script handles the bulk conversion and aggregation.
+ * 1. When you need to display a collection of JPEG photos on a web page without loading separate image files, you can convert them to canvas elements and embed them in a single HTML file.
+ * 2. When building an offline product catalog that must work in browsers without external image resources, this code creates a self‑contained HTML page with all images rendered on canvas.
+ * 3. When optimizing page load time by embedding images as canvas data instead of separate JPEG requests, you can batch convert the images and generate a combined HTML page.
+ * 4. When generating a printable preview of a photo gallery where each image is drawn on an HTML5 canvas for further manipulation, this approach automates the conversion.
+ * 5. When creating a lightweight documentation or report that includes many JPEG screenshots and you want them rendered directly in the browser via canvas, this code produces the required HTML automatically.
  */

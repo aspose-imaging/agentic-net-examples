@@ -1,15 +1,16 @@
-// HOW-TO: Apply Custom Edge Detection Kernel to PNG Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Custom Edge Detection Kernel to PNG with Aspose.Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.Sources;
 using Aspose.Imaging.ImageFilters.FilterOptions;
 
 class Program
@@ -19,7 +20,7 @@ class Program
         try
         {
             string inputPath = "input.png";
-            string outputPath = "output\\result.png";
+            string outputPath = "output.png";
 
             if (!File.Exists(inputPath))
             {
@@ -29,20 +30,22 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            double[,] customKernel = new double[,]
-            {
-                { -1, -1, -1 },
-                { -1,  8, -1 },
-                { -1, -1, -1 }
-            };
-
             using (RasterImage raster = (RasterImage)Image.Load(inputPath))
             {
-                var filterOptions = new ConvolutionFilterOptions(customKernel);
-                raster.Filter(raster.Bounds, filterOptions);
+                double[,] customKernel = new double[,]
+                {
+                    { -1, -1, -1 },
+                    { -1,  8, -1 },
+                    { -1, -1, -1 }
+                };
 
-                var pngOptions = new PngOptions();
-                raster.Save(outputPath, pngOptions);
+                raster.Filter(raster.Bounds, new ConvolutionFilterOptions(customKernel));
+
+                PngOptions options = new PngOptions
+                {
+                    Source = new FileCreateSource(outputPath, false)
+                };
+                raster.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -54,9 +57,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to highlight object boundaries in a PNG before performing OCR.
- * 2. When you want to preprocess screenshots to emphasize edges for visual analysis in a C# application.
- * 3. When creating a custom thumbnail generator that applies edge detection to improve visual contrast of PNG assets.
- * 4. When integrating an automated quality‑check pipeline that flags blurred regions by applying a convolution kernel to product images.
- * 5. When building a scientific imaging tool that extracts structural details from PNG microscopy images using a custom filter.
+ * 1. When you need to highlight object boundaries in a PNG for computer‑vision preprocessing, you can run a custom edge‑detection convolution filter using Aspose.Imaging in C#.
+ * 2. When preparing screenshots for a technical manual and want to emphasize edges without changing file format, you can apply the 3×3 kernel to a PNG image programmatically.
+ * 3. When building an automated quality‑control pipeline that flags blurred products, you can detect lack of edges by applying this convolution filter to each PNG file.
+ * 4. When creating stylized thumbnails that require a sharp outline effect, you can use the custom kernel to process PNG images before saving them.
+ * 5. When integrating image analysis into a .NET web service and need to extract edge information from user‑uploaded PNGs, you can apply the convolution filter directly on the raster image.
  */

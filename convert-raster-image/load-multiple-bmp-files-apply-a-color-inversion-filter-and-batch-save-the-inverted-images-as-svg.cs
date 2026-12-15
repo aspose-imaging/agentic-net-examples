@@ -1,9 +1,9 @@
-// HOW-TO: Batch Invert BMP Images and Save as SVG Using C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Invert BMP Colors and Save as SVG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-12-10
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,25 +18,14 @@ class Program
     {
         try
         {
-            string baseDir = Directory.GetCurrentDirectory();
-            string inputDirectory = Path.Combine(baseDir, "Input");
-            string outputDirectory = Path.Combine(baseDir, "Output");
+            string inputFolder = "input";
+            string outputFolder = "output";
 
-            if (!Directory.Exists(inputDirectory))
-            {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
-                return;
-            }
+            Directory.CreateDirectory(inputFolder);
+            Directory.CreateDirectory(outputFolder);
 
-            if (!Directory.Exists(outputDirectory))
-            {
-                Directory.CreateDirectory(outputDirectory);
-            }
-
-            string[] files = Directory.GetFiles(inputDirectory, "*.bmp");
-
-            foreach (string inputPath in files)
+            string[] inputFiles = Directory.GetFiles(inputFolder, "*.bmp");
+            foreach (string inputPath in inputFiles)
             {
                 if (!File.Exists(inputPath))
                 {
@@ -44,32 +33,36 @@ class Program
                     return;
                 }
 
-                string fileName = Path.GetFileNameWithoutExtension(inputPath);
-                string outputPath = Path.Combine(outputDirectory, fileName + ".svg");
+                string outputPath = Path.Combine(outputFolder, Path.GetFileNameWithoutExtension(inputPath) + ".svg");
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                 using (Image image = Image.Load(inputPath))
                 {
                     RasterImage raster = (RasterImage)image;
-                    int width = raster.Width;
-                    int height = raster.Height;
-                    var rect = new Rectangle(0, 0, width, height);
-                    int[] pixels = raster.LoadArgb32Pixels(rect);
-                    for (int i = 0; i < pixels.Length; i++)
+                    for (int y = 0; y < raster.Height; y++)
                     {
-                        int pixel = pixels[i];
-                        int a = (pixel >> 24) & 0xFF;
-                        int r = (pixel >> 16) & 0xFF;
-                        int g = (pixel >> 8) & 0xFF;
-                        int b = pixel & 0xFF;
-                        r = 255 - r;
-                        g = 255 - g;
-                        b = 255 - b;
-                        pixels[i] = (a << 24) | (r << 16) | (g << 8) | b;
+                        for (int x = 0; x < raster.Width; x++)
+                        {
+                            Aspose.Imaging.Color color = raster.GetPixel(x, y);
+                            Aspose.Imaging.Color inverted = Aspose.Imaging.Color.FromArgb(
+                                color.A,
+                                (byte)(255 - color.R),
+                                (byte)(255 - color.G),
+                                (byte)(255 - color.B));
+                            raster.SetPixel(x, y, inverted);
+                        }
                     }
-                    raster.SaveArgb32Pixels(rect, pixels);
+
                     SvgOptions svgOptions = new SvgOptions();
-                    image.Save(outputPath, svgOptions);
+                    SvgRasterizationOptions rasterOptions = new SvgRasterizationOptions
+                    {
+                        PageWidth = raster.Width,
+                        PageHeight = raster.Height,
+                        BackgroundColor = Aspose.Imaging.Color.White
+                    };
+                    svgOptions.VectorRasterizationOptions = rasterOptions;
+
+                    raster.Save(outputPath, svgOptions);
                 }
             }
         }
@@ -82,9 +75,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate negative‑style graphics from a collection of BMP files for web or print, you can batch invert the colors and export them as scalable SVG vectors.
- * 2. When a legacy application stores icons as BMP and you must provide them in a resolution‑independent format, this code converts and inverts them to SVG in one step.
- * 3. When preparing assets for a dark‑mode UI, you can automatically flip the colors of multiple BMP assets and output them as SVG for crisp rendering on any screen size.
- * 4. When automating a graphics pipeline that requires color‑inverted SVGs for laser‑engraving or CNC machining, this routine processes all BMP inputs without manual editing.
- * 5. When migrating a photo archive to a vector‑friendly format while applying a visual effect, the code batch processes BMP files, inverts their palette, and saves the results as SVG files using Aspose.Imaging for .NET.
+ * 1. When you need to automatically convert a folder of legacy BMP icons into inverted‑color SVG graphics for a modern web UI.
+ * 2. When a desktop application must preprocess scanned BMP documents by applying a negative filter before exporting them as scalable SVG files.
+ * 3. When a game developer wants to generate night‑mode versions of BMP textures by inverting colors and saving them in SVG for resolution‑independent rendering.
+ * 4. When an automated build pipeline has to batch‑process BMP assets, apply a color‑negative effect, and store the results as SVG for vector‑based reporting.
+ * 5. When a data‑visualization tool requires BMP chart images to be color‑inverted and converted to SVG to maintain quality at any display size.
  */

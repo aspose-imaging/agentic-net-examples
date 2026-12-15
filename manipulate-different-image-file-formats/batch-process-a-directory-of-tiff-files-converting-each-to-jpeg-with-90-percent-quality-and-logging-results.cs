@@ -1,9 +1,9 @@
-// HOW-TO: Batch Convert TIFF Files To JPEG With 90% Quality In C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert TIFF Files to JPEG With 90% Quality in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,65 +11,70 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
-class Program
+namespace TiffToJpegBatch
 {
-    static void Main(string[] args)
+    class Program
     {
-        try
+        static void Main()
         {
-            string baseDir = Directory.GetCurrentDirectory();
-            string inputDirectory = Path.Combine(baseDir, "Input");
-            string outputDirectory = Path.Combine(baseDir, "Output");
-
-            if (!Directory.Exists(inputDirectory))
+            try
             {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
-                return;
-            }
+                // Hardcoded input and output directories
+                string inputDirectory = @"C:\InputTiffs";
+                string outputDirectory = @"C:\OutputJpegs";
 
-            if (!Directory.Exists(outputDirectory))
-            {
+                // Ensure output directory exists
                 Directory.CreateDirectory(outputDirectory);
-            }
 
-            string[] files = Directory.GetFiles(inputDirectory);
-            foreach (string file in files)
+                // Get all TIFF files in the input directory
+                string[] tiffFiles = Directory.GetFiles(inputDirectory, "*.tif");
+
+                foreach (string inputPath in tiffFiles)
+                {
+                    // Verify the input file exists
+                    if (!File.Exists(inputPath))
+                    {
+                        Console.Error.WriteLine($"File not found: {inputPath}");
+                        return;
+                    }
+
+                    // Determine output file path (same name with .jpg extension)
+                    string outputFileName = Path.GetFileNameWithoutExtension(inputPath) + ".jpg";
+                    string outputPath = Path.Combine(outputDirectory, outputFileName);
+
+                    // Ensure the output directory for this file exists
+                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                    // Load the TIFF image
+                    using (Image image = Image.Load(inputPath))
+                    {
+                        // Set JPEG options with 90% quality
+                        JpegOptions jpegOptions = new JpegOptions
+                        {
+                            Quality = 90
+                        };
+
+                        // Save as JPEG
+                        image.Save(outputPath, jpegOptions);
+                    }
+
+                    // Log successful conversion
+                    Console.WriteLine($"Converted: {inputPath} -> {outputPath}");
+                }
+            }
+            catch (Exception ex)
             {
-                string ext = Path.GetExtension(file).ToLowerInvariant();
-                if (ext != ".tif" && ext != ".tiff")
-                    continue;
-
-                if (!File.Exists(file))
-                {
-                    Console.Error.WriteLine($"File not found: {file}");
-                    return;
-                }
-
-                string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(file) + ".jpg");
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                using (Image image = Image.Load(file))
-                {
-                    JpegOptions jpegOptions = new JpegOptions { Quality = 90 };
-                    image.Save(outputPath, jpegOptions);
-                }
-
-                Console.WriteLine($"Converted {file} to {outputPath}");
+                Console.Error.WriteLine($"Error: {ex.Message}");
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically transform a folder of scanned TIFF documents into smaller JPEG images for web publishing.
- * 2. When you want to create a nightly job that compresses high‑resolution TIFF files to 90 % quality JPEGs to save storage space.
- * 3. When you are building a migration tool that reads legacy TIFF assets and outputs JPEGs while keeping a log of each conversion.
- * 4. When you must prepare a batch of medical or engineering TIFF images for a client application that only supports JPEG format.
- * 5. When you require a simple C# script to process incoming TIFF uploads, convert them to JPEG with consistent quality, and store the results in a separate directory.
+ * 1. When you need to automatically convert a large collection of scanned TIFF documents into smaller JPEG files for web publishing while preserving decent image quality.
+ * 2. When a server‑side C# service must process incoming TIFF uploads and store them as JPEGs with a fixed 90 % compression to save storage space.
+ * 3. When you want to migrate legacy medical imaging archives from TIFF to JPEG format in bulk, logging each conversion for audit purposes.
+ * 4. When an automated build script has to generate preview JPEG thumbnails from high‑resolution TIFF assets before packaging a desktop application.
+ * 5. When a digital asset management system requires a nightly job that scans a folder, converts all TIFF images to JPEG with consistent quality, and records the results to the console.
  */

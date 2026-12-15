@@ -1,9 +1,9 @@
-// HOW-TO: Convert EMF Metafile to SVG with External Image References in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert EMF Metafile to SVG with External Images in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,8 +17,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input\\sample.emf";
-            string outputPath = "Output\\sample.svg";
+            string inputPath = "input.emf";
+            string outputPath = "output/output.svg";
 
             if (!File.Exists(inputPath))
             {
@@ -43,9 +43,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display Windows vector graphics on the web, you can convert EMF files to SVG while keeping linked raster images separate.
- * 2. When a reporting system generates charts as EMF and you must embed them in an HTML page without increasing SVG size, this code extracts the vector part and references external images.
- * 3. When automating a batch process that migrates legacy EMF assets to scalable SVG for responsive design, you can use this snippet to preserve image quality by storing bitmaps externally.
- * 4. When integrating with a content management system that stores SVG files with linked images, you can programmatically convert uploaded EMF files to SVG using Aspose.Imaging in C#.
- * 5. When creating a document conversion service that needs to separate vector and raster layers for further editing, this example shows how to save the EMF as SVG with external image files referenced.
+ * 1. When you need to display Windows Metafile (EMF) graphics on a web page that only supports SVG, you can convert the EMF to SVG using Aspose.Imaging in C#.
+ * 2. When a reporting tool generates charts as EMF files and you want to embed them in HTML emails as scalable SVG images without bloating the email size.
+ * 3. When a desktop drawing application must export its canvas to a format editable in vector graphic editors, converting EMF to SVG with external image references preserves embedded bitmap resources.
+ * 4. When migrating legacy design assets stored as EMF to a modern asset pipeline that requires separate image files for better caching and reuse, this code extracts the SVG while keeping images external.
+ * 5. When automating a batch process to convert a folder of EMF icons to SVG for use in a cross‑platform mobile app, the snippet shows how to load each metafile and save it as SVG in C#.
  */

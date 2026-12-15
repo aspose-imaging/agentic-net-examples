@@ -1,9 +1,9 @@
-// HOW-TO: Rotate A TIFF Image 90 Degrees And Save As BMP In C# (Aspose.Imaging for .NET)
+// HOW-TO: Rotate TIFF Image 90 Degrees Clockwise and Save as BMP in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,8 +17,8 @@ class Program
     {
         try
         {
-            string inputPath = "input/input.tif";
-            string outputPath = "output/output.bmp";
+            string inputPath = "input.tif";
+            string outputPath = "output\\rotated.bmp";
 
             if (!File.Exists(inputPath))
             {
@@ -26,11 +26,13 @@ class Program
                 return;
             }
 
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
             using (Image image = Image.Load(inputPath))
             {
                 image.RotateFlip(RotateFlipType.Rotate90FlipNone);
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-                image.Save(outputPath, new BmpOptions());
+                BmpOptions options = new BmpOptions();
+                image.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -42,9 +44,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to rotate a scanned TIFF page 90° clockwise and store it as a BMP file for a legacy Windows application that only supports BMP format.
- * 2. When processing batch TIFF images from a scanner, you must reorient each image and convert it to BMP before feeding them into a third‑party OCR engine that requires BMP input.
- * 3. When preparing graphics for a game that uses BMP sprites, you may rotate the original TIFF artwork and save it as BMP using Aspose.Imaging in C#.
- * 4. When integrating with an older reporting system that expects BMP images, you can rotate incoming TIFF charts and convert them to BMP on the fly.
- * 5. When automating document archiving, you might need to correct the orientation of TIFF files and convert them to BMP for compatibility with a storage service that only accepts BMP files.
+ * 1. When a developer needs to convert scanned TIFF documents into BMP format while rotating them for correct portrait orientation in a .NET application.
+ * 2. When an imaging workflow requires batch processing of multi‑page TIFF files, rotating each page 90° clockwise before saving as BMP for legacy systems that only accept BMP.
+ * 3. When a C# program must prepare TIFF graphics for inclusion in a Windows desktop UI that expects BMP images with standard compression.
+ * 4. When a developer is building a document archival tool that normalizes image orientation and changes the file type from TIFF to BMP for consistent storage.
+ * 5. When an automated report generator has to rotate high‑resolution TIFF charts and output them as BMP files for fast rendering in third‑party reporting software.
  */

@@ -1,15 +1,16 @@
-// HOW-TO: Convert JPEG To PNG And Save To Disk Using Aspose.Imaging In C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert JPEG to PNG and Save to Disk Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -17,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input/input.jpg";
-            string outputPath = "Output/output.png";
+            string inputPath = "Input/sample.jpg";
+            string outputPath = "Output/result.png";
 
             if (!File.Exists(inputPath))
             {
@@ -26,13 +27,15 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            string outputDir = Path.GetDirectoryName(outputPath);
+            Directory.CreateDirectory(outputDir);
 
             using (Image image = Image.Load(inputPath))
             {
-                using (PngOptions pngOptions = new PngOptions())
+                using (var outStream = new FileStream(outputPath, FileMode.Create, FileAccess.Write))
                 {
-                    image.Save(outputPath, pngOptions);
+                    var pngOptions = new PngOptions();
+                    image.Save(outStream, pngOptions);
                 }
             }
         }
@@ -45,9 +48,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a web application needs to provide users with a PNG version of an uploaded JPEG for better transparency support.
- * 2. When a batch processing tool must convert a folder of JPEG photos to lossless PNG files before archiving.
- * 3. When an e‑commerce platform wants to generate PNG thumbnails from product JPEG images to meet a CDN’s format requirements.
- * 4. When a desktop utility has to convert user‑selected JPEG pictures to PNG for compatibility with a printing service that only accepts PNG.
- * 5. When a migration script moves legacy JPEG assets to PNG to reduce compression artifacts and standardize image formats across a system.
+ * 1. When a web application needs to convert uploaded JPEG photos to PNG format before storing them on the server.
+ * 2. When a batch processing tool must generate lossless PNG copies of existing JPEG images for archival purposes.
+ * 3. When an e‑commerce platform wants to provide product images in PNG to support transparent backgrounds while keeping the original JPEG files.
+ * 4. When a desktop utility automates the conversion of user‑selected JPEG files to PNG for compatibility with graphics software that only reads PNG.
+ * 5. When a reporting service creates PNG charts from JPEG sources to embed them in PDF documents that require a raster format with no compression artifacts.
  */

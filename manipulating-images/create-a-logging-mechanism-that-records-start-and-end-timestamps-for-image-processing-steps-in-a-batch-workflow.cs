@@ -1,15 +1,16 @@
-// HOW-TO: Log Start and End Timestamps for Batch Image Conversion to PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Record Start and End Times for Batch Image Conversion in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Png;
 
 class Program
 {
@@ -34,31 +35,34 @@ class Program
             }
 
             string[] files = Directory.GetFiles(inputDirectory, "*.*");
-
-            foreach (string inputPath in files)
+            string logPath = Path.Combine(outputDirectory, "log.txt");
+            using (var logWriter = new StreamWriter(logPath, true))
             {
-                if (!File.Exists(inputPath))
+                foreach (var inputPath in files)
                 {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
-                }
-
-                string fileName = Path.GetFileNameWithoutExtension(inputPath);
-                string outputPath = Path.Combine(outputDirectory, fileName + ".png");
-
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                Console.WriteLine($"Processing started: {inputPath} at {DateTime.Now:O}");
-
-                using (Image image = Image.Load(inputPath))
-                {
-                    using (PngOptions options = new PngOptions())
+                    if (!File.Exists(inputPath))
                     {
+                        Console.Error.WriteLine($"File not found: {inputPath}");
+                        continue;
+                    }
+
+                    string fileName = Path.GetFileNameWithoutExtension(inputPath);
+                    string outputPath = Path.Combine(outputDirectory, fileName + ".png");
+                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                    DateTime start = DateTime.Now;
+                    logWriter.WriteLine($"{start:O} - Start processing {inputPath}");
+                    Console.WriteLine($"Processing {inputPath}");
+
+                    using (Image image = Image.Load(inputPath))
+                    {
+                        var options = new PngOptions();
                         image.Save(outputPath, options);
                     }
-                }
 
-                Console.WriteLine($"Processing finished: {inputPath} at {DateTime.Now:O}");
+                    DateTime end = DateTime.Now;
+                    logWriter.WriteLine($"{end:O} - End processing {inputPath}");
+                }
             }
         }
         catch (Exception ex)
@@ -70,9 +74,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to audit how long each file takes to convert from various formats to PNG in an automated batch job.
- * 2. When you want to generate a processing log for compliance, recording exact timestamps for each image loaded and saved in a .NET service.
- * 3. When you are building a command‑line tool that processes thousands of images and need to track start and finish times for troubleshooting performance bottlenecks.
- * 4. When you integrate Aspose.Imaging into a CI pipeline and require timestamped logs to verify that image conversion steps complete within expected windows.
- * 5. When you create a scheduled Windows service that converts user‑uploaded pictures to PNG and need a simple console log to monitor processing duration for each file.
+ * 1. When you need to audit how long each image takes to convert from various formats to PNG in a server‑side batch job.
+ * 2. When you want to generate a simple text log that tracks which files were processed and when, to troubleshoot failures in an automated image pipeline.
+ * 3. When you are building a command‑line utility that processes a folder of images and need timestamps for performance monitoring and reporting.
+ * 4. When you must comply with regulatory or internal policies that require a record of processing timestamps for every file handled by your .NET application.
+ * 5. When you are integrating Aspose.Imaging into a larger workflow and need to correlate image conversion steps with other system events using a shared log file.
  */

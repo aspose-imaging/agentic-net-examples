@@ -1,9 +1,9 @@
-// HOW-TO: Apply Semi Transparent Red Overlay to PNG Using Aspose.Imaging C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Semi Transparent Red Overlay To PNG Using Aspose.Imaging In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,7 +17,7 @@ class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.png";
+        string inputPath = "input/input.png";
         string outputPath = "output/output.png";
 
         if (!File.Exists(inputPath))
@@ -30,28 +30,24 @@ class Program
 
         try
         {
-            using (Image image = Image.Load(inputPath))
+            using (RasterImage rasterImage = (RasterImage)Image.Load(inputPath))
             {
-                using (RasterImage raster = (RasterImage)image)
+                Graphics graphics = new Graphics(rasterImage);
+
+                GraphicsPath path = new GraphicsPath();
+                Figure figure = new Figure();
+
+                RectangleShape rectShape = new RectangleShape(new RectangleF(50, 50, 200, 200));
+                figure.AddShape(rectShape);
+                path.AddFigure(figure);
+
+                using (SolidBrush brush = new SolidBrush(Color.FromArgb(128, 255, 0, 0)))
                 {
-                    Graphics graphics = new Graphics(raster);
-
-                    GraphicsPath path = new GraphicsPath();
-                    Figure figure = new Figure();
-
-                    RectangleF rect = new RectangleF(0, 0, raster.Width, raster.Height);
-                    RectangleShape rectShape = new RectangleShape(rect);
-                    figure.AddShape(rectShape);
-                    path.AddFigure(figure);
-
-                    using (SolidBrush brush = new SolidBrush(Color.FromArgb(128, 255, 0, 0)))
-                    {
-                        graphics.FillPath(brush, path);
-                    }
-
-                    PngOptions options = new PngOptions();
-                    raster.Save(outputPath, options);
+                    graphics.FillPath(brush, path);
                 }
+
+                PngOptions options = new PngOptions();
+                rasterImage.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -63,9 +59,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to add a semi‑transparent red tint over a PNG to highlight or mask the entire image in a C# application.
- * 2. When creating a visual warning overlay on screenshots before saving them as PNG files using Aspose.Imaging.
- * 3. When generating a red‑colored heat‑map effect on raster images for data visualization in .NET.
- * 4. When applying a uniform translucent color filter to batch‑process images for branding or UI themes.
- * 5. When implementing a simple red overlay for privacy masking of sensitive areas in images before distribution.
+ * 1. When you need to highlight a region of a PNG image with a semi‑transparent red shade for UI feedback or reporting.
+ * 2. When you want to add a red overlay to a specific rectangular area of a raster image before saving it as a PNG file.
+ * 3. When you are generating watermarked screenshots where a translucent red box marks sensitive information.
+ * 4. When you need to programmatically draw a colored annotation on an existing image using Aspose.Imaging’s GraphicsPath and SolidBrush in C#.
+ * 5. When you are creating visual cues in a batch image‑processing pipeline that requires consistent semi‑transparent overlays across multiple PNG files.
  */

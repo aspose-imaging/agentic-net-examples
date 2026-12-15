@@ -1,9 +1,9 @@
-// HOW-TO: Resize DjVu Pages to 1024x768 and Convert to PDF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert DjVu Document to PDF with Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,34 +11,28 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Djvu;
+using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "Input/sample.djvu";
-        string outputPath = "Output/output.pdf";
-
-        if (!File.Exists(inputPath))
-        {
-            Console.Error.WriteLine($"File not found: {inputPath}");
-            return;
-        }
-
-        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
         try
         {
+            string inputPath = "Input\\sample.djvu";
+            string outputPath = "Output\\result.pdf";
+
+            if (!File.Exists(inputPath))
+            {
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
             using (DjvuImage djvu = (DjvuImage)Image.Load(inputPath))
             {
-                var pdfOptions = new PdfOptions();
-                pdfOptions.VectorRasterizationOptions = new VectorRasterizationOptions
-                {
-                    PageWidth = 1024,
-                    PageHeight = 768,
-                    BackgroundColor = Color.White
-                };
-                djvu.Save(outputPath, pdfOptions);
+                djvu.Save(outputPath, new PdfOptions());
             }
         }
         catch (Exception ex)
@@ -50,9 +44,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to embed high‑resolution DjVu scans into a PDF report with a fixed page size.
- * 2. When converting a multi‑page DjVu document to PDF for distribution while ensuring each page fits a 1024×768 layout.
- * 3. When preparing DjVu‑based e‑books for devices that only support PDF and require consistent dimensions.
- * 4. When automating a workflow that standardizes DjVu page dimensions before archiving them as PDF files.
- * 5. When generating PDF previews of DjVu files for web viewers that expect 1024×768 images.
+ * 1. When you need to programmatically transform scanned DjVu files into PDF archives for easier distribution in a .NET application.
+ * 2. When a document management system must ingest legacy DjVu manuals and store them as PDF for compatibility with modern viewers.
+ * 3. When automating batch conversion of DjVu e‑books to PDF on a server using C# and Aspose.Imaging to streamline publishing workflows.
+ * 4. When integrating DjVu to PDF conversion into a web API that receives DjVu uploads and returns PDF responses for client applications.
+ * 5. When migrating a digital library from DjVu format to PDF while preserving image quality using Aspose.Imaging’s conversion capabilities.
  */

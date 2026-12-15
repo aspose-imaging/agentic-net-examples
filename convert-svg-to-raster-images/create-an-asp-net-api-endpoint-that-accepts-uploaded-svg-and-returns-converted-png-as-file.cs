@@ -1,9 +1,9 @@
-// HOW-TO: Convert SVG To PNG Using Aspose.Imaging In C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert SVG to PNG Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -16,24 +16,22 @@ class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.svg";
+        string outputPath = "output.png";
+
         try
         {
-            string inputPath = "input.svg";
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            string outputPath = "output.png";
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
             using (Image image = Image.Load(inputPath))
             {
-                var pngOptions = new PngOptions
-                {
-                    Source = new FileCreateSource(outputPath, false)
-                };
+                var pngOptions = new PngOptions();
                 image.Save(outputPath, pngOptions);
             }
         }
@@ -46,9 +44,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a web application needs to accept user‑uploaded SVG logos and store them as PNG thumbnails for browsers that do not support vector graphics.
- * 2. When an automated build pipeline must rasterize SVG icons into high‑resolution PNG assets for inclusion in mobile app bundles.
- * 3. When a reporting service generates charts as SVG and must convert them to PNG before embedding them in PDF documents.
- * 4. When a legacy system only processes bitmap images, requiring conversion of modern SVG diagrams to PNG for compatibility.
- * 5. When a cloud function receives SVG files via HTTP and needs to return a downloadable PNG response without writing intermediate files to disk.
+ * 1. When a web application needs to transform user‑uploaded SVG graphics into PNG thumbnails for display on browsers that do not support SVG.
+ * 2. When an e‑commerce platform must generate PNG product images from vector SVG logos to embed in email newsletters.
+ * 3. When a reporting service converts SVG charts into PNG files for inclusion in PDF documents generated server‑side.
+ * 4. When a mobile backend API receives SVG icons from clients and returns PNG versions optimized for Android and iOS devices.
+ * 5. When a content management system batch‑processes SVG assets and saves them as PNGs for faster caching and CDN delivery.
  */

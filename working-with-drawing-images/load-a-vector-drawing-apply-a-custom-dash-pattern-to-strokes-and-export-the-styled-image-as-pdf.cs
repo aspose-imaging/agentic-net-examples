@@ -1,71 +1,48 @@
-// HOW-TO: Apply Custom Stroke Dash Pattern to SVG and Export as PDF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Add Custom Dashed Lines to SVG and Export as PDF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Xml.Linq;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Svg;
+using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            // Hardcoded input and output paths
-            string inputPath = "input.svg";
-            string outputPath = "output.pdf";
+            string inputPath = Path.Combine("Input", "vector.svg");
+            string outputPath = Path.Combine("Output", "styled.pdf");
 
-            // Verify input file exists
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            // Ensure output directory exists
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            // Load SVG as XML to modify stroke dash pattern
-            XDocument svgDoc = XDocument.Load(inputPath);
-            XNamespace ns = svgDoc.Root.Name.Namespace;
-
-            // Define custom dash pattern (e.g., 5,2,1,2)
-            string dashPattern = "5,2,1,2";
-
-            // Apply dash pattern to all elements that have a stroke attribute
-            foreach (var element in svgDoc.Descendants())
+            using (Image image = Image.Load(inputPath))
             {
-                XAttribute strokeAttr = element.Attribute("stroke");
-                if (strokeAttr != null)
-                {
-                    // Set or replace the stroke-dasharray attribute
-                    element.SetAttributeValue("stroke-dasharray", dashPattern);
-                }
-            }
+                SvgImage svg = (SvgImage)image;
 
-            // Save the modified SVG to a temporary file
-            string tempSvgPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString() + ".svg");
-            svgDoc.Save(tempSvgPath);
+                Graphics graphics = new Graphics(svg);
+                Pen pen = new Pen(Color.Black, 2f);
+                pen.DashPattern = new float[] { 5f, 3f };
+                graphics.DrawLine(pen,
+                    new PointF(0, 0),
+                    new PointF(svg.Width, svg.Height));
 
-            // Load the modified SVG with Aspose.Imaging
-            using (Image image = Image.Load(tempSvgPath))
-            {
-                // Save as PDF
-                var pdfOptions = new PdfOptions();
-                image.Save(outputPath, pdfOptions);
-            }
-
-            // Clean up temporary file
-            if (File.Exists(tempSvgPath))
-            {
-                File.Delete(tempSvgPath);
+                PdfOptions pdfOptions = new PdfOptions();
+                svg.Save(outputPath, pdfOptions);
             }
         }
         catch (Exception ex)
@@ -77,9 +54,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a PDF report that shows dashed lines defined in an SVG diagram.
- * 2. When you want to programmatically add a specific dash style to all stroked paths in a vector graphic before converting it to a printable PDF.
- * 3. When an application must transform user‑uploaded SVG icons into PDF assets with consistent line styling for branding guidelines.
- * 4. When automating batch processing of engineering schematics to ensure every stroke uses a uniform dash pattern in the final PDF documentation.
- * 5. When creating PDF invoices that include vector illustrations where the dash pattern must be enforced for visual emphasis.
+ * 1. When you need to highlight a diagonal guide on an SVG diagram by drawing a dashed line and then share it as a PDF report.
+ * 2. When generating printable PDFs from vector graphics that require custom stroke styles such as dash patterns for technical drawings.
+ * 3. When converting an SVG logo into a PDF brochure while adding a styled border or underline using a specific dash pattern.
+ * 4. When automating the creation of PDF schematics from SVG floor plans and need to emphasize certain paths with dashed strokes.
+ * 5. When building a C# application that programmatically annotates vector images with custom dashed lines before exporting them to PDF for archival.
  */

@@ -1,14 +1,14 @@
-// HOW-TO: Deskew Multiple Cdr Files And Merge Into Multi‑Page Tiff In C# (Aspose.Imaging for .NET)
+// HOW-TO: Deskew Multiple CDR Files and Merge into Single Multipage TIFF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Collections.Generic;
+using System.Linq;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Tiff;
@@ -21,28 +21,36 @@ class Program
     {
         try
         {
-            string cdrPath1 = "input1.cdr";
-            string cdrPath2 = "input2.cdr";
-            string cdrPath3 = "input3.cdr";
+            string[] cdrPaths = new string[]
+            {
+                "input1.cdr",
+                "input2.cdr",
+                "input3.cdr"
+            };
             string outputPath = "output\\combined.tif";
-
-            if (!File.Exists(cdrPath1)) { Console.Error.WriteLine($"File not found: {cdrPath1}"); return; }
-            if (!File.Exists(cdrPath2)) { Console.Error.WriteLine($"File not found: {cdrPath2}"); return; }
-            if (!File.Exists(cdrPath3)) { Console.Error.WriteLine($"File not found: {cdrPath3}"); return; }
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            string[] inputPaths = new string[] { cdrPath1, cdrPath2, cdrPath3 };
-            TiffImage tiffImage = null;
-            TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
-
-            foreach (string inputPath in inputPaths)
+            foreach (var path in cdrPaths)
             {
-                using (CdrImage cdr = (CdrImage)Image.Load(inputPath))
+                if (!File.Exists(path))
+                {
+                    Console.Error.WriteLine($"File not found: {path}");
+                    return;
+                }
+            }
+
+            TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.TiffLzwRgb);
+            TiffImage tiffImage = null;
+            bool first = true;
+
+            foreach (var cdrPath in cdrPaths)
+            {
+                using (CdrImage cdr = (CdrImage)Image.Load(cdrPath))
                 {
                     using (MemoryStream ms = new MemoryStream())
                     {
-                        PngOptions pngOptions = new PngOptions
+                        var pngOptions = new PngOptions
                         {
                             VectorRasterizationOptions = new CdrRasterizationOptions
                             {
@@ -52,17 +60,26 @@ class Program
                         };
                         cdr.Save(ms, pngOptions);
                         ms.Position = 0;
+
                         using (RasterImage raster = (RasterImage)Image.Load(ms))
                         {
-                            raster.NormalizeAngle(false, Aspose.Imaging.Color.White);
-                            if (tiffImage == null)
+                            raster.NormalizeAngle(false, Color.LightGray);
+                            if (!raster.IsCached)
+                            {
+                                raster.CacheData();
+                            }
+
+                            if (first)
                             {
                                 tiffImage = (TiffImage)Image.Create(tiffOptions, raster.Width, raster.Height);
-                                tiffImage.SavePixels(tiffImage.ActiveFrame.Bounds, raster.LoadPixels(raster.Bounds));
+                                tiffImage.Frames[0].SavePixels(tiffImage.Frames[0].Bounds, raster.LoadPixels(raster.Bounds));
+                                first = false;
                             }
                             else
                             {
-                                tiffImage.AddPage(raster);
+                                tiffImage.AddFrame(new TiffFrame(tiffOptions, raster.Width, raster.Height));
+                                var frame = tiffImage.Frames[tiffImage.Frames.Count() - 1];
+                                frame.SavePixels(frame.Bounds, raster.LoadPixels(raster.Bounds));
                             }
                         }
                     }
@@ -86,9 +103,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically correct the orientation of scanned CorelDRAW (CDR) drawings before archiving them as a single searchable TIFF document.
- * 2. When a batch of CDR artwork must be rasterized, deskewed, and combined into a multi‑page TIFF for printing or PDF conversion pipelines.
- * 3. When a document management system requires all vector designs to be stored as a consolidated TIFF file with each original CDR page as a separate frame.
- * 4. When you want to preprocess CDR files to remove skew and then create a multi‑page TIFF for OCR processing or archival compliance.
- * 5. When integrating Aspose.Imaging into a C# application to transform multiple CDR files into a single TIFF while ensuring proper alignment for downstream image analysis.
+ * 1. When you need to automatically correct the orientation of scanned CorelDRAW (CDR) pages before archiving them as a single multipage TIFF document.
+ * 2. When a batch of CDR drawings must be combined into one searchable TIFF for inclusion in a PDF or document management system.
+ * 3. When you want to preprocess CDR artwork by deskewing each page and then create a compressed LZW RGB TIFF for efficient storage.
+ * 4. When an application must validate the existence of multiple CDR files, normalize their angles, and output a consolidated TIFF for printing workflows.
+ * 5. When you are building a C# utility that converts vector CDR files to raster PNG, deskews them, and merges the results into a multi‑page TIFF for downstream image analysis.
  */

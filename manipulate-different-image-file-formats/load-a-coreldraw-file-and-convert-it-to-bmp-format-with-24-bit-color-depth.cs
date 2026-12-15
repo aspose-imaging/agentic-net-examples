@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,18 +17,18 @@ namespace CorelDrawToBmp
     {
         static void Main()
         {
+            const string inputPath = "input.cdr";
+            const string outputPath = "output.bmp";
+
             try
             {
-                string inputPath = "input.cdr";
-                string outputPath = "output\\converted.bmp";
-
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
 
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
 
                 using (Image image = Image.Load(inputPath))
                 {
@@ -49,9 +49,9 @@ namespace CorelDrawToBmp
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to generate 24‑bit BMP thumbnails from CorelDRAW CDR files for a Windows desktop application.
- * 2. When an automated pipeline must convert uploaded CDR designs into BMP images for legacy printing systems that only accept BMP format.
- * 3. When a migration tool has to transform a library of CorelDRAW assets into BMP files to ensure compatibility with a third‑party image viewer.
- * 4. When a batch job processes CDR files and saves them as high‑color‑depth BMPs to preserve visual fidelity before archiving.
- * 5. When integrating Aspose.Imaging into a C# service that receives CDR files via API and returns BMP images for downstream processing.
+ * 1. When a desktop publishing workflow requires converting legacy CorelDRAW CDR artwork to 24‑bit BMP files for Windows‑based printing systems.
+ * 2. When an automated batch job must transform multiple CDR designs into BMP images to be used as textures in a game engine that only accepts 24‑bit BMP.
+ * 3. When a web service needs to generate thumbnail previews of CDR files in BMP format for compatibility with older browsers that do not support vector formats.
+ * 4. When a migration project moves graphic assets from CorelDRAW to a legacy Windows application that only reads BMP files with a specific color depth.
+ * 5. When a C# application integrates Aspose.Imaging to programmatically convert user‑uploaded CDR files into BMP for further processing in image analysis pipelines.
  */

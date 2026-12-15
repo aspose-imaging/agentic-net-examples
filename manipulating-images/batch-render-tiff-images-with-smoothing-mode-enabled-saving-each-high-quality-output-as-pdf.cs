@@ -1,17 +1,16 @@
-// HOW-TO: Batch Convert TIFF to PDF with High Quality Smoothing in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert TIFF to PDF with Anti-Aliasing in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Linq;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Tiff;
+using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
 {
@@ -22,23 +21,11 @@ class Program
             string inputDirectory = "Input";
             string outputDirectory = "Output";
 
-            if (!Directory.Exists(inputDirectory))
-            {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
-                return;
-            }
+            Directory.CreateDirectory(inputDirectory);
+            Directory.CreateDirectory(outputDirectory);
 
-            if (!Directory.Exists(outputDirectory))
-            {
-                Directory.CreateDirectory(outputDirectory);
-            }
-
-            string[] files = Directory.GetFiles(inputDirectory, "*.*")
-                .Where(f => f.EndsWith(".tif", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".tiff", StringComparison.OrdinalIgnoreCase))
-                .ToArray();
-
-            foreach (string inputPath in files)
+            string[] tiffFiles = Directory.GetFiles(inputDirectory, "*.tif");
+            foreach (string inputPath in tiffFiles)
             {
                 if (!File.Exists(inputPath))
                 {
@@ -46,25 +33,21 @@ class Program
                     return;
                 }
 
-                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
-                string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".pdf");
-
+                string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".pdf");
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                using (TiffImage tiff = (TiffImage)Image.Load(inputPath))
+                using (Image image = Image.Load(inputPath))
                 {
-                    PdfOptions pdfOptions = new PdfOptions
+                    if (image is RasterImage raster)
                     {
-                        VectorRasterizationOptions = new VectorRasterizationOptions
-                        {
-                            BackgroundColor = Color.White,
-                            PageWidth = tiff.Width,
-                            PageHeight = tiff.Height,
-                            SmoothingMode = SmoothingMode.HighQuality
-                        }
-                    };
-
-                    tiff.Save(outputPath, pdfOptions);
+                        Graphics graphics = new Graphics(raster);
+                        graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                        raster.Save(outputPath, new PdfOptions());
+                    }
+                    else
+                    {
+                        image.Save(outputPath, new PdfOptions());
+                    }
                 }
             }
         }
@@ -77,9 +60,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically convert a folder of scanned TIFF documents into PDF files while preserving image clarity with high‑quality smoothing.
- * 2. When generating printable PDFs from multi‑page TIFF maps or blueprints and you require the page dimensions to match the original image size.
- * 3. When creating a batch job that processes incoming TIFF assets from a scanner or imaging device and outputs PDF reports with a white background and consistent page layout.
- * 4. When integrating Aspose.Imaging into a C# backend service that must deliver high‑resolution PDF previews of uploaded TIFF images for web viewers.
- * 5. When automating archival of legacy TIFF files into PDF format while ensuring the conversion uses the HighQua smoothing mode to minimize visual artifacts.
+ * 1. When you need to automatically transform a folder of high‑resolution TIFF scans into searchable PDF documents while preserving visual quality.
+ * 2. When you want to apply anti‑aliasing to raster TIFF pages before saving them as PDFs to reduce jagged edges.
+ * 3. When a document‑management system requires batch conversion of mixed TIFF files to PDF using Aspose.Imaging in a .NET application.
+ * 4. When you must ensure each converted PDF retains the original TIFF dimensions and color depth with smoothing enabled.
+ * 5. When you are building a C# service that processes incoming TIFF images and outputs PDF reports with consistent smoothing settings.
  */

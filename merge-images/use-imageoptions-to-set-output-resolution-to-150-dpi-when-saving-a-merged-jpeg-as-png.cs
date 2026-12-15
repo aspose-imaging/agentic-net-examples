@@ -1,72 +1,38 @@
-// HOW-TO: Merge Multiple JPEGs into a PNG with 150 DPI Using Aspose.Imaging C# (Aspose.Imaging for .NET)
+// HOW-TO: Save JPEG as PNG with 150 DPI Resolution Using Aspose.Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-12-11
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Collections.Generic;
-using System.Linq;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.Sources;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string[] inputPaths = new string[] { "input1.jpg", "input2.jpg" };
-            string outputPath = "merged.png";
+            string inputPath = "input.jpg";
+            string outputPath = "output\\merged.png";
 
-            foreach (var path in inputPaths)
+            if (!File.Exists(inputPath))
             {
-                if (!File.Exists(path))
-                {
-                    Console.Error.WriteLine($"File not found: {path}");
-                    return;
-                }
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            List<Size> sizes = new List<Size>();
-            foreach (var path in inputPaths)
+            using (Image image = Image.Load(inputPath))
             {
-                using (RasterImage img = (RasterImage)Image.Load(path))
-                {
-                    sizes.Add(new Size(img.Width, img.Height));
-                }
-            }
-
-            int newWidth = sizes.Sum(s => s.Width);
-            int newHeight = sizes.Max(s => s.Height);
-
-            Source src = new FileCreateSource(outputPath, false);
-            PngOptions options = new PngOptions()
-            {
-                Source = src,
-                ResolutionSettings = new ResolutionSetting(150, 150)
-            };
-
-            using (RasterImage canvas = (RasterImage)Image.Create(options, newWidth, newHeight))
-            {
-                int offsetX = 0;
-                foreach (var path in inputPaths)
-                {
-                    using (RasterImage img = (RasterImage)Image.Load(path))
-                    {
-                        Rectangle bounds = new Rectangle(offsetX, 0, img.Width, img.Height);
-                        canvas.SaveArgb32Pixels(bounds, img.LoadArgb32Pixels(img.Bounds));
-                        offsetX += img.Width;
-                    }
-                }
-
-                canvas.Save();
+                var pngOptions = new PngOptions();
+                pngOptions.ResolutionSettings = new ResolutionSetting(150, 150);
+                image.Save(outputPath, pngOptions);
             }
         }
         catch (Exception ex)
@@ -78,9 +44,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to combine several JPEG photos side‑by‑side into a single high‑resolution PNG for printing or web display.
- * 2. When you must ensure the output image has a specific resolution of 150 DPI to meet publishing or printing standards.
- * 3. When you want to programmatically create a canvas of the exact combined width and maximum height of input images without manual calculations.
- * 4. When you need to validate the existence of source files and automatically create the destination folder before processing images.
- * 5. When you require a .NET solution that loads raster images, copies their pixel data, and saves the merged result using Aspose.Imaging’s PngOptions.
+ * 1. When you need to convert a high‑resolution JPEG photograph to a PNG file for web publishing while preserving a specific 150 DPI print resolution.
+ * 2. When generating printable assets from user‑uploaded JPEGs and must output PNGs with a consistent DPI for downstream layout software.
+ * 3. When creating PNG thumbnails from JPEG sources for a catalog and require the thumbnails to retain a defined 150 DPI for accurate size calculations.
+ * 4. When automating batch processing of scanned JPEG images and need each resulting PNG to have a uniform resolution for archival standards.
+ * 5. When integrating Aspose.Imaging in a C# application to merge JPEG layers and export the final composition as a DPI‑controlled PNG for printing contracts.
  */

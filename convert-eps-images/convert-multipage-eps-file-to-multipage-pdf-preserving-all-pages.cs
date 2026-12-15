@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -30,7 +30,10 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                var pdfOptions = new PdfOptions();
+                var pdfOptions = new PdfOptions
+                {
+                    MultiPageOptions = new MultiPageOptions()
+                };
                 image.Save(outputPath, pdfOptions);
             }
         }
@@ -43,9 +46,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a publishing system receives multi‑page EPS artwork and must generate a searchable PDF for distribution.
- * 2. When an automated workflow needs to batch‑convert EPS design files from a print‑ready archive into PDF for client review.
- * 3. When a web application allows users to upload EPS logos and returns a multi‑page PDF that preserves vector quality.
- * 4. When a document management solution must index EPS drawings as PDFs to enable text extraction and thumbnail generation.
- * 5. When a reporting tool combines several EPS charts into a single PDF report without losing any pages.
+ * 1. When you need to generate a searchable PDF document from a multi‑page EPS artwork for printing or archiving.
+ * 2. When an automated workflow must batch‑convert EPS design files into PDF for client delivery without losing any pages.
+ * 3. When a web service receives EPS files and must return a PDF version that preserves the original page order.
+ * 4. When integrating legacy EPS assets into a modern .NET application that only supports PDF viewing.
+ * 5. When creating PDF portfolios from multi‑page EPS illustrations to embed in reports or presentations.
  */

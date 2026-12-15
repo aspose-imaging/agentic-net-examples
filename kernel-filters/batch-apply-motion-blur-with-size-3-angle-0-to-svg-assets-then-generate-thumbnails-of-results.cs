@@ -1,17 +1,15 @@
-// HOW-TO: Batch Apply Motion Blur to SVGs and Create Thumbnails in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Apply Motion Blur to SVGs and Create PNG Thumbnails in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-14
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.ImageFilters.FilterOptions;
-using Aspose.Imaging.ImageFilters.Convolution;
+using Aspose.Imaging.FileFormats.Svg;
 
 class Program
 {
@@ -21,59 +19,58 @@ class Program
         {
             string inputDirectory = "Input";
             string outputDirectory = "Output";
+            string thumbnailDirectory = Path.Combine(outputDirectory, "Thumbnails");
+
+            if (!Directory.Exists(inputDirectory))
+            {
+                Directory.CreateDirectory(inputDirectory);
+                Console.WriteLine($"Input directory created at: {inputDirectory}. Add SVG files and rerun.");
+                return;
+            }
 
             Directory.CreateDirectory(outputDirectory);
+            Directory.CreateDirectory(thumbnailDirectory);
 
             string[] svgFiles = Directory.GetFiles(inputDirectory, "*.svg");
-            foreach (string svgPath in svgFiles)
+            foreach (string inputPath in svgFiles)
             {
-                if (!File.Exists(svgPath))
+                if (!File.Exists(inputPath))
                 {
-                    Console.Error.WriteLine($"File not found: {svgPath}");
+                    Console.Error.WriteLine($"File not found: {inputPath}");
                     continue;
                 }
 
-                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(svgPath);
-                string tempPngPath = Path.Combine(outputDirectory, fileNameWithoutExt + "_temp.png");
-                string blurredPath = Path.Combine(outputDirectory, fileNameWithoutExt + "_blurred.png");
-                string thumbPath = Path.Combine(outputDirectory, fileNameWithoutExt + "_thumb.png");
-
-                // Rasterize SVG to temporary PNG
-                using (Image svgImage = Image.Load(svgPath))
+                using (Aspose.Imaging.Image svgImage = Aspose.Imaging.Image.Load(inputPath))
                 {
-                    var pngOptions = new PngOptions
+                    using (var memoryStream = new MemoryStream())
                     {
-                        VectorRasterizationOptions = new SvgRasterizationOptions()
-                    };
-                    Directory.CreateDirectory(Path.GetDirectoryName(tempPngPath));
-                    svgImage.Save(tempPngPath, pngOptions);
-                }
+                        var pngOptions = new PngOptions
+                        {
+                            VectorRasterizationOptions = new SvgRasterizationOptions()
+                        };
+                        svgImage.Save(memoryStream, pngOptions);
+                        memoryStream.Position = 0;
 
-                // Load raster image, apply motion blur, save blurred image
-                using (RasterImage raster = (RasterImage)Image.Load(tempPngPath))
-                {
-                    double[,] kernel = ConvolutionFilter.GetBlurMotion(3, 0);
-                    var filterOptions = new ConvolutionFilterOptions(kernel);
-                    raster.Filter(raster.Bounds, filterOptions);
+                        using (Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(memoryStream))
+                        {
+                            var kernel = Aspose.Imaging.ImageFilters.Convolution.ConvolutionFilter.GetBlurMotion(3, 0);
+                            var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(kernel);
+                            raster.Filter(raster.Bounds, filterOptions);
 
-                    Directory.CreateDirectory(Path.GetDirectoryName(blurredPath));
-                    raster.Save(blurredPath);
-                }
+                            string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
+                            string blurredPath = Path.Combine(outputDirectory, fileNameWithoutExt + "_blur.png");
+                            Directory.CreateDirectory(Path.GetDirectoryName(blurredPath));
+                            raster.Save(blurredPath, new PngOptions());
 
-                // Load blurred image to create thumbnail
-                using (RasterImage thumb = (RasterImage)Image.Load(blurredPath))
-                {
-                    int thumbWidth = 150;
-                    int thumbHeight = (int)(thumb.Height * (thumbWidth / (double)thumb.Width));
-                    thumb.Resize(thumbWidth, thumbHeight);
-                    Directory.CreateDirectory(Path.GetDirectoryName(thumbPath));
-                    thumb.Save(thumbPath);
-                }
-
-                // Clean up temporary file
-                if (File.Exists(tempPngPath))
-                {
-                    File.Delete(tempPngPath);
+                            using (Aspose.Imaging.RasterImage thumb = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(blurredPath))
+                            {
+                                thumb.Resize(150, 150);
+                                string thumbPath = Path.Combine(thumbnailDirectory, fileNameWithoutExt + "_thumb.png");
+                                Directory.CreateDirectory(Path.GetDirectoryName(thumbPath));
+                                thumb.Save(thumbPath, new PngOptions());
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -86,9 +83,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to batch‑process a collection of SVG icons, add a subtle motion‑blur effect and generate small PNG thumbnails for faster loading in a web UI.
- * 2. When preparing marketing assets, you can automatically rasterize vector illustrations, apply a size‑3, 0‑degree motion blur, and output preview images for client review.
- * 3. When building a digital asset management system, this code creates blurred preview versions and thumbnail snapshots of SVG files to help users browse large libraries quickly.
- * 4. When developing a game UI, you can convert SVG sprites to PNG, apply motion blur for a dynamic look, and produce thumbnail versions for in‑engine asset catalogs.
- * 5. When automating a CI pipeline for design files, the script ensures every SVG is rasterized, blurred, and saved as a thumbnail so designers can see the visual impact without opening the original vector file.
+ * 1. When you need to automatically add a subtle motion‑blur effect to a collection of SVG icons before publishing them on a website.
+ * 2. When you must generate low‑resolution PNG previews of blurred SVG graphics for a design‑review portal.
+ * 3. When a build pipeline should process all SVG assets, apply a consistent blur filter, and store the results alongside thumbnail versions for quick browsing.
+ * 4. When you want to create thumbnail images of vector illustrations after applying a specific blur kernel to simulate motion in a mobile app’s asset library.
+ * 5. When a content management system requires batch conversion of SVG files to blurred PNG thumbnails for faster loading in a gallery view.
  */

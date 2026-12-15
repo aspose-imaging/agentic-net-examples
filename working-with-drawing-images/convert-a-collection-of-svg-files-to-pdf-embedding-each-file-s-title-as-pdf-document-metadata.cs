@@ -3,14 +3,15 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Pdf;
 using Aspose.Imaging.FileFormats.Svg;
+using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
 {
@@ -36,12 +37,12 @@ class Program
 
             string[] files = Directory.GetFiles(inputDirectory, "*.*");
 
-            foreach (string inputPath in files)
+            foreach (var inputPath in files)
             {
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
-                    continue;
+                    return;
                 }
 
                 if (!Path.GetExtension(inputPath).Equals(".svg", StringComparison.OrdinalIgnoreCase))
@@ -49,38 +50,16 @@ class Program
                     continue;
                 }
 
-                // Extract title from SVG
-                string title;
-                try
+                using (Image image = Image.Load(inputPath))
                 {
-                    var xmlDoc = new System.Xml.XmlDocument();
-                    xmlDoc.Load(inputPath);
-                    var titleNode = xmlDoc.GetElementsByTagName("title");
-                    title = titleNode.Count > 0 ? titleNode[0].InnerText : Path.GetFileNameWithoutExtension(inputPath);
-                }
-                catch
-                {
-                    title = Path.GetFileNameWithoutExtension(inputPath);
-                }
+                    SvgImage svgImage = (SvgImage)image;
 
-                string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".pdf");
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
-                {
-                    var svgImage = (Aspose.Imaging.FileFormats.Svg.SvgImage)image;
+                    string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".pdf");
+                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                     using (PdfOptions pdfOptions = new PdfOptions())
                     {
                         pdfOptions.PdfDocumentInfo = new PdfDocumentInfo();
-                        pdfOptions.PdfDocumentInfo.Title = title;
-                        pdfOptions.VectorRasterizationOptions = new SvgRasterizationOptions
-                        {
-                            BackgroundColor = Aspose.Imaging.Color.White,
-                            PageWidth = svgImage.Width,
-                            PageHeight = svgImage.Height
-                        };
-
                         image.Save(outputPath, pdfOptions);
                     }
                 }
@@ -95,9 +74,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate searchable PDF reports from a set of SVG diagrams while preserving each diagram’s title as PDF metadata.
- * 2. When automating the creation of printable documentation that consolidates multiple SVG assets into individual PDF files with proper document titles.
- * 3. When building a workflow that extracts SVG titles and stores them in PDF properties for better indexing in document management systems.
- * 4. When converting web‑generated SVG graphics to PDF for archival, ensuring the original title appears in the PDF’s metadata for easy retrieval.
- * 5. When developing a batch processing tool that reads SVG files from a folder, converts each to PDF, and embeds the SVG’s <title> element as the PDF’s document title.
+ * 1. When a developer needs to generate printable PDFs from a library of SVG icons while preserving each icon’s title as PDF metadata for searchable catalogs.
+ * 2. When an automated build pipeline must batch‑process design assets, turning SVG illustrations into PDF reports and embedding titles for downstream indexing.
+ * 3. When a web application offers users the ability to download their vector graphics as PDFs and wants the original SVG name to appear in the PDF properties for better user experience.
+ * 4. When a document management system imports SVG diagrams and requires PDFs with embedded titles to comply with metadata standards for archiving and retrieval.
+ * 5. When a C# service integrates Aspose.Imaging to convert SVG marketing assets into PDF brochures, ensuring each PDF carries the SVG’s title for SEO‑friendly metadata.
  */

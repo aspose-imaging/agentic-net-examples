@@ -1,9 +1,9 @@
-// HOW-TO: Create BMP Image with Light Gray Background and Red Grid in C# (Aspose.Imaging for .NET)
+// HOW-TO: Create Light Gray BMP with Red Grid Lines in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,28 +18,26 @@ class Program
     {
         try
         {
-            string outputPath = "output.bmp";
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
-            int width = 800;
-            int height = 600;
+            string outputPath = "output\\grid.bmp";
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            var bmpOptions = new BmpOptions();
+            BmpOptions bmpOptions = new BmpOptions();
             bmpOptions.Source = new FileCreateSource(outputPath, false);
+            int width = 400;
+            int height = 400;
 
-            using (var image = Image.Create(bmpOptions, width, height))
+            using (Image image = Image.Create(bmpOptions, width, height))
             {
-                var graphics = new Graphics(image);
-                var lightGray = Color.FromArgb(211, 211, 211);
-                graphics.Clear(lightGray);
+                Graphics graphics = new Graphics(image);
+                graphics.Clear(Aspose.Imaging.Color.FromArgb(211, 211, 211));
 
-                var redPen = new Pen(Color.Red, 1);
-
-                for (int x = 0; x <= width; x += 50)
+                Pen redPen = new Pen(Aspose.Imaging.Color.Red, 1);
+                int step = 50;
+                for (int x = 0; x <= width; x += step)
                 {
                     graphics.DrawLine(redPen, x, 0, x, height);
                 }
-
-                for (int y = 0; y <= height; y += 50)
+                for (int y = 0; y <= height; y += step)
                 {
                     graphics.DrawLine(redPen, 0, y, width, y);
                 }
@@ -56,9 +54,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a BMP file with a uniform light‑gray canvas and overlay a red grid for diagramming or UI mock‑ups in a C# application.
- * 2. When you want to programmatically create a background image for a game level map where the grid helps align objects and the file must be saved as BMP.
- * 3. When you are building a reporting tool that adds a printable grid overlay to scanned documents and requires the output in BMP format using Aspose.Imaging.
- * 4. When you need to produce a simple test pattern image for calibrating display hardware, with a light gray base and evenly spaced red lines created in .NET.
- * 5. When you are automating the creation of placeholder graphics for documentation, needing a light gray BMP with a red grid to illustrate layout dimensions.
+ * 1. When you need to generate a plain BMP background and overlay a red grid for a game board or UI layout preview.
+ * 2. When creating printable graph paper or engineering schematics where a light‑gray canvas with evenly spaced red lines is required.
+ * 3. When producing test images for computer‑vision algorithms that need a known pattern of vertical and horizontal lines on a BMP file.
+ * 4. When automating the creation of placeholder images for documentation that show a grid structure without using external image editors.
+ * 5. When building a custom mapping or spreadsheet visualizer that programmatically draws a grid onto a BMP using Aspose.Imaging in C#.
  */

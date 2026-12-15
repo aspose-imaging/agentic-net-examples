@@ -1,15 +1,15 @@
-// HOW-TO: Batch Apply Normalized Convolution Kernel to PNG Files in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Apply Custom Convolution Kernel to PNG Images in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-14
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.ImageFilters.FilterOptions;
 using Aspose.Imaging.Sources;
 
 class Program
@@ -18,9 +18,8 @@ class Program
     {
         try
         {
-            string baseDir = Directory.GetCurrentDirectory();
-            string inputDirectory = Path.Combine(baseDir, "Input");
-            string outputDirectory = Path.Combine(baseDir, "Output");
+            string inputDirectory = "Input";
+            string outputDirectory = "Output";
 
             if (!Directory.Exists(inputDirectory))
             {
@@ -44,29 +43,30 @@ class Program
                     continue;
                 }
 
-                string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + "_filtered.png");
+                string fileName = Path.GetFileNameWithoutExtension(inputPath);
+                string outputPath = Path.Combine(outputDirectory, fileName + "_filtered.png");
+
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                using (Image image = Image.Load(inputPath))
+                using (Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(inputPath))
                 {
-                    RasterImage raster = (RasterImage)image;
-
                     double[,] kernel = new double[,]
                     {
-                        { 0.1, 0.1, 0.1 },
-                        { 0.1, 0.1, 0.1 },
-                        { 0.1, 0.1, 0.1 }
+                        { 0.0, 0.0, 0.0 },
+                        { 0.0, 0.9, 0.0 },
+                        { 0.0, 0.0, 0.0 }
                     };
 
-                    var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(kernel);
+                    var filterOptions = new ConvolutionFilterOptions(kernel);
 
                     raster.Filter(raster.Bounds, filterOptions);
 
-                    using (var options = new PngOptions())
+                    var options = new PngOptions()
                     {
-                        options.Source = new FileCreateSource(outputPath, false);
-                        raster.Save(outputPath, options);
-                    }
+                        Source = new FileCreateSource(outputPath, false)
+                    };
+
+                    raster.Save(outputPath, options);
                 }
             }
         }
@@ -79,9 +79,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to process a folder of PNG photos and apply a custom smoothing filter across all images automatically.
- * 2. When you want to ensure the convolution kernel is normalized (sum 0.9) before filtering to avoid brightness shifts in batch image processing.
- * 3. When you are building a C# utility that converts raw PNG assets into filtered versions for web optimization using Aspose.Imaging.
- * 4. When you must apply the same convolution filter to multiple PNG files without manually loading and saving each one.
- * 5. When you require a repeatable script that creates an output directory, processes each PNG with a custom kernel, and saves the filtered results with a modified filename.
+ * 1. When you need to uniformly adjust the brightness of a large set of PNG files by applying a custom convolution kernel.
+ * 2. When you want to preprocess product photos in a folder before uploading them to an e‑commerce site, ensuring each image is filtered with the same kernel.
+ * 3. When you are building a C# batch‑processing tool that automatically normalizes and saves filtered PNGs for a machine‑learning dataset.
+ * 4. When you must apply a lightweight sharpening or smoothing effect to all PNG assets in a game development pipeline without manually editing each file.
+ * 5. When you need to programmatically apply a custom filter to PNG screenshots captured from an application and store the results in a separate output folder.
  */

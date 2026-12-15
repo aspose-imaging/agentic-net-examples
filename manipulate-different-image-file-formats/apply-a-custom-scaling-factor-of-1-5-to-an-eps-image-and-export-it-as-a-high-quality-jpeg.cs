@@ -3,58 +3,67 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Jpeg;
 
-class Program
+namespace EpsToJpegConverter
 {
-    static void Main(string[] args)
+    class Program
     {
-        try
+        static void Main()
         {
-            string inputPath = "input.eps";
-            string outputPath = "output.jpg";
-
-            if (!File.Exists(inputPath))
+            try
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+                string inputPath = "input.eps";
+                string outputPath = "output.jpg";
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
-
-            using (var epsImage = (Aspose.Imaging.FileFormats.Eps.EpsImage)Image.Load(inputPath))
-            {
-                int newWidth = (int)(epsImage.Width * 1.5);
-                int newHeight = (int)(epsImage.Height * 1.5);
-                epsImage.Resize(newWidth, newHeight);
-
-                var jpegOptions = new JpegOptions
+                if (!File.Exists(inputPath))
                 {
-                    Quality = 100
-                };
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
+                }
 
-                epsImage.Save(outputPath, jpegOptions);
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+
+                using (Image image = Image.Load(inputPath))
+                {
+                    int originalWidth = image.Width;
+                    int originalHeight = image.Height;
+
+                    int newWidth = (int)(originalWidth * 1.5);
+                    int newHeight = (int)(originalHeight * 1.5);
+
+                    var jpegOptions = new JpegOptions
+                    {
+                        Quality = 100,
+                        VectorRasterizationOptions = new VectorRasterizationOptions
+                        {
+                            PageWidth = newWidth,
+                            PageHeight = newHeight
+                        }
+                    };
+
+                    image.Save(outputPath, jpegOptions);
+                }
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Error: {ex.Message}");
+            }
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When a designer needs to enlarge a vector EPS logo to 150% for a print brochure while preserving raster quality as a JPEG.
- * 2. When an e‑commerce platform converts EPS product illustrations to high‑resolution JPEG thumbnails for faster web loading.
- * 3. When a publishing workflow requires scaling EPS artwork before embedding it into a JPEG‑based digital magazine.
- * 4. When a batch process must resize EPS diagrams to a specific factor and output them as lossless‑quality JPEGs for archival.
- * 5. When a C# application needs to programmatically adjust EPS image dimensions and export them as maximum‑quality JPEG files for client delivery.
+ * 1. When a developer must enlarge a vector EPS logo by 150 % and deliver it as a high‑resolution JPEG for web or print use.
+ * 2. When an application needs to rasterize an EPS diagram into a JPEG with maximum quality for inclusion in PDF reports.
+ * 3. When a batch process converts legacy EPS artwork to JPEG thumbnails while preserving detail by applying a custom scaling factor.
+ * 4. When a marketing tool generates product images from EPS source files at a larger size for high‑definition display on e‑commerce sites.
+ * 5. When a document‑generation system requires a JPEG version of an EPS illustration with 100 % quality to meet archival standards.
  */

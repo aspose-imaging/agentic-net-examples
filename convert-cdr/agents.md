@@ -19,32 +19,32 @@ See the root [agents.md](../agents.md) for repository-wide conventions and bound
 
 - `using System;` (30/30 files)
 - `using System.IO;` (30/30 files)
+- `using Aspose.Imaging;` (30/30 files) ← category-specific
 - `using Aspose.Imaging.ImageOptions;` (30/30 files) ← category-specific
-- `using Aspose.Imaging;` (28/30 files) ← category-specific
-- `using Aspose.Imaging.FileFormats.Cdr;` (8/30 files) ← category-specific
-- `using Aspose.Imaging.FileFormats.Png;` (4/30 files) ← category-specific
-- `using Aspose.Imaging.FileFormats.Psd;` (3/30 files) ← category-specific
-- `using Aspose.Imaging.FileFormats.Pdf;` (3/30 files) ← category-specific
+- `using Aspose.Imaging.FileFormats.Cdr;` (6/30 files) ← category-specific
+- `using Aspose.Imaging.FileFormats.Pdf;` (5/30 files) ← category-specific
+- `using Aspose.Imaging.FileFormats.Psd;` (4/30 files) ← category-specific
+- `using Aspose.Imaging.FileFormats.Png;` (3/30 files) ← category-specific
+- `using Aspose.Imaging.FileFormats.Tiff.Enums;` (2/30 files) ← category-specific
 - `using Aspose.Imaging.FileFormats.Jpeg;` (2/30 files) ← category-specific
-- `using Aspose.Imaging.FileFormats.Tiff.Enums;` (1/30 files) ← category-specific
-- `using System.Collections.Generic;` (1/30 files)
-- `using Aspose.Imaging.Sources;` (1/30 files) ← category-specific
 - `using System.Threading.Tasks;` (1/30 files)
+- `using Aspose.Imaging.Sources;` (1/30 files) ← category-specific
+- `using Aspose.Imaging.Exif;` (1/30 files) ← category-specific
 
 ## Files in this folder
 
 | File | Key APIs | Description |
 |------|----------|-------------|
 | [load-a-single-page-cdr-file-and-save-it-as-a-high-quality-jpg-using-c.cs](./load-a-single-page-cdr-file-and-save-it-as-a-high-quality-jpg-using-c.cs) | `JpegOptions` | Load a single‑page CDR file and save it as a high‑quality JPG using C#. |
-| [convert-a-single-page-cdr-file-to-png-while-preserving-transparency-with-a-c-snippet.cs](./convert-a-single-page-cdr-file-to-png-while-preserving-transparency-with-a-c-snippet.cs) | `CdrImage`, `PngOptions` | Convert a single‑page CDR file to PNG while preserving transparency with a C# sn... |
+| [convert-a-single-page-cdr-file-to-png-while-preserving-transparency-with-a-c-snippet.cs](./convert-a-single-page-cdr-file-to-png-while-preserving-transparency-with-a-c-snippet.cs) | `PngOptions` | Convert a single‑page CDR file to PNG while preserving transparency with a C# sn... |
 | [transform-a-single-page-cdr-document-into-a-pdf-embedding-vector-data-via-c-code.cs](./transform-a-single-page-cdr-document-into-a-pdf-embedding-vector-data-via-c-code.cs) | `PdfOptions` | Transform a single‑page CDR document into a PDF, embedding vector data via C# co... |
-| [export-a-single-page-cdr-file-to-psd-format-maintaining-layers-using-c.cs](./export-a-single-page-cdr-file-to-psd-format-maintaining-layers-using-c.cs) | `PsdOptions`, `PsdVectorizationOptions` | Export a single‑page CDR file to PSD format, maintaining layers using C#. |
-| [load-a-multi-page-cdr-file-and-generate-separate-pdf-pages-for-each-vector-page-in-c.cs](./load-a-multi-page-cdr-file-and-generate-separate-pdf-pages-for-each-vector-page-in-c.cs) | `MultiPageOptions`, `PdfOptions` | Load a multi‑page CDR file and generate separate PDF pages for each vector page ... |
-| [convert-each-page-of-a-multi-page-cdr-document-into-individual-psd-files-preserving-color-depth-in-c.cs](./convert-each-page-of-a-multi-page-cdr-document-into-individual-psd-files-preserving-color-depth-in-c.cs) | `MultiPageOptions`, `PsdOptions` | Convert each page of a multi‑page CDR document into individual PSD files preserv... |
+| [export-a-single-page-cdr-file-to-psd-format-maintaining-layers-using-c.cs](./export-a-single-page-cdr-file-to-psd-format-maintaining-layers-using-c.cs) | `PsdOptions`, `PsdVectorizationOptions`, `VectorRasterizationOptions` | Export a single‑page CDR file to PSD format, maintaining layers using C#. |
+| [load-a-multi-page-cdr-file-and-generate-separate-pdf-pages-for-each-vector-page-in-c.cs](./load-a-multi-page-cdr-file-and-generate-separate-pdf-pages-for-each-vector-page-in-c.cs) | `MultiPageOptions`, `PdfOptions`, `VectorRasterizationOptions` | Load a multi‑page CDR file and generate separate PDF pages for each vector page ... |
+| [convert-each-page-of-a-multi-page-cdr-document-into-individual-psd-files-preserving-color-depth-in-c.cs](./convert-each-page-of-a-multi-page-cdr-document-into-individual-psd-files-preserving-color-depth-in-c.cs) | `MultiPageOptions`, `PsdOptions`, `VectorRasterizationOptions` | Convert each page of a multi‑page CDR document into individual PSD files preserv... |
 | [batch-convert-a-folder-of-cdr-files-to-jpg-images-with-default-settings-using-c.cs](./batch-convert-a-folder-of-cdr-files-to-jpg-images-with-default-settings-using-c.cs) | `JpegOptions` | Batch convert a folder of CDR files to JPG images with default settings using C#... |
 | [batch-export-cdr-files-to-png-format-by-iterating-through-a-directory-with-c-loops.cs](./batch-export-cdr-files-to-png-format-by-iterating-through-a-directory-with-c-loops.cs) | `PngOptions` | Batch export CDR files to PNG format by iterating through a directory with C# lo... |
 | [combine-multiple-cdr-documents-into-a-single-pdf-preserving-page-order-via-c.cs](./combine-multiple-cdr-documents-into-a-single-pdf-preserving-page-order-via-c.cs) | `PdfOptions` | Combine multiple CDR documents into a single PDF, preserving page order via C#. |
-| [batch-transform-a-collection-of-cdr-files-into-separate-psd-files-retaining-original-layer-structure-in-c.cs](./batch-transform-a-collection-of-cdr-files-into-separate-psd-files-retaining-original-layer-structure-in-c.cs) | `PsdOptions`, `PsdVectorizationOptions` | Batch transform a collection of CDR files into separate PSD files, retaining ori... |
+| [batch-transform-a-collection-of-cdr-files-into-separate-psd-files-retaining-original-layer-structure-in-c.cs](./batch-transform-a-collection-of-cdr-files-into-separate-psd-files-retaining-original-layer-structure-in-c.cs) | `PsdOptions`, `PsdVectorizationOptions`, `VectorRasterizationOptions` | Batch transform a collection of CDR files into separate PSD files, retaining ori... |
 | [wrap-cdr-to-jpg-conversion-in-try-catch-blocks-to-log-runtime-exceptions-in-c.cs](./wrap-cdr-to-jpg-conversion-in-try-catch-blocks-to-log-runtime-exceptions-in-c.cs) | `JpegOptions` | Wrap CDR‑to‑JPG conversion in try‑catch blocks to log runtime exceptions in C#. |
 | [verify-that-a-jpg-file-created-from-cdr-conversion-exists-and-has-non-zero-size-in-c.cs](./verify-that-a-jpg-file-created-from-cdr-conversion-exists-and-has-non-zero-size-in-c.cs) | `JpegOptions` | Verify that a JPG file created from CDR conversion exists and has non‑zero size ... |
 | [set-jpeg-quality-to-90-before-saving-a-cdr-conversion-to-jpg-using-c-options.cs](./set-jpeg-quality-to-90-before-saving-a-cdr-conversion-to-jpg-using-c-options.cs) | `JpegOptions` | Set JPEG quality to 90 before saving a CDR conversion to JPG using C# options. |
@@ -56,14 +56,14 @@ See the root [agents.md](../agents.md) for repository-wide conventions and bound
 | [use-asynchronous-methods-to-convert-a-cdr-file-to-pdf-improving-ui-responsiveness-in-c.cs](./use-asynchronous-methods-to-convert-a-cdr-file-to-pdf-improving-ui-responsiveness-in-c.cs) | `PdfOptions` | Use asynchronous methods to convert a CDR file to PDF, improving UI responsivene... |
 | [implement-progress-reporting-while-batch-converting-cdr-files-to-jpg-updating-a-console-progress-bar-in-c.cs](./implement-progress-reporting-while-batch-converting-cdr-files-to-jpg-updating-a-console-progress-bar-in-c.cs) | `JpegOptions` | Implement progress reporting while batch converting CDR files to JPG, updating a... |
 | [apply-a-custom-jpeg-encoder-setting-to-embed-exif-metadata-during-cdr-to-jpg-conversion-in-c.cs](./apply-a-custom-jpeg-encoder-setting-to-embed-exif-metadata-during-cdr-to-jpg-conversion-in-c.cs) | `CdrImage`, `JpegOptions` | Apply a custom JPEG encoder setting to embed EXIF metadata during CDR‑to‑JPG con... |
-| [preserve-alpha-channel-when-converting-a-cdr-file-to-png-by-configuring-png-options-in-c.cs](./preserve-alpha-channel-when-converting-a-cdr-file-to-png-by-configuring-png-options-in-c.cs) | `PngOptions` | Preserve alpha channel when converting a CDR file to PNG by configuring PNG opti... |
-| [generate-a-pdf-with-embedded-fonts-when-converting-a-cdr-file-to-pdf-using-c.cs](./generate-a-pdf-with-embedded-fonts-when-converting-a-cdr-file-to-pdf-using-c.cs) | `CdrImage`, `PdfOptions` | Generate a PDF with embedded fonts when converting a CDR file to PDF using C#. |
-| [retain-layer-groups-when-exporting-a-cdr-file-to-psd-by-enabling-layer-preservation-in-c.cs](./retain-layer-groups-when-exporting-a-cdr-file-to-psd-by-enabling-layer-preservation-in-c.cs) | `CdrImage`, `PsdOptions`, `PsdVectorizationOptions` | Retain layer groups when exporting a CDR file to PSD by enabling layer preservat... |
-| [resize-a-cdr-to-jpg-conversion-output-to-1024-768-pixels-during-saving-in-c.cs](./resize-a-cdr-to-jpg-conversion-output-to-1024-768-pixels-during-saving-in-c.cs) | `JpegOptions` | Resize a CDR‑to‑JPG conversion output to 1024×768 pixels during saving in C#. |
-| [apply-lossless-compression-to-a-cdr-to-png-conversion-while-maintaining-original-dimensions-in-c.cs](./apply-lossless-compression-to-a-cdr-to-png-conversion-while-maintaining-original-dimensions-in-c.cs) | `CdrImage`, `PngOptions` | Apply lossless compression to a CDR‑to‑PNG conversion while maintaining original... |
+| [preserve-alpha-channel-when-converting-a-cdr-file-to-png-by-configuring-png-options-in-c.cs](./preserve-alpha-channel-when-converting-a-cdr-file-to-png-by-configuring-png-options-in-c.cs) | `PngOptions`, `RasterImage` | Preserve alpha channel when converting a CDR file to PNG by configuring PNG opti... |
+| [generate-a-pdf-with-embedded-fonts-when-converting-a-cdr-file-to-pdf-using-c.cs](./generate-a-pdf-with-embedded-fonts-when-converting-a-cdr-file-to-pdf-using-c.cs) | `PdfOptions`, `VectorRasterizationOptions` | Generate a PDF with embedded fonts when converting a CDR file to PDF using C#. |
+| [retain-layer-groups-when-exporting-a-cdr-file-to-psd-by-enabling-layer-preservation-in-c.cs](./retain-layer-groups-when-exporting-a-cdr-file-to-psd-by-enabling-layer-preservation-in-c.cs) | `PsdOptions`, `PsdVectorizationOptions`, `VectorRasterizationOptions` | Retain layer groups when exporting a CDR file to PSD by enabling layer preservat... |
+| [resize-a-cdr-to-jpg-conversion-output-to-1024-768-pixels-during-saving-in-c.cs](./resize-a-cdr-to-jpg-conversion-output-to-1024-768-pixels-during-saving-in-c.cs) | `JpegOptions`, `VectorRasterizationOptions` | Resize a CDR‑to‑JPG conversion output to 1024×768 pixels during saving in C#. |
+| [apply-lossless-compression-to-a-cdr-to-png-conversion-while-maintaining-original-dimensions-in-c.cs](./apply-lossless-compression-to-a-cdr-to-png-conversion-while-maintaining-original-dimensions-in-c.cs) | `PngOptions` | Apply lossless compression to a CDR‑to‑PNG conversion while maintaining original... |
 | [set-pdf-version-to-1-7-for-compatibility-when-converting-a-cdr-file-to-pdf-in-c.cs](./set-pdf-version-to-1-7-for-compatibility-when-converting-a-cdr-file-to-pdf-in-c.cs) | `PdfOptions` | Set PDF version to 1.7 for compatibility when converting a CDR file to PDF in C#... |
 | [set-psd-resolution-to-300-dpi-for-print-quality-when-converting-a-cdr-file-in-c.cs](./set-psd-resolution-to-300-dpi-for-print-quality-when-converting-a-cdr-file-in-c.cs) | `PsdOptions` | Set PSD resolution to 300 DPI for print quality when converting a CDR file in C#... |
-| [ensure-fonts-are-embedded-in-the-pdf-output-when-converting-a-cdr-file-with-embedded-fonts-using-c.cs](./ensure-fonts-are-embedded-in-the-pdf-output-when-converting-a-cdr-file-with-embedded-fonts-using-c.cs) | `CdrImage`, `PdfOptions` | Ensure fonts are embedded in the PDF output when converting a CDR file with embe... |
+| [ensure-fonts-are-embedded-in-the-pdf-output-when-converting-a-cdr-file-with-embedded-fonts-using-c.cs](./ensure-fonts-are-embedded-in-the-pdf-output-when-converting-a-cdr-file-with-embedded-fonts-using-c.cs) | `PdfOptions` | Ensure fonts are embedded in the PDF output when converting a CDR file with embe... |
 | [batch-convert-cdr-files-to-jpg-naming-each-output-with-the-original-filename-plus-timestamp-in-c.cs](./batch-convert-cdr-files-to-jpg-naming-each-output-with-the-original-filename-plus-timestamp-in-c.cs) | `JpegOptions` | Batch convert CDR files to JPG, naming each output with the original filename pl... |
 
 ## Category Statistics
@@ -107,5 +107,5 @@ If your workflow involves vector sources like SVG before reaching CDR, the **[Co
 For scenarios where you need to embed the resulting images into PDFs or other document formats, the **[Working With Drawing Images](../working-with-drawing-images/)** section provides guidance on handling multi‑page drawings and preserving drawing metadata across formats.
 
 <!-- AUTOGENERATED:START -->
-Updated: 2026-11-16 | Run: `20261013_103033` | Examples: 30
+Updated: 2026-12-14 | Run: `20261214_132558` | Examples: 30
 <!-- AUTOGENERATED:END -->

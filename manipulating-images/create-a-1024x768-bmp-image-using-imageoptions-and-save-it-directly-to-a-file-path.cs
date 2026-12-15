@@ -1,9 +1,9 @@
-// HOW-TO: Create 1024x768 BMP Image With Aspose.Imaging In C# (Aspose.Imaging for .NET)
+// HOW-TO: Create a 1024x768 BMP Image and Save to File in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -16,10 +16,10 @@ class Program
 {
     static void Main(string[] args)
     {
-        string outputPath = "output.bmp";
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+            string outputPath = "output\\output.bmp";
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
             Source source = new FileCreateSource(outputPath, false);
             BmpOptions options = new BmpOptions() { Source = source };
             using (RasterImage canvas = (RasterImage)Image.Create(options, 1024, 768))
@@ -36,9 +36,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a blank BMP canvas of a specific size for a reporting tool that later overlays charts or text.
- * 2. When an automated batch process must create placeholder bitmap files for testing image‑processing pipelines.
- * 3. When a desktop application requires programmatic creation of a BMP file to be used as a texture in a game engine.
- * 4. When a server‑side service must produce a BMP image on the fly to embed in a PDF generated with Aspose.PDF.
- * 5. When you want to initialize a BMP file at a known path before populating it with pixel data from a camera feed.
+ * 1. When you need to generate a blank BMP canvas of a specific resolution for further drawing or watermarking in a .NET application.
+ * 2. When you want to programmatically create a thumbnail or placeholder image in BMP format for legacy systems that only accept BMP files.
+ * 3. When you are building a batch process that creates empty images to reserve space in a file system before populating them with pixel data.
+ * 4. When you need to export a report or chart as a BMP file with a fixed size without using external image editors.
+ * 5. When you are testing image processing pipelines and require a known-size BMP file to verify loading, resizing, or conversion logic.
  */

@@ -1,9 +1,9 @@
-// HOW-TO: Load and Save PNG Image with Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Restore Details in Blurred PNG Using Deconvolution Filter C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,6 +11,8 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.Sources;
+using Aspose.Imaging.ImageFilters.FilterOptions;
+using Aspose.Imaging.ImageFilters.Convolution;
 
 class Program
 {
@@ -29,14 +31,18 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (RasterImage image = (RasterImage)Image.Load(inputPath))
+            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
             {
-                var saveOptions = new PngOptions
+                int kernelSize = 3;
+                double sigma = 1.0;
+                var deconvOptions = new DeconvolutionFilterOptions(ConvolutionFilter.GetGaussian(kernelSize, sigma));
+                raster.Filter(raster.Bounds, deconvOptions);
+
+                var pngOptions = new PngOptions
                 {
                     Source = new FileCreateSource(outputPath, false)
                 };
-
-                image.Save(outputPath, saveOptions);
+                raster.Save(outputPath, pngOptions);
             }
         }
         catch (Exception ex)
@@ -48,9 +54,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to read a PNG file, process it in memory, and write it back to disk using Aspose.Imaging in a .NET application.
- * 2. When you want to convert a PNG stored on a server to a new file location while preserving image quality in C#.
- * 3. When an automated batch job must verify that a PNG exists, load it, and re‑save it to ensure compatibility with Aspose.Imaging pipelines.
- * 4. When you are building a web API that receives a PNG upload, loads it with Aspose.Imaging, and returns a saved copy to the client.
- * 5. When you need to create a new PNG file from a raster image object after applying other Aspose.Imaging transformations in C#.
+ * 1. When you need to sharpen a slightly out-of-focus PNG photo in a C# application without using external image editors.
+ * 2. When processing scanned documents that appear blurry, you can apply a Gaussian-based deconvolution filter with Aspose.Imaging to improve readability.
+ * 3. When building an automated pipeline that receives low-quality PNG assets from cameras and must restore fine details before publishing.
+ * 4. When creating a desktop tool that lets users correct motion-blurred screenshots by applying a deconvolution filter programmatically.
+ * 5. When integrating image enhancement into a C# service that cleans up blurred product images for e-commerce catalogs.
  */

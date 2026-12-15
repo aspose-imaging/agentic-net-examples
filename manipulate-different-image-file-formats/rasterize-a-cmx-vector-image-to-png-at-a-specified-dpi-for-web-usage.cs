@@ -1,21 +1,20 @@
-// HOW-TO: Rasterize CMX Vector Image to PNG for Web in C# (Aspose.Imaging for .NET)
+// HOW-TO: Rasterize CMX Vector to PNG at 150 DPI in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Cmx;
-using Aspose.Imaging.Sources;
+using Aspose.Imaging.FileFormats.Png;
 
-class Program
+public class Program
 {
-    static void Main(string[] args)
+    public static void Main(string[] args)
     {
         try
         {
@@ -30,20 +29,19 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (CmxImage cmx = (CmxImage)Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                PngOptions options = new PngOptions
+                using (PngOptions options = new PngOptions())
                 {
-                    Source = new FileCreateSource(outputPath, false),
-                    VectorRasterizationOptions = new VectorRasterizationOptions
+                    options.VectorRasterizationOptions = new VectorRasterizationOptions
                     {
                         BackgroundColor = Color.White,
-                        PageWidth = cmx.Width,
-                        PageHeight = cmx.Height
-                    }
-                };
-
-                cmx.Save(outputPath, options);
+                        PageWidth = image.Width,
+                        PageHeight = image.Height
+                    };
+                    options.ResolutionSettings = new ResolutionSetting(150, 150);
+                    image.Save(outputPath, options);
+                }
             }
         }
         catch (Exception ex)
@@ -55,9 +53,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display legacy CMX drawings on a website that only supports raster formats like PNG.
- * 2. When you must convert a CMX vector file to a high‑resolution PNG thumbnail for product catalogs.
- * 3. When an e‑commerce platform requires white‑background PNG images generated from CMX artwork for consistent branding.
- * 4. When automating a batch process that transforms multiple CMX files into web‑ready PNGs with fixed dimensions.
- * 5. When integrating Aspose.Imaging into a C# service that serves PNG previews of CMX diagrams on demand.
+ * 1. When you need to display legacy CMX drawings on a website, you can rasterize them to PNG at a specific DPI for fast loading.
+ * 2. When converting vector artwork from CorelDRAW (CMX) to a web‑friendly raster format while preserving size and white background.
+ * 3. When generating thumbnails of CMX files at 150 dpi for an online catalog or preview pane.
+ * 4. When automating a batch process that transforms CMX diagrams into PNG images with consistent resolution for PDF reports.
+ * 5. When integrating Aspose.Imaging into a C# application to render vector graphics as PNG for email attachments or API responses.
  */

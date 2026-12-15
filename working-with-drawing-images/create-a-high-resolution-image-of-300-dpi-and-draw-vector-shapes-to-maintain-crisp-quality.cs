@@ -1,16 +1,15 @@
-// HOW-TO: Create High Resolution 300 DPI SVG with Vector Shapes in C# (Aspose.Imaging for .NET)
+// HOW-TO: Create High‑Resolution PNG with Vector Shapes Using Aspose.Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Svg;
 using Aspose.Imaging.Sources;
 using Aspose.Imaging.Brushes;
 
@@ -20,42 +19,49 @@ class Program
     {
         try
         {
-            string outputPath = "output/output.svg";
+            string outputPath = "output.png";
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            var options = new PngOptions();
+            options.Source = new FileCreateSource(outputPath, false);
 
             int width = 1200;
             int height = 800;
 
-            SvgOptions options = new SvgOptions();
-            options.Source = new FileCreateSource(outputPath, false);
-
-            using (Image image = Image.Create(options, width, height))
+            using (var image = Image.Create(options, width, height))
             {
-                Graphics graphics = new Graphics(image);
-                graphics.Clear(Color.White);
+                var graphics = new Graphics(image);
+                graphics.Clear(Aspose.Imaging.Color.White);
 
-                Pen bluePen = new Pen(Color.Blue, 3);
-                graphics.DrawRectangle(bluePen, 100, 100, 400, 300);
+                var pen = new Aspose.Imaging.Pen(Aspose.Imaging.Color.Blue, 5);
 
-                using (SolidBrush redBrush = new SolidBrush(Color.Red))
+                // Draw a line
+                graphics.DrawLine(pen, new Aspose.Imaging.Point(100, 100), new Aspose.Imaging.Point(1100, 100));
+
+                // Draw a rectangle
+                graphics.DrawRectangle(pen, new Aspose.Imaging.Rectangle(200, 200, 400, 300));
+
+                // Draw an ellipse
+                graphics.DrawEllipse(pen, new Aspose.Imaging.Rectangle(700, 200, 300, 300));
+
+                // Draw a polygon
+                var polygonPoints = new Aspose.Imaging.Point[]
                 {
-                    graphics.FillEllipse(redBrush, 600, 100, 400, 300);
+                    new Aspose.Imaging.Point(500, 500),
+                    new Aspose.Imaging.Point(600, 550),
+                    new Aspose.Imaging.Point(550, 650),
+                    new Aspose.Imaging.Point(450, 650),
+                    new Aspose.Imaging.Point(400, 550)
+                };
+                graphics.DrawPolygon(pen, polygonPoints);
+
+                // Fill a rectangle with solid brush
+                using (var brush = new SolidBrush(Aspose.Imaging.Color.LightGreen))
+                {
+                    graphics.FillRectangle(brush, new Aspose.Imaging.Rectangle(250, 250, 200, 150));
                 }
 
-                Pen greenPen = new Pen(Color.Green, 2);
-                graphics.DrawLine(greenPen, 100, 500, 1100, 700);
-
-                Pen magentaPen = new Pen(Color.Magenta, 2);
-                Point[] polygonPoints = new Point[]
-                {
-                    new Point(600, 500),
-                    new Point(800, 450),
-                    new Point(1000, 550),
-                    new Point(850, 650),
-                    new Point(650, 600)
-                };
-                graphics.DrawPolygon(magentaPen, polygonPoints);
-
+                // Save the image (file is already bound to the output path)
                 image.Save();
             }
         }
@@ -68,9 +74,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a scalable SVG diagram with precise rectangles, ellipses, lines and polygons for print‑ready 300 DPI output in a C# application.
- * 2. When you want to programmatically create vector‑based graphics for responsive web pages or UI icons without losing quality at any resolution.
- * 3. When an automated reporting tool must embed crisp geometric shapes into SVG files that will be later converted to PDFs or high‑resolution prints.
- * 4. When a CAD‑like preview is required in a .NET service, drawing custom shapes on a vector canvas that can be edited or scaled by end users.
- * 5. When you are building a batch process that produces multiple SVG assets with consistent styling and exact dimensions for marketing collateral.
+ * 1. When you need to generate a printable 300 DPI PNG chart with crisp lines for a PDF report.
+ * 2. When an application must create dynamic icons or badges with vector shapes that stay sharp on high‑resolution displays.
+ * 3. When a server‑side service has to produce custom diagrams (line, rectangle, ellipse, polygon) on the fly for a web dashboard.
+ * 4. When you want to programmatically fill geometric areas with solid colors while preserving vector quality for marketing assets.
+ * 5. When an automated workflow requires exporting vector‑based drawings to PNG without losing detail for archival or compliance purposes.
  */

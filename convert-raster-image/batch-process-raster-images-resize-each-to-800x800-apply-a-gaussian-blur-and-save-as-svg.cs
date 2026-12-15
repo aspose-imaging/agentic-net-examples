@@ -1,9 +1,9 @@
-// HOW-TO: Batch Resize and Blur Images to 800x800 and Convert to SVG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Resize Images to 800x800, Apply Gaussian Blur and Export as SVG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-12-10
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -16,26 +16,24 @@ class Program
 {
     static void Main(string[] args)
     {
+        string inputDir = "Input";
+        string outputDir = "Output";
+
         try
         {
-            string baseDir = Directory.GetCurrentDirectory();
-            string inputDirectory = Path.Combine(baseDir, "Input");
-            string outputDirectory = Path.Combine(baseDir, "Output");
-
-            if (!Directory.Exists(inputDirectory))
+            if (!Directory.Exists(inputDir))
             {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
+                Directory.CreateDirectory(inputDir);
+                Console.WriteLine($"Input directory created at: {inputDir}. Add files and rerun.");
                 return;
             }
 
-            if (!Directory.Exists(outputDirectory))
+            if (!Directory.Exists(outputDir))
             {
-                Directory.CreateDirectory(outputDirectory);
+                Directory.CreateDirectory(outputDir);
             }
 
-            string[] files = Directory.GetFiles(inputDirectory, "*.*");
-
+            string[] files = Directory.GetFiles(inputDir);
             foreach (string inputPath in files)
             {
                 if (!File.Exists(inputPath))
@@ -44,23 +42,32 @@ class Program
                     continue;
                 }
 
-                string outputFileName = Path.GetFileNameWithoutExtension(inputPath) + ".svg";
-                string outputPath = Path.Combine(outputDirectory, outputFileName);
+                string fileName = Path.GetFileNameWithoutExtension(inputPath);
+                string outputPath = Path.Combine(outputDir, fileName + ".svg");
+
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                using (RasterImage image = (RasterImage)Image.Load(inputPath))
+                using (RasterImage raster = (RasterImage)Image.Load(inputPath))
                 {
-                    if (!image.IsCached)
+                    if (!raster.IsCached) raster.CacheData();
+
+                    raster.Resize(800, 800, ResizeType.NearestNeighbourResample);
+
+                    var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions();
+
+                    raster.Filter(raster.Bounds, blurOptions);
+
+                    var svgOptions = new SvgOptions
                     {
-                        image.CacheData();
-                    }
+                        VectorRasterizationOptions = new SvgRasterizationOptions
+                        {
+                            PageWidth = 800,
+                            PageHeight = 800,
+                            BackgroundColor = Color.White
+                        }
+                    };
 
-                    image.Resize(800, 800);
-                    var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.5);
-                    image.Filter(image.Bounds, blurOptions);
-
-                    var svgOptions = new SvgOptions();
-                    image.Save(outputPath, svgOptions);
+                    raster.Save(outputPath, svgOptions);
                 }
             }
         }
@@ -73,9 +80,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate web‑ready SVG thumbnails from a folder of photos, resizing them to a uniform 800×800 size and adding a subtle blur for a consistent look.
- * 2. When preparing a batch of product images for an e‑commerce site that requires vector SVG files with a fixed dimension and a soft focus effect.
- * 3. When automating the conversion of scanned documents or raster graphics into scalable SVGs while standardizing their size and applying a Gaussian blur to reduce noise.
- * 4. When creating stylized icons from a collection of bitmap assets, ensuring each icon is 800×800 pixels, blurred, and saved as SVG for responsive UI design.
- * 5. When processing a large set of user‑uploaded images on a server, resizing them, applying a blur filter for privacy, and storing them as lightweight SVG files for faster delivery.
+ * 1. When you need to automatically convert a folder of JPEG or PNG photos into 800 × 800 SVG graphics with a soft blur for web thumbnails.
+ * 2. When a marketing team requires bulk preparation of product images, resizing them uniformly and adding a Gaussian blur before embedding them in scalable SVG icons.
+ * 3. When an e‑learning platform must preprocess scanned lecture slides, scaling each slide to a fixed size, applying a blur to reduce noise, and saving them as SVG for responsive display.
+ * 4. When a desktop application has to generate vector‑ready assets from a collection of raster screenshots, ensuring consistent dimensions and a subtle blur effect.
+ * 5. When a CI/CD pipeline needs to transform image assets during build, resizing, blurring, and converting them to SVG to keep the repository size low and maintain quality.
  */

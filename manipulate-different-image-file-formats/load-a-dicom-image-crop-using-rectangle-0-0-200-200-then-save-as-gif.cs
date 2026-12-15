@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input/sample.dcm";
-            string outputPath = "Output/cropped.gif";
+            string inputPath = "input.dcm";
+            string outputPath = "output/output.gif";
 
             if (!File.Exists(inputPath))
             {
@@ -29,10 +29,12 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (DicomImage image = (DicomImage)Image.Load(inputPath))
+            using (DicomImage dicom = (DicomImage)Image.Load(inputPath))
             {
-                image.Crop(new Rectangle(0, 0, 200, 200));
-                image.Save(outputPath, new GifOptions());
+                var cropRect = new Rectangle(0, 0, 200, 200);
+                dicom.Crop(cropRect);
+                var gifOptions = new GifOptions();
+                dicom.Save(outputPath, gifOptions);
             }
         }
         catch (Exception ex)
@@ -44,9 +46,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a small GIF thumbnail from a large DICOM radiology scan for quick preview in a web portal.
- * 2. When converting DICOM files to a web‑friendly format while extracting a specific region of interest for a diagnostic report.
- * 3. When creating static GIFs from medical images to embed in electronic health record (EHR) documentation.
- * 4. When preprocessing DICOM images by cropping to a fixed 200 × 200 pixel area before applying further image analysis in C#.
- * 5. When automating batch processing of DICOM studies to produce uniformly sized GIFs for mobile device display.
+ * 1. When you need to extract a specific region from a medical DICOM file and deliver it as a lightweight GIF for web preview.
+ * 2. When integrating a radiology workflow that requires converting DICOM scans to animated‑compatible formats after cropping to a standard thumbnail size.
+ * 3. When building a reporting tool that shows a 200 × 200 pixel snapshot of a DICOM image in a browser without exposing the original DICOM data.
+ * 4. When automating batch processing to create GIF thumbnails from large DICOM datasets for quick visual inspection.
+ * 5. When a healthcare application must store a cropped portion of a DICOM image in a format supported by legacy systems that only read GIF files.
  */

@@ -1,9 +1,9 @@
-// HOW-TO: Add a TIFF Frame with RGB Photometric and JPEG Compression in C# (Aspose.Imaging for .NET)
+// HOW-TO: Add a JPEG Compressed RGB Frame to an Existing TIFF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -20,7 +20,7 @@ class Program
         try
         {
             string inputPath = "input.tif";
-            string outputPath = "output.tif";
+            string outputPath = "output/output.tif";
 
             if (!File.Exists(inputPath))
             {
@@ -28,34 +28,27 @@ class Program
                 return;
             }
 
-            string outputDir = Path.GetDirectoryName(outputPath);
-            if (!string.IsNullOrWhiteSpace(outputDir))
-            {
-                Directory.CreateDirectory(outputDir);
-            }
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
             using (TiffImage tiff = (TiffImage)Image.Load(inputPath))
             {
-                int width = tiff.ActiveFrame.Width;
-                int height = tiff.ActiveFrame.Height;
-
+                // Prepare options for the new frame with custom photometric and JPEG compression
                 TiffOptions frameOptions = new TiffOptions(TiffExpectedFormat.Default);
                 frameOptions.Photometric = TiffPhotometrics.Rgb;
                 frameOptions.Compression = TiffCompressions.Jpeg;
 
-                using (TiffFrame newFrame = new TiffFrame(frameOptions, width, height))
-                {
-                    RasterImage sourceRaster = (RasterImage)tiff.ActiveFrame;
-                    var pixels = sourceRaster.LoadPixels(sourceRaster.Bounds);
-                    newFrame.SavePixels(newFrame.Bounds, pixels);
-                    tiff.AddFrame(newFrame);
-                }
+                // Use dimensions of the first frame for the new frame
+                int width = tiff.ActiveFrame.Width;
+                int height = tiff.ActiveFrame.Height;
 
-                TiffOptions saveOptions = new TiffOptions(TiffExpectedFormat.Default);
-                saveOptions.Compression = TiffCompressions.Jpeg;
-                saveOptions.Photometric = TiffPhotometrics.Rgb;
+                // Create a new blank frame with the specified options
+                TiffFrame newFrame = new TiffFrame(frameOptions, width, height);
 
-                tiff.Save(outputPath, saveOptions);
+                // Add the new frame to the TIFF image
+                tiff.AddFrame(newFrame);
+
+                // Save the updated TIFF image
+                tiff.Save(outputPath);
             }
         }
         catch (Exception ex)
@@ -67,9 +60,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to create a multi‑page TIFF document and want each new page stored using RGB photometric interpretation with JPEG compression to reduce file size in a C# application.
- * 2. When converting scanned grayscale images to color TIFF frames while applying JPEG compression for faster web delivery using Aspose.Imaging for .NET.
- * 3. When adding a processed image as an additional frame to an existing TIFF file and ensuring the whole file uses JPEG compression to maintain compatibility with imaging software.
- * 4. When building a document archiving system that stores each page as a TIFF frame with RGB color space and JPEG compression to balance quality and storage efficiency.
- * 5. When integrating image processing pipelines that require inserting new frames into TIFF files with specific photometric settings and saving the result with JPEG compression in a .NET environment.
+ * 1. When you need to append a new high‑quality RGB page to a multi‑page TIFF while keeping file size low by using JPEG compression.
+ * 2. When converting scanned documents into a TIFF archive and want each added page to use the RGB photometric interpretation for accurate color reproduction.
+ * 3. When building a medical imaging workflow that stores additional image slices in a TIFF file with JPEG compression to meet storage constraints.
+ * 4. When creating a digital asset pipeline that merges generated graphics into an existing TIFF and requires consistent photometric settings across all frames.
+ * 5. When developing a C# application that updates legacy TIFF files by inserting new frames without re‑encoding the whole file, using Aspose.Imaging to handle the JPEG compression automatically.
  */

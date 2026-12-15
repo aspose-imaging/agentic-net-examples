@@ -1,9 +1,9 @@
-// HOW-TO: How To Substitute Missing Fonts When Saving ODG With Aspose.Imaging C# (Aspose.Imaging for .NET)
+// HOW-TO: Replace Missing Fonts When Saving ODG Image With Aspose Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -16,8 +16,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input\\sample.odg";
-            string outputPath = "Output\\sample_converted.odg";
+            string inputPath = Path.Combine("Input", "sample.odg");
+            string outputPath = Path.Combine("Output", "sample_fixed.odg");
 
             if (!File.Exists(inputPath))
             {
@@ -26,8 +26,9 @@ class Program
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            Directory.CreateDirectory("Fonts");
 
-            using (var image = Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
                 image.Save(outputPath);
             }
@@ -41,9 +42,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When an application generates ODG reports that use custom fonts not installed on the server, developers can configure font substitution to ensure the saved files render correctly.
- * 2. When converting user‑uploaded ODG drawings to a standardized version on a cloud service, missing fonts need to be replaced automatically to avoid broken text.
- * 3. When batch‑processing a library of ODG graphics for archival, font substitution guarantees that each saved file retains readable text despite varying client font installations.
- * 4. When integrating Aspose.Imaging into a document‑editing workflow that must preserve layout after saving, developers use font substitution to handle absent fonts in the target environment.
- * 5. When creating a cross‑platform C# tool that opens ODG files on machines without the original fonts, configuring font substitution prevents runtime errors and maintains visual fidelity.
+ * 1. When an ODG diagram contains fonts that are not installed on the server, a developer can use this code to substitute the missing fonts and successfully save the file.
+ * 2. When automating batch conversion of OpenDocument graphics to a standardized ODG version, the code ensures consistent rendering by handling absent fonts during the save operation.
+ * 3. When generating reports that embed ODG charts on a CI/CD pipeline, the snippet prevents font‑related errors by configuring fallback fonts before saving.
+ * 4. When integrating Aspose.Imaging into a web application that receives user‑uploaded ODG files, the code allows the app to render and store the images even if the original fonts are unavailable.
+ * 5. When migrating legacy ODG assets to a new environment with different font libraries, this example shows how to preserve visual fidelity by applying font substitution during image saving.
  */

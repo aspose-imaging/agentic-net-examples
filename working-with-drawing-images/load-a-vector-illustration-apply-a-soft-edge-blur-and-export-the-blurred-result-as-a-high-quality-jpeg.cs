@@ -3,48 +3,57 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Svg;
+using Aspose.Imaging.FileFormats.Jpeg;
+using Aspose.Imaging.Sources;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.svg";
+        string outputPath = "output.jpg";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
         try
         {
-            string inputPath = "Input/vector.svg";
-            string outputPath = "Output/blurred.jpg";
-
-            if (!File.Exists(inputPath))
-            {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
             using (Image vectorImage = Image.Load(inputPath))
             {
-                using (var memoryStream = new MemoryStream())
-                {
-                    var pngOptions = new PngOptions();
-                    vectorImage.Save(memoryStream, pngOptions);
-                    memoryStream.Position = 0;
+                int width = vectorImage.Width;
+                int height = vectorImage.Height;
 
-                    using (RasterImage raster = (RasterImage)Image.Load(memoryStream))
+                using (RasterImage canvas = (RasterImage)Image.Create(
+                    new JpegOptions
                     {
-                        var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 2.0);
-                        raster.Filter(raster.Bounds, blurOptions);
+                        Quality = 100,
+                        Source = new FileCreateSource(outputPath, false)
+                    },
+                    width,
+                    height))
+                {
+                    Graphics graphics = new Graphics(canvas);
+                    graphics.DrawImage(vectorImage, new Rectangle(0, 0, width, height));
 
-                        var jpegOptions = new JpegOptions { Quality = 95 };
-                        raster.Save(outputPath, jpegOptions);
-                    }
+                    int radius = 5;
+                    double sigma = 2.0;
+                    canvas.Filter(
+                        canvas.Bounds,
+                        new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(radius, sigma));
+
+                    canvas.Save();
                 }
             }
         }
@@ -57,9 +66,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to soften the edges of a vector logo before embedding it in a web page as a JPEG.
- * 2. When converting an SVG illustration to a raster format with a blur effect for print‑ready marketing materials.
- * 3. When generating blurred thumbnails of SVG icons for UI placeholders in a C# desktop application.
- * 4. When preparing a blurred background image from a vector asset for use in a slide deck or presentation.
- * 5. When automating the creation of stylized JPEG previews of SVG diagrams with controlled quality for email attachments.
+ * 1. When you need to generate a blurred preview thumbnail of a vector logo for a web page.
+ * 2. When you want to create a soft‑edge background image from an SVG for a marketing brochure.
+ * 3. When you must convert high‑resolution vector artwork into a JPEG with maximum quality while applying a Gaussian blur for a UI effect.
+ * 4. When you are building an automated pipeline that rasterizes SVG icons, adds a subtle blur, and stores them as JPEGs for email newsletters.
+ * 5. When you need to preprocess vector illustrations with a Gaussian blur before feeding them into a machine‑learning model that expects JPEG inputs.
  */

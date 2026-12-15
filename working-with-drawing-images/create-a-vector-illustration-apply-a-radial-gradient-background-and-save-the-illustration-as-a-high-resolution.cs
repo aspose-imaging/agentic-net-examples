@@ -1,9 +1,9 @@
-// HOW-TO: Create Radial Gradient Vector Illustration and Save as High‑Resolution TIFF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Create High Resolution TIFF with Radial Gradient Background in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-13
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -14,7 +14,6 @@ using Aspose.Imaging.FileFormats.Tiff;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
 using Aspose.Imaging.Sources;
 using Aspose.Imaging.Brushes;
-using Aspose.Imaging.Shapes;
 
 class Program
 {
@@ -22,60 +21,50 @@ class Program
     {
         try
         {
-            string outputPath = "output.tiff";
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+            string outputPath = "output/high_res.tiff";
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
             int width = 2000;
             int height = 2000;
 
             TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
-            tiffOptions.Source = new FileCreateSource(outputPath, false);
             tiffOptions.Compression = TiffCompressions.None;
+            tiffOptions.Source = new FileCreateSource(outputPath, false);
             tiffOptions.ResolutionSettings = new ResolutionSetting(300, 300);
 
             using (TiffImage tiffImage = (TiffImage)Image.Create(tiffOptions, width, height))
             {
-                Graphics graphics = new Graphics(tiffImage);
+                RasterImage raster = (RasterImage)tiffImage;
+                Color[] pixels = new Color[width * height];
+                double cx = width / 2.0;
+                double cy = height / 2.0;
+                double maxDist = Math.Sqrt(cx * cx + cy * cy);
 
-                int centerX = width / 2;
-                int centerY = height / 2;
-                int maxRadius = Math.Min(width, height) / 2;
-                int steps = 100;
-
-                for (int i = 0; i < steps; i++)
+                for (int y = 0; y < height; y++)
                 {
-                    float radius = maxRadius * (steps - i) / (float)steps;
-                    byte r = (byte)(255 * i / steps);
-                    byte g = (byte)(255 * i / steps);
-                    byte b = 255;
-                    Color color = Color.FromArgb(255, r, g, b);
-                    using (SolidBrush brush = new SolidBrush(color))
+                    for (int x = 0; x < width; x++)
                     {
-                        graphics.FillEllipse(brush, centerX - radius, centerY - radius, radius * 2, radius * 2);
+                        double dx = x - cx;
+                        double dy = y - cy;
+                        double dist = Math.Sqrt(dx * dx + dy * dy);
+                        double t = dist / maxDist;
+                        byte r = (byte)(255 * (1 - t));
+                        byte g = (byte)(255 * (1 - t));
+                        byte b = 255;
+                        pixels[y * width + x] = Color.FromArgb(r, g, b);
                     }
                 }
 
-                PointF[] starPoints = new PointF[]
+                raster.SavePixels(raster.Bounds, pixels);
+
+                Graphics graphics = new Graphics(tiffImage);
+                Pen pen = new Pen(Color.Red, 5);
+                graphics.DrawEllipse(pen, new Rectangle(500, 500, 1000, 1000));
+
+                using (SolidBrush brush = new SolidBrush(Color.Green))
                 {
-                    new PointF(centerX, centerY - 300),
-                    new PointF(centerX + 115, centerY - 115),
-                    new PointF(centerX + 300, centerY - 100),
-                    new PointF(centerX + 150, centerY + 50),
-                    new PointF(centerX + 200, centerY + 300),
-                    new PointF(centerX, centerY + 150),
-                    new PointF(centerX - 200, centerY + 300),
-                    new PointF(centerX - 150, centerY + 50),
-                    new PointF(centerX - 300, centerY - 100),
-                    new PointF(centerX - 115, centerY - 115)
-                };
-
-                GraphicsPath path = new GraphicsPath();
-                Figure figure = new Figure();
-                figure.AddShape(new PolygonShape(starPoints));
-                path.AddFigure(figure);
-
-                Pen pen = new Pen(Color.Black, 5);
-                graphics.DrawPath(pen, path);
+                    graphics.FillRectangle(brush, new Rectangle(750, 750, 500, 500));
+                }
 
                 tiffImage.Save();
             }
@@ -89,9 +78,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a scalable vector graphic with a smooth radial gradient background for print‑ready brochures and export it as a 300 DPI TIFF file using C#.
- * 2. When a desktop application must programmatically create high‑resolution background images for product packaging and store them in an uncompressed TIFF format for quality control.
- * 3. When an automated report generator requires a vector‑based illustration with a color‑fade effect that can be saved as a lossless TIFF for archival in a document management system.
- * 4. When a scientific visualization tool needs to render a radial color map as a vector image and output it as a high‑resolution TIFF for inclusion in journal publications.
- * 5. When a web service creates custom greeting‑card designs with gradient graphics and needs to deliver the final artwork as a high‑DPI TIFF for professional printing.
+ * 1. When a printing company needs to generate a 300 dpi TIFF file with a smooth radial gradient for large‑format posters using C#.
+ * 2. When a medical imaging application must create a high‑resolution TIFF canvas and overlay vector shapes like ellipses for diagnostic overlays.
+ * 3. When a GIS system requires a raster TIFF map background with a gradient sky effect before adding vector layers programmatically.
+ * 4. When a digital artist wants to automate the production of background textures in TIFF format for game assets with precise resolution settings.
+ * 5. When an archival tool needs to store vector illustrations as lossless TIFF files with custom gradients to preserve visual fidelity.
  */

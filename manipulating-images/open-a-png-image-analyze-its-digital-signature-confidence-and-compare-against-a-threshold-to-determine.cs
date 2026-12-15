@@ -1,9 +1,9 @@
-// HOW-TO: Verify PNG Digital Signature Confidence Against Threshold In C# (Aspose.Imaging for .NET)
+// HOW-TO: Verify PNG Digital Signature Confidence Against Threshold in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,26 +17,35 @@ class Program
     {
         try
         {
+            // Hardcoded paths
             string inputPath = "input.png";
-            string outputPath = "output.txt";
-            string password = "secret";
-            double threshold = 0.5;
+            string outputPath = "output\\result.txt";
+            string password = "defaultPassword";
+            double threshold = 0.8;
 
+            // Input file existence check
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? string.Empty);
+            // Ensure output directory exists
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
+            // Load image
             using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
+                // Verify digital signature
                 bool isSigned = image.IsDigitalSigned(password);
                 double confidence = isSigned ? 1.0 : 0.0;
-                string result = confidence >= threshold ? "Authentic" : "Not authentic";
 
-                File.WriteAllText(outputPath, $"Confidence: {confidence}\nResult: {result}");
+                string result = confidence >= threshold
+                    ? $"Authentic (confidence: {confidence})"
+                    : $"Not authentic (confidence: {confidence})";
+
+                // Write result to output file
+                File.WriteAllText(outputPath, result);
                 Console.WriteLine(result);
             }
         }
@@ -49,9 +58,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to confirm that a received PNG file has not been tampered with by validating its digital signature with a known password.
- * 2. When an e‑commerce platform must automatically reject product images that fail a minimum authenticity confidence level before publishing them.
- * 3. When a document management system stores PNG scans and requires a script to log authenticity results to a text file for audit trails.
- * 4. When a security‑aware application processes user‑uploaded PNGs and needs to decide whether to accept or block them based on a confidence threshold.
- * 5. When a batch job validates multiple PNG assets, writes the confidence score and authenticity verdict, and integrates the outcome into a reporting workflow.
+ * 1. When you need to confirm that a PNG file received from a partner is digitally signed and meets a minimum confidence level before processing it.
+ * 2. When an application must automatically reject tampered PNG images by checking their digital signature against a predefined threshold.
+ * 3. When you want to log or display authentication results for PNG assets in a C# service that uses Aspose.Imaging.
+ * 4. When integrating secure image workflows that require verifying a PNG's signature with a password and writing the authenticity outcome to a file.
+ * 5. When building a batch validation tool that scans PNG files, evaluates signature confidence, and flags those that fall below the acceptable authenticity score.
  */

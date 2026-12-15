@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -29,15 +29,16 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image image = Image.Load(inputPath))
+            using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                var pngOptions = new PngOptions
+                PngOptions options = new PngOptions
                 {
+                    ColorType = PngColorType.TruecolorWithAlpha,
                     CompressionLevel = 9,
-                    ColorType = PngColorType.TruecolorWithAlpha
+                    FilterType = PngFilterType.Avg,
+                    Palette = ColorPaletteHelper.GetCloseTransparentImagePalette(image, 256)
                 };
-
-                image.Save(outputPath, pngOptions);
+                image.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -49,9 +50,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to embed a CorelDRAW logo with transparency into a web page, you can convert the .cdr file to a .png using Aspose.Imaging while keeping the alpha channel.
- * 2. When automating a batch process that generates PNG assets from CDR designs for mobile apps, preserving the alpha channel with PngOptions ensures correct overlay rendering.
- * 3. When creating printable marketing materials that require PNG images with transparent backgrounds, converting CDR files with Aspose.Imaging maintains the original alpha channel.
- * 4. When integrating a design workflow that reads CorelDRAW files and outputs PNGs for a UI library, you must keep the alpha channel to avoid unwanted white backgrounds.
- * 5. When developing a server‑side service that receives CDR uploads and returns PNG thumbnails with proper transparency, configuring PngOptions is essential.
+ * 1. When you need to export a CorelDRAW (CDR) illustration that contains transparent elements to a PNG file without losing the transparency.
+ * 2. When you want to generate high‑compression PNG assets from CDR sources for web or mobile apps while keeping the original alpha channel intact.
+ * 3. When an automated build pipeline must convert batch CDR files to PNG with consistent palette and filter settings using Aspose.Imaging for .NET.
+ * 4. When a graphics‑editing tool requires preserving semi‑transparent layers from a CDR design when saving it as a lossless PNG in a C# application.
+ * 5. When you are creating thumbnails of CDR drawings and need the thumbnails to retain transparency and use maximum PNG compression.
  */

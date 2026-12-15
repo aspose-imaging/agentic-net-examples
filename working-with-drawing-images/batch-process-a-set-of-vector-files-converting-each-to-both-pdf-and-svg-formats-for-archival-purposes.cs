@@ -1,9 +1,9 @@
-// HOW-TO: Batch Convert Vector Files to PDF and SVG for Archiving in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert SVG EMF CDR Files To PDF And SVG In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,54 +11,61 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
-class Program
+namespace VectorBatchConverter
 {
-    static void Main()
+    class Program
     {
-        try
+        static void Main()
         {
-            string inputDirectory = "C:\\InputVectors";
-            string outputDirectory = "C:\\OutputArchive";
-
-            Directory.CreateDirectory(outputDirectory);
-
-            string[] files = Directory.GetFiles(inputDirectory);
-            foreach (string inputPath in files)
+            try
             {
-                if (!File.Exists(inputPath))
+                // Hardcoded list of vector files to process
+                var inputFiles = new[]
                 {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
-                }
+                    "input/vector1.svg",
+                    "input/vector2.emf",
+                    "input/vector3.cdr"
+                };
 
-                using (Image image = Image.Load(inputPath))
+                foreach (var inputPath in inputFiles)
                 {
-                    string baseName = Path.GetFileNameWithoutExtension(inputPath);
+                    if (!File.Exists(inputPath))
+                    {
+                        Console.Error.WriteLine($"File not found: {inputPath}");
+                        return;
+                    }
 
-                    string pdfPath = Path.Combine(outputDirectory, baseName + ".pdf");
-                    Directory.CreateDirectory(Path.GetDirectoryName(pdfPath));
-                    var pdfOptions = new PdfOptions();
-                    image.Save(pdfPath, pdfOptions);
+                    using (var image = Image.Load(inputPath))
+                    {
+                        // Convert to PDF
+                        var pdfFileName = Path.GetFileNameWithoutExtension(inputPath) + ".pdf";
+                        var pdfOutputPath = Path.Combine("output/pdf", pdfFileName);
+                        Directory.CreateDirectory(Path.GetDirectoryName(pdfOutputPath));
+                        var pdfOptions = new PdfOptions();
+                        image.Save(pdfOutputPath, pdfOptions);
 
-                    string svgPath = Path.Combine(outputDirectory, baseName + ".svg");
-                    Directory.CreateDirectory(Path.GetDirectoryName(svgPath));
-                    var svgOptions = new SvgOptions();
-                    image.Save(svgPath, svgOptions);
+                        // Convert to SVG
+                        var svgFileName = Path.GetFileNameWithoutExtension(inputPath) + ".svg";
+                        var svgOutputPath = Path.Combine("output/svg", svgFileName);
+                        Directory.CreateDirectory(Path.GetDirectoryName(svgOutputPath));
+                        var svgOptions = new SvgOptions();
+                        image.Save(svgOutputPath, svgOptions);
+                    }
                 }
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Error: {ex.Message}");
+            }
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When a company needs to preserve legacy vector artwork by converting dozens of files into PDF and SVG formats for long‑term storage.
- * 2. When an automated build pipeline must generate searchable PDF documents and scalable SVG graphics from a folder of design assets.
- * 3. When a digital asset management system requires batch export of vector drawings into web‑friendly SVG and print‑ready PDF versions.
- * 4. When a regulatory compliance process mandates archiving engineering schematics in both PDF and SVG to meet documentation standards.
- * 5. When a migration script has to transform a mixed collection of vector files into standardized formats for integration with other .NET applications.
+ * 1. When a developer needs to archive a collection of vector graphics by saving them as PDF for universal viewing and as SVG for future editing.
+ * 2. When an application must automatically generate PDF reports from various vector source formats like SVG, EMF, or CDR in a batch process.
+ * 3. When a migration script has to preserve original artwork while providing web‑friendly SVG copies alongside printable PDFs.
+ * 4. When a build pipeline requires converting design assets into PDF for documentation and SVG for responsive web rendering without manual intervention.
+ * 5. When a service needs to validate the existence of vector files and create consistent output folders for both PDF and SVG versions in C#.
  */

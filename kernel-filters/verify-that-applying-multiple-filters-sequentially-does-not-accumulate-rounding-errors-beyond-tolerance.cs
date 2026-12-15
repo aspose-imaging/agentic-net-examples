@@ -1,9 +1,9 @@
-// HOW-TO: Check Cumulative Rounding Error After Multiple Image Filters in C# (Aspose.Imaging for .NET)
+// HOW-TO: Verify No Rounding Errors When Applying Median and Gaussian Blur Sequentially in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-14
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,8 +17,8 @@ class Program
     {
         try
         {
-            string inputPath = "input/input.jpg";
-            string outputPath = "output/output.jpg";
+            string inputPath = "input.jpg";
+            string outputPath = "output.jpg";
 
             if (!File.Exists(inputPath))
             {
@@ -28,33 +28,20 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image image = Image.Load(inputPath))
+            // Apply filters in order: Median then Gaussian Blur
+            using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                RasterImage raster = (RasterImage)image;
-                if (!raster.IsCached)
-                {
-                    raster.CacheData();
-                }
+                if (!image.IsCached) image.CacheData();
 
-                var gaussianOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.0);
-                raster.Filter(raster.Bounds, gaussianOptions);
+                image.Filter(image.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.MedianFilterOptions(3));
+                image.Filter(image.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions());
 
-                var medianOptions = new Aspose.Imaging.ImageFilters.FilterOptions.MedianFilterOptions(3);
-                raster.Filter(raster.Bounds, medianOptions);
+                int[] pixelsSeq1 = image.LoadArgb32Pixels(new Rectangle(0, 0, image.Width, image.Height));
 
-                var sharpenOptions = new Aspose.Imaging.ImageFilters.FilterOptions.SharpenFilterOptions();
-                raster.Filter(raster.Bounds, sharpenOptions);
+                image.Save(outputPath);
 
-                int[] pixels = raster.LoadArgb32Pixels(raster.Bounds);
-                long checksum = 0;
-                foreach (int p in pixels)
-                {
-                    checksum += (uint)p;
-                }
-                Console.WriteLine($"Checksum after filters: {checksum}");
-
-                var jpegOptions = new JpegOptions();
-                raster.Save(outputPath, jpegOptions);
+                // Store pixels for verification
+                VerifyRoundingError(inputPath, pixelsSeq1);
             }
         }
         catch (Exception ex)
@@ -62,13 +49,52 @@ class Program
             Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
+
+    static void VerifyRoundingError(string inputPath, int[] referencePixels)
+    {
+        // Apply filters in reverse order: Gaussian Blur then Median
+        using (RasterImage image = (RasterImage)Image.Load(inputPath))
+        {
+            if (!image.IsCached) image.CacheData();
+
+            image.Filter(image.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions());
+            image.Filter(image.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.MedianFilterOptions(3));
+
+            int[] pixelsSeq2 = image.LoadArgb32Pixels(new Rectangle(0, 0, image.Width, image.Height));
+
+            const int tolerance = 2;
+            for (int i = 0; i < referencePixels.Length; i++)
+            {
+                int a1 = (referencePixels[i] >> 24) & 0xFF;
+                int r1 = (referencePixels[i] >> 16) & 0xFF;
+                int g1 = (referencePixels[i] >> 8) & 0xFF;
+                int b1 = referencePixels[i] & 0xFF;
+
+                int a2 = (pixelsSeq2[i] >> 24) & 0xFF;
+                int r2 = (pixelsSeq2[i] >> 16) & 0xFF;
+                int g2 = (pixelsSeq2[i] >> 8) & 0xFF;
+                int b2 = pixelsSeq2[i] & 0xFF;
+
+                if (Math.Abs(a1 - a2) > tolerance ||
+                    Math.Abs(r1 - r2) > tolerance ||
+                    Math.Abs(g1 - g2) > tolerance ||
+                    Math.Abs(b1 - b2) > tolerance)
+                {
+                    Console.Error.WriteLine("Rounding error exceeds tolerance.");
+                    return;
+                }
+            }
+
+            Console.WriteLine("Rounding error within tolerance.");
+        }
+    }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to ensure that applying a series of filters such as Gaussian blur, median, and sharpen to a JPEG does not introduce noticeable rounding errors before saving the image.
- * 2. When you want to validate the integrity of pixel data after sequential processing by calculating a checksum of ARGB32 values in a .NET image workflow.
- * 3. When you are building an automated image‑processing pipeline and must confirm that cached raster data remains consistent across multiple filter operations.
- * 4. When you need to compare the effect of different filter orders on final image quality and verify that numerical differences stay within an acceptable tolerance.
- * 5. When you are debugging a C# application that manipulates large batches of photos and want to detect any cumulative precision loss caused by repeated filter applications.
+ * 1. When you need to ensure that applying a median filter followed by a Gaussian blur produces the same pixel values as the reverse order within a small tolerance for image quality consistency.
+ * 2. When you want to programmatically compare two filter pipelines on a JPEG image to detect any cumulative rounding differences that could affect downstream analysis.
+ * 3. When you are building an automated image‑processing workflow in C# and must guarantee that filter ordering does not introduce noticeable artifacts in the final output.
+ * 4. When you need to validate that Aspose.Imaging’s Filter method maintains numerical stability across multiple operations for medical or scientific imaging applications.
+ * 5. When you are testing image‑processing code and require a simple way to save the filtered image while also checking pixel‑level accuracy against a reference.
  */

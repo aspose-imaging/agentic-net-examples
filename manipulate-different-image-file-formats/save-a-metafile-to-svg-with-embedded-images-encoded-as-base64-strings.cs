@@ -3,13 +3,14 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Emf;
 
 class Program
 {
@@ -26,12 +27,15 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
 
             using (Image image = Image.Load(inputPath))
             {
-                var svgOptions = new SvgOptions();
-                image.Save(outputPath, svgOptions);
+                EmfImage emf = image as EmfImage;
+
+                SvgOptions options = new SvgOptions();
+
+                image.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -43,9 +47,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to display Windows Metafile graphics on a web page without external image files, they can convert the EMF to an SVG that embeds the raster parts as Base64 strings.
- * 2. When migrating a legacy desktop application’s reports that are stored as EMF files to a modern HTML5 dashboard, the code lets you transform each report page into a self‑contained SVG for seamless rendering.
- * 3. When creating an automated build pipeline that generates vector assets from design assets, this snippet converts EMF assets to SVG so they can be bundled into a single file with embedded images for distribution.
- * 4. When a SaaS platform must store user‑uploaded EMF diagrams in a database and later render them in browsers, converting them to SVG with Base64‑encoded images ensures the data remains portable and viewable without separate image resources.
- * 5. When preparing documentation that includes EMF illustrations for inclusion in PDF or e‑book formats, converting to SVG with embedded images preserves visual fidelity while keeping the file size manageable.
+ * 1. When you need to display Windows vector graphics on a website, you can convert EMF files to SVG so browsers render them without additional plugins.
+ * 2. When generating reports that embed vector diagrams, converting EMF to SVG with Base64‑encoded images creates a self‑contained file that can be shared easily.
+ * 3. When building a C# service to archive design assets, transforming EMF drawings into SVG reduces file size and improves compatibility with modern design tools.
+ * 4. When creating an automated pipeline that extracts charts from legacy applications, converting EMF to SVG with embedded images enables seamless integration into HTML dashboards.
+ * 5. When exporting printable artwork from a Windows application to a scalable web format, using Aspose.Imaging to save EMF as SVG with Base64 images preserves visual fidelity across devices.
  */

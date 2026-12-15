@@ -1,9 +1,9 @@
-// HOW-TO: Merge Multiple JPEG Images Vertically into a PNG Using Parallel Loading in C# (Aspose.Imaging for .NET)
+// HOW-TO: Merge Multiple JPEG Images Vertically into a PNG Using C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-24
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -22,29 +22,24 @@ class Program
         try
         {
             string inputDirectory = "Input";
-            string outputDirectory = "Output";
+            string outputPath = "Output/merged.png";
 
-            if (!Directory.Exists(inputDirectory))
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            string[] jpgFiles = Directory.GetFiles(inputDirectory, "*.jpg");
+            string[] jpegFiles = Directory.GetFiles(inputDirectory, "*.jpeg");
+            var allFiles = jpgFiles.Concat(jpegFiles).ToArray();
+
+            if (allFiles.Length == 0)
             {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
+                Console.Error.WriteLine("No JPEG files found.");
                 return;
             }
 
-            if (!Directory.Exists(outputDirectory))
-            {
-                Directory.CreateDirectory(outputDirectory);
-            }
+            var imageInfos = new List<(string Path, int Width, int Height)>();
+            object lockObj = new object();
 
-            string[] files = Directory.GetFiles(inputDirectory, "*.jpg");
-            if (files.Length == 0)
-            {
-                Console.WriteLine("No JPEG files found in the input directory.");
-                return;
-            }
-
-            var imageBag = new System.Collections.Concurrent.ConcurrentBag<RasterImage>();
-            System.Threading.Tasks.Parallel.ForEach(files, file =>
+            System.Threading.Tasks.Parallel.ForEach(allFiles, file =>
             {
                 if (!File.Exists(file))
                 {
@@ -52,38 +47,37 @@ class Program
                     return;
                 }
 
-                var img = (RasterImage)Image.Load(file);
-                imageBag.Add(img);
+                using (RasterImage img = (RasterImage)Image.Load(file))
+                {
+                    var info = (file, img.Width, img.Height);
+                    lock (lockObj)
+                    {
+                        imageInfos.Add(info);
+                    }
+                }
             });
 
-            List<RasterImage> images = imageBag.ToList();
-
-            int totalWidth = images.Max(i => i.Width);
-            int totalHeight = images.Sum(i => i.Height);
-
-            string outputPath = Path.Combine(outputDirectory, "merged.png");
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            int canvasWidth = imageInfos.Max(i => i.Width);
+            int canvasHeight = imageInfos.Sum(i => i.Height);
 
             PngOptions pngOptions = new PngOptions
             {
                 Source = new FileCreateSource(outputPath, false)
             };
 
-            using (RasterImage canvas = (RasterImage)Image.Create(pngOptions, totalWidth, totalHeight))
+            using (RasterImage canvas = (RasterImage)Image.Create(pngOptions, canvasWidth, canvasHeight))
             {
                 int offsetY = 0;
-                foreach (var img in images)
+                foreach (var info in imageInfos)
                 {
-                    Rectangle bounds = new Rectangle(0, offsetY, img.Width, img.Height);
-                    canvas.SaveArgb32Pixels(bounds, img.LoadArgb32Pixels(img.Bounds));
-                    offsetY += img.Height;
+                    using (RasterImage img = (RasterImage)Image.Load(info.Path))
+                    {
+                        var bounds = new Rectangle(0, offsetY, img.Width, img.Height);
+                        canvas.SaveArgb32Pixels(bounds, img.LoadArgb32Pixels(img.Bounds));
+                        offsetY += img.Height;
+                    }
                 }
                 canvas.Save();
-            }
-
-            foreach (var img in images)
-            {
-                img.Dispose();
             }
         }
         catch (Exception ex)
@@ -95,9 +89,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to combine a series of scanned photos stored as JPEGs into a single tall PNG for printing or web display.
- * 2. When you want to speed up loading of many large JPEG files by processing them in parallel on multi‑core machines before creating a composite image.
- * 3. When you have to generate a single PNG sprite sheet from individual JPEG assets for use in UI or game development.
- * 4. When you need to create a vertical timeline or storyboard image by stacking JPEG frames without manually resizing each file.
- * 5. When you must automate batch conversion of JPEG batches into a high‑resolution PNG collage while preserving original dimensions.
+ * 1. When you need to combine a series of scanned receipts stored as JPEG files into a single PNG report for easy sharing.
+ * 2. When an e‑commerce site wants to create a vertical product collage from multiple JPEG product photos and serve it as a PNG thumbnail.
+ * 3. When a batch‑processing script must quickly load dozens of JPEG screenshots in parallel, stitch them together, and output a high‑resolution PNG for documentation.
+ * 4. When a mobile app backend has to merge user‑uploaded JPEG images into one PNG banner without blocking the main thread.
+ * 5. When a digital archive requires consolidating JPEG pages of a scanned book into a single PNG image for archival storage.
  */

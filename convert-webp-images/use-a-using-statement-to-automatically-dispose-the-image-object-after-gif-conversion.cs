@@ -1,9 +1,9 @@
-// HOW-TO: Convert PNG to GIF in C# with Automatic Image Disposal (Aspose.Imaging for .NET)
+// HOW-TO: Convert PNG to GIF in C# with Automatic Disposal (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -32,8 +32,7 @@ namespace ImageConversion
 
                 using (Image image = Image.Load(inputPath))
                 {
-                    var options = new GifOptions();
-                    image.Save(outputPath, options);
+                    image.Save(outputPath, new GifOptions());
                 }
             }
             catch (Exception ex)
@@ -46,9 +45,9 @@ namespace ImageConversion
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate animated or static GIF thumbnails from user‑uploaded PNG files in a web application while ensuring the Image object is released promptly.
- * 2. When a batch job must convert a folder of PNG assets to GIF format for email newsletters, using Aspose.Imaging to handle the conversion and a using block to manage resources.
- * 3. When integrating image processing into a Windows service that reads PNG configuration icons and saves them as GIFs for legacy systems, and you want automatic disposal to avoid memory leaks.
- * 4. When building a console utility that validates the existence of source PNG files, creates the output directory, and converts them to GIFs with minimal code and safe resource handling.
- * 5. When troubleshooting image conversion errors, you need a try‑catch wrapper around the PNG‑to‑GIF conversion that logs failures and guarantees the Image instance is disposed even on exceptions.
+ * 1. When you need to generate animated or static GIFs from user‑uploaded PNG files in a C# web application while ensuring the Image object is released promptly.
+ * 2. When a desktop utility must batch‑convert a folder of PNG assets to GIF format and you want reliable memory cleanup using a using block.
+ * 3. When an automated reporting tool creates GIF charts from PNG diagrams and you want to avoid file‑handle leaks in .NET.
+ * 4. When a game development pipeline transforms PNG sprites into GIFs for legacy platforms and requires deterministic disposal of the image resource.
+ * 5. When a server‑side image service processes PNG uploads and returns GIF thumbnails, using Aspose.Imaging to handle the conversion safely.
  */

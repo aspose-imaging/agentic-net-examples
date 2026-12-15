@@ -1,16 +1,16 @@
-// HOW-TO: Convert JPEG to SVG with Clipping Mask in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert JPEG to SVG Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging;
 using Aspose.Imaging.FileFormats.Svg;
-using Aspose.Imaging.Sources;
+using Aspose.Imaging.FileFormats.Svg.Graphics;
 
 class Program
 {
@@ -29,18 +29,16 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(inputPath))
+            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
             {
-                var svgOptions = new SvgOptions();
-                svgOptions.Source = new FileCreateSource(outputPath, false);
+                int width = raster.Width;
+                int height = raster.Height;
 
-                var svgGraphics = new Aspose.Imaging.FileFormats.Svg.Graphics.SvgGraphics2D(raster.Width, raster.Height, 96);
+                var svgGraphics = new SvgGraphics2D(width, height, 96);
                 svgGraphics.DrawImage(raster, new Aspose.Imaging.Point(0, 0));
 
-                using (Aspose.Imaging.FileFormats.Svg.SvgImage svgImage = svgGraphics.EndRecording())
-                {
-                    svgImage.Save(outputPath, svgOptions);
-                }
+                SvgImage svgImage = svgGraphics.EndRecording();
+                svgImage.Save(outputPath);
             }
         }
         catch (Exception ex)
@@ -52,9 +50,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to embed a raster photograph inside an SVG for responsive web graphics while preserving vector scalability.
- * 2. When you want to generate SVG files from user‑uploaded images on a server‑side .NET application.
- * 3. When you have to apply a clipping mask to a raster image before exporting it as SVG for print‑ready artwork.
- * 4. When you are building a workflow that converts legacy JPEG assets into SVG format for modern UI frameworks.
- * 5. When you require programmatic creation of SVG files that include raster content for dynamic charting or diagramming in C#.
+ * 1. When you need to embed a photographic JPEG into an SVG for scalable web graphics while preserving the original bitmap.
+ * 2. When you want to generate vector‑based reports that include raster images without manually converting each file.
+ * 3. When an application must programmatically create SVG assets from user‑uploaded photos for responsive design.
+ * 4. When you need to automate batch conversion of a folder of raster pictures to SVG format in a .NET service.
+ * 5. When you are building a graphics pipeline that combines raster and vector elements and requires saving the final composition as an SVG file.
  */

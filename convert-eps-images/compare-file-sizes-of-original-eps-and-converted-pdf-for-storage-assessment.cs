@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -21,13 +21,13 @@ class Program
             string inputPath = "Input/sample.eps";
             string outputPath = "Output/sample.pdf";
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
             using (Image image = Image.Load(inputPath))
             {
@@ -37,8 +37,8 @@ class Program
             long epsSize = new FileInfo(inputPath).Length;
             long pdfSize = new FileInfo(outputPath).Length;
 
-            Console.WriteLine($"EPS size: {epsSize} bytes");
-            Console.WriteLine($"PDF size: {pdfSize} bytes");
+            Console.WriteLine($"EPS file size: {epsSize} bytes");
+            Console.WriteLine($"PDF file size: {pdfSize} bytes");
         }
         catch (Exception ex)
         {
@@ -49,9 +49,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to evaluate whether converting legacy EPS artwork to PDF reduces storage requirements before archiving.
- * 2. When you want to programmatically verify the size difference between original vector EPS files and their PDF equivalents in a .NET batch process.
- * 3. When you are building a migration tool that assesses disk space savings by comparing EPS and PDF file sizes after conversion.
- * 4. When you must generate a report of EPS versus PDF file sizes to decide which format to store in a cloud repository.
- * 5. When you are testing Aspose.Imaging’s EPS‑to‑PDF conversion performance and need to log the resulting file size for quality control.
+ * 1. When you need to evaluate whether converting legacy EPS artwork to PDF reduces storage requirements for a digital asset library.
+ * 2. When performing a batch migration of vector graphics and want to log the size difference between the original EPS files and the generated PDFs for cost analysis.
+ * 3. When building a document management system that must enforce maximum file size limits and you need to compare EPS and PDF sizes before accepting uploads.
+ * 4. When creating a reporting tool that tracks how much space is saved by converting EPS logos to PDF for web publishing.
+ * 5. When troubleshooting storage issues on a server and want to quickly measure the impact of converting EPS files to PDFs using Aspose.Imaging in a C# application.
  */

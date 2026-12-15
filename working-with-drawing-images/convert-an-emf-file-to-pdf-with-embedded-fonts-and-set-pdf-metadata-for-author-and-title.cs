@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -15,19 +15,19 @@ class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.emf";
+        string outputPath = "output/output.pdf";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
         try
         {
-            string inputPath = "input.emf";
-            string outputPath = "output.pdf";
-
-            if (!File.Exists(inputPath))
-            {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
             using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
             {
                 var pdfOptions = new PdfOptions
@@ -38,6 +38,7 @@ class Program
                         Title = "Document Title"
                     }
                 };
+
                 image.Save(outputPath, pdfOptions);
             }
         }
@@ -50,9 +51,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a searchable PDF report from vector EMF graphics while preserving the original fonts for accurate rendering.
- * 2. When you want to programmatically add author and title metadata to PDFs created from EMF files for better document management.
- * 3. When an application must batch‑convert legacy EMF diagrams into PDF documents that retain their visual fidelity across platforms.
- * 4. When you are building a C# service that exports EMF charts to PDF with embedded fonts to ensure consistent appearance on any viewer.
- * 5. When you need to validate the existence of an EMF source file and create the output folder automatically before saving the PDF.
+ * 1. When you need to generate a printable PDF from a Windows Metafile (EMF) while preserving the original vector quality and embedding the fonts for consistent rendering across devices.
+ * 2. When an application must add author and title information to a PDF created from an EMF diagram for document management or compliance purposes.
+ * 3. When you are automating a batch process that converts multiple EMF graphics to searchable PDFs using Aspose.Imaging in a C# backend service.
+ * 4. When a reporting tool exports charts as EMF files and you want to embed them in a PDF report with proper metadata without losing scalability.
+ * 5. When you need to ensure that a PDF generated from an EMF image can be opened on any platform with the correct fonts and document properties set programmatically.
  */

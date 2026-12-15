@@ -3,13 +3,13 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -17,8 +17,8 @@ class Program
     {
         try
         {
-            string inputPath = "input/input.bmp";
-            string outputPath = "output/output.png";
+            string inputPath = "input.bmp";
+            string outputPath = "output.png";
 
             if (!File.Exists(inputPath))
             {
@@ -28,17 +28,20 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)image;
+                RasterImage raster = (RasterImage)image;
 
-                var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(0, 1.5);
+                var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions
+                {
+                    Sigma = 1.5f,
+                    Radius = 1
+                };
+
                 raster.Filter(raster.Bounds, blurOptions);
 
-                var pngOptions = new PngOptions
-                {
-                    Source = new FileCreateSource(outputPath, false)
-                };
+                var pngOptions = new PngOptions();
+
                 raster.Save(outputPath, pngOptions);
             }
         }
@@ -51,9 +54,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to soften the details of a BMP photograph before converting it to a PNG for a website, applying a Gaussian blur with sigma 1.5 using Aspose.Imaging in C#.
- * 2. When you are preparing legacy BMP assets for a mobile app and want to reduce visual noise by blurring them before saving as lossless PNG files.
- * 3. When an automated batch job must read BMP files, apply a mild Gaussian blur to meet a branding guideline, and output the results as PNG images using C#.
- * 4. When you want to create a preview thumbnail of a high‑resolution BMP where a slight blur improves readability, and you need to store the thumbnail as a PNG.
- * 5. When integrating image processing into a .NET service that receives BMP uploads, you apply a Gaussian blur filter to protect sensitive details and then save the sanitized image as PNG.
+ * 1. When you need to soften the edges of a bitmap before embedding it in a web page, you can blur the BMP and convert it to a lightweight PNG.
+ * 2. When preprocessing scanned documents for OCR, applying a Gaussian blur can reduce noise before saving the image in a lossless PNG format.
+ * 3. When generating thumbnails for a photo gallery, you may blur the original BMP to create a stylized preview and store it as PNG for faster loading.
+ * 4. When preparing assets for a game UI, you might apply a subtle blur to a BMP texture and convert it to PNG to maintain transparency support.
+ * 5. When automating batch image processing, you can programmatically blur each BMP file and output PNGs for consistent format across the pipeline.
  */

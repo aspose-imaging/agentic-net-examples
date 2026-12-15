@@ -1,17 +1,15 @@
-// HOW-TO: Convert WMF to PNG with 50% Scaling in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert WMF to PNG with 50% Scaling Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.Sources;
-using Aspose.Imaging.FileFormats.Wmf;
 
 class Program
 {
@@ -20,7 +18,7 @@ class Program
         try
         {
             string inputPath = "input.wmf";
-            string outputPath = "output.png";
+            string outputPath = "output\\output.png";
 
             if (!File.Exists(inputPath))
             {
@@ -28,22 +26,14 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
             using (Image image = Image.Load(inputPath))
             {
-                // Get original dimensions
-                int originalWidth = image.Width;
-                int originalHeight = image.Height;
-
-                // Apply scaling factor of 0.5
-                int scaledWidth = (int)(originalWidth * 0.5);
-                int scaledHeight = (int)(originalHeight * 0.5);
-
                 var rasterizationOptions = new WmfRasterizationOptions
                 {
-                    PageWidth = scaledWidth,
-                    PageHeight = scaledHeight,
+                    PageWidth = image.Width * 0.5f,
+                    PageHeight = image.Height * 0.5f,
                     BackgroundColor = Color.White
                 };
 
@@ -65,8 +55,8 @@ class Program
 /*
  * Real-World Use Cases:
  * 1. When you need to embed a vector WMF logo into a web page as a smaller PNG thumbnail.
- * 2. When generating printable reports that require WMF diagrams resized to half their original size for PDF inclusion.
- * 3. When creating email attachments that must be PNG images with reduced dimensions to meet size limits.
- * 4. When migrating legacy WMF assets to a modern image format while automatically scaling them for mobile app displays.
- * 5. When processing batch conversions of WMF icons to PNG sprites with a consistent 0.5 scaling factor for UI design.
+ * 2. When generating printable PDFs requires converting WMF diagrams to PNG images at half size to reduce file size.
+ * 3. When an automated batch process must downscale legacy WMF icons for mobile app assets.
+ * 4. When a reporting tool converts WMF charts to PNG with a custom scaling factor for consistent layout.
+ * 5. When migrating old Windows Metafile graphics to modern PNG format while preserving aspect ratio at 0.5 scale.
  */

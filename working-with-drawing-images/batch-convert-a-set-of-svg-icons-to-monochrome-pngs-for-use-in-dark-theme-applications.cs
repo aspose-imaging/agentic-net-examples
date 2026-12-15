@@ -3,16 +3,14 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Svg;
 using Aspose.Imaging.FileFormats.Png;
-using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -40,43 +38,36 @@ class Program
 
             foreach (string inputPath in files)
             {
-                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
-                string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".png");
-
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                using (Image svgImage = Image.Load(inputPath))
+                if (!File.Exists(inputPath))
                 {
-                    int width = svgImage.Width;
-                    int height = svgImage.Height;
-
-                    PngOptions pngOptions = new PngOptions
-                    {
-                        Source = new FileCreateSource(outputPath, false),
-                        VectorRasterizationOptions = new VectorRasterizationOptions
-                        {
-                            BackgroundColor = Color.White,
-                            PageWidth = width,
-                            PageHeight = height
-                        }
-                    };
-
-                    svgImage.Save(outputPath, pngOptions);
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
                 }
 
+                string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".png");
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                using (Image pngImage = Image.Load(outputPath))
+                using (Aspose.Imaging.Image svgImage = Aspose.Imaging.Image.Load(inputPath))
                 {
-                    RasterCachedImage raster = (RasterCachedImage)pngImage;
-                    if (!raster.IsCached) raster.CacheData();
+                    using (MemoryStream ms = new MemoryStream())
+                    {
+                        var pngOptions = new PngOptions();
+                        svgImage.Save(ms, pngOptions);
+                        ms.Position = 0;
 
-                    raster.Grayscale();
-                    raster.BinarizeFixed(128);
+                        using (Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(ms))
+                        {
+                            raster.Grayscale();
+                            raster.BinarizeOtsu();
 
-                    raster.Save(outputPath);
+                            var outOptions = new PngOptions();
+                            raster.Save(outputPath, outOptions);
+                        }
+                    }
                 }
             }
+
+            Console.WriteLine("Conversion completed.");
         }
         catch (Exception ex)
         {
@@ -87,9 +78,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate white‑on‑black icons for a dark‑mode UI by converting a folder of SVG assets to PNG files automatically.
- * 2. When a build pipeline must rasterize vector graphics into fixed‑size PNGs for platforms that only support bitmap images.
- * 3. When you want to create a set of monochrome PNG resources from designer‑provided SVG icons without manually editing each file.
- * 4. When an application requires pre‑processed PNG icons with a white background for consistent rendering across different browsers.
- * 5. When you are preparing assets for a mobile app that uses PNG icons and you need to batch convert them from SVG using Aspose.Imaging in C#.
+ * 1. When you need to generate dark‑theme ready icons by converting a library of SVG vector assets into black‑and‑white PNG files for use in Windows or mobile applications.
+ * 2. When an automated build pipeline must process dozens of SVG logos and output high‑contrast PNGs that are grayscale and Otsu‑binarized for accessibility compliance.
+ * 3. When a UI designer provides SVG symbols and you require a C# script to batch‑convert them to monochrome PNGs for embedding in resource‑constrained embedded devices.
+ * 4. When a web service needs to serve optimized, single‑color PNG thumbnails of SVG icons, and you want to perform the conversion and binarization on the server using Aspose.Imaging.
+ * 5. When you are preparing assets for a game’s night‑mode UI and must programmatically turn SVG icons into crisp black‑and‑white PNG sprites using C#.
  */

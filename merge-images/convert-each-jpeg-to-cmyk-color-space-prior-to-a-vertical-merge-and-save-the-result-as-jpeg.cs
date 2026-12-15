@@ -1,15 +1,14 @@
-// HOW-TO: Convert Multiple JPEGs to CMYK and Merge Vertically in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert JPEG Images to CMYK and Vertically Merge in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-12-11
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using System.Collections.Generic;
-using System.Linq;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Jpeg;
@@ -21,65 +20,83 @@ class Program
     {
         try
         {
-            string[] inputPaths = new[] { "image1.jpg", "image2.jpg", "image3.jpg" };
-            string outputPath = "merged.jpg";
+            string inputDirectory = "Input";
+            string outputDirectory = "Output";
 
-            foreach (var path in inputPaths)
+            if (!Directory.Exists(inputDirectory))
             {
-                if (!File.Exists(path))
+                Directory.CreateDirectory(inputDirectory);
+                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
+                return;
+            }
+
+            if (!Directory.Exists(outputDirectory))
+            {
+                Directory.CreateDirectory(outputDirectory);
+            }
+
+            string[] files = Directory.GetFiles(inputDirectory, "*.*");
+            List<Size> sizes = new List<Size>();
+            List<string> imagePaths = new List<string>();
+
+            foreach (string filePath in files)
+            {
+                if (!File.Exists(filePath))
                 {
-                    Console.Error.WriteLine($"File not found: {path}");
+                    Console.Error.WriteLine($"File not found: {filePath}");
                     return;
                 }
+
+                string ext = Path.GetExtension(filePath).ToLowerInvariant();
+                if (ext != ".jpg" && ext != ".jpeg")
+                {
+                    continue;
+                }
+
+                using (Image img = Image.Load(filePath))
+                {
+                    sizes.Add(new Size(img.Width, img.Height));
+                }
+
+                imagePaths.Add(filePath);
             }
 
+            if (imagePaths.Count == 0)
+            {
+                Console.WriteLine("No JPEG files found to process.");
+                return;
+            }
+
+            int canvasWidth = 0;
+            int canvasHeight = 0;
+
+            foreach (Size sz in sizes)
+            {
+                if (sz.Width > canvasWidth) canvasWidth = sz.Width;
+                canvasHeight += sz.Height;
+            }
+
+            string outputPath = Path.Combine(outputDirectory, "merged.jpg");
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            List<(int Width, int Height)> sizes = new List<(int, int)>();
-            foreach (var path in inputPaths)
+            Source source = new FileCreateSource(outputPath, false);
+            JpegOptions jpegOptions = new JpegOptions()
             {
-                using (JpegImage img = (JpegImage)Image.Load(path))
-                {
-                    sizes.Add((img.Width, img.Height));
-                }
-            }
-
-            int maxWidth = sizes.Max(s => s.Width);
-            int totalHeight = sizes.Sum(s => s.Height);
-
-            Source outSource = new FileCreateSource(outputPath, false);
-            JpegOptions outOptions = new JpegOptions()
-            {
-                Source = outSource,
-                ColorType = JpegCompressionColorMode.Cmyk,
-                Quality = 100
+                Source = source,
+                Quality = 100,
+                ColorType = JpegCompressionColorMode.Cmyk
             };
 
-            using (JpegImage canvas = (JpegImage)Image.Create(outOptions, maxWidth, totalHeight))
+            using (JpegImage canvas = (JpegImage)Image.Create(jpegOptions, canvasWidth, canvasHeight))
             {
                 int offsetY = 0;
-                foreach (var path in inputPaths)
+                foreach (string imgPath in imagePaths)
                 {
-                    using (JpegImage original = (JpegImage)Image.Load(path))
+                    using (RasterImage img = (RasterImage)Image.Load(imgPath))
                     {
-                        using (MemoryStream ms = new MemoryStream())
-                        {
-                            JpegOptions cmOptions = new JpegOptions()
-                            {
-                                Source = new StreamSource(ms),
-                                ColorType = JpegCompressionColorMode.Cmyk,
-                                Quality = 100
-                            };
-                            original.Save(ms, cmOptions);
-                            ms.Position = 0;
-                            using (RasterImage cmykImg = (RasterImage)Image.Load(ms))
-                            {
-                                int[] pixels = cmykImg.LoadArgb32Pixels(cmykImg.Bounds);
-                                var rect = new Rectangle(0, offsetY, cmykImg.Width, cmykImg.Height);
-                                canvas.SaveArgb32Pixels(rect, pixels);
-                                offsetY += cmykImg.Height;
-                            }
-                        }
+                        Rectangle bounds = new Rectangle(0, offsetY, img.Width, img.Height);
+                        canvas.SaveArgb32Pixels(bounds, img.LoadArgb32Pixels(img.Bounds));
+                        offsetY += img.Height;
                     }
                 }
                 canvas.Save();
@@ -94,9 +111,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to prepare a print‑ready composite image by stacking several photos vertically while ensuring the final JPEG uses the CMYK color space required by commercial printers.
- * 2. When an e‑commerce platform must combine product photos into a single catalog page and the output must be a high‑quality CMYK JPEG for consistent color across browsers and print.
- * 3. When a marketing team wants to create a vertical banner from multiple JPEG assets and must convert each source to CMYK to avoid color shifts in the final advertisement.
- * 4. When a digital publishing workflow requires merging user‑uploaded JPEGs into one document and the publishing system only accepts CMYK JPEG files.
- * 5. When a batch‑processing script needs to automate the conversion of a set of JPEG images to CMYK before stitching them together for archival storage.
+ * 1. When a developer needs to batch‑convert a folder of JPEG photos to CMYK color space before stitching them together vertically for print‑ready output.
+ * 2. When an e‑commerce platform must generate a single tall product‑catalog image from multiple JPEG thumbnails while ensuring CMYK colors for accurate color‑managed printing.
+ * 3. When a marketing automation script has to prepare a vertical banner by merging several JPEG ads, converting them to CMYK to match the printer’s color profile.
+ * 4. When a desktop publishing tool requires preprocessing JPEG assets to CMYK and then concatenating them vertically to create a continuous image for roll‑to‑print workflows.
+ * 5. When a photo‑archiving system needs to standardize JPEG files to CMYK and combine them into one vertical strip for archival or preview purposes.
  */

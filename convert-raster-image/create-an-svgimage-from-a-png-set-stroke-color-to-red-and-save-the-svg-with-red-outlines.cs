@@ -3,42 +3,46 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Svg;
-using Aspose.Imaging.Sources;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
+        const string inputPath = "input.png";
+        const string outputPath = "output.svg";
+
         try
         {
-            string inputPath = "Input\\image.png";
-            string outputPath = "Output\\image.svg";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
 
-            using (Aspose.Imaging.Image pngImage = Aspose.Imaging.Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
                 var svgOptions = new SvgOptions();
-                pngImage.Save(outputPath, svgOptions);
+                image.Save(outputPath, svgOptions);
             }
 
+            // Insert a style to set all strokes to red
             string svgContent = File.ReadAllText(outputPath);
-            svgContent = svgContent.Replace("stroke=\"none\"", "stroke=\"red\"");
-            svgContent = svgContent.Replace("stroke=\"black\"", "stroke=\"red\"");
-            File.WriteAllText(outputPath, svgContent);
+            const string styleTag = "<style>*{stroke:red;}</style>";
+            int insertPos = svgContent.IndexOf('>');
+            if (insertPos != -1)
+            {
+                svgContent = svgContent.Insert(insertPos + 1, styleTag);
+                File.WriteAllText(outputPath, svgContent);
+            }
         }
         catch (Exception ex)
         {
@@ -49,9 +53,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate scalable vector graphics from raster PNG logos and highlight their edges with a red outline for branding purposes.
- * 2. When an automated reporting tool must embed PNG diagrams as SVGs with red borders to match a corporate color scheme.
- * 3. When a web application converts user‑uploaded PNG icons to SVG format and applies a red stroke to make them stand out on dark backgrounds.
- * 4. When a batch‑processing script prepares print‑ready SVG assets from PNG images and ensures all shapes have a consistent red outline for visual emphasis.
- * 5. When a GIS or mapping system requires PNG map tiles to be transformed into SVG layers with red strokes to indicate selected regions.
+ * 1. When you need to turn a raster PNG logo into a scalable SVG and apply a uniform red outline to match brand colors.
+ * 2. When converting product photos to SVG for responsive web design while ensuring all vector paths are highlighted with a red stroke.
+ * 3. When generating technical diagrams from PNG screenshots and want the resulting SVG to display red borders for visual emphasis.
+ * 4. When automating batch processing of PNG assets into SVG format and require a consistent red stroke for UI overlay effects.
+ * 5. When creating printable SVG files from PNG artwork and need red outlines to indicate cut lines or safety margins for manufacturing.
  */

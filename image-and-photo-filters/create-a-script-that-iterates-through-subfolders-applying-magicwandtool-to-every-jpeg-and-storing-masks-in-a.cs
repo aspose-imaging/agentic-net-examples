@@ -1,18 +1,18 @@
-// HOW-TO: Batch Apply Magic Wand Selection to JPEGs and Save PNG Masks in C# (Aspose.Imaging for .NET)
+// HOW-TO: Generate PNG Masks for All JPEGs in Subfolders Using Magic Wand in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using System.Linq;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Png;
-using Aspose.Imaging.Sources;
 using Aspose.Imaging.MagicWand;
+using Aspose.Imaging.MagicWand.ImageMasks;
 
 class Program
 {
@@ -21,19 +21,17 @@ class Program
         try
         {
             string inputRoot = "Input";
-            string outputRoot = "Output";
+            string outputRoot = "Masks";
 
             Directory.CreateDirectory(outputRoot);
 
-            string[] files = Directory.GetFiles(inputRoot, "*.*", SearchOption.AllDirectories);
-            foreach (string inputPath in files)
-            {
-                string ext = Path.GetExtension(inputPath).ToLowerInvariant();
-                if (ext != ".jpg" && ext != ".jpeg")
-                {
-                    continue;
-                }
+            var jpegFiles = Directory.GetFiles(inputRoot, "*.*", SearchOption.AllDirectories)
+                .Where(f => f.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||
+                            f.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase))
+                .ToArray();
 
+            foreach (var inputPath in jpegFiles)
+            {
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
@@ -46,18 +44,13 @@ class Program
 
                 using (RasterImage image = (RasterImage)Image.Load(inputPath))
                 {
-                    int pointX = image.Width / 2;
-                    int pointY = image.Height / 2;
+                    int centerX = image.Width / 2;
+                    int centerY = image.Height / 2;
 
-                    MagicWandTool.Select(image, new MagicWandSettings(pointX, pointY))
+                    MagicWandTool.Select(image, new MagicWandSettings(centerX, centerY))
                         .Apply();
 
-                    PngOptions pngOptions = new PngOptions
-                    {
-                        ColorType = PngColorType.TruecolorWithAlpha,
-                        Source = new FileCreateSource(outputPath, false)
-                    };
-
+                    PngOptions pngOptions = new PngOptions();
                     image.Save(outputPath, pngOptions);
                 }
             }
@@ -71,9 +64,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically generate transparent PNG masks for every JPEG photo in a nested folder structure for later compositing or analysis.
- * 2. When a batch image‑processing pipeline must isolate the central region of each JPEG using Aspose.Imaging’s MagicWandTool before exporting the selection as an alpha‑channel PNG.
- * 3. When you want to create a searchable archive of mask images that mirrors the original directory hierarchy, preserving relative paths while converting formats.
- * 4. When a desktop application must process user‑uploaded photo collections, apply a magic‑wand selection to each file, and store the results without overwriting the source images.
- * 5. When you are building a preprocessing step for machine‑learning models that requires PNG masks with true‑color and alpha channels derived from JPEG inputs across multiple subfolders.
+ * 1. When you need to automatically create selection masks for a large collection of JPEG photos stored in nested directories, such as preparing assets for background removal.
+ * 2. When you want to batch process images to isolate central objects using the Magic Wand tool and save the resulting masks as PNG files for further editing in graphic software.
+ * 3. When you are building a preprocessing pipeline that extracts region‑of‑interest masks from product photos before feeding them into a machine‑learning model.
+ * 4. When you must maintain the original folder hierarchy while generating corresponding mask files for each image to keep source‑to‑mask mapping clear.
+ * 5. When you require a simple C# script that traverses subfolders, applies a center‑point selection, and outputs transparent PNG masks without manual intervention.
  */

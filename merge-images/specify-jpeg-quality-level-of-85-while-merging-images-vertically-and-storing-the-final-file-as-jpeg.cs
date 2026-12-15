@@ -1,15 +1,13 @@
-// HOW-TO: Merge Multiple JPEG Images Vertically with Quality 85 in C# (Aspose.Imaging for .NET)
+// HOW-TO: Merge Multiple JPEGs Vertically With Quality 85 In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-24
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Collections.Generic;
-using System.Linq;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Jpeg;
@@ -21,47 +19,54 @@ class Program
     {
         try
         {
-            string[] inputPaths = new string[] { "image1.jpg", "image2.jpg", "image3.jpg" };
-            string outputPath = "output/merged.jpg";
+            string[] inputPaths = new string[] { "input1.jpg", "input2.jpg", "input3.jpg" };
+            string outputPath = "output\\merged.jpg";
 
-            foreach (string inputPath in inputPaths)
+            foreach (var path in inputPaths)
             {
-                if (!File.Exists(inputPath))
+                if (!File.Exists(path))
                 {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    Console.Error.WriteLine($"File not found: {path}");
                     return;
                 }
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            var sizes = new List<(int Width, int Height)>();
-            foreach (string inputPath in inputPaths)
+            int canvasWidth = 0;
+            int canvasHeight = 0;
+
+            foreach (var path in inputPaths)
             {
-                using (RasterImage img = (RasterImage)Image.Load(inputPath))
+                using (RasterImage img = (RasterImage)Image.Load(path))
                 {
-                    sizes.Add((img.Width, img.Height));
+                    if (img.Width > canvasWidth)
+                        canvasWidth = img.Width;
+                    canvasHeight += img.Height;
                 }
             }
 
-            int maxWidth = sizes.Max(s => s.Width);
-            int totalHeight = sizes.Sum(s => s.Height);
-
             Source source = new FileCreateSource(outputPath, false);
-            JpegOptions jpegOptions = new JpegOptions() { Source = source, Quality = 85 };
+            JpegOptions jpegOptions = new JpegOptions()
+            {
+                Source = source,
+                Quality = 85
+            };
 
-            using (JpegImage canvas = (JpegImage)Image.Create(jpegOptions, maxWidth, totalHeight))
+            using (JpegImage canvas = (JpegImage)Image.Create(jpegOptions, canvasWidth, canvasHeight))
             {
                 int offsetY = 0;
-                foreach (string inputPath in inputPaths)
+                foreach (var path in inputPaths)
                 {
-                    using (RasterImage img = (RasterImage)Image.Load(inputPath))
+                    using (RasterImage img = (RasterImage)Image.Load(path))
                     {
                         Rectangle bounds = new Rectangle(0, offsetY, img.Width, img.Height);
-                        canvas.SaveArgb32Pixels(bounds, img.LoadArgb32Pixels(img.Bounds));
+                        int[] pixels = img.LoadArgb32Pixels(img.Bounds);
+                        canvas.SaveArgb32Pixels(bounds, pixels);
                         offsetY += img.Height;
                     }
                 }
+
                 canvas.Save();
             }
         }
@@ -74,9 +79,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to create a single high‑quality JPEG photo strip from several individual photos for printing or web galleries.
- * 2. When an e‑commerce platform must combine product images into one vertical catalog page while controlling compression to preserve detail.
- * 3. When a reporting tool generates a combined receipt or invoice image from separate scanned pages and requires a specific JPEG quality setting.
- * 4. When a mobile app server stitches user‑uploaded screenshots into a single JPEG thumbnail and wants to limit file size by setting quality to 85.
- * 5. When a digital signage system assembles multiple advertisement banners into one vertical JPEG banner and needs consistent compression across the output.
+ * 1. When you need to combine several scanned receipts into a single JPEG for easy emailing while keeping the file size reasonable by setting the JPEG quality to 85.
+ * 2. When creating a vertical photo strip for a social media post, you can merge individual JPEG images and control the output compression using Aspose.Imaging in C#.
+ * 3. When generating a printable catalog page that stacks product photos one after another, you can merge the images vertically and specify a consistent JPEG quality to maintain visual fidelity.
+ * 4. When automating the preparation of a multi‑page invoice PDF converted to JPEG, you can stitch the page images together vertically and set the JPEG quality to balance clarity and file size.
+ * 5. When developing a desktop application that assembles user‑uploaded screenshots into a single JPEG timeline, you can use this code to merge them vertically and enforce a quality level of 85 for consistent appearance.
  */

@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-12-11
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -23,71 +23,58 @@ class Program
             // Hardcoded input and output paths
             string[] inputPaths = new string[]
             {
-                "image1.jpg",
-                "image2.jpg",
-                "image3.jpg"
+                "input\\image1.jpg",
+                "input\\image2.jpg",
+                "input\\image3.jpg"
             };
-            string outputPath = "merged.jpg";
-
-            // Validate input files
-            foreach (string inputPath in inputPaths)
-            {
-                if (!File.Exists(inputPath))
-                {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
-                }
-            }
+            string outputPath = "output\\merged.jpg";
 
             // Ensure output directory exists
-            string outputDir = Path.GetDirectoryName(outputPath);
-            if (!string.IsNullOrEmpty(outputDir))
-            {
-                Directory.CreateDirectory(outputDir);
-            }
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            // Load images, collect sizes
-            List<JpegImage> images = new List<JpegImage>();
-            int totalWidth = 0;
-            int maxHeight = 0;
-
-            foreach (string inputPath in inputPaths)
+            // Collect sizes of all images
+            List<Size> sizes = new List<Size>();
+            foreach (string path in inputPaths)
             {
-                using (FileStream fs = new FileStream(inputPath, FileMode.Open, FileAccess.Read))
+                if (!File.Exists(path))
                 {
-                    JpegImage img = (JpegImage)Image.Load(fs);
-                    images.Add(img);
-                    totalWidth += img.Width;
-                    if (img.Height > maxHeight)
-                        maxHeight = img.Height;
+                    Console.Error.WriteLine($"File not found: {path}");
+                    return;
+                }
+
+                using (JpegImage img = (JpegImage)Image.Load(path))
+                {
+                    sizes.Add(new Size(img.Width, img.Height));
                 }
             }
 
-            // Create output canvas
-            JpegOptions options = new JpegOptions()
+            // Calculate canvas dimensions for horizontal merge
+            int totalWidth = 0;
+            int maxHeight = 0;
+            foreach (Size sz in sizes)
             {
-                Source = new FileCreateSource(outputPath, false),
-                Quality = 100
-            };
+                totalWidth += sz.Width;
+                if (sz.Height > maxHeight) maxHeight = sz.Height;
+            }
 
-            using (JpegImage canvas = (JpegImage)Image.Create(options, totalWidth, maxHeight))
+            // Create output canvas bound to file
+            Source outSource = new FileCreateSource(outputPath, false);
+            JpegOptions jpegOptions = new JpegOptions() { Source = outSource, Quality = 90 };
+            using (JpegImage canvas = (JpegImage)Image.Create(jpegOptions, totalWidth, maxHeight))
             {
                 int offsetX = 0;
-                foreach (JpegImage img in images)
+                foreach (string path in inputPaths)
                 {
-                    var bounds = new Rectangle(offsetX, 0, img.Width, img.Height);
-                    canvas.SaveArgb32Pixels(bounds, img.LoadArgb32Pixels(img.Bounds));
-                    offsetX += img.Width;
+                    using (JpegImage img = (JpegImage)Image.Load(path))
+                    {
+                        Rectangle bounds = new Rectangle(offsetX, 0, img.Width, img.Height);
+                        canvas.SaveArgb32Pixels(bounds, img.LoadArgb32Pixels(img.Bounds));
+                        offsetX += img.Width;
+                    }
                 }
 
                 // Save the merged image
                 canvas.Save();
-            }
-
-            // Dispose loaded images
-            foreach (JpegImage img in images)
-            {
-                img.Dispose();
             }
         }
         catch (Exception ex)
@@ -99,9 +86,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to create a single panoramic JPEG by stitching multiple product photos side‑by‑side using Aspose.Imaging in C#.
- * 2. When you want to combine several scanned receipt JPEGs into one horizontal image for easier archival or email attachment.
- * 3. When generating a side‑by‑side comparison of before‑and‑after JPEG images in a medical imaging workflow with automatic stream handling.
- * 4. When assembling multiple screenshot JPEGs into one composite image for a bug report or documentation without manual editing.
- * 5. When preparing a wide‑format printable banner by merging several JPEG sections horizontally in a .NET application.
+ * 1. When you need to create a panoramic view by stitching several JPEG photos side‑by‑side in a C# application.
+ * 2. When generating a composite product catalog image that combines multiple JPEG product photos into one horizontal banner using Aspose.Imaging.
+ * 3. When preparing a printable strip of scanned JPEG receipts or tickets by merging them into a single image file with automatic stream disposal.
+ * 4. When building an automated report that concatenates chart screenshots saved as JPEGs into a single row for easy visual comparison.
+ * 5. When developing a photo‑gallery thumbnail strip that displays a series of JPEG thumbnails in a horizontal layout without manually closing file streams.
  */

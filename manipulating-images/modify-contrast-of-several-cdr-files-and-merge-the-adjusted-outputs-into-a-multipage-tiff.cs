@@ -1,20 +1,20 @@
-// HOW-TO: Adjust Contrast Of Multiple Cdr Files And Merge Into Multipage Tiff In C# (Aspose.Imaging for .NET)
+// HOW-TO: Adjust Contrast Of Multiple CDR Files And Merge Into Multipage TIFF In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Linq;
+using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Cdr;
-using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.FileFormats.Tiff;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
+using Aspose.Imaging.FileFormats.Png;
+using Aspose.Imaging.FileFormats.Cdr;
 
 class Program
 {
@@ -22,90 +22,72 @@ class Program
     {
         try
         {
-            string[] inputPaths = new string[]
-            {
-                "input1.cdr",
-                "input2.cdr",
-                "input3.cdr"
-            };
+            // Hardcoded input and output paths
+            string input1 = "input1.cdr";
+            string input2 = "input2.cdr";
+            string input3 = "input3.cdr";
             string outputPath = "output\\merged.tif";
 
-            foreach (string path in inputPaths)
+            // Validate input files
+            if (!File.Exists(input1)) { Console.Error.WriteLine($"File not found: {input1}"); return; }
+            if (!File.Exists(input2)) { Console.Error.WriteLine($"File not found: {input2}"); return; }
+            if (!File.Exists(input3)) { Console.Error.WriteLine($"File not found: {input3}"); return; }
+
+            // Ensure output directory exists
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            // List to hold processed raster images
+            List<RasterImage> rasters = new List<RasterImage>();
+
+            // Process each CDR file: rasterize, adjust contrast, store raster
+            foreach (var cdrPath in new[] { input1, input2, input3 })
             {
-                if (!File.Exists(path))
+                using (var cdr = (CdrImage)Image.Load(cdrPath))
                 {
-                    Console.Error.WriteLine($"File not found: {path}");
-                    return;
+                    using (var ms = new MemoryStream())
+                    {
+                        var pngOptions = new PngOptions
+                        {
+                            VectorRasterizationOptions = new CdrRasterizationOptions
+                            {
+                                PageWidth = cdr.Width,
+                                PageHeight = cdr.Height
+                            }
+                        };
+                        cdr.Save(ms, pngOptions);
+                        ms.Position = 0;
+                        var raster = (RasterImage)Image.Load(ms);
+                        raster.AdjustContrast(20f);
+                        rasters.Add(raster);
+                    }
                 }
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (CdrImage cdrFirst = (CdrImage)Image.Load(inputPaths[0]))
+            // Create multipage TIFF and add frames
+            TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.TiffLzwRgb);
+            var firstRaster = rasters[0];
+            using (var tiff = (TiffImage)Image.Create(tiffOptions, firstRaster.Width, firstRaster.Height))
             {
-                int width = cdrFirst.Width;
-                int height = cdrFirst.Height;
+                // First frame
+                tiff.ActiveFrame.SavePixels(tiff.ActiveFrame.Bounds, firstRaster.LoadPixels(firstRaster.Bounds));
 
-                using (MemoryStream msFirst = new MemoryStream())
+                // Additional frames
+                for (int i = 1; i < rasters.Count; i++)
                 {
-                    cdrFirst.Save(msFirst, new PngOptions
-                    {
-                        VectorRasterizationOptions = new CdrRasterizationOptions
-                        {
-                            PageWidth = width,
-                            PageHeight = height
-                        }
-                    });
-                    msFirst.Position = 0;
-
-                    using (RasterImage rasterFirst = (RasterImage)Image.Load(msFirst))
-                    {
-                        rasterFirst.AdjustContrast(0.5f);
-
-                        TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
-                        using (TiffImage tiff = (TiffImage)Image.Create(tiffOptions, width, height))
-                        {
-                            Color[] pixelsFirst = rasterFirst.LoadPixels(rasterFirst.Bounds);
-                            tiff.SavePixels(tiff.ActiveFrame.Bounds, pixelsFirst);
-
-                            for (int i = 1; i < inputPaths.Length; i++)
-                            {
-                                string path = inputPaths[i];
-                                using (CdrImage cdr = (CdrImage)Image.Load(path))
-                                {
-                                    int w = cdr.Width;
-                                    int h = cdr.Height;
-
-                                    using (MemoryStream ms = new MemoryStream())
-                                    {
-                                        cdr.Save(ms, new PngOptions
-                                        {
-                                            VectorRasterizationOptions = new CdrRasterizationOptions
-                                            {
-                                                PageWidth = w,
-                                                PageHeight = h
-                                            }
-                                        });
-                                        ms.Position = 0;
-
-                                        using (RasterImage raster = (RasterImage)Image.Load(ms))
-                                        {
-                                            raster.AdjustContrast(0.5f);
-
-                                            tiff.AddFrame(new TiffFrame(tiffOptions, w, h));
-                                            tiff.ActiveFrame = tiff.Frames[tiff.Frames.Count() - 1];
-
-                                            Color[] pixels = raster.LoadPixels(raster.Bounds);
-                                            tiff.SavePixels(tiff.ActiveFrame.Bounds, pixels);
-                                        }
-                                    }
-                                }
-                            }
-
-                            tiff.Save(outputPath);
-                        }
-                    }
+                    var raster = rasters[i];
+                    var frame = new TiffFrame(tiffOptions, raster.Width, raster.Height);
+                    tiff.AddFrame(frame);
+                    tiff.Frames[i].SavePixels(tiff.Frames[i].Bounds, raster.LoadPixels(raster.Bounds));
                 }
+
+                // Save the multipage TIFF
+                tiff.Save(outputPath);
+            }
+
+            // Dispose raster images
+            foreach (var raster in rasters)
+            {
+                raster.Dispose();
             }
         }
         catch (Exception ex)
@@ -117,9 +99,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to batch‑process a set of CorelDRAW (CDR) drawings, increase their contrast, and produce a single multipage TIFF for printing or archiving.
- * 2. When an application must convert CDR pages to PNG raster images, apply a contrast adjustment, and combine the results into a multi‑page TIFF for PDF generation downstream.
- * 3. When a workflow requires normalizing the visual intensity of several vector designs before merging them into a high‑resolution TIFF document for e‑catalog distribution.
- * 4. When automating the preparation of CDR artwork for OCR, you can boost contrast on each page and bundle them into one TIFF to simplify the scanning pipeline.
- * 5. When a desktop tool needs to read multiple CDR files, tweak their contrast programmatically in C#, and output a single TIFF file that can be opened by standard image viewers.
+ * 1. When a developer needs to programmatically lower or raise the contrast of several CorelDRAW (CDR) drawings before creating a single multi‑page TIFF for printing or archival.
+ * 2. When an application must convert vector CDR artwork to raster images, apply image‑enhancement filters, and bundle the results into one TIFF file for downstream processing.
+ * 3. When a batch workflow requires automated processing of multiple CDR files, adjusting visual quality and delivering a combined TIFF that can be opened by standard image viewers.
+ * 4. When a document management system stores designs as CDR and needs to generate a searchable, multi‑page TIFF preview with consistent contrast across all pages.
+ * 5. When a developer wants to integrate Aspose.Imaging into a C# service that rasterizes CDR pages, modifies their contrast, and merges them into a single TIFF for email attachment or web display.
  */

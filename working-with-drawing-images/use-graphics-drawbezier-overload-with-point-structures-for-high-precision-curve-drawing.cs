@@ -1,9 +1,9 @@
-// HOW-TO: Draw a Bezier Curve on a BMP Image Using Aspose.Imaging C# (Aspose.Imaging for .NET)
+// HOW-TO: Draw a Smooth Bezier Curve on a BMP Image in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -14,34 +14,35 @@ using Aspose.Imaging.Sources;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
+        string outputPath = "output.bmp";
+
         try
         {
-            string outputPath = "output.bmp";
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
 
-            var bmpOptions = new BmpOptions
+            BmpOptions options = new BmpOptions();
+            options.Source = new FileCreateSource(outputPath, false);
+
+            int width = 400;
+            int height = 300;
+
+            using (Image image = Image.Create(options, width, height))
             {
-                BitsPerPixel = 24,
-                Source = new StreamSource(new MemoryStream())
-            };
+                Graphics graphics = new Graphics(image);
+                graphics.Clear(Color.White);
 
-            using (Image image = Image.Create(bmpOptions, 200, 200))
-            {
-                var graphics = new Graphics(image);
-                graphics.Clear(Color.Yellow);
+                Pen pen = new Pen(Color.Blue, 2);
 
-                var pen = new Pen(Color.Blue, 2);
-
-                var p1 = new Point(10, 150);
-                var p2 = new Point(50, 10);
-                var p3 = new Point(150, 10);
-                var p4 = new Point(190, 150);
+                Point p1 = new Point(50, 250);
+                Point p2 = new Point(150, 50);
+                Point p3 = new Point(250, 250);
+                Point p4 = new Point(350, 50);
 
                 graphics.DrawBezier(pen, p1, p2, p3, p4);
 
-                image.Save(outputPath);
+                image.Save();
             }
         }
         catch (Exception ex)
@@ -53,9 +54,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a custom BMP graphic with a smooth blue Bezier curve over a yellow background using Aspose.Imaging in C#.
- * 2. When creating dynamic icons or UI elements in a Windows desktop application that require precise curve drawing with Point structures.
- * 3. When producing test images for computer‑vision algorithms that need known geometric shapes such as a Bezier path rendered to a 24‑bit BMP file.
- * 4. When exporting vector‑style illustrations to raster BMP files for legacy systems that only support 24‑bit bitmaps and require exact control‑point placement.
- * 5. When automating the creation of diagrammatic schematics where control points must be defined explicitly for accurate curve rendering with Aspose.Imaging.
+ * 1. When you need to generate a BMP file that visualizes a custom smooth curve for diagramming or UI mock‑ups.
+ * 2. When you want to programmatically create vector‑style graphics, such as signatures or waveforms, and save them as raster BMP images.
+ * 3. When you must render high‑precision Bezier paths using Point structures for CAD‑like drawings in a .NET application.
+ * 4. When you are building a report generator that includes decorative curved lines and requires exact pixel dimensions.
+ * 5. When you need to automate the creation of test images with specific geometric shapes for image‑processing algorithm validation.
  */

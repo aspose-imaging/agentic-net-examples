@@ -1,9 +1,9 @@
-// HOW-TO: Apply Gaussian Blur to CDR, Resize to 1200x800 and Save as PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Gaussian Blur and Resize CDR to PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,50 +18,45 @@ class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.cdr";
-        string outputPath = "Output\\result.png";
-
-        if (!File.Exists(inputPath))
-        {
-            Console.Error.WriteLine($"File not found: {inputPath}");
-            return;
-        }
-
-        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
         try
         {
+            string inputPath = "Input/input.cdr";
+            string outputPath = "Output/output.png";
+
+            if (!File.Exists(inputPath))
+            {
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
             using (CdrImage cdr = (CdrImage)Image.Load(inputPath))
             {
-                string tempPath = "temp.png";
-
-                PngOptions rasterOptions = new PngOptions
+                using (MemoryStream ms = new MemoryStream())
                 {
-                    VectorRasterizationOptions = new CdrRasterizationOptions
+                    cdr.Save(ms, new PngOptions
                     {
-                        PageWidth = cdr.Width,
-                        PageHeight = cdr.Height
-                    },
-                    Source = new FileCreateSource(tempPath, false)
-                };
+                        VectorRasterizationOptions = new CdrRasterizationOptions
+                        {
+                            PageWidth = cdr.Width,
+                            PageHeight = cdr.Height
+                        }
+                    });
+                    ms.Position = 0;
 
-                cdr.Save(tempPath, rasterOptions);
-
-                using (RasterImage raster = (RasterImage)Image.Load(tempPath))
-                {
-                    var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.0);
-                    raster.Filter(raster.Bounds, blurOptions);
-                    raster.Resize(1200, 800);
-
-                    PngOptions saveOptions = new PngOptions
+                    using (RasterImage raster = (RasterImage)Image.Load(ms))
                     {
-                        Source = new FileCreateSource(outputPath, false)
-                    };
-
-                    raster.Save(outputPath, saveOptions);
+                        var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.0);
+                        raster.Filter(raster.Bounds, blurOptions);
+                        raster.Resize(1200, 800);
+                        var pngOptions = new PngOptions
+                        {
+                            Source = new FileCreateSource(outputPath, false)
+                        };
+                        raster.Save(outputPath, pngOptions);
+                    }
                 }
-
-                File.Delete(tempPath);
             }
         }
         catch (Exception ex)
@@ -73,9 +68,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert a CorelDRAW (CDR) illustration to a web‑ready PNG while softening edges with a Gaussian blur.
- * 2. When you must generate thumbnail‑size PNG previews (1200×800) from high‑resolution CDR files for a product catalog.
- * 3. When an automated pipeline has to rasterize vector CDR artwork, apply a blur effect, and store the result as PNG for further processing.
- * 4. When you are building a C# desktop app that imports CDR graphics, applies a visual filter, and outputs resized PNGs for UI assets.
- * 5. When you want to batch‑process multiple CDR designs, blur them for a background effect, resize them, and save as PNGs using Aspose.Imaging for .NET.
+ * 1. When you need to convert a CorelDRAW (CDR) illustration to a web‑ready PNG while softening the image with a Gaussian blur and scaling it to a specific resolution.
+ * 2. When generating thumbnail previews of CDR files for a gallery, applying a blur effect for aesthetic background and resizing to 1200×800 pixels.
+ * 3. When preparing print‑ready assets that must be delivered as PNGs after applying a Gaussian blur to hide sensitive details in the original CDR design.
+ * 4. When automating a batch process that reads CDR drawings, applies a Gaussian blur for artistic effect, resizes them to a standard size, and saves them as PNG for use in a mobile app.
+ * 5. When integrating Aspose.Imaging into a C# service that receives CDR uploads, processes them with a blur filter, resizes to a consistent dimension, and returns a PNG response to the client.
  */

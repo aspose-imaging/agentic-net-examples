@@ -1,27 +1,26 @@
-// HOW-TO: How To Apply Anti-Aliasing When Converting CDR To TIFF In C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert CDR To TIFF With Anti-Aliasing Smoothing In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Drawing.Drawing2D;
-using System.Drawing.Text;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Cdr;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
             string inputPath = "input.cdr";
-            string outputPath = "output/output.tiff";
+            string outputPath = "output.tiff";
 
             if (!File.Exists(inputPath))
             {
@@ -31,20 +30,14 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image image = Image.Load(inputPath))
+            using (CdrImage cdr = (CdrImage)Image.Load(inputPath))
             {
-                var rasterizationOptions = new VectorRasterizationOptions
+                TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
+                tiffOptions.VectorRasterizationOptions = new VectorRasterizationOptions
                 {
-                    SmoothingMode = SmoothingMode.AntiAlias,
-                    TextRenderingHint = TextRenderingHint.AntiAlias
+                    SmoothingMode = SmoothingMode.AntiAlias
                 };
-
-                var tiffOptions = new TiffOptions(TiffExpectedFormat.Default)
-                {
-                    VectorRasterizationOptions = rasterizationOptions
-                };
-
-                image.Save(outputPath, tiffOptions);
+                cdr.Save(outputPath, tiffOptions);
             }
         }
         catch (Exception ex)
@@ -56,9 +49,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to generate high‑quality printable TIFF files from CorelDRAW (CDR) artwork without jagged edges.
- * 2. When an application must batch‑convert CDR diagrams to TIFF for archival while preserving smooth vector lines.
- * 3. When rendering CDR logos for inclusion in PDF reports and the TIFF output must have anti‑aliased text and graphics.
- * 4. When creating thumbnails of CDR drawings for a web gallery and wants the TIFF previews to look crisp on high‑DPI screens.
- * 5. When integrating Aspose.Imaging into a .NET service that converts user‑uploaded CDR files to TIFF for downstream OCR processing, requiring clear, anti‑aliased images.
+ * 1. When you need to generate high‑quality printable TIFF files from CorelDRAW (CDR) artwork without jagged edges.
+ * 2. When exporting vector graphics from a CDR file to a raster TIFF for inclusion in a PDF report and require anti‑aliased rendering.
+ * 3. When automating a batch conversion of CDR designs to TIFF for a publishing workflow that demands smooth line rendering.
+ * 4. When integrating Aspose.Imaging into a C# application to preview CDR drawings as TIFF thumbnails with reduced pixelation.
+ * 5. When creating archival TIFF images of CDR drawings for legal or compliance purposes and need the output to be visually smooth.
  */

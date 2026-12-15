@@ -1,13 +1,14 @@
-// HOW-TO: Combine Multiple TIFF Files with Different Compression per Frame in C# (Aspose.Imaging for .NET)
+// HOW-TO: Combine Multiple TIFF Files into One Multi‑Page TIFF with Different Compression in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Tiff;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
@@ -17,53 +18,69 @@ class Program
 {
     static void Main(string[] args)
     {
-        string inputPath1 = "input1.tif";
-        string inputPath2 = "input2.tif";
-        string outputPath = "output/combined.tif";
-
-        if (!File.Exists(inputPath1))
-        {
-            Console.Error.WriteLine($"File not found: {inputPath1}");
-            return;
-        }
-        if (!File.Exists(inputPath2))
-        {
-            Console.Error.WriteLine($"File not found: {inputPath2}");
-            return;
-        }
-
-        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
         try
         {
-            using (Aspose.Imaging.RasterImage img1 = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(inputPath1))
+            string inputPath1 = "input1.tif";
+            string inputPath2 = "input2.tif";
+            string inputPath3 = "input3.tif";
+            string outputPath = "output/combined.tif";
+
+            if (!File.Exists(inputPath1))
             {
-                int width = img1.Width;
-                int height = img1.Height;
+                Console.Error.WriteLine($"File not found: {inputPath1}");
+                return;
+            }
+            if (!File.Exists(inputPath2))
+            {
+                Console.Error.WriteLine($"File not found: {inputPath2}");
+                return;
+            }
+            if (!File.Exists(inputPath3))
+            {
+                Console.Error.WriteLine($"File not found: {inputPath3}");
+                return;
+            }
 
-                FileCreateSource outSource = new FileCreateSource(outputPath, false);
-                TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default)
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            // Load first image to obtain canvas size (assumes all frames have same dimensions)
+            using (TiffImage firstImage = (TiffImage)Image.Load(inputPath1))
+            {
+                int canvasWidth = firstImage.Width;
+                int canvasHeight = firstImage.Height;
+
+                // Prepare output TIFF options with file source
+                Source outputSource = new FileCreateSource(outputPath, false);
+                TiffOptions outputOptions = new TiffOptions(TiffExpectedFormat.Default) { Source = outputSource };
+
+                using (TiffImage outputImage = (TiffImage)Image.Create(outputOptions, canvasWidth, canvasHeight))
                 {
-                    Source = outSource,
-                    Compression = TiffCompressions.Lzw
-                };
-
-                using (TiffImage tiffImage = (TiffImage)Aspose.Imaging.Image.Create(tiffOptions, width, height))
-                {
-                    tiffImage.SaveArgb32Pixels(tiffImage.Bounds, img1.LoadArgb32Pixels(img1.Bounds));
-
-                    using (Aspose.Imaging.RasterImage img2 = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(inputPath2))
+                    // Process first input with LZW compression
+                    using (TiffImage src1 = (TiffImage)Image.Load(inputPath1))
                     {
-                        TiffOptions frameOptions = new TiffOptions(TiffExpectedFormat.Default)
-                        {
-                            Compression = TiffCompressions.Jpeg
-                        };
-                        TiffFrame frame2 = new TiffFrame(frameOptions, img2.Width, img2.Height);
-                        frame2.SaveArgb32Pixels(frame2.Bounds, img2.LoadArgb32Pixels(img2.Bounds));
-                        tiffImage.AddFrame(frame2);
+                        TiffOptions frameOptions1 = new TiffOptions(TiffExpectedFormat.Default) { Compression = TiffCompressions.Lzw };
+                        TiffFrame newFrame1 = TiffFrame.CreateFrameFrom(src1.ActiveFrame, frameOptions1);
+                        outputImage.AddFrame(newFrame1);
                     }
 
-                    tiffImage.Save();
+                    // Process second input with Deflate compression
+                    using (TiffImage src2 = (TiffImage)Image.Load(inputPath2))
+                    {
+                        TiffOptions frameOptions2 = new TiffOptions(TiffExpectedFormat.Default) { Compression = TiffCompressions.Deflate };
+                        TiffFrame newFrame2 = TiffFrame.CreateFrameFrom(src2.ActiveFrame, frameOptions2);
+                        outputImage.AddFrame(newFrame2);
+                    }
+
+                    // Process third input with No compression
+                    using (TiffImage src3 = (TiffImage)Image.Load(inputPath3))
+                    {
+                        TiffOptions frameOptions3 = new TiffOptions(TiffExpectedFormat.Default) { Compression = TiffCompressions.None };
+                        TiffFrame newFrame3 = TiffFrame.CreateFrameFrom(src3.ActiveFrame, frameOptions3);
+                        outputImage.AddFrame(newFrame3);
+                    }
+
+                    // Save the concatenated TIFF
+                    outputImage.Save();
                 }
             }
         }
@@ -76,9 +93,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to merge scanned documents stored as separate TIFF files into a single multi‑page TIFF while using LZW compression for the first page and JPEG compression for the second page.
- * 2. When creating a PDF‑like bundle of medical images where each image must retain its own optimal compression to balance quality and file size.
- * 3. When generating a multi‑page TIFF archive for archival purposes and want to apply lossless compression to the cover page and lossy compression to the remaining pages.
- * 4. When building a document management system that combines TIFF images from different sources and requires different compression algorithms for each frame to meet storage policies.
- * 5. When automating the preparation of TIFF image sequences for printing, assigning LZW compression to high‑resolution pages and JPEG compression to lower‑resolution pages to reduce overall file size.
+ * 1. When you need to create a single multi‑page TIFF document from several scanned pages, each using the most suitable compression to balance size and quality.
+ * 2. When an application must merge TIFF images generated by different devices such as scanners or cameras and preserve each device’s preferred compression method.
+ * 3. When generating archival PDFs that require a multi‑page TIFF source where some pages need LZW compression and others need CCITT Group4 for optimal storage.
+ * 4. When building a medical imaging workflow that combines DICOM‑exported TIFF slices, applying lossless compression to diagnostic frames and higher compression to reference frames.
+ * 5. When automating the creation of a printable catalog where cover pages use high‑quality LZW compression while interior pages use faster, smaller JPEG‑compressed TIFF frames.
  */

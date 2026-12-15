@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -19,30 +19,38 @@ class Program
     {
         try
         {
-            string outputPath = "signed_image.png";
+            string outputPath = "output/signed.png";
+            string password = "Secret123";
 
-            // Ensure output directory exists
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            // Create a PNG image with alpha channel
-            using (PngImage png = new PngImage(200, 200, PngColorType.TruecolorWithAlpha))
+            Source source = new FileCreateSource(outputPath, false);
+            PngOptions options = new PngOptions()
             {
-                // Embed digital signature
-                string password = "SecretPwd";
-                png.EmbedDigitalSignature(password);
+                Source = source,
+                ColorType = PngColorType.TruecolorWithAlpha
+            };
 
-                // Save the image
-                PngOptions options = new PngOptions
-                {
-                    Source = new FileCreateSource(outputPath, false)
-                };
-                png.Save(outputPath, options);
+            int width = 200;
+            int height = 200;
+            int[] transparentPixels = new int[width * height]; // initialized to 0 (fully transparent)
+
+            using (RasterImage canvas = (RasterImage)Image.Create(options, width, height))
+            {
+                canvas.SaveArgb32Pixels(new Rectangle(0, 0, width, height), transparentPixels);
+                canvas.EmbedDigitalSignature(password);
+                canvas.Save();
             }
 
-            // Verify the digital signature on the saved image
-            using (RasterImage loaded = (RasterImage)Image.Load(outputPath))
+            if (!File.Exists(outputPath))
             {
-                bool isSigned = loaded.IsDigitalSigned("SecretPwd");
+                Console.Error.WriteLine($"File not found: {outputPath}");
+                return;
+            }
+
+            using (RasterImage signedImage = (RasterImage)Image.Load(outputPath))
+            {
+                bool isSigned = signedImage.IsDigitalSigned(password);
                 Console.WriteLine($"Signature verification result: {isSigned}");
             }
         }
@@ -55,9 +63,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a transparent PNG for a web UI and ensure its authenticity with a password‑protected digital signature.
- * 2. When you want to embed a tamper‑evident signature into an image that will be stored or transmitted and later validate it programmatically.
- * 3. When a document‑management system requires images to carry a cryptographic signature to prove origin before archiving.
- * 4. When you are building a secure image‑sharing service that must verify that uploaded PNGs have not been altered after saving.
- * 5. When you need to create a PNG with an alpha channel for overlay graphics and also guarantee its integrity by checking the signature confidence in C#.
+ * 1. When you need to generate a transparent PNG for a web UI and ensure its authenticity by embedding a password‑protected digital signature.
+ * 2. When you want to protect copyrighted graphics by signing the PNG file and later verify the signature before distribution.
+ * 3. When an automated reporting system creates PNG charts with alpha transparency and must guarantee that the images have not been tampered with.
+ * 4. When a document management workflow stores PNG assets and requires a secure way to confirm the image source using Aspose.Imaging’s digital signature features.
+ * 5. When a mobile app downloads PNG icons with transparent backgrounds and the backend validates the signature confidence to prevent malicious image replacement.
  */

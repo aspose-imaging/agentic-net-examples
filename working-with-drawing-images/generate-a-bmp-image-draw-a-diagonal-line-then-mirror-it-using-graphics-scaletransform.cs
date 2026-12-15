@@ -1,15 +1,16 @@
-// HOW-TO: Create BMP with Diagonal Line and Horizontal Mirror Using C# (Aspose.Imaging for .NET)
+// HOW-TO: Create BMP with Mirrored Diagonal Line Using Graphics ScaleTransform in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Bmp;
 using Aspose.Imaging.Sources;
 
 class Program
@@ -18,27 +19,27 @@ class Program
     {
         try
         {
-            string outputPath = "Output\\output.bmp";
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            string outputPath = "output.bmp";
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+
+            BmpOptions bmpOptions = new BmpOptions();
+            bmpOptions.Source = new FileCreateSource(outputPath, false);
 
             int width = 200;
             int height = 200;
 
-            BmpOptions options = new BmpOptions();
-            options.Source = new FileCreateSource(outputPath, false);
-
-            using (Image image = Image.Create(options, width, height))
+            using (Image image = Image.Create(bmpOptions, width, height))
             {
                 Graphics graphics = new Graphics(image);
-                graphics.Clear(Color.White);
+                graphics.Clear(Aspose.Imaging.Color.White);
 
-                Pen pen = new Pen(Color.Black, 2);
-                graphics.DrawLine(pen, new Point(0, 0), new Point(width - 1, height - 1));
+                Pen pen = new Pen(Aspose.Imaging.Color.Black, 2);
 
-                // Mirror horizontally using ScaleTransform
+                graphics.DrawLine(pen, 0, 0, width - 1, height - 1);
+
                 graphics.ScaleTransform(-1, 1);
                 graphics.TranslateTransform(-width, 0);
-                graphics.DrawLine(pen, new Point(0, 0), new Point(width - 1, height - 1));
+                graphics.DrawLine(pen, 0, 0, width - 1, height - 1);
 
                 image.Save();
             }
@@ -52,9 +53,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a BMP file with a simple diagonal pattern and its mirrored copy for testing image rendering pipelines.
- * 2. When creating placeholder graphics for UI components that require a mirrored diagonal line to illustrate symmetry.
- * 3. When producing sample data for unit tests that verify horizontal flip operations using Graphics.ScaleTransform in C#.
- * 4. When automating the creation of basic watermark templates that consist of a line reflected across the vertical axis.
- * 5. When teaching beginners how to combine drawing primitives with transformation matrices to produce mirrored graphics in Aspose.Imaging.
+ * 1. When you need to generate a simple BMP icon that includes a symmetric diagonal line for UI components.
+ * 2. When you want to programmatically add a mirrored diagonal line effect to a logo or watermark in a .NET application.
+ * 3. When you are building a batch process that creates BMP assets with reflected graphics for game sprites.
+ * 4. When you need to demonstrate or test Aspose.Imaging’s Graphics transformations such as ScaleTransform and TranslateTransform in C#.
+ * 5. When you are automating the creation of printable diagrams that require a mirrored diagonal line without using external design tools.
  */

@@ -1,9 +1,9 @@
-// HOW-TO: Save PNG With Maximum Lossless Compression In C# Using Aspose.Imaging (Aspose.Imaging for .NET)
+// HOW-TO: Save BMP As PNG With Maximum Lossless Compression In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -14,44 +14,29 @@ using Aspose.Imaging.FileFormats.Png;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
+        string inputPath = "input.bmp";
+        string outputPath = "output.png";
+
         try
         {
-            string baseDir = Directory.GetCurrentDirectory();
-            string inputDirectory = Path.Combine(baseDir, "Input");
-            string outputDirectory = Path.Combine(baseDir, "Output");
-
-            if (!Directory.Exists(inputDirectory))
-            {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
-                return;
-            }
-
-            if (!Directory.Exists(outputDirectory))
-            {
-                Directory.CreateDirectory(outputDirectory);
-            }
-
-            string inputPath = Path.Combine(inputDirectory, "input.png");
-            string outputPath = Path.Combine(outputDirectory, "output.png");
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
 
             using (Image image = Image.Load(inputPath))
             {
-                using (PngOptions options = new PngOptions())
+                var pngOptions = new PngOptions
                 {
-                    options.PngCompressionLevel = PngCompressionLevel.ZipLevel9;
-                    image.Save(outputPath, options);
-                }
+                    CompressionLevel = 9 // maximum lossless compression
+                };
+
+                image.Save(outputPath, pngOptions);
             }
         }
         catch (Exception ex)
@@ -63,9 +48,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to archive screenshots or UI mockups in PNG format while keeping file size as small as possible without losing any pixel data.
- * 2. When a document management system must store uploaded PNG images with lossless compression to reduce storage costs.
- * 3. When a batch processing tool converts high‑resolution PNG assets for a digital museum catalog, preserving exact colors and details.
- * 4. When a medical imaging application saves diagnostic PNG scans for long‑term retention while ensuring no quality degradation.
- * 5. When a web service generates PNG thumbnails for legal evidence and must retain every pixel while minimizing bandwidth.
+ * 1. When you need to archive legacy BMP graphics in a space‑efficient, lossless PNG format for long‑term storage.
+ * 2. When a document management system requires uploaded images to be stored as PNG with the highest lossless compression to reduce disk usage.
+ * 3. When converting scanned bitmap files to PNG before sending them over a network, ensuring no quality loss while minimizing file size.
+ * 4. When building a backup utility that normalizes various bitmap sources into a single PNG archive with maximum compression using Aspose.Imaging for .NET.
+ * 5. When preparing images for compliance‑driven records that must retain original pixel data but be stored in a widely supported, compressed PNG container.
  */

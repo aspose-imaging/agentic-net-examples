@@ -3,16 +3,15 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Png;
-using Aspose.Imaging.ImageFilters.FilterOptions;
 using Aspose.Imaging.Sources;
+using Aspose.Imaging.ImageFilters.FilterOptions;
 
 class Program
 {
@@ -20,8 +19,8 @@ class Program
     {
         try
         {
-            string inputPath = "input.png";
-            string outputPath = "output.png";
+            string inputPath = "Input/input.png";
+            string outputPath = "Output/output.png";
 
             if (!File.Exists(inputPath))
             {
@@ -29,15 +28,17 @@ class Program
                 return;
             }
 
-            double[,] kernel = new double[,]
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            double[,] kernel = new double[7, 7]
             {
-                {0,0,0,0,0,0,0},
-                {0,0,0,0,0,0,0},
-                {0,0,0,0,0,0,0},
-                {0,0,0,1,0,0,0},
-                {0,0,0,0,0,0,0},
-                {0,0,0,0,0,0,0},
-                {0,0,0,0,0,0,0}
+                { 0, 0, 0, 0, 0, 0, 0 },
+                { 0, 0, 0, 0, 0, 0, 0 },
+                { 0, 0, 0, 0, 0, 0, 0 },
+                { 0, 0, 0, 1, 0, 0, 0 },
+                { 0, 0, 0, 0, 0, 0, 0 },
+                { 0, 0, 0, 0, 0, 0, 0 },
+                { 0, 0, 0, 0, 0, 0, 0 }
             };
 
             if (kernel.GetLength(0) % 2 == 0 || kernel.GetLength(1) % 2 == 0)
@@ -46,18 +47,16 @@ class Program
                 return;
             }
 
-            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
+            using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                raster.Filter(raster.Bounds, new ConvolutionFilterOptions(kernel));
-
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                image.Filter(image.Bounds, new ConvolutionFilterOptions(kernel));
 
                 PngOptions options = new PngOptions
                 {
                     Source = new FileCreateSource(outputPath, false)
                 };
 
-                raster.Save(outputPath, options);
+                image.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -69,9 +68,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to sharpen or detect edges in a PNG image using a custom 7x7 convolution matrix, you must first ensure the kernel has odd dimensions to avoid runtime errors.
- * 2. When integrating Aspose.Imaging into a .NET service that processes user‑uploaded PNG files, validating the kernel size prevents invalid filter configurations from crashing the application.
- * 3. When building a batch image‑processing tool that applies custom filters to PNG assets, checking for odd‑sized kernels guarantees the convolution operation aligns correctly with the image’s pixel grid.
- * 4. When creating a scientific imaging workflow in C# that requires precise convolution kernels, confirming the kernel dimensions are odd ensures accurate mathematical convolution results.
- * 5. When developing a desktop application that lets users design their own filter kernels for PNG graphics, the code validates the kernel size before applying the filter to maintain stability and predictable output.
+ * 1. When you need to ensure a custom 7x7 convolution kernel has odd dimensions before sharpening a PNG image with Aspose.Imaging in C#.
+ * 2. When you want to prevent runtime errors by checking kernel size before applying a convolution filter to a raster PNG file.
+ * 3. When you are building an automated image processing pipeline that validates custom filter kernels for PNG assets in a .NET application.
+ * 4. When you need to apply a user‑defined convolution matrix to a PNG while guaranteeing the kernel meets the odd‑size requirement required by the filter API.
+ * 5. When you are debugging image transformations and want to log an error if the supplied kernel dimensions are not odd before saving the processed PNG.
  */

@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -36,20 +36,20 @@ class Program
                 raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.SharpenFilterOptions());
 
                 // Apply custom edge‑detection kernel
-                double[,] customKernel = new double[,]
+                double[,] edgeKernel = new double[,]
                 {
                     { -1, -1, -1 },
                     { -1,  8, -1 },
                     { -1, -1, -1 }
                 };
-                raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(customKernel));
+                raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(edgeKernel));
 
                 // Save the result as PNG
-                var saveOptions = new PngOptions
+                PngOptions options = new PngOptions
                 {
                     Source = new FileCreateSource(outputPath, false)
                 };
-                raster.Save(outputPath, saveOptions);
+                raster.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -61,9 +61,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to enhance the details of a PNG photograph before performing computer‑vision analysis, you can sharpen it and highlight edges using Aspose.Imaging in C#.
- * 2. When preparing product images for an e‑commerce site, applying a sharpen filter followed by an edge‑detection kernel can make features stand out while keeping the file in PNG format.
- * 3. When building a desktop utility that automatically improves scanned documents, you can use this code to sharpen blurry text and emphasize borders before saving the result.
- * 4. When creating visual assets for a game, developers may apply custom convolution kernels to PNG textures to accentuate outlines and then export them directly from C#.
- * 5. When developing a batch‑processing pipeline for medical imaging, the code lets you apply sequential filters—sharpen and edge detection—to PNG scans to aid diagnostic review.
+ * 1. When you need to enhance a product photo by sharpening it and emphasizing its edges before publishing the PNG on an e‑commerce site.
+ * 2. When you want to preprocess scanned PNG documents with a sharpen filter and custom edge‑detection kernel to improve OCR accuracy.
+ * 3. When you are building a desktop app that creates stylized thumbnails by applying sharpening followed by edge detection to user‑uploaded PNG images.
+ * 4. When you must prepare PNG graphics for a computer‑vision pipeline that relies on strong edge features for object detection.
+ * 5. When you are generating game assets and require a sharpen filter plus a custom edge‑detection kernel to increase visual contrast in PNG textures.
  */

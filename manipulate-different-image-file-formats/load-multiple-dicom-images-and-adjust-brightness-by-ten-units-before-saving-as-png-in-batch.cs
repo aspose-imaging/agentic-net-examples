@@ -1,9 +1,9 @@
-// HOW-TO: Batch Adjust Brightness of DICOM Images and Save as PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Increase Brightness of DICOM Images and Save as PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,38 +18,30 @@ class Program
     {
         try
         {
-            // Hardcoded input and output directories
-            string inputFolder = @"C:\DicomInput";
-            string outputFolder = @"C:\DicomOutput";
+            string inputDirectory = "input";
+            string outputDirectory = "output";
 
-            // Get all DICOM files in the input folder
-            string[] dicomFiles = Directory.GetFiles(inputFolder, "*.dcm");
+            string[] dicomFiles = Directory.GetFiles(inputDirectory, "*.dcm");
 
             foreach (string inputPath in dicomFiles)
             {
-                // Verify input file exists
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
 
-                // Load DICOM image
-                using (DicomImage dicomImage = (DicomImage)Image.Load(inputPath))
+                using (DicomImage image = (DicomImage)Image.Load(inputPath))
                 {
-                    // Adjust brightness by +10 units
-                    dicomImage.AdjustBrightness(10);
+                    image.AdjustBrightness(10);
 
-                    // Prepare output path
-                    string outputFileName = Path.GetFileNameWithoutExtension(inputPath) + ".png";
-                    string outputPath = Path.Combine(outputFolder, outputFileName);
+                    string fileName = Path.GetFileNameWithoutExtension(inputPath);
+                    string outputPath = Path.Combine(outputDirectory, fileName + ".png");
 
-                    // Ensure output directory exists
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                    // Save as PNG
                     PngOptions pngOptions = new PngOptions();
-                    dicomImage.Save(outputPath, pngOptions);
+                    image.Save(outputPath, pngOptions);
                 }
             }
         }
@@ -62,9 +54,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a radiology application needs to increase the brightness of many DICOM scans before converting them to PNG for easier viewing on standard monitors.
- * 2. When a medical research project requires preprocessing of DICOM files to enhance visibility and then export them as PNG for inclusion in publications.
- * 3. When a healthcare IT system must automatically adjust image brightness and generate web‑friendly PNG thumbnails for patient portals.
- * 4. When a machine‑learning pipeline needs uniformly brightened DICOM images saved as PNG to feed into a model that only accepts common image formats.
- * 5. When an archival workflow has to batch‑process DICOM files, apply a brightness correction, and store the results as PNG files for long‑term storage outside the DICOM ecosystem.
+ * 1. When a medical imaging application needs to enhance a series of DICOM scans before converting them to PNG for web display.
+ * 2. When a radiology workflow requires bulk brightening of DICOM files to improve visual inspection and then archive them as lossless PNGs.
+ * 3. When a research project must preprocess multiple DICOM images by adjusting brightness and store them in a format compatible with standard image viewers.
+ * 4. When a hospital IT system automates the conversion of DICOM studies to PNG thumbnails with consistent brightness for integration into patient portals.
+ * 5. When a developer builds a batch processing tool that reads DICOM files, applies a brightness offset, and outputs PNGs for downstream machine‑learning pipelines.
  */

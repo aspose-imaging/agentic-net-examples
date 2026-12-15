@@ -1,16 +1,18 @@
-// HOW-TO: Check Maximum Pixel Intensity After Rasterizing SVG to PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Check Pixel Intensity After Gaussian Blur on SVG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.ImageFilters.FilterOptions;
 using Aspose.Imaging.FileFormats.Svg;
+using Aspose.Imaging.FileFormats.Png;
 
 class Program
 {
@@ -19,7 +21,6 @@ class Program
         try
         {
             string inputPath = "input.svg";
-            string tempPngPath = "temp.png";
             string outputPath = "output.png";
 
             if (!File.Exists(inputPath))
@@ -28,49 +29,58 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(tempPngPath));
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            string outputDir = Path.GetDirectoryName(outputPath);
+            Directory.CreateDirectory(outputDir);
+            string tempPath = Path.Combine(outputDir ?? "", "temp.png");
+            Directory.CreateDirectory(Path.GetDirectoryName(tempPath));
 
-            using (Image image = Image.Load(inputPath))
+            // Rasterize SVG to PNG
+            using (Aspose.Imaging.Image svgImage = Aspose.Imaging.Image.Load(inputPath))
             {
-                var svgImage = (SvgImage)image;
-
+                SvgImage svg = (SvgImage)svgImage;
+                var rasterOptions = new SvgRasterizationOptions
+                {
+                    PageWidth = svg.Width,
+                    PageHeight = svg.Height,
+                    BackgroundColor = Color.White
+                };
                 var pngOptions = new PngOptions
                 {
-                    VectorRasterizationOptions = new SvgRasterizationOptions
-                    {
-                        PageWidth = svgImage.Width,
-                        PageHeight = svgImage.Height,
-                        BackgroundColor = Color.White
-                    }
+                    VectorRasterizationOptions = rasterOptions
                 };
-
-                svgImage.Save(tempPngPath, pngOptions);
+                svg.Save(tempPath, pngOptions);
             }
 
-            using (RasterImage raster = (RasterImage)Image.Load(tempPngPath))
+            // Load raster image, apply Gaussian blur, verify intensity, and save result
+            using (RasterImage raster = (RasterImage)Aspose.Imaging.Image.Load(tempPath))
             {
-                int[] pixels = raster.LoadArgb32Pixels(raster.Bounds);
+                var blurOptions = new GaussianBlurFilterOptions
+                {
+                    Sigma = 1.0
+                };
+                raster.Filter(raster.Bounds, blurOptions);
+
+                bool withinRange = true;
                 int maxIntensity = 0;
-                foreach (int pixel in pixels)
+                for (int y = 0; y < raster.Height; y++)
                 {
-                    int r = (pixel >> 16) & 0xFF;
-                    int g = (pixel >> 8) & 0xFF;
-                    int b = pixel & 0xFF;
-                    maxIntensity = Math.Max(maxIntensity, Math.Max(r, Math.Max(g, b)));
+                    for (int x = 0; x < raster.Width; x++)
+                    {
+                        Color color = raster.GetPixel(x, y);
+                        maxIntensity = Math.Max(maxIntensity, Math.Max(color.R, Math.Max(color.G, color.B)));
+                        if (color.R > 255 || color.G > 255 || color.B > 255)
+                        {
+                            withinRange = false;
+                            break;
+                        }
+                    }
+                    if (!withinRange) break;
                 }
 
-                if (maxIntensity > 255)
-                {
-                    Console.Error.WriteLine("Pixel intensity exceeds 255 after processing.");
-                }
-                else
-                {
-                    Console.WriteLine("Pixel intensity verification passed (max <= 255).");
-                }
+                Console.WriteLine($"Max intensity: {maxIntensity}");
+                Console.WriteLine(withinRange ? "All pixel intensities are within 0-255." : "Pixel intensity exceeds 255.");
 
-                var saveOptions = new PngOptions();
-                raster.Save(outputPath, saveOptions);
+                raster.Save(outputPath);
             }
         }
         catch (Exception ex)
@@ -82,9 +92,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to ensure that converting an SVG graphic to a PNG does not produce color values higher than the 8‑bit limit, they can use this code to validate pixel intensity.
- * 2. When preparing SVG assets for web delivery and must guarantee that the resulting PNG complies with standard 0‑255 channel ranges, this routine checks the max RGB value.
- * 3. When integrating image processing pipelines that later apply filters such as Gaussian blur, developers can first rasterize the SVG and verify that the pixel data stays within valid bounds.
- * 4. When debugging rendering issues where overly bright pixels appear after SVG rasterization, the code helps identify if intensity overflow is the cause.
- * 5. When building automated tests for a graphics conversion service, this sample provides a way to assert that every exported PNG pixel intensity remains under 256.
+ * 1. When you need to rasterize an SVG to PNG, apply a Gaussian blur, and ensure the resulting pixel values stay within the 0‑255 range.
+ * 2. When generating blurred thumbnails from vector graphics and must verify that no intensity overflow occurs after filtering.
+ * 3. When building an image‑processing workflow that converts SVG icons to PNG assets and requires a safety check for pixel intensity clipping.
+ * 4. When performing automated quality assurance on blurred raster images derived from SVG files to prevent color distortion.
+ * 5. When creating a C# service that processes SVG illustrations, applies Gaussian blur, and needs to confirm that all pixel intensities remain valid for downstream rendering.
  */

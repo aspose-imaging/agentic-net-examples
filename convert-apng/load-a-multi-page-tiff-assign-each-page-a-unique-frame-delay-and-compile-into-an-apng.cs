@@ -1,9 +1,9 @@
-// HOW-TO: Create Animated APNG From Multi‑Page TIFF In C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert Multi‑Page TIFF to Animated PNG with Aspose.Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -19,8 +19,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input/multipage.tif";
-            string outputPath = "Output/animated.apng";
+            string inputPath = "input.tif";
+            string outputPath = "output/output.apng";
 
             if (!File.Exists(inputPath))
             {
@@ -38,32 +38,30 @@ class Program
                     return;
                 }
 
-                using (RasterImage firstPage = (RasterImage)multipage.Pages[0])
+                int maxWidth = 0;
+                int maxHeight = 0;
+                foreach (var page in multipage.Pages)
                 {
-                    int width = firstPage.Width;
-                    int height = firstPage.Height;
+                    if (page.Width > maxWidth) maxWidth = page.Width;
+                    if (page.Height > maxHeight) maxHeight = page.Height;
+                }
 
-                    ApngOptions apngOptions = new ApngOptions
+                ApngOptions apngOptions = new ApngOptions
+                {
+                    Source = new FileCreateSource(outputPath, false)
+                };
+
+                using (ApngImage apngImage = (ApngImage)Image.Create(apngOptions, maxWidth, maxHeight))
+                {
+                    foreach (var page in multipage.Pages)
                     {
-                        Source = new FileCreateSource(outputPath, false)
-                    };
-
-                    using (ApngImage apng = (ApngImage)Image.Create(apngOptions, width, height))
-                    {
-                        apng.RemoveAllFrames();
-
-                        for (int i = 0; i < multipage.PageCount; i++)
+                        using (RasterImage rasterPage = (RasterImage)page)
                         {
-                            using (RasterImage page = (RasterImage)multipage.Pages[i])
-                            {
-                                if (!page.IsCached) page.CacheData();
-
-                                apng.AddFrame(page);
-                            }
+                            apngImage.AddFrame(rasterPage);
                         }
-
-                        apng.Save();
                     }
+
+                    apngImage.Save();
                 }
             }
         }
@@ -76,9 +74,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert a scanned multi‑page TIFF document into a compact animated PNG for fast web preview.
- * 2. When you want to generate an animated thumbnail from a series of TIFF frames for display in a mobile app.
- * 3. When you have multi‑page medical images exported as TIFF and must show them as an APNG slideshow in a .NET application.
- * 4. When you need to turn a TIFF sprite sheet into a frame‑by‑frame APNG animation for a game UI using C#.
- * 5. When you must batch‑process archival TIFF files into APNGs with individual frame timing for an e‑learning platform.
+ * 1. When you need to turn a scanned multi‑page TIFF document into a single animated PNG for web display, this code automates the conversion in C#.
+ * 2. When creating product animations from layered TIFF files, the example extracts each page and assembles them into an APNG that can be used on e‑commerce sites.
+ * 3. When a medical imaging system stores series of DICOM slices as a TIFF stack, you can generate a lightweight APNG for quick review in browsers.
+ * 4. When building a desktop tool that converts multi‑page design assets into animated icons, this snippet shows how to load the TIFF pages and output an APNG with Aspose.Imaging.
+ * 5. When implementing a server‑side batch job to compress archival TIFF files into web‑friendly animated PNGs, the code provides a ready‑to‑use C# workflow.
  */

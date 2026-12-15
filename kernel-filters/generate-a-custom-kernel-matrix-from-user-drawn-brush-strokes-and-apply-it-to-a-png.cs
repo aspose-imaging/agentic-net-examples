@@ -1,15 +1,17 @@
-// HOW-TO: Apply Custom Convolution Kernel to PNG Image in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Custom Brush Stroke Kernel to PNG Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-14
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.Sources;
+using Aspose.Imaging.ImageFilters.FilterOptions;
 
 class Program
 {
@@ -28,18 +30,18 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(inputPath))
+            double[,] customKernel = new double[,]
             {
-                double[,] customKernel = new double[,]
-                {
-                    { 0.25, 0,    0,    0,    0    },
-                    { 0,    0.2,  0,    0,    0    },
-                    { 0,    0,    0.1,  0,    0    },
-                    { 0,    0,    0,    0.2,  0    },
-                    { 0,    0,    0,    0,    0.25 }
-                };
+                { 0.25, 0,    0,    0,    0    },
+                { 0,    0.2,  0,    0,    0    },
+                { 0,    0,    0.1,  0,    0    },
+                { 0,    0,    0,    0.2,  0    },
+                { 0,    0,    0,    0,    0.25 }
+            };
 
-                var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(customKernel);
+            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
+            {
+                var filterOptions = new ConvolutionFilterOptions(customKernel);
                 raster.Filter(raster.Bounds, filterOptions);
 
                 var saveOptions = new PngOptions
@@ -58,9 +60,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to emphasize specific diagonal features in a PNG by applying a user‑defined convolution matrix in a C# application.
- * 2. When creating a custom sharpening or smoothing effect that cannot be achieved with built‑in filters, you can define your own kernel and apply it to a raster image.
- * 3. When processing scanned documents or graphics where you want to selectively boost pixel values along certain axes using a custom filter before saving the result as PNG.
- * 4. When building an image‑editing tool that lets users draw brush strokes to generate a kernel matrix for artistic convolution effects on PNG files.
- * 5. When automating batch processing of PNG assets to apply a consistent custom convolution filter for visual consistency across a game or UI assets.
+ * 1. When you need to simulate a hand‑drawn brush effect on a PNG by applying a custom convolution kernel.
+ * 2. When you want to enhance or attenuate specific pixel regions of a raster image using user‑defined weights.
+ * 3. When you must process a PNG in a server‑side C# application without external native libraries.
+ * 4. When you need to create a repeatable image filter based on artist‑drawn patterns for batch processing.
+ * 5. When you are building a graphics editor that lets users define their own filter kernels and apply them to PNG files.
  */

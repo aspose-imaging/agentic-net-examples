@@ -3,23 +3,23 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.BigTiff;
+using Aspose.Imaging.ImageOptions;
 
-class Program
+public class Program
 {
-    static void Main(string[] args)
+    public static void Main(string[] args)
     {
-        string inputPath = "Input\\input.tif";
-        string outputPath = "Output\\output.png";
-
         try
         {
+            string inputPath = "Input\\big.tif";
+            string outputPath = "Output\\output.png";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -30,13 +30,13 @@ class Program
 
             using (var bigTiff = (Aspose.Imaging.FileFormats.BigTiff.BigTiffImage)Aspose.Imaging.Image.Load(inputPath))
             {
-                var raster = (Aspose.Imaging.RasterImage)bigTiff;
-
-                var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.5);
-                raster.Filter(raster.Bounds, blurOptions);
-
-                var pngOptions = new PngOptions();
-                raster.Save(outputPath, pngOptions);
+                var raster = bigTiff as Aspose.Imaging.RasterImage;
+                if (raster != null)
+                {
+                    var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.5);
+                    raster.Filter(raster.Bounds, blurOptions);
+                    raster.Save(outputPath, new PngOptions());
+                }
             }
         }
         catch (Exception ex)
@@ -48,9 +48,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to reduce noise in a large scientific BigTIFF image before sharing it as a lightweight PNG.
- * 2. When converting high‑resolution microscopy scans stored as BigTIFF to web‑friendly PNGs with a soft blur effect.
- * 3. When preparing archival satellite imagery in BigTIFF for presentation slides by applying Gaussian blur and exporting to PNG.
- * 4. When automating a workflow that processes massive TIFF files, adds a blur filter for privacy, and saves the result as PNG.
- * 5. When integrating Aspose.Imaging into a C# application to transform large medical imaging files into blurred PNG thumbnails.
+ * 1. When a GIS application needs to reduce noise in large satellite BigTIFF files before converting them to web‑friendly PNGs.
+ * 2. When a medical imaging system wants to blur high‑resolution pathology scans stored as BigTIFF for anonymization prior to sharing as PNG.
+ * 3. When a digital archiving workflow requires applying a softening filter to massive scanned documents in BigTIFF format and exporting them as PNG thumbnails.
+ * 4. When a scientific visualization tool must preprocess large microscopy BigTIFF images with Gaussian blur to improve visual clarity before saving them as PNG for reports.
+ * 5. When a batch processing script has to convert BigTIFF images to PNG while applying a blur effect to meet specific UI design guidelines.
  */

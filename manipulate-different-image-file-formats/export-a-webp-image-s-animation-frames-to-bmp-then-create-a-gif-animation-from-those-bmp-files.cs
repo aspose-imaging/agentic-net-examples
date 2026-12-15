@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-13
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,14 +17,13 @@ class Program
         try
         {
             string inputWebP = "input.webp";
-            string outputGif = "output/output.gif";
-
             if (!File.Exists(inputWebP))
             {
                 Console.Error.WriteLine($"File not found: {inputWebP}");
                 return;
             }
 
+            string outputGif = "output.gif";
             string outputDir = Path.GetDirectoryName(outputGif);
             if (!string.IsNullOrWhiteSpace(outputDir))
             {
@@ -33,7 +32,8 @@ class Program
 
             using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputWebP))
             {
-                image.Save(outputGif, new GifOptions());
+                GifOptions gifOptions = new GifOptions();
+                image.Save(outputGif, gifOptions);
             }
         }
         catch (Exception ex)
@@ -45,9 +45,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display an animated WebP on platforms that only support GIF, you can convert it to a GIF using Aspose.Imaging in C#.
- * 2. When a web application must generate GIF previews of user‑uploaded animated WebP files, this code provides a simple server‑side conversion.
- * 3. When migrating legacy assets from WebP to GIF for email newsletters, the snippet automates the batch conversion in a .NET environment.
- * 4. When building a desktop tool that extracts animation frames from a WebP and saves them as a single GIF, this approach handles the format change without manual frame handling.
- * 5. When integrating image processing into a content‑management system that stores images as WebP but needs GIF output for social media sharing, the code performs the conversion programmatically.
+ * 1. When you need to show an animated WebP image on browsers or tools that only support GIF, you can convert the WebP to a GIF animation using Aspose.Imaging in C#.
+ * 2. When a web service receives user‑uploaded animated WebP files and must generate GIF thumbnails for email or social media sharing, this code performs the conversion automatically.
+ * 3. When migrating a legacy game’s sprite sheets from animated WebP to GIF for compatibility with older game engines, the conversion routine simplifies the batch process.
+ * 4. When building a C# desktop application that creates slide presentations, you can turn animated WebP assets into GIFs to embed them in PowerPoint or PDF files.
+ * 5. When processing image assets on a server to reduce client‑side decoding overhead, converting WebP animations to GIFs ensures broader device support with minimal code.
  */

@@ -1,15 +1,17 @@
-// HOW-TO: Batch Convert Multiple SVG Files to PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert Multiple SVG Files to PNG Using Shared Raster Options in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging.FileFormats.Svg;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Svg;
+using Aspose.Imaging.FileFormats.Png;
 
 class Program
 {
@@ -17,44 +19,46 @@ class Program
     {
         try
         {
-            string inputDir = "InputSvgs";
-            string outputDir = "OutputPngs";
+            string baseDir = Directory.GetCurrentDirectory();
+            string inputDirectory = Path.Combine(baseDir, "Input");
+            string outputDirectory = Path.Combine(baseDir, "Output");
 
-            if (!Directory.Exists(inputDir))
+            if (!Directory.Exists(inputDirectory))
             {
-                Directory.CreateDirectory(inputDir);
-                Console.WriteLine($"Input directory created at: {inputDir}. Add files and rerun.");
+                Directory.CreateDirectory(inputDirectory);
+                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
                 return;
             }
 
-            if (!Directory.Exists(outputDir))
+            if (!Directory.Exists(outputDirectory))
             {
-                Directory.CreateDirectory(outputDir);
+                Directory.CreateDirectory(outputDirectory);
             }
 
-            var rasterOptions = new SvgRasterizationOptions
-            {
-                BackgroundColor = Aspose.Imaging.Color.White
-            };
+            SvgRasterizationOptions rasterOptions = new SvgRasterizationOptions();
+            rasterOptions.BackgroundColor = Color.White;
 
-            using (var pngOptions = new PngOptions())
+            string[] files = Directory.GetFiles(inputDirectory, "*.svg");
+            foreach (string inputPath in files)
             {
-                pngOptions.VectorRasterizationOptions = rasterOptions;
-
-                string[] files = Directory.GetFiles(inputDir, "*.svg");
-                foreach (var file in files)
+                if (!File.Exists(inputPath))
                 {
-                    if (!File.Exists(file))
-                    {
-                        Console.Error.WriteLine($"File not found: {file}");
-                        continue;
-                    }
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
+                }
 
-                    string outputPath = Path.Combine(outputDir, Path.GetFileNameWithoutExtension(file) + ".png");
+                using (Image image = Image.Load(inputPath))
+                {
+                    SvgImage svgImage = (SvgImage)image;
+                    rasterOptions.PageWidth = svgImage.Width;
+                    rasterOptions.PageHeight = svgImage.Height;
+
+                    string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".png");
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                    using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(file))
+                    using (PngOptions pngOptions = new PngOptions())
                     {
+                        pngOptions.VectorRasterizationOptions = rasterOptions;
                         image.Save(outputPath, pngOptions);
                     }
                 }
@@ -69,9 +73,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate web‑ready PNG thumbnails from a folder of SVG icons using a single set of rasterization settings.
- * 2. When an automated build process must convert a collection of vector logos to PNG for inclusion in PDF reports.
- * 3. When a desktop application has to export user‑created SVG diagrams as high‑quality PNG images in bulk.
- * 4. When a CI pipeline must rasterize SVG assets with a white background for consistent rendering on dark themes.
- * 5. When migrating legacy SVG assets to PNG for compatibility with systems that only support raster image formats.
+ * 1. When you need to generate PNG thumbnails for a large set of SVG icons in a web application.
+ * 2. When you want to automate conversion of vector graphics to raster images for printing workflows while keeping a consistent background color.
+ * 3. When you have to process a folder of SVG assets and export them as PNGs with their original dimensions for mobile app resources.
+ * 4. When you need to reuse the same rasterization settings across many files to ensure uniform image quality and performance.
+ * 5. When you are building a CI/CD pipeline that converts design SVGs to PNGs for documentation or marketing assets.
  */

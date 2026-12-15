@@ -1,9 +1,9 @@
-// HOW-TO: Convert Selected DjVu Pages to PDF with Low Memory in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert Selected Pages of Multiple DjVu Files to PDF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,7 +11,6 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Djvu;
-using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
 {
@@ -19,44 +18,32 @@ class Program
     {
         try
         {
-            // Input DjVu files (hardcoded)
-            string[] inputPaths = {
-                "Input/file1.djvu",
-                "Input/file2.djvu"
-            };
+            string[] inputPaths = new[] { "Input/file1.djvu", "Input/file2.djvu" };
+            string outputDir = "Output";
 
-            // Page range to export (inclusive start, inclusive end)
-            int startPage = 0; // first page index
-            int endPage = 2;   // last page index
+            Directory.CreateDirectory(outputDir);
 
-            foreach (string inputPath in inputPaths)
+            foreach (var inputPath in inputPaths)
             {
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
-                    continue;
+                    return;
                 }
 
-                // Prepare low‑memory load options
-                LoadOptions loadOptions = new LoadOptions
-                {
-                    BufferSizeHint = 1024 * 1024 // 1 MB buffer
-                };
+                var loadOptions = new LoadOptions { BufferSizeHint = 1024 * 1024 };
 
                 using (DjvuImage djvu = (DjvuImage)Image.Load(inputPath, loadOptions))
                 {
-                    // Construct output PDF path
-                    string outputFileName = Path.GetFileNameWithoutExtension(inputPath) + "_pages.pdf";
-                    string outputPath = Path.Combine("Output", outputFileName);
+                    int startPage = 0;
+                    int endPage = Math.Min(2, djvu.PageCount - 1);
+                    var pageRange = new IntRange(startPage, endPage);
 
-                    // Ensure output directory exists
+                    var pdfOptions = new PdfOptions();
+                    pdfOptions.MultiPageOptions = new DjvuMultiPageOptions(pageRange);
+
+                    string outputPath = Path.Combine(outputDir, Path.GetFileNameWithoutExtension(inputPath) + "_pages.pdf");
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                    // Set PDF options with DjVu page range
-                    PdfOptions pdfOptions = new PdfOptions();
-                    pdfOptions.MultiPageOptions = new DjvuMultiPageOptions(new IntRange(startPage, endPage));
-
-                    // Save selected pages to PDF
                     djvu.Save(outputPath, pdfOptions);
                 }
             }
@@ -70,9 +57,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to batch‑process large DjVu documents on a server without exhausting RAM, you can load each file with a small buffer and export only the required pages to PDF.
- * 2. When generating PDF previews of specific chapters from multi‑page DjVu manuals, you can select a page range and save those pages as a separate PDF file.
- * 3. When integrating DjVu‑to‑PDF conversion into an automated workflow that handles many files, the low‑memory strategy keeps the .NET application responsive.
- * 4. When creating archival PDFs from selected pages of scanned DjVu books while preserving disk space, you can extract and convert only those pages.
- * 5. When building a .NET utility that converts user‑chosen DjVu pages to PDF on a low‑resource device, the example shows how to handle file checks, directory creation, and page‑range options.
+ * 1. When you need to extract the first few pages from several DjVu documents and create separate PDF files without loading the entire files into memory.
+ * 2. When processing large DjVu archives on a server with limited RAM, using a buffer hint to keep memory usage low while converting pages to PDF.
+ * 3. When automating batch conversion of DjVu manuals into PDF previews for a web portal, selecting only the introductory pages for faster download.
+ * 4. When integrating Aspose.Imaging into a document‑management workflow that requires saving specific DjVu page ranges as PDFs for archival compliance.
+ * 5. When developing a desktop utility that scans a folder of DjVu files, converts a defined page range to PDF, and cleans up resources after each conversion.
  */

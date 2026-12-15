@@ -1,9 +1,9 @@
-// HOW-TO: How To Handle Loading Non‑Image Files With Aspose.Imaging In C# (Aspose.Imaging for .NET)
+// HOW-TO: Handle Non‑Image File Load Errors and Save as TIFF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,41 +11,55 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.FileFormats.Tiff;
 
-namespace TiffConcatenationSample
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main()
+        try
         {
+            string inputPath = "templates/nonimage.txt";
+            string outputPath = "output/result.tiff";
+
+            if (!File.Exists(inputPath))
+            {
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            Image image;
             try
             {
-                string inputPath = "templates/nonimage.txt";
-                string outputPath = "output/result.tiff";
-
-                if (!File.Exists(inputPath))
-                {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
-                }
-
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                var image = Image.Load(inputPath);
-                image.Save(outputPath);
+                image = Image.Load(inputPath);
             }
             catch (Exception ex)
             {
-                Console.Error.WriteLine($"Error: {ex.Message}");
+                Console.Error.WriteLine($"Failed to load image: {ex.Message}");
+                return;
             }
+
+            if (image is TiffImage tiffImage)
+            {
+                tiffImage.Save(outputPath);
+            }
+            else
+            {
+                image.Save(outputPath);
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to verify that a user‑uploaded file is a valid image before converting it to a TIFF document.
- * 2. When a batch job processes files from a templates folder and must skip or report non‑image files without crashing the application.
- * 3. When you want to automatically create the output directory and log an error if the source file is missing or not an image.
- * 4. When integrating Aspose.Imaging into a C# service that concatenates images and must catch exceptions from unsupported formats such as .txt files.
- * 5. When building a robust image‑processing pipeline that gracefully handles corrupted or wrong‑type files and provides clear error messages.
+ * 1. When a developer needs to load a user‑supplied file that may not be an image and wants to catch the load exception to prevent the application from crashing.
+ * 2. When converting files from a templates folder to a standard TIFF format while automatically skipping non‑image files and reporting the failure.
+ * 3. When building a batch image‑processing job that reads files, validates they are images using Aspose.Imaging, and saves the output to a designated directory.
+ * 4. When creating an upload service that must verify incoming files are supported image types before converting them to TIFF in C#.
+ * 5. When debugging an image conversion workflow and requiring clear error messages for missing files or unsupported formats.
  */

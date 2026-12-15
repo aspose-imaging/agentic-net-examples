@@ -1,15 +1,15 @@
-// HOW-TO: Merge Multiple JPEGs Horizontally with Centered Alignment in C# (Aspose.Imaging for .NET)
+// HOW-TO: Center Multiple JPEG Images Horizontally on a Canvas in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-12-11
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Collections.Generic;
 using System.Linq;
+using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Jpeg;
@@ -24,11 +24,11 @@ class Program
             // Hardcoded input and output paths
             string[] inputPaths = new string[]
             {
-                "image1.jpg",
-                "image2.jpg",
-                "image3.jpg"
+                "input1.jpg",
+                "input2.jpg",
+                "input3.jpg"
             };
-            string outputPath = "merged.jpg";
+            string outputPath = "output/merged.jpg";
 
             // Validate input files
             foreach (string path in inputPaths)
@@ -41,40 +41,31 @@ class Program
             }
 
             // Ensure output directory exists
-            string outputDir = Path.GetDirectoryName(outputPath);
-            if (!string.IsNullOrEmpty(outputDir))
-            {
-                Directory.CreateDirectory(outputDir);
-            }
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            // Collect sizes
-            List<(int Width, int Height)> sizes = new List<(int, int)>();
+            // Collect image sizes
+            List<Size> sizes = new List<Size>();
             foreach (string path in inputPaths)
             {
                 using (RasterImage img = (RasterImage)Image.Load(path))
                 {
-                    sizes.Add((img.Width, img.Height));
+                    sizes.Add(new Size(img.Width, img.Height));
                 }
             }
 
+            // Calculate canvas dimensions
             int totalWidth = sizes.Sum(s => s.Width);
             int maxHeight = sizes.Max(s => s.Height);
 
-            // Create output source and options
-            Source outSource = new FileCreateSource(outputPath, false);
-            JpegOptions jpegOptions = new JpegOptions
-            {
-                Source = outSource,
-                Quality = 100
-            };
-
-            // Create canvas
+            // Create output canvas
+            Source source = new FileCreateSource(outputPath, false);
+            JpegOptions jpegOptions = new JpegOptions() { Source = source, Quality = 100 };
             using (JpegImage canvas = (JpegImage)Image.Create(jpegOptions, totalWidth, maxHeight))
             {
                 int offsetX = 0;
-                for (int i = 0; i < inputPaths.Length; i++)
+                foreach (string path in inputPaths)
                 {
-                    using (RasterImage img = (RasterImage)Image.Load(inputPaths[i]))
+                    using (RasterImage img = (RasterImage)Image.Load(path))
                     {
                         int offsetY = (maxHeight - img.Height) / 2;
                         Rectangle bounds = new Rectangle(offsetX, offsetY, img.Width, img.Height);
@@ -83,7 +74,7 @@ class Program
                     }
                 }
 
-                // Save the bound image
+                // Save the merged image
                 canvas.Save();
             }
         }
@@ -96,9 +87,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to create a single panoramic banner from several JPEG photos for a website header.
- * 2. When generating a product comparison image that places multiple product photos side‑by‑side with equal vertical centering.
- * 3. When preparing a printable collage of event pictures where each JPEG must be aligned in the middle of a shared canvas.
- * 4. When automating the creation of a multi‑image email signature that merges employee headshots into one balanced JPEG.
- * 5. When building a slideshow thumbnail that combines several frame captures into a single horizontally aligned JPEG.
+ * 1. When you need to generate a single banner image by stitching several product photos side‑by‑side while keeping each picture vertically centered.
+ * 2. When creating a printable photo collage where all JPEGs must share the same height and be aligned in the middle of the combined canvas.
+ * 3. When building a web‑ready composite thumbnail that merges user‑uploaded JPEGs into one horizontal strip without distortion.
+ * 4. When automating the preparation of marketing assets that require multiple JPEG logos placed side by side with equal vertical alignment.
+ * 5. When developing a desktop utility that combines scanned JPEG pages into a single wide image for easier viewing or archiving.
  */

@@ -3,14 +3,13 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Bmp;
 using Aspose.Imaging.Sources;
 using Aspose.Imaging.Brushes;
 
@@ -23,36 +22,33 @@ class Program
             string outputPath = "output.bmp";
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
 
-            BmpOptions bmpOptions = new BmpOptions();
-            bmpOptions.Source = new FileCreateSource(outputPath, false);
+            Source outputSource = new FileCreateSource(outputPath, false);
+            BmpOptions bmpOptions = new BmpOptions() { Source = outputSource };
 
-            int width = 500;
-            int height = 500;
+            int width = 400;
+            int height = 400;
 
-            using (Image image = Image.Create(bmpOptions, width, height))
+            using (RasterImage canvas = (RasterImage)Image.Create(bmpOptions, width, height))
             {
-                Graphics graphics = new Graphics(image);
+                Graphics graphics = new Graphics(canvas);
                 graphics.Clear(Color.White);
 
-                // Circle 1: semi-transparent red
                 using (SolidBrush brush1 = new SolidBrush(Color.FromArgb(128, 255, 0, 0)))
                 {
-                    graphics.FillEllipse(brush1, 150 - 100, 150 - 100, 200, 200);
+                    graphics.FillEllipse(brush1, 50, 50, 200, 200);
                 }
 
-                // Circle 2: more transparent green
-                using (SolidBrush brush2 = new SolidBrush(Color.FromArgb(96, 0, 255, 0)))
+                using (SolidBrush brush2 = new SolidBrush(Color.FromArgb(128, 0, 255, 0)))
                 {
-                    graphics.FillEllipse(brush2, 250 - 120, 200 - 120, 240, 240);
+                    graphics.FillEllipse(brush2, 150, 100, 200, 200);
                 }
 
-                // Circle 3: less transparent blue
-                using (SolidBrush brush3 = new SolidBrush(Color.FromArgb(160, 0, 0, 255)))
+                using (SolidBrush brush3 = new SolidBrush(Color.FromArgb(128, 0, 0, 255)))
                 {
-                    graphics.FillEllipse(brush3, 200 - 80, 300 - 80, 160, 160);
+                    graphics.FillEllipse(brush3, 100, 150, 200, 200);
                 }
 
-                image.Save();
+                canvas.Save();
             }
         }
         catch (Exception ex)
@@ -64,9 +60,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a BMP thumbnail that visualizes layered data by drawing semi‑transparent circles to indicate depth.
- * 2. When you want to programmatically create a simple diagram for a report, using overlapping colored circles with different opacity levels to highlight relationships.
- * 3. When you are building a game UI and require a background texture composed of blended circles rendered directly to a BMP file.
- * 4. When you need to export a custom legend or icon set where each element is drawn with varying transparency to convey hierarchy.
- * 5. When you are testing image‑processing pipelines and need a reproducible BMP file containing overlapping shapes with alpha blending for validation.
+ * 1. When you need to generate a BMP file that visualizes layered data using semi‑transparent circles for a simple depth illustration.
+ * 2. When you want to programmatically create a background image with colored, overlapping shapes for UI placeholders or game assets in a .NET application.
+ * 3. When you must produce a high‑resolution bitmap chart showing intersecting regions, such as Venn diagrams, with adjustable opacity.
+ * 4. When you are building a reporting tool that adds decorative, translucent circles to a BMP canvas to highlight key metrics.
+ * 5. When you require an automated way to render overlapping colored circles for testing image‑processing algorithms that handle alpha blending in BMP files.
  */

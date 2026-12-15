@@ -1,14 +1,13 @@
-// HOW-TO: Combine Multiple CDR Files Into a Single PDF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Merge Multiple CDR Documents Into One PDF Preserving Order C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Pdf;
@@ -19,56 +18,27 @@ class Program
     {
         try
         {
-            string baseDir = Directory.GetCurrentDirectory();
-            string inputDirectory = Path.Combine(baseDir, "Input");
-            string outputDirectory = Path.Combine(baseDir, "Output");
+            string input1 = "input1.cdr";
+            string input2 = "input2.cdr";
+            string input3 = "input3.cdr";
+            string outputPath = "output/output.pdf";
 
-            if (!Directory.Exists(inputDirectory))
-            {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
-                return;
-            }
+            if (!File.Exists(input1)) { Console.Error.WriteLine($"File not found: {input1}"); return; }
+            if (!File.Exists(input2)) { Console.Error.WriteLine($"File not found: {input2}"); return; }
+            if (!File.Exists(input3)) { Console.Error.WriteLine($"File not found: {input3}"); return; }
 
-            if (!Directory.Exists(outputDirectory))
-            {
-                Directory.CreateDirectory(outputDirectory);
-            }
-
-            string[] files = Directory.GetFiles(inputDirectory, "*.cdr");
-            if (files.Length == 0)
-            {
-                Console.WriteLine("No CDR files found in the input directory.");
-                return;
-            }
-
-            List<Image> images = new List<Image>();
-            foreach (string filePath in files)
-            {
-                if (!File.Exists(filePath))
-                {
-                    Console.Error.WriteLine($"File not found: {filePath}");
-                    return;
-                }
-
-                Image img = Image.Load(filePath);
-                images.Add(img);
-            }
-
-            string outputPath = Path.Combine(outputDirectory, "Combined.pdf");
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image result = Image.Create(images.ToArray(), true))
+            using (Image img1 = Image.Load(input1))
+            using (Image img2 = Image.Load(input2))
+            using (Image img3 = Image.Load(input3))
             {
-                using (PdfOptions pdfOptions = new PdfOptions())
+                Image[] images = new Image[] { img1, img2, img3 };
+                using (Image combined = Image.Create(images, true))
                 {
-                    result.Save(outputPath, pdfOptions);
+                    PdfOptions pdfOptions = new PdfOptions();
+                    combined.Save(outputPath, pdfOptions);
                 }
-            }
-
-            foreach (Image img in images)
-            {
-                img.Dispose();
             }
         }
         catch (Exception ex)
@@ -80,9 +50,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a design studio needs to merge several CorelDRAW (.cdr) drawings into one PDF portfolio while keeping the original page sequence.
- * 2. When an automated build pipeline must convert a batch of CDR assets into a single PDF report for distribution to clients.
- * 3. When a document management system requires consolidating multiple CDR diagrams into a searchable PDF document using C#.
- * 4. When a Windows service processes incoming CDR files and creates a combined PDF invoice without manual intervention.
- * 5. When a desktop application lets users select multiple CDR files and export them as a single PDF booklet preserving layout order.
+ * 1. When you need to batch‑convert several CorelDRAW (.cdr) files into a single PDF portfolio for easy distribution.
+ * 2. When an automated report generator must combine separate design pages into one PDF document while keeping the original page sequence.
+ * 3. When a web service receives multiple CDR uploads and must return a consolidated PDF for printing or archiving.
+ * 4. When a desktop application creates multi‑page PDFs from individual CDR drawings without manually opening each file.
+ * 5. When a CI/CD pipeline validates that merged CDR assets are correctly rendered as a single PDF before release.
  */

@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,44 +11,42 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
-namespace ImageConversionApp
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main()
+        try
         {
-            try
+            string inputPath = "input.tiff";
+            string outputPath = "output.png";
+
+            if (!File.Exists(inputPath))
             {
-                string inputPath = "input.tiff";
-                string outputPath = "output\\output.png";
-
-                if (!File.Exists(inputPath))
-                {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
-                }
-
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                byte[] pngBytes = ConvertTiffToPngByteArray(inputPath);
-                File.WriteAllBytes(outputPath, pngBytes);
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
             }
-            catch (Exception ex)
-            {
-                Console.Error.WriteLine($"Error: {ex.Message}");
-            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? string.Empty);
+
+            byte[] pngBytes = ConvertTiffToPngBytes(inputPath);
+            File.WriteAllBytes(outputPath, pngBytes);
+            Console.WriteLine($"Converted image size: {pngBytes.Length} bytes");
         }
-
-        static byte[] ConvertTiffToPngByteArray(string inputPath)
+        catch (Exception ex)
         {
-            using (Image image = Image.Load(inputPath))
+            Console.Error.WriteLine($"Error: {ex.Message}");
+        }
+    }
+
+    static byte[] ConvertTiffToPngBytes(string inputPath)
+    {
+        using (Image image = Image.Load(inputPath))
+        {
+            using (MemoryStream ms = new MemoryStream())
             {
-                using (MemoryStream ms = new MemoryStream())
-                {
-                    var pngOptions = new PngOptions();
-                    image.Save(ms, pngOptions);
-                    return ms.ToArray();
-                }
+                PngOptions options = new PngOptions();
+                image.Save(ms, options);
+                return ms.ToArray();
             }
         }
     }
@@ -56,9 +54,9 @@ namespace ImageConversionApp
 
 /*
  * Real-World Use Cases:
- * 1. When you need to load a multi‑page TIFF, convert it to a PNG and send the image over a web API without writing a temporary file.
- * 2. When an ASP.NET service must generate a PNG thumbnail from a TIFF stored in a database and return it as a byte[] to the client.
- * 3. When you are building a batch job that reads TIFF files, converts them to PNG in memory and stores the resulting byte arrays in a NoSQL document store.
- * 4. When you want to embed a converted PNG into an email attachment directly from memory to avoid disk I/O.
- * 5. When a cloud function processes uploaded TIFF images, converts them to PNG and streams the byte array to another microservice for further analysis.
+ * 1. When you need to read a multi‑page TIFF from disk, convert each page to PNG and send the image data over a web API without writing temporary files.
+ * 2. When an ASP.NET application must store uploaded TIFF images as compressed PNG blobs in a database, you can use this code to obtain the PNG byte array for insertion.
+ * 3. When a background service processes scanned documents and needs the PNG representation as a byte array to embed in an email attachment.
+ * 4. When you want to generate thumbnails from TIFF files in memory for a UI preview, converting to PNG bytes avoids extra I/O.
+ * 5. When integrating with a third‑party library that accepts PNG byte streams, this approach lets you convert the source TIFF on the fly using Aspose.Imaging.
  */

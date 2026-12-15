@@ -1,13 +1,14 @@
-// HOW-TO: Convert OTG to SVG with Correct ViewBox in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert OTG to SVG with Correct ViewBox Using Aspose.Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Svg;
 
@@ -17,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input\\sample.otg";
-            string outputPath = "Output\\sample.svg";
+            string inputPath = Path.Combine("Input", "sample.otg");
+            string outputPath = Path.Combine("Output", "sample.svg");
 
             if (!File.Exists(inputPath))
             {
@@ -28,18 +29,20 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                var svgOptions = new SvgOptions();
-                var rasterOptions = new SvgRasterizationOptions
+                using (SvgOptions options = new SvgOptions())
                 {
-                    PageWidth = image.Width,
-                    PageHeight = image.Height,
-                    BackgroundColor = Aspose.Imaging.Color.White
-                };
-                svgOptions.VectorRasterizationOptions = rasterOptions;
+                    SvgRasterizationOptions rasterOptions = new SvgRasterizationOptions
+                    {
+                        PageWidth = image.Width,
+                        PageHeight = image.Height,
+                        BackgroundColor = Color.White
+                    };
+                    options.VectorRasterizationOptions = rasterOptions;
 
-                image.Save(outputPath, svgOptions);
+                    image.Save(outputPath, options);
+                }
             }
         }
         catch (Exception ex)
@@ -51,9 +54,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to display a proprietary OTG diagram on a web page, they can convert it to SVG with a proper viewBox so the graphic scales correctly in browsers.
- * 2. When integrating legacy OTG assets into a modern C# application, converting them to SVG enables vector‑based rendering and editing without losing the original dimensions.
- * 3. When generating printable reports that require scalable graphics, converting OTG files to SVG with accurate page width and height ensures the output matches the source layout.
- * 4. When building a design‑to‑code pipeline, developers can use this code to transform OTG artwork into SVG files that can be styled with CSS and animated with JavaScript.
- * 5. When migrating a digital asset library from a desktop format to a web‑friendly format, the conversion preserves the original image size by setting the viewBox, allowing seamless reuse across platforms.
+ * 1. When you need to embed an OTG diagram in a web page that requires a scalable SVG with a properly set viewBox.
+ * 2. When migrating legacy OTG assets to SVG for responsive design while preserving the original dimensions.
+ * 3. When generating SVG thumbnails from OTG files for a document management system that displays vector previews.
+ * 4. When automating batch conversion of OTG drawings to SVG in a .NET application to integrate with vector‑graphics workflows.
+ * 5. When converting OTG to SVG to ensure the output scales correctly across different screen resolutions by defining page width and height.
  */

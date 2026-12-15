@@ -1,9 +1,9 @@
-// HOW-TO: Batch Convert DjVu Files to Animated GIFs Using C# Aspose Imaging (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert Up to Ten DjVu Files to GIF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,50 +18,33 @@ class Program
     {
         try
         {
-            string inputDirectory = Path.Combine(Directory.GetCurrentDirectory(), "Input");
-            string outputDirectory = Path.Combine(Directory.GetCurrentDirectory(), "Output");
+            string inputDirectory = "Input";
+            string outputDirectory = "Output";
 
-            if (!Directory.Exists(inputDirectory))
-            {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
-                return;
-            }
-
-            if (!Directory.Exists(outputDirectory))
-            {
-                Directory.CreateDirectory(outputDirectory);
-            }
+            Directory.CreateDirectory(outputDirectory);
 
             string[] files = Directory.GetFiles(inputDirectory, "*.djvu");
-            int processed = 0;
+            int count = Math.Min(10, files.Length);
 
-            foreach (string inputPath in files)
+            for (int i = 0; i < count; i++)
             {
-                if (processed >= 10)
-                    break;
-
+                string inputPath = files[i];
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
-                    continue;
+                    return;
                 }
 
-                string fileName = Path.GetFileNameWithoutExtension(inputPath);
-                string outputPath = Path.Combine(outputDirectory, fileName + ".gif");
+                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
+                string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".gif");
 
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                 using (DjvuImage djvu = (DjvuImage)Image.Load(inputPath))
                 {
-                    GifOptions gifOptions = new GifOptions
-                    {
-                        MultiPageOptions = new DjvuMultiPageOptions()
-                    };
+                    GifOptions gifOptions = new GifOptions();
                     djvu.Save(outputPath, gifOptions);
                 }
-
-                processed++;
             }
         }
         catch (Exception ex)
@@ -73,9 +56,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate preview GIF animations from a collection of DjVu documents for a web gallery.
- * 2. When you want to automate the conversion of the first ten pages of scanned DjVu files into GIFs for email attachments.
- * 3. When a legacy system stores technical manuals as DjVu and you must provide them as lightweight GIFs for mobile devices.
- * 4. When you are building a batch processing pipeline that reads DjVu files from a folder and outputs GIFs for further image analysis.
- * 5. When you need to quickly create animated GIFs with default frame timing from DjVu slides for presentation slideshows.
+ * 1. When you need to automatically transform a collection of scanned DjVu documents into animated GIFs for web preview.
+ * 2. When you want to process only the first ten DjVu files in a folder to limit memory usage during batch conversion.
+ * 3. When you must generate GIF versions of DjVu pages to embed in email newsletters that only support GIF images.
+ * 4. When you are building a migration tool that converts legacy DjVu archives to a more widely supported GIF format for mobile apps.
+ * 5. When you need a quick script that reads DjVu files from an input directory, saves GIFs to an output folder, and handles missing files gracefully.
  */

@@ -1,15 +1,16 @@
-// HOW-TO: Batch Sharpen Multiple Raster Images and Save as PDFs in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Sharpen Multiple Raster Images and Save as PDF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Pdf;
 
@@ -35,13 +36,9 @@ class Program
                 Directory.CreateDirectory(outputDirectory);
             }
 
-            string[] allFiles = Directory.GetFiles(inputDirectory, "*.*");
-            string[] rasterExtensions = new[] { ".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".gif" };
-            List<string> rasterFiles = allFiles
-                .Where(f => rasterExtensions.Contains(Path.GetExtension(f).ToLowerInvariant()))
-                .ToList();
+            string[] files = Directory.GetFiles(inputDirectory, "*.*");
 
-            foreach (string inputPath in rasterFiles)
+            foreach (string inputPath in files)
             {
                 if (!File.Exists(inputPath))
                 {
@@ -49,18 +46,26 @@ class Program
                     return;
                 }
 
-                using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
+                using (Image image = Image.Load(inputPath))
                 {
-                    Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)image;
-                    var rect = new Aspose.Imaging.Rectangle(0, 0, raster.Width, raster.Height);
-                    raster.Filter(rect, new Aspose.Imaging.ImageFilters.FilterOptions.SharpenFilterOptions());
+                    RasterImage raster = image as RasterImage;
+                    if (raster == null)
+                    {
+                        Console.Error.WriteLine($"Unsupported image format (not raster): {inputPath}");
+                        continue;
+                    }
 
-                    string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".pdf");
+                    // Apply sharpening filter
+                    raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.SharpenFilterOptions());
+
+                    string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
+                    string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".pdf");
+
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                    using (var pdfOptions = new PdfOptions())
+                    using (PdfOptions pdfOptions = new PdfOptions())
                     {
-                        image.Save(outputPath, pdfOptions);
+                        raster.Save(outputPath, pdfOptions);
                     }
                 }
             }
@@ -74,9 +79,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to improve the visual clarity of a large set of scanned photos before archiving them as searchable PDF documents.
- * 2. When an e‑commerce platform must automatically enhance product pictures and generate PDF catalogs for offline distribution.
- * 3. When a medical imaging system requires batch sharpening of radiology scans and conversion to PDF for secure patient records.
- * 4. When a publishing workflow needs to apply a sharpening filter to multiple artwork files and bundle each into a separate PDF for proofing.
- * 5. When a document management solution must process mixed raster formats, enhance details, and store the results as PDF files for compliance reporting.
+ * 1. When you need to improve the clarity of scanned documents before archiving them as PDFs.
+ * 2. When you want to automatically enhance product photos and generate PDF catalogs in a C# application.
+ * 3. When a batch of satellite or aerial raster images must be sharpened and compiled into PDF reports.
+ * 4. When converting a folder of medical imaging scans (e.g., X‑ray PNGs) into sharpened PDF files for easier sharing.
+ * 5. When preparing a set of marketing graphics for print by applying a sharpening filter and exporting them as PDFs programmatically.
  */

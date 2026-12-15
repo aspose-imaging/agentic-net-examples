@@ -1,16 +1,15 @@
-// HOW-TO: Convert EMF to Black and White TIFF with CCITT Group 4 Compression in C# (Aspose.Imaging for .NET)
+// HOW-TO: Export EMF to TIFF with CCITT Group 4 Compression in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Tiff;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
 
 class Program
@@ -19,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = "input.emf";
-            string outputPath = "output.tiff";
+            string inputPath = "Input\\sample.emf";
+            string outputPath = "Output\\sample.tiff";
 
             if (!File.Exists(inputPath))
             {
@@ -30,21 +29,24 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image image = Image.Load(inputPath))
+            using (Image emfImage = Image.Load(inputPath))
             {
-                var tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
-                tiffOptions.Compression = TiffCompressions.CcittFax4;
-                tiffOptions.BitsPerSample = new ushort[] { 1 };
-                tiffOptions.Photometric = TiffPhotometrics.MinIsWhite;
+                using (var tiffOptions = new TiffOptions(TiffExpectedFormat.Default))
+                {
+                    tiffOptions.Compression = TiffCompressions.CcittFax4;
+                    tiffOptions.BitsPerSample = new ushort[] { 1 };
+                    tiffOptions.Photometric = TiffPhotometrics.MinIsWhite;
 
-                var vectorOptions = new VectorRasterizationOptions();
-                vectorOptions.PageWidth = image.Width;
-                vectorOptions.PageHeight = image.Height;
-                vectorOptions.BackgroundColor = Color.White;
+                    var vectorOptions = new VectorRasterizationOptions
+                    {
+                        BackgroundColor = Color.White,
+                        PageWidth = emfImage.Width,
+                        PageHeight = emfImage.Height
+                    };
+                    tiffOptions.VectorRasterizationOptions = vectorOptions;
 
-                tiffOptions.VectorRasterizationOptions = vectorOptions;
-
-                image.Save(outputPath, tiffOptions);
+                    emfImage.Save(outputPath, tiffOptions);
+                }
             }
         }
         catch (Exception ex)
@@ -56,9 +58,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to archive vector drawings from EMF files as compact black‑and‑white TIFFs for long‑term storage or printing.
- * 2. When integrating a document conversion pipeline that requires EMF graphics to be rasterized into fax‑compatible TIFF images using CCITT Group 4 compression.
- * 3. When generating high‑resolution, 1‑bit per pixel TIFF files from EMF logos for inclusion in PDF/A or archival PDFs.
- * 4. When creating low‑size TIFF files for transmission over bandwidth‑limited channels, such as sending scanned diagrams via email or fax services.
- * 5. When converting EMF diagrams to TIFF format to comply with legacy imaging systems that only accept monochrome TIFFs with specific photometric settings.
+ * 1. When a developer needs to convert vector EMF drawings into high‑compression black‑and‑white TIFF files for fax or archival storage.
+ * 2. When an application must generate printable documents from EMF logos and ensure the output meets CCITT Group 4 standards for scanners.
+ * 3. When a workflow requires rasterizing EMF charts into 1‑bit TIFF images to reduce file size while preserving sharp edges.
+ * 4. When integrating with legacy systems that only accept monochrome TIFFs, developers can use this code to transform EMF assets on the fly.
+ * 5. When creating batch processing tools that convert multiple EMF files to TIFF with consistent photometric settings for document management.
  */

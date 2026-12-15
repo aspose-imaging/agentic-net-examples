@@ -1,9 +1,9 @@
-// HOW-TO: Draw Multiple Colored Lines on BMP Using Pen Configurations in C# (Aspose.Imaging for .NET)
+// HOW-TO: Draw Multiple Colored Lines on BMP from Text File in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -19,42 +19,63 @@ class Program
     {
         try
         {
-            // Define output path
-            string outputPath = "output.bmp";
+            string inputPath = "pen_config.txt";
+            string outputPath = "output/output.bmp";
 
-            // Ensure output directory exists
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
-
-            // Define pen configurations
-            var penConfigs = new List<PenConfig>
+            if (!File.Exists(inputPath))
             {
-                new PenConfig { Color = Color.Red, Width = 5, X1 = 50, Y1 = 50, X2 = 450, Y2 = 50 },
-                new PenConfig { Color = Color.Green, Width = 3, X1 = 50, Y1 = 100, X2 = 450, Y2 = 200 },
-                new PenConfig { Color = Color.Blue, Width = 2, X1 = 100, Y1 = 300, X2 = 400, Y2 = 400 }
-            };
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
 
-            // Create BMP image
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            // Read pen configurations
+            var lines = File.ReadAllLines(inputPath);
+            var penConfigs = new List<(int x1, int y1, int x2, int y2, Color color, float width)>();
+
+            foreach (var line in lines)
+            {
+                if (string.IsNullOrWhiteSpace(line))
+                    continue;
+
+                var parts = line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length < 8)
+                    continue; // skip invalid lines
+
+                int x1 = int.Parse(parts[0]);
+                int y1 = int.Parse(parts[1]);
+                int x2 = int.Parse(parts[2]);
+                int y2 = int.Parse(parts[3]);
+                int r = int.Parse(parts[4]);
+                int g = int.Parse(parts[5]);
+                int b = int.Parse(parts[6]);
+                float width = float.Parse(parts[7]);
+
+                var color = Color.FromArgb(255, r, g, b);
+                penConfigs.Add((x1, y1, x2, y2, color, width));
+            }
+
+            // Determine canvas size (simple approach: fixed size)
+            int canvasWidth = 800;
+            int canvasHeight = 600;
+
             var bmpOptions = new BmpOptions
             {
                 Source = new FileCreateSource(outputPath, false)
             };
-            int width = 500;
-            int height = 500;
 
-            using (Image image = Image.Create(bmpOptions, width, height))
+            using (var image = Image.Create(bmpOptions, canvasWidth, canvasHeight))
             {
-                // Initialize graphics
                 var graphics = new Graphics(image);
                 graphics.Clear(Color.White);
 
-                // Draw lines based on configurations
                 foreach (var cfg in penConfigs)
                 {
-                    var pen = new Pen(cfg.Color, cfg.Width);
-                    graphics.DrawLine(pen, cfg.X1, cfg.Y1, cfg.X2, cfg.Y2);
+                    var pen = new Pen(cfg.color, cfg.width);
+                    graphics.DrawLine(pen, new Point(cfg.x1, cfg.y1), new Point(cfg.x2, cfg.y2));
                 }
 
-                // Save the image
                 image.Save();
             }
         }
@@ -63,23 +84,13 @@ class Program
             Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
-
-    class PenConfig
-    {
-        public Color Color { get; set; }
-        public float Width { get; set; }
-        public int X1 { get; set; }
-        public int Y1 { get; set; }
-        public int X2 { get; set; }
-        public int Y2 { get; set; }
-    }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a simple diagram or schematic with colored lines for a report without using external design tools.
- * 2. When creating dynamic visual indicators such as progress bars or status lines in a server‑side image processing pipeline.
- * 3. When programmatically adding annotation lines to scanned documents or maps stored as BMP files.
- * 4. When building a custom chart or timeline where each segment has its own color and thickness defined at runtime.
- * 5. When automating the production of test images to verify rendering or printing quality of line graphics.
+ * 1. When you need to generate a BMP diagram by reading line coordinates, colors, and widths from a configuration file.
+ * 2. When you want to programmatically create technical schematics or wiring diagrams where each line’s style is defined externally.
+ * 3. When you must batch‑draw multiple colored strokes onto a bitmap for automated report graphics in a .NET application.
+ * 4. When you require a simple way to visualize GPS path data or vector routes by converting CSV‑like data into a BMP image.
+ * 5. When you are building a custom charting tool that renders user‑defined lines with varying thickness on a fixed‑size bitmap using Aspose.Imaging.
  */

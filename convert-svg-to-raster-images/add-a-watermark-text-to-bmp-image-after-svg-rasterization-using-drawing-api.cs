@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,6 +11,7 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Svg;
+using Aspose.Imaging.FileFormats.Bmp;
 using Aspose.Imaging.Brushes;
 
 class Program
@@ -19,42 +20,47 @@ class Program
     {
         try
         {
-            string inputPath = "input.svg";
-            string outputPath = "output.bmp";
+            string inputSvgPath = "input/sample.svg";
+            string rasterBmpPath = "output/raster.bmp";
+            string finalBmpPath = "output/final.bmp";
 
-            if (!File.Exists(inputPath))
+            if (!File.Exists(inputSvgPath))
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
+                Console.Error.WriteLine($"File not found: {inputSvgPath}");
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(rasterBmpPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(finalBmpPath));
 
-            using (Image svgImage = Image.Load(inputPath))
+            // Rasterize SVG to BMP
+            using (Image svgImage = Image.Load(inputSvgPath))
             {
-                int width = svgImage.Width;
-                int height = svgImage.Height;
-
                 BmpOptions bmpOptions = new BmpOptions();
-                bmpOptions.VectorRasterizationOptions = new SvgRasterizationOptions
+                SvgRasterizationOptions svgRaster = new SvgRasterizationOptions
                 {
-                    PageWidth = width,
-                    PageHeight = height,
-                    BackgroundColor = Color.White
+                    PageWidth = svgImage.Width,
+                    PageHeight = svgImage.Height
                 };
+                bmpOptions.VectorRasterizationOptions = svgRaster;
+                svgImage.Save(rasterBmpPath, bmpOptions);
+            }
 
-                using (RasterImage raster = (RasterImage)Image.Create(bmpOptions, width, height))
+            // Load BMP and add watermark text
+            using (Image bmpImage = Image.Load(rasterBmpPath))
+            {
+                RasterImage raster = (RasterImage)bmpImage;
+                Graphics graphics = new Graphics(raster);
+
+                Font font = new Font("Arial", 36);
+                using (SolidBrush brush = new SolidBrush(Color.Yellow))
                 {
-                    Graphics graphics = new Graphics(raster);
-                    Aspose.Imaging.Font font = new Aspose.Imaging.Font("Arial", 36);
-                    using (SolidBrush brush = new SolidBrush(Color.Yellow))
-                    {
-                        Point position = new Point(width / 2, height / 2);
-                        graphics.DrawString("Watermark", font, brush, position);
-                    }
-
-                    raster.Save(outputPath);
+                    PointF location = new PointF(raster.Width - 200, raster.Height - 50);
+                    graphics.DrawString("Sample Watermark", font, brush, location);
                 }
+
+                BmpOptions finalOptions = new BmpOptions();
+                raster.Save(finalBmpPath, finalOptions);
             }
         }
         catch (Exception ex)
@@ -66,9 +72,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to protect a company logo stored as SVG by converting it to BMP and embedding a visible watermark for copyright enforcement.
- * 2. When generating printable assets where the original vector artwork must be rasterized to BMP and a custom text overlay is required for branding.
- * 3. When creating thumbnails for a web gallery that must include a disclaimer text on the rasterized BMP version of an SVG diagram.
- * 4. When automating batch processing of SVG icons to BMP format while adding a watermark to prevent unauthorized reuse.
- * 5. When integrating image processing into a .NET application that converts user‑uploaded SVG files to BMP and stamps them with a dynamic watermark before saving.
+ * 1. When you need to convert an SVG logo to a BMP file and embed a copyright notice directly onto the raster image in a .NET application.
+ * 2. When generating printable BMP assets from vector graphics and want to overlay branding text before saving.
+ * 3. When automating batch processing of SVG diagrams into BMP thumbnails with a visible watermark for security or identification.
+ * 4. When creating BMP images for legacy systems that require raster format but also need a custom text overlay using Aspose.Imaging drawing API.
+ * 5. When building a C# service that receives SVG files, rasterizes them to BMP, and adds a dynamic watermark for watermarked product images.
  */

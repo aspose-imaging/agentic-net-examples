@@ -3,42 +3,60 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.Sources;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string outputPath = "output\\output.bmp";
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            // Hardcoded output path
+            string outputPath = "output.bmp";
 
-            using (MemoryStream ms = new MemoryStream())
+            // Ensure the output directory exists
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+
+            // Initialize a memory stream
+            using (var memoryStream = new MemoryStream())
             {
-                BmpOptions bmpOptions = new BmpOptions();
-                int width = 200;
-                int height = 200;
-
-                using (Image image = Image.Create(bmpOptions, width, height))
+                // Set BMP options with the stream as the source
+                var bmpOptions = new BmpOptions
                 {
-                    Graphics graphics = new Graphics(image);
-                    graphics.Clear(Aspose.Imaging.Color.White);
+                    Source = new StreamSource(memoryStream)
+                };
 
-                    Aspose.Imaging.Pen pen = new Aspose.Imaging.Pen(Aspose.Imaging.Color.Green, 3);
-                    Aspose.Imaging.Rectangle rect = new Aspose.Imaging.Rectangle(20, 20, 160, 160);
-                    graphics.DrawRectangle(pen, rect);
+                // Create a BMP image of size 200x200
+                using (var image = Image.Create(bmpOptions, 200, 200))
+                {
+                    // Obtain a Graphics object for drawing
+                    var graphics = new Graphics(image);
 
-                    image.Save(ms, bmpOptions);
+                    // Clear the background to white
+                    graphics.Clear(Color.White);
+
+                    // Define a green pen
+                    var pen = new Pen(Color.Green);
+
+                    // Define a rectangle (x, y, width, height)
+                    var rectangle = new Rectangle(20, 20, 160, 160);
+
+                    // Draw the rectangle
+                    graphics.DrawRectangle(pen, rectangle);
+
+                    // Save the image (writes to the memory stream)
+                    image.Save();
                 }
 
-                File.WriteAllBytes(outputPath, ms.ToArray());
+                // Write the memory stream contents to the output file
+                File.WriteAllBytes(outputPath, memoryStream.ToArray());
             }
         }
         catch (Exception ex)
@@ -50,9 +68,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a BMP thumbnail with a highlighted border on the fly for a reporting dashboard.
- * 2. When you want to create a simple placeholder image with a colored rectangle for testing image upload functionality.
- * 3. When an application must draw vector graphics into a BMP file in memory before sending it over a network or API.
- * 4. When you are building a server‑side service that programmatically adds a green frame to user‑provided images without writing intermediate files.
- * 5. When you need to produce a BMP asset with custom dimensions and shapes for a legacy system that only accepts BMP format.
+ * 1. When you need to generate a simple BMP thumbnail with a highlighted green border entirely in memory.
+ * 2. When you want to embed a dynamically drawn shape into a report by first creating a BMP image in a MemoryStream.
+ * 3. When you are building a server‑side service that returns a BMP image with custom graphics to a web client without intermediate files.
+ * 4. When you need a deterministic test image containing a known rectangle for unit‑testing image‑processing algorithms.
+ * 5. When you must convert an in‑memory drawing to a BMP file for legacy systems that only accept BMP format.
  */

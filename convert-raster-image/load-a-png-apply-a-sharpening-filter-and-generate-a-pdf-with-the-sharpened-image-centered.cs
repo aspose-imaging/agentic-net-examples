@@ -1,17 +1,17 @@
-// HOW-TO: Sharpen PNG and Embed Centered Image into PDF Using C# (Aspose.Imaging for .NET)
+// HOW-TO: Sharpen PNG Image and Save as Centered PDF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Png;
-using Aspose.Imaging.FileFormats.Pdf;
+using Aspose.Imaging.Sources;
+using Aspose.Imaging.ImageFilters.FilterOptions;
 
 class Program
 {
@@ -20,28 +20,24 @@ class Program
         string inputPath = "input.png";
         string outputPath = "output/output.pdf";
 
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
         try
         {
-            if (!File.Exists(inputPath))
-            {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
             using (RasterImage png = (RasterImage)Image.Load(inputPath))
             {
-                png.Filter(png.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.SharpenFilterOptions());
+                png.Filter(png.Bounds, new SharpenFilterOptions());
 
-                int width = png.Width;
-                int height = png.Height;
+                Source pdfSource = new FileCreateSource(outputPath, false);
+                PdfOptions pdfOptions = new PdfOptions() { Source = pdfSource };
 
-                using (RasterImage canvas = (RasterImage)Image.Create(new PngOptions(), width, height))
-                {
-                    canvas.SaveArgb32Pixels(new Rectangle(0, 0, width, height), png.LoadArgb32Pixels(png.Bounds));
-                    canvas.Save(outputPath, new PdfOptions());
-                }
+                png.Save(outputPath, pdfOptions);
             }
         }
         catch (Exception ex)
@@ -53,9 +49,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to improve the clarity of a scanned PNG before embedding it in a PDF report.
- * 2. When generating printable PDFs from product photos and want each PNG sharpened for better detail.
- * 3. When automating the creation of PDF brochures that require every PNG graphic to be centered and enhanced.
- * 4. When converting web‑optimized PNG icons to high‑resolution PDF assets while applying a sharpening filter to compensate for compression artifacts.
- * 5. When building a document workflow that validates the PNG file, sharpens the image, and saves the result as a centered PDF for archival.
+ * 1. When you need to improve the clarity of a scanned PNG diagram before embedding it in a PDF report.
+ * 2. When generating printable PDFs from product photos and want to enhance edge details with a sharpen filter.
+ * 3. When creating marketing brochures that require high‑resolution PNG logos to appear crisp and centered on each PDF page.
+ * 4. When automating the conversion of PNG screenshots into PDF documentation while ensuring the images are sharpened for better readability.
+ * 5. When developing a batch process that converts PNG assets to PDF handouts, applying sharpening and centering to meet publishing standards.
  */

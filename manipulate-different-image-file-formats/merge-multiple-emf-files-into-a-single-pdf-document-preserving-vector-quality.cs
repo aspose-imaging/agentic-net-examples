@@ -1,9 +1,9 @@
-// HOW-TO: Merge Multiple EMF Files into a Single PDF with Vector Quality in C# (Aspose.Imaging for .NET)
+// HOW-TO: Merge Multiple EMF Files Into a Single PDF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,6 +11,9 @@ using System.IO;
 using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Pdf;
+using Aspose.Imaging.FileFormats.Emf;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -21,28 +24,28 @@ class Program
             string[] inputPaths = { "input1.emf", "input2.emf", "input3.emf" };
             string outputPath = "output/merged.pdf";
 
-            foreach (var path in inputPaths)
+            foreach (string inputPath in inputPaths)
             {
-                if (!File.Exists(path))
+                if (!File.Exists(inputPath))
                 {
-                    Console.Error.WriteLine($"File not found: {path}");
+                    Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            var images = new List<Image>();
-            foreach (var path in inputPaths)
+            List<Image> images = new List<Image>();
+            foreach (string inputPath in inputPaths)
             {
-                Image img = Image.Load(path);
+                Image img = Image.Load(inputPath);
                 images.Add(img);
             }
 
-            using (Image multi = Image.Create(images.ToArray(), true))
+            using (Image multiPage = Image.Create(images.ToArray(), true))
             {
                 PdfOptions pdfOptions = new PdfOptions();
-                multi.Save(outputPath, pdfOptions);
+                multiPage.Save(outputPath, pdfOptions);
             }
 
             foreach (var img in images)
@@ -59,9 +62,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to combine several vector‑based EMF diagrams into one searchable PDF report.
- * 2. When generating a multi‑page PDF brochure from individual EMF graphics while keeping them scalable.
- * 3. When automating the creation of printable invoices that consist of separate EMF logos and charts.
- * 4. When consolidating EMF assets from a design workflow into a single PDF for archival or sharing.
- * 5. When building a C# service that batches EMF drawings into a PDF document without rasterizing them.
+ * 1. When you need to combine several vector‑based EMF diagrams into one searchable PDF report without losing quality.
+ * 2. When generating a multi‑page PDF catalog from individual EMF illustrations for printing or distribution.
+ * 3. When automating the creation of a PDF portfolio that aggregates separate EMF charts produced by different modules of an application.
+ * 4. When converting a set of EMF icons into a single PDF handbook for documentation that must retain scalable graphics.
+ * 5. When building a batch process that merges EMF drawings into a PDF invoice attachment while preserving exact vector rendering.
  */

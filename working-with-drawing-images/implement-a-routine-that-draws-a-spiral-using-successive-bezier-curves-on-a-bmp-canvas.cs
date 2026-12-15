@@ -1,9 +1,9 @@
-// HOW-TO: Create a Spiral Drawing with Bezier Curves on BMP in C# (Aspose.Imaging for .NET)
+// HOW-TO: Create a BMP Spiral Using Bezier Curves in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -19,64 +19,63 @@ class Program
     {
         try
         {
-            string outputPath = "output/spiral.bmp";
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            string outputPath = "spiral.bmp";
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+
+            Source source = new FileCreateSource(outputPath, false);
+            BmpOptions options = new BmpOptions() { Source = source };
 
             int width = 800;
             int height = 800;
-            var bmpOptions = new BmpOptions
-            {
-                Source = new FileCreateSource(outputPath, false)
-            };
 
-            using (RasterImage image = (RasterImage)Image.Create(bmpOptions, width, height))
+            using (BmpImage canvas = (BmpImage)Image.Create(options, width, height))
             {
-                var graphics = new Graphics(image);
+                Graphics graphics = new Graphics(canvas);
                 graphics.Clear(Color.White);
 
-                Pen pen = new Pen(Color.Blue, 2);
+                Pen pen = new Pen(Color.Black, 2);
 
-                float centerX = width / 2f;
-                float centerY = height / 2f;
-                float radiusStep = 20f;
-                int segments = 12;
-                float angle = 0f;
-                float radius = 0f;
+                double centerX = width / 2.0;
+                double centerY = height / 2.0;
+                double radius = 5;
+                double angle = 0;
+                double angleStep = Math.PI / 4;
+                int segments = 20;
+
+                double startX = centerX + radius * Math.Cos(angle);
+                double startY = centerY + radius * Math.Sin(angle);
+                Point startPoint = new Point((int)startX, (int)startY);
 
                 for (int i = 0; i < segments; i++)
                 {
-                    float startAngle = angle;
-                    float endAngle = angle + (float)Math.PI / 2f;
-                    float startRadius = radius;
-                    float endRadius = radius + radiusStep;
+                    double nextRadius = radius + 20;
+                    double nextAngle = angle + angleStep;
 
-                    PointF p0 = new PointF(
-                        centerX + startRadius * (float)Math.Cos(startAngle),
-                        centerY + startRadius * (float)Math.Sin(startAngle));
+                    double ctrl1Angle = angle + angleStep / 3;
+                    double ctrl2Angle = angle + 2 * angleStep / 3;
+                    double ctrl1Radius = radius + 10;
+                    double ctrl2Radius = radius + 15;
 
-                    PointF p3 = new PointF(
-                        centerX + endRadius * (float)Math.Cos(endAngle),
-                        centerY + endRadius * (float)Math.Sin(endAngle));
+                    Point control1 = new Point(
+                        (int)(centerX + ctrl1Radius * Math.Cos(ctrl1Angle)),
+                        (int)(centerY + ctrl1Radius * Math.Sin(ctrl1Angle)));
 
-                    float ctrlRadius = startRadius + radiusStep / 2f;
-                    float ctrlAngle1 = startAngle + (float)Math.PI / 4f;
-                    float ctrlAngle2 = endAngle - (float)Math.PI / 4f;
+                    Point control2 = new Point(
+                        (int)(centerX + ctrl2Radius * Math.Cos(ctrl2Angle)),
+                        (int)(centerY + ctrl2Radius * Math.Sin(ctrl2Angle)));
 
-                    PointF p1 = new PointF(
-                        centerX + ctrlRadius * (float)Math.Cos(ctrlAngle1),
-                        centerY + ctrlRadius * (float)Math.Sin(ctrlAngle1));
+                    Point endPoint = new Point(
+                        (int)(centerX + nextRadius * Math.Cos(nextAngle)),
+                        (int)(centerY + nextRadius * Math.Sin(nextAngle)));
 
-                    PointF p2 = new PointF(
-                        centerX + ctrlRadius * (float)Math.Cos(ctrlAngle2),
-                        centerY + ctrlRadius * (float)Math.Sin(ctrlAngle2));
+                    graphics.DrawBezier(pen, startPoint, control1, control2, endPoint);
 
-                    graphics.DrawBezier(pen, p0, p1, p2, p3);
-
-                    angle = endAngle;
-                    radius = endRadius;
+                    startPoint = endPoint;
+                    radius = nextRadius;
+                    angle = nextAngle;
                 }
 
-                image.Save();
+                canvas.Save();
             }
         }
         catch (Exception ex)
@@ -88,9 +87,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a decorative spiral pattern for a bitmap logo or background programmatically using C# and Aspose.Imaging.
- * 2. When you want to create a series of smooth Bezier‑based arcs to illustrate mathematical spirals in scientific visualizations saved as BMP files.
- * 3. When an application must produce printable spiral graphics for CNC or laser‑cutting templates without relying on external design tools.
- * 4. When you are building a game or UI component that requires dynamically drawn spiral animations rendered to a raster image.
- * 5. When you need to export a custom spiral illustration to a BMP file for legacy systems that only accept uncompressed bitmap formats.
+ * 1. When you need to generate a procedural spiral pattern for a BMP background in a Windows desktop application.
+ * 2. When you want to create vector‑based artwork programmatically using Bezier curves and save it as a BMP file with Aspose.Imaging.
+ * 3. When you are building a scientific visualization that requires drawing smooth spirals on a bitmap for data representation.
+ * 4. When you need to produce test images with complex curves to benchmark image‑processing algorithms in C#.
+ * 5. When you are automating the creation of custom icons or logos that include a spiral design and must be saved in BMP format.
  */

@@ -1,9 +1,9 @@
-// HOW-TO: Save EMF Image Directly to File Stream in C# (Aspose.Imaging for .NET)
+// HOW-TO: Save EMF Image to File Stream in C# Using Aspose.Imaging (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,51 +11,50 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.FileFormats.Emf;
 
-namespace MyApp
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main()
+        try
         {
-            try
+            string inputPath = "input.emf";
+            string outputPath = "output.emf";
+
+            if (!File.Exists(inputPath))
             {
-                string inputPath = "input.emf";
-                string outputPath = "output.emf";
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
 
-                if (!File.Exists(inputPath))
-                {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
-                }
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
 
-                // Ensure the output directory exists
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                // Load the EMF image
+            using (FileStream outputStream = new FileStream(outputPath, FileMode.Create, FileAccess.Write))
+            {
                 using (Image image = Image.Load(inputPath))
                 {
-                    EmfImage emfImage = (EmfImage)image;
-
-                    // Save directly to a file stream
-                    using (FileStream outStream = new FileStream(outputPath, FileMode.Create, FileAccess.Write))
+                    EmfImage emfImage = image as EmfImage;
+                    if (emfImage == null)
                     {
-                        emfImage.Save(outStream);
+                        Console.Error.WriteLine("Input file is not an EMF image.");
+                        return;
                     }
+
+                    emfImage.Save(outputStream);
                 }
             }
-            catch (Exception ex)
-            {
-                Console.Error.WriteLine($"Error: {ex.Message}");
-            }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When a server application needs to copy or modify an EMF file without loading the entire image into memory, it can use this code to stream the image directly to disk.
- * 2. When generating reports that embed vector graphics, developers can save the EMF output to a file stream to ensure fast write performance and avoid temporary files.
- * 3. When processing large batches of EMF files in a background service, streaming the save operation reduces memory usage and improves throughput.
- * 4. When integrating Aspose.Imaging into a web API that returns EMF images, the code allows the image to be written straight to the response stream for efficient client delivery.
- * 5. When an automated workflow must ensure the output directory exists before writing an EMF file, this pattern creates the folder and streams the saved image safely.
+ * 1. When a server application needs to copy or re‑save an EMF file without loading the whole image into memory, using a FileStream for efficient I/O.
+ * 2. When generating reports that embed EMF graphics and you must write the image directly to a response stream or temporary file.
+ * 3. When processing a batch of EMF assets and want to preserve the original format while minimizing disk I/O overhead.
+ * 4. When integrating Aspose.Imaging into a C# service that streams EMF images to clients over a network connection.
+ * 5. When updating or normalizing EMF files in a cloud workflow and you require a safe way to write the image back to storage using a stream.
  */

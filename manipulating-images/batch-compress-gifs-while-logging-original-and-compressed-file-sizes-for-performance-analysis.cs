@@ -1,9 +1,9 @@
-// HOW-TO: Batch Compress GIF Images and Log Original and Compressed Sizes in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Compress GIF Files and Log Size Differences in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -19,49 +19,36 @@ namespace BatchGifCompressor
         {
             try
             {
-                // Hardcoded input and output directories
-                string inputDirectory = "input_gifs";
-                string outputDirectory = "output_gifs";
+                string inputDirectory = "input";
+                string outputDirectory = "output";
 
-                // Ensure the output directory exists
+                // Ensure the base output directory exists
                 Directory.CreateDirectory(outputDirectory);
 
-                // Get all GIF files in the input directory
-                string[] gifFiles = Directory.GetFiles(inputDirectory, "*.gif");
-
+                string[] gifFiles = Directory.GetFiles(inputDirectory, "*.gif", SearchOption.AllDirectories);
                 foreach (string inputPath in gifFiles)
                 {
-                    // Verify the input file exists
                     if (!File.Exists(inputPath))
                     {
                         Console.Error.WriteLine($"File not found: {inputPath}");
-                        continue;
+                        return;
                     }
 
-                    // Record original file size
+                    string relativePath = Path.GetRelativePath(inputDirectory, inputPath);
+                    string outputPath = Path.Combine(outputDirectory, relativePath);
+                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
                     long originalSize = new FileInfo(inputPath).Length;
 
-                    // Load the GIF image
                     using (Image image = Image.Load(inputPath))
                     {
-                        // Determine output path
-                        string outputPath = Path.Combine(outputDirectory, Path.GetFileName(inputPath));
-
-                        // Ensure the output directory exists
-                        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                        // Set GIF save options (default compression)
-                        var saveOptions = new GifOptions();
-
-                        // Save the image with the specified options
-                        image.Save(outputPath, saveOptions);
+                        var options = new GifOptions();
+                        image.Save(outputPath, options);
                     }
 
-                    // Record compressed file size
-                    long compressedSize = new FileInfo(Path.Combine(outputDirectory, Path.GetFileName(inputPath))).Length;
+                    long compressedSize = new FileInfo(outputPath).Length;
 
-                    // Log the sizes
-                    Console.WriteLine($"{inputPath}: {originalSize} bytes -> {compressedSize} bytes");
+                    Console.WriteLine($"{relativePath}: Original = {originalSize} bytes, Compressed = {compressedSize} bytes");
                 }
             }
             catch (Exception ex)
@@ -74,9 +61,9 @@ namespace BatchGifCompressor
 
 /*
  * Real-World Use Cases:
- * 1. When you need to reduce the storage footprint of many GIF animations before uploading them to a web server.
- * 2. When you want to generate a report comparing original and compressed GIF sizes to evaluate compression efficiency.
- * 3. When an automated build pipeline must process all GIF assets in a folder and output optimized versions.
- * 4. When you are creating a desktop tool that optimizes user‑selected GIF files while showing size savings in the UI.
- * 5. When you need to ensure consistent GIF compression settings across a large media library using Aspose.Imaging in C#.
+ * 1. When you need to reduce the storage footprint of a large collection of animated GIFs before uploading them to a web server.
+ * 2. When you want to generate a performance report that compares original and compressed GIF sizes for optimization decisions.
+ * 3. When you are automating the preparation of GIF assets for a mobile app that requires smaller file sizes.
+ * 4. When you must preserve the folder hierarchy of GIF files while converting them to a more compact format using Aspose.Imaging.
+ * 5. When you need to handle missing files gracefully and log size metrics during a batch image processing job in C#.
  */

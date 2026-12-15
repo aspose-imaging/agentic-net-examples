@@ -3,20 +3,21 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Webp;
 
 class Program
 {
     static void Main(string[] args)
     {
         string inputPath = "input.png";
-        string outputPath = "output/output.webp";
+        string outputPath = "output.webp";
 
         try
         {
@@ -28,7 +29,7 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image image = Image.Load(inputPath))
+            using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
                 image.Resize(800, 600);
                 WebPOptions options = new WebPOptions
@@ -47,9 +48,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a web developer needs to generate smaller, web‑optimized PNG thumbnails that retain full quality by converting them to lossless WebP for faster page loads.
- * 2. When an e‑commerce platform must batch‑process product photos, resizing each PNG to a standard 800×600 size and storing them as lossless WebP to reduce storage costs while preserving detail.
- * 3. When a mobile app prepares user‑uploaded PNG avatars, resizing them to fit UI constraints and saving them as lossless WebP to minimize bandwidth usage without quality loss.
- * 4. When a digital asset management system migrates legacy PNG graphics to a modern format, automatically resizing and converting them to lossless WebP for consistent delivery across browsers.
- * 5. When a content management system creates responsive images, resizing original PNGs to 800×600 and saving them as lossless WebP to ensure crisp visuals on high‑resolution displays.
+ * 1. When you need to generate smaller, web‑optimized images from high‑resolution PNGs for faster page loads.
+ * 2. When converting product photos to lossless WebP to reduce bandwidth while preserving exact visual quality.
+ * 3. When preparing thumbnails of PNG assets at a fixed 800×600 size for a mobile app gallery.
+ * 4. When automating a batch process that standardizes image dimensions and format before uploading to a CDN.
+ * 5. When integrating Aspose.Imaging into a C# service that delivers lossless WebP images to browsers that support the format.
  */

@@ -1,15 +1,16 @@
-// HOW-TO: Batch Sharpen All PNG Images In A Folder Using C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Sharpen All PNG Images in a Folder Using C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.ImageFilters.FilterOptions;
 
 class Program
 {
@@ -17,7 +18,9 @@ class Program
     {
         try
         {
-            string inputDirectory = "Input";
+            string baseDir = Directory.GetCurrentDirectory();
+            string inputDirectory = Path.Combine(baseDir, "Input");
+            string outputDirectory = Path.Combine(baseDir, "Output");
 
             if (!Directory.Exists(inputDirectory))
             {
@@ -26,16 +29,31 @@ class Program
                 return;
             }
 
+            if (!Directory.Exists(outputDirectory))
+            {
+                Directory.CreateDirectory(outputDirectory);
+            }
+
             string[] files = Directory.GetFiles(inputDirectory, "*.png");
 
-            foreach (string filePath in files)
+            foreach (string inputPath in files)
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(filePath));
-
-                using (RasterImage raster = (RasterImage)Image.Load(filePath))
+                if (!File.Exists(inputPath))
                 {
-                    raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.SharpenFilterOptions());
-                    raster.Save(filePath, new PngOptions());
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
+                }
+
+                using (RasterImage raster = (RasterImage)Image.Load(inputPath))
+                {
+                    raster.Filter(raster.Bounds, new SharpenFilterOptions());
+
+                    Directory.CreateDirectory(Path.GetDirectoryName(inputPath));
+
+                    using (PngOptions options = new PngOptions())
+                    {
+                        raster.Save(inputPath, options);
+                    }
                 }
             }
         }
@@ -48,9 +66,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to improve the clarity of a large set of PNG photos before publishing them on a website.
- * 2. When an automated build process must apply a sharpening effect to every PNG asset in a resource folder without manual editing.
- * 3. When you want to enhance scanned PNG documents in bulk to make text and details more readable.
- * 4. When a desktop application must refresh all product‑image PNGs with a consistent sharpen filter during a nightly maintenance job.
- * 5. When you are preparing PNG graphics for print and need to ensure each file is sharpened while preserving the original file names.
+ * 1. When you need to improve the visual clarity of a large set of product photos stored as PNGs before uploading them to an e‑commerce site.
+ * 2. When you want to automatically enhance scanned screenshots in a documentation folder without manually editing each file.
+ * 3. When a desktop application must apply a sharpening effect to user‑generated PNG graphics in bulk during a post‑processing step.
+ * 4. When you are preparing a batch of PNG assets for a game and need to increase edge definition while preserving the original file names.
+ * 5. When you must integrate Aspose.Imaging into a C# service that periodically sharpens PNG images in a shared directory to maintain consistent image quality.
  */

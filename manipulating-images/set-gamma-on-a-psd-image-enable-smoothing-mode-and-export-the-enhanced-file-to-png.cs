@@ -1,9 +1,9 @@
-// HOW-TO: Adjust Gamma of PSD and Export to PNG with Anti-Aliasing in C# (Aspose.Imaging for .NET)
+// HOW-TO: Adjust Gamma of PSD and Save as PNG with Anti-Aliasing in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,7 +11,6 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.Sources;
-using Aspose.Imaging.FileFormats.Png;
 
 class Program
 {
@@ -19,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input/sample.psd";
-            string outputPath = "Output/enhanced.png";
+            string inputPath = Path.Combine("Input", "image.psd");
+            string outputPath = Path.Combine("Output", "image.png");
 
             if (!File.Exists(inputPath))
             {
@@ -33,20 +32,17 @@ class Program
             using (Image psdImage = Image.Load(inputPath))
             {
                 RasterImage raster = (RasterImage)psdImage;
-                raster.AdjustGamma(2.2f);
-
-                int width = raster.Width;
-                int height = raster.Height;
+                raster.AdjustGamma(1.2f);
 
                 PngOptions pngOptions = new PngOptions();
                 pngOptions.Source = new FileCreateSource(outputPath, false);
 
-                using (Image pngImage = Image.Create(pngOptions, width, height))
+                using (RasterImage canvas = (RasterImage)Image.Create(pngOptions, raster.Width, raster.Height))
                 {
-                    Graphics graphics = new Graphics(pngImage);
+                    Graphics graphics = new Graphics(canvas);
                     graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                    graphics.DrawImage(raster, new Rectangle(0, 0, width, height));
-                    pngImage.Save();
+                    graphics.DrawImage(raster, 0, 0);
+                    canvas.Save();
                 }
             }
         }
@@ -59,9 +55,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to correct the brightness of a Photoshop PSD by applying gamma adjustment before converting it to a web‑ready PNG.
- * 2. When an application must ensure consistent color appearance across monitors by setting a specific gamma value on PSD images prior to export.
- * 3. When generating thumbnails from PSD files and wants smooth edges, the code enables anti‑aliasing during the raster‑to‑PNG conversion.
- * 4. When converting layered PSD assets into a single‑layer PNG while preserving image quality through gamma correction and smoothing.
- * 5. When automating a batch workflow that prepares print‑ready PSDs for online publishing, applying gamma and anti‑aliasing before saving as PNG.
+ * 1. When you need to brighten a Photoshop PSD file by adjusting its gamma before delivering a high‑quality PNG for web display.
+ * 2. When you want to convert layered PSD artwork to a flat PNG while preserving smooth edges using anti‑aliasing.
+ * 3. When an automated image‑processing pipeline must standardize PSD files’ gamma and output them as PNGs for a content management system.
+ * 4. When you are building a C# desktop app that renders PSD graphics with smoother rendering and saves them as PNG thumbnails.
+ * 5. When you need to batch‑process PSD assets, apply a consistent gamma correction, and generate PNGs with Aspose.Imaging for printing proofs.
  */

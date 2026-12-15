@@ -1,14 +1,16 @@
-// HOW-TO: Apply Gaussian Blur to PNG Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Gaussian Blur Filter to PNG and Save with Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -17,7 +19,7 @@ class Program
         try
         {
             string inputPath = "input.png";
-            string outputPath = "output/filtered.png";
+            string outputPath = "output/filtered_image.png";
 
             if (!File.Exists(inputPath))
             {
@@ -27,11 +29,16 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(inputPath))
+            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
             {
                 var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.0);
                 raster.Filter(raster.Bounds, filterOptions);
-                raster.Save(outputPath, new PngOptions());
+
+                var options = new PngOptions
+                {
+                    Source = new FileCreateSource(outputPath, false)
+                };
+                raster.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -43,9 +50,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically blur sensitive areas of a PNG before publishing it on a website.
- * 2. When you want to preprocess images for a machine‑learning pipeline by smoothing PNG files with a Gaussian filter in a .NET application.
- * 3. When you have to generate a filtered version of user‑uploaded PNGs for preview thumbnails in a content‑management system.
- * 4. When you are building a batch job that reads PNG files, applies a blur effect, and stores the filtered results for later archival.
- * 5. When you need to integrate Aspose.Imaging’s Gaussian blur filter into an Azure Function that processes PNG images before uploading them to Blob storage.
+ * 1. When you need to automatically blur sensitive parts of PNG screenshots before archiving them in a cloud storage bucket.
+ * 2. When a web service must preprocess uploaded PNG avatars with a Gaussian blur and then save the filtered files to a designated folder for later upload to Azure Blob Storage.
+ * 3. When building a batch job that applies a consistent blur effect to a collection of PNG assets and stores the results using Aspose.Imaging for further analysis.
+ * 4. When creating a content‑moderation pipeline that blurs copyrighted logos in PNG images before publishing them on a website.
+ * 5. When integrating image processing into a C# application that generates filtered PNGs to be stored in a “filtered” container in Azure Blob Storage.
  */

@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,6 +11,7 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Psd;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -29,13 +30,12 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image image = Image.Load(inputPath))
+            using (Image epsImage = Image.Load(inputPath))
             {
-                using (PsdOptions options = new PsdOptions())
-                {
-                    options.ColorMode = ColorModes.Cmyk;
-                    image.Save(outputPath, options);
-                }
+                PsdOptions options = new PsdOptions();
+                options.ColorMode = ColorModes.Cmyk;
+                options.Source = new FileCreateSource(outputPath, false);
+                epsImage.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -47,9 +47,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a designer needs to prepare EPS artwork for a commercial printer that requires CMYK PSD files.
- * 2. When an automated pre‑press pipeline must convert incoming EPS logos to CMYK PSDs before color separation.
- * 3. When a web service generates print‑ready PSDs from vector EPS assets while preserving CMYK color data.
- * 4. When a batch job processes a folder of EPS files to create CMYK PSDs for Adobe InDesign layouts.
- * 5. When a developer integrates Aspose.Imaging into a C# application to ensure EPS to PSD conversion uses the correct CMYK color mode for accurate print colors.
+ * 1. When preparing artwork for a commercial printer that requires CMYK color profiles, a developer can convert EPS files to PSD with CMYK mode using Aspose.Imaging in C#.
+ * 2. When automating a pre‑press pipeline that ingests vector EPS assets and outputs Photoshop files ready for color‑managed editing, this code ensures the correct color mode.
+ * 3. When building a web service that receives client EPS logos and returns print‑ready PSD files with CMYK colors, the snippet provides the conversion logic.
+ * 4. When migrating legacy design assets from EPS to PSD while preserving print‑accurate colors, developers can use this approach to set the PSD color mode automatically.
+ * 5. When integrating a batch processing job that converts multiple EPS files to CMYK PSDs for downstream RIP software, the code demonstrates the necessary steps in C#.
  */

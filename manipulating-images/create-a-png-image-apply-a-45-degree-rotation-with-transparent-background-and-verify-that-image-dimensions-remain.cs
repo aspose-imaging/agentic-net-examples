@@ -1,9 +1,9 @@
-// HOW-TO: Rotate PNG Image 45 Degrees with Transparent Background While Keeping Size in C# (Aspose.Imaging for .NET)
+// HOW-TO: Rotate PNG 45 Degrees with Transparent Background While Keeping Size in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -21,43 +21,29 @@ class Program
         {
             string outputPath = "output.png";
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
 
             int width = 200;
             int height = 200;
 
-            PngOptions options = new PngOptions
+            using (PngImage image = (PngImage)Image.Create(
+                new PngOptions { Source = new FileCreateSource(outputPath, false) },
+                width, height))
             {
-                ColorType = PngColorType.TruecolorWithAlpha,
-                Source = new FileCreateSource(outputPath, false)
-            };
-
-            using (RasterImage image = (RasterImage)Image.Create(options, width, height))
-            {
-                // Draw a simple rectangle for visual reference
-                Graphics graphics = new Graphics(image);
-                Pen pen = new Pen(Color.Black);
-                Rectangle rect = new Rectangle(50, 50, 100, 100);
-                graphics.DrawRectangle(pen, rect);
-
-                // Store original dimensions
                 int originalWidth = image.Width;
                 int originalHeight = image.Height;
 
-                // Rotate 45 degrees with transparent background, keep dimensions unchanged
                 image.Rotate(45f, false, Color.Transparent);
 
-                // Verify dimensions remain unchanged
                 if (image.Width == originalWidth && image.Height == originalHeight)
                 {
-                    Console.WriteLine("Dimensions unchanged after rotation.");
+                    Console.WriteLine("Dimensions unchanged.");
                 }
                 else
                 {
-                    Console.WriteLine("Dimensions changed after rotation.");
+                    Console.WriteLine("Dimensions changed.");
                 }
 
-                // Save the image (output path already bound via FileCreateSource)
                 image.Save();
             }
         }
@@ -70,9 +56,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a PNG thumbnail that is rotated for a UI but must stay the same pixel dimensions.
- * 2. When creating graphics for a game sprite sheet where each sprite must be rotated without altering the canvas size.
- * 3. When preparing images for a PDF report where rotated diagrams must retain their original width and height for layout consistency.
- * 4. When building an automated image processing pipeline that adds a diagonal watermark by rotating a shape while preserving the file’s dimensions.
- * 5. When developing a web service that returns rotated PNG icons on the fly and must keep the original size for CSS positioning.
+ * 1. When you need to generate a PNG graphic, rotate it 45 degrees with a transparent background, and keep the original width and height for UI layout purposes.
+ * 2. When creating game sprites that require a diagonal orientation but must remain the same pixel dimensions to match collision maps.
+ * 3. When processing scanned PDF pages saved as PNGs that need a 45‑degree tilt for readability while preserving the page size for downstream OCR.
+ * 4. When designing web banners that must be tilted for visual effect yet fit into a fixed‑size container without resizing the image.
+ * 5. When running a batch job that rotates multiple PNG files with transparent padding and validates that each file’s dimensions stay unchanged for database indexing.
  */

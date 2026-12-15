@@ -1,16 +1,16 @@
-// HOW-TO: Batch Convert Up To 15 DjVu Files To BMP In C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert Up to 15 DjVu Files to BMP in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Bmp;
+using Aspose.Imaging.FileFormats.Djvu;
 
 class Program
 {
@@ -18,24 +18,11 @@ class Program
     {
         try
         {
-            string baseDir = Directory.GetCurrentDirectory();
-            string inputDirectory = Path.Combine(baseDir, "Input");
-            string outputDirectory = Path.Combine(baseDir, "Output");
-
-            if (!Directory.Exists(inputDirectory))
-            {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
-                return;
-            }
-
-            if (!Directory.Exists(outputDirectory))
-            {
-                Directory.CreateDirectory(outputDirectory);
-            }
+            string inputDirectory = "Input";
+            string outputDirectory = "Output";
 
             string[] files = Directory.GetFiles(inputDirectory, "*.djvu");
-            int count = Math.Min(files.Length, 15);
+            int count = Math.Min(15, files.Length);
 
             for (int i = 0; i < count; i++)
             {
@@ -46,14 +33,12 @@ class Program
                     return;
                 }
 
-                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
-                string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".bmp");
+                string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".bmp");
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                using (Image image = Image.Load(inputPath))
+                using (DjvuImage djvu = (DjvuImage)Image.Load(inputPath))
                 {
-                    BmpOptions options = new BmpOptions();
-                    image.Save(outputPath, options);
+                    djvu.Save(outputPath, new BmpOptions());
                 }
             }
         }
@@ -67,8 +52,8 @@ class Program
 /*
  * Real-World Use Cases:
  * 1. When you need to extract pages from a DjVu archive and save them as BMP images for legacy Windows applications.
- * 2. When a document processing pipeline must convert a batch of scanned DjVu files to BMP format for OCR preprocessing.
- * 3. When an automated script has to limit conversion to the first fifteen DjVu files in a folder to avoid memory overload.
- * 4. When you want to generate BMP thumbnails from DjVu documents for a web gallery without custom dithering settings.
- * 5. When integrating Aspose.Imaging into a C# service that transforms DjVu technical drawings into BMP for downstream CAD tools.
+ * 2. When you want to automate the conversion of a limited set of scanned documents (max 15) from DjVu to BMP for batch processing pipelines.
+ * 3. When you must ensure each DjVu page is saved with default dithering to preserve visual fidelity in the BMP output.
+ * 4. When you are building a C# tool that reads DjVu files from a folder and creates BMP thumbnails for preview generation.
+ * 5. When you need to handle missing files gracefully while converting DjVu images to BMP in a server‑side image conversion service.
  */

@@ -1,13 +1,14 @@
-// HOW-TO: Convert DjVu Document To Multipage TIFF In C# With Aspose.Imaging (Aspose.Imaging for .NET)
+// HOW-TO: Convert DjVu Document to Multi‑Page TIFF in C# with Aspose.Imaging (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Djvu;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
@@ -18,8 +19,8 @@ class Program
     {
         try
         {
-            string inputPath = "input.djvu";
-            string outputPath = "output\\output.tif";
+            string inputPath = "Input/document.djvu";
+            string outputPath = "Output/document.tif";
 
             if (!File.Exists(inputPath))
             {
@@ -29,9 +30,10 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (DjvuImage djvu = (DjvuImage)Aspose.Imaging.Image.Load(inputPath))
+            using (DjvuImage djvu = (DjvuImage)Image.Load(inputPath))
             {
-                TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
+                var tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
+                tiffOptions.MultiPageOptions = new DjvuMultiPageOptions();
                 djvu.Save(outputPath, tiffOptions);
             }
         }
@@ -44,9 +46,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to archive scanned DjVu files as a single multipage TIFF for compatibility with legacy document management systems.
- * 2. When you want to batch‑process DjVu e‑books and produce TIFF files that can be opened by standard image viewers without additional plugins.
- * 3. When a printing workflow requires converting each page of a DjVu manuscript into a multipage TIFF to preserve page order and metadata.
- * 4. When integrating Aspose.Imaging into a C# application to transform DjVu reports into TIFF format for downstream OCR processing.
- * 5. When migrating digital archives from DjVu to TIFF to ensure long‑term preservation and easier access across different operating systems.
+ * 1. When you need to archive scanned books stored as DjVu files into a single multi‑page TIFF for long‑term preservation or printing.
+ * 2. When a document management system requires TIFF images, and you must batch‑convert each page of a DjVu manuscript into one TIFF file using C#.
+ * 3. When integrating Aspose.Imaging into a .NET workflow to transform DjVu technical drawings into a multi‑page TIFF that can be opened by legacy viewers.
+ * 4. When creating a searchable PDF pipeline that first converts DjVu pages to a multi‑page TIFF before applying OCR in a C# application.
+ * 5. When developing a desktop utility that consolidates multiple DjVu pages into a single TIFF for easy sharing with users who only support TIFF format.
  */

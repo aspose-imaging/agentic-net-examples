@@ -3,14 +3,16 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Svg;
+using Aspose.Imaging.Sources;
 using Aspose.Imaging.ImageFilters.FilterOptions;
-using Aspose.Imaging.ImageFilters.Convolution;
 
 class Program
 {
@@ -29,29 +31,38 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Aspose.Imaging.Image svgImage = Aspose.Imaging.Image.Load(inputPath))
+            using (Image svgImg = Image.Load(inputPath))
             {
-                using (MemoryStream ms = new MemoryStream())
+                SvgImage svg = (SvgImage)svgImg;
+
+                string tempPngPath = Path.Combine(Path.GetDirectoryName(outputPath), "temp.png");
+
+                PngOptions pngOptions = new PngOptions();
+                SvgRasterizationOptions rasterOptions = new SvgRasterizationOptions();
+                rasterOptions.PageWidth = svg.Width;
+                rasterOptions.PageHeight = svg.Height;
+                pngOptions.VectorRasterizationOptions = rasterOptions;
+
+                svg.Save(tempPngPath, pngOptions);
+
+                using (RasterImage raster = (RasterImage)Image.Load(tempPngPath))
                 {
-                    var pngOptions = new PngOptions();
-                    svgImage.Save(ms, pngOptions);
-                    ms.Position = 0;
-
-                    using (Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(ms))
+                    double[,] kernel = new double[,]
                     {
-                        double[,] kernel = new double[,]
-                        {
-                            { 1.0 / 9, 1.0 / 9, 1.0 / 9 },
-                            { 1.0 / 9, 1.0 / 9, 1.0 / 9 },
-                            { 1.0 / 9, 1.0 / 9, 1.0 / 9 }
-                        };
+                        { 0.1111111111111111, 0.1111111111111111, 0.1111111111111111 },
+                        { 0.1111111111111111, 0.1111111111111111, 0.1111111111111111 },
+                        { 0.1111111111111111, 0.1111111111111111, 0.1111111111111111 }
+                    };
+                    var filterOptions = new ConvolutionFilterOptions(kernel);
+                    raster.Filter(raster.Bounds, filterOptions);
 
-                        var filterOptions = new ConvolutionFilterOptions(kernel);
-                        raster.Filter(raster.Bounds, filterOptions);
+                    PngOptions finalOptions = new PngOptions();
+                    raster.Save(outputPath, finalOptions);
+                }
 
-                        var finalPngOptions = new PngOptions();
-                        raster.Save(outputPath, finalPngOptions);
-                    }
+                if (File.Exists(tempPngPath))
+                {
+                    File.Delete(tempPngPath);
                 }
             }
         }
@@ -64,9 +75,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to soften vector graphics before displaying them on a web page, you can rasterize an SVG, apply a 3x3 box blur, and save the result as a PNG.
- * 2. When generating thumbnails for a gallery, applying a uniform blur to SVG icons ensures a consistent visual style across all PNG previews.
- * 3. When preparing assets for a mobile app, you may want to reduce sharp edges in SVG logos by applying a convolution blur and exporting them as PNGs for faster rendering.
- * 4. When creating background images for UI components, a developer can use Aspose.Imaging to blur an SVG pattern and output a PNG that blends smoothly with other elements.
- * 5. When performing batch image processing, this code lets you automate the conversion of multiple SVG files to blurred PNGs for use in print or digital marketing materials.
+ * 1. When you need to generate a blurred thumbnail of an SVG for a web gallery.
+ * 2. When you want to preprocess vector graphics with a uniform blur before rasterizing them for PDF reports.
+ * 3. When you must create a PNG version of an SVG with a soft‑focus effect for UI backgrounds.
+ * 4. When you are building an automated pipeline that converts SVG icons to blurred PNG assets for mobile apps.
+ * 5. When you need to apply a simple box blur to SVG artwork to reduce sharp edges before embedding in presentations.
  */

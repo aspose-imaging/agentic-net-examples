@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,9 +18,9 @@ class Program
     {
         try
         {
-            string inputPath = "Input/sample.wmf";
-            string outputPath = "Output/sample.png";
-            string fontFolderPath = "Fonts";
+            string inputPath = "input.wmf";
+            string outputPath = "output.png";
+            string fontFolderPath = "fonts";
 
             if (!File.Exists(inputPath))
             {
@@ -31,7 +31,7 @@ class Program
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
             var loadOptions = new LoadOptions();
-            loadOptions.AddCustomFontSource((args) =>
+            loadOptions.AddCustomFontSource((object[] args) =>
             {
                 string fontsPath = args.Length > 0 ? args[0]?.ToString() : string.Empty;
                 var result = new List<Aspose.Imaging.CustomFontHandler.CustomFontData>();
@@ -49,7 +49,18 @@ class Program
 
             using (Image image = Image.Load(inputPath, loadOptions))
             {
-                var pngOptions = new PngOptions();
+                var rasterOptions = new WmfRasterizationOptions
+                {
+                    BackgroundColor = Color.White,
+                    PageWidth = image.Width,
+                    PageHeight = image.Height
+                };
+
+                var pngOptions = new PngOptions
+                {
+                    VectorRasterizationOptions = rasterOptions
+                };
+
                 image.Save(outputPath, pngOptions);
             }
         }
@@ -62,9 +73,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a legacy Windows Metafile (WMF) diagram uses proprietary fonts that are not installed on the server, you can load the file with a custom font directory and export it as a PNG for web display.
- * 2. When generating thumbnails of WMF icons in a batch process, you may need to specify a folder containing the required fonts to ensure the text renders correctly in the resulting PNG images.
- * 3. When automating the conversion of technical drawings stored as WMF files into high‑resolution PNGs for inclusion in PDF reports, you can point Aspose.Imaging to a custom font path to preserve label accuracy.
- * 4. When building a C# application that converts user‑uploaded WMF files to PNG while the application runs in a sandboxed environment without system fonts, you can supply the needed fonts via a dedicated folder.
- * 5. When migrating legacy WMF assets to a modern image format and the original fonts are bundled with the assets, this code lets you load those fonts from a specified directory and save the graphics as PNG files.
+ * 1. When you need to render legacy WMF diagrams that use proprietary fonts into web‑ready PNG images.
+ * 2. When a reporting system must generate PNG thumbnails from WMF files stored on a server while supplying a specific font directory.
+ * 3. When an automated batch job converts a collection of WMF icons to PNG format and must ensure the correct custom fonts are applied.
+ * 4. When a desktop application imports WMF graphics and saves them as PNGs, loading fonts from a user‑defined folder to preserve text appearance.
+ * 5. When migrating old vector assets to a modern format and you have to point Aspose.Imaging to a custom font path to avoid missing‑font errors.
  */

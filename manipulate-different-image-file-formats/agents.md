@@ -18,80 +18,81 @@ See the root [agents.md](../agents.md) for repository-wide conventions and bound
 ## Required Namespaces
 
 - `using System;` (432/602 files)
-- `using System.IO;` (432/602 files)
-- `using Aspose.Imaging.ImageOptions;` (385/602 files) ← category-specific
-- `using Aspose.Imaging;` (368/602 files) ← category-specific
+- `using System.IO;` (431/602 files)
+- `using Aspose.Imaging.ImageOptions;` (376/602 files) ← category-specific
+- `using Aspose.Imaging;` (355/602 files) ← category-specific
 - `using Aspose.Imaging.FileFormats.Tiff.Enums;` (70/602 files) ← category-specific
-- `using Aspose.Imaging.Sources;` (69/602 files) ← category-specific
-- `using Aspose.Imaging.FileFormats.Tiff;` (67/602 files) ← category-specific
-- `using Aspose.Imaging.FileFormats.Djvu;` (63/602 files) ← category-specific
-- `using Aspose.Imaging.FileFormats.Jpeg;` (37/602 files) ← category-specific
+- `using Aspose.Imaging.FileFormats.Djvu;` (65/602 files) ← category-specific
+- `using Aspose.Imaging.FileFormats.Tiff;` (61/602 files) ← category-specific
+- `using Aspose.Imaging.Sources;` (58/602 files) ← category-specific
+- `using Aspose.Imaging.FileFormats.Jpeg;` (36/602 files) ← category-specific
 - `using Aspose.Imaging.FileFormats.Dicom;` (35/602 files) ← category-specific
 - `using Aspose.Imaging.FileFormats.Png;` (33/602 files) ← category-specific
-- `using Aspose.Imaging.FileFormats.Bmp;` (21/602 files) ← category-specific
-- `using System.Collections.Generic;` (20/602 files)
-- `using Aspose.Imaging.FileFormats.Pdf;` (20/602 files) ← category-specific
-- `using Aspose.Imaging.FileFormats.Webp;` (20/602 files) ← category-specific
-- `using Aspose.Imaging.FileFormats.Emf;` (18/602 files) ← category-specific
-- `using System.Linq;` (17/602 files)
-- `using Aspose.Imaging.FileFormats.Gif;` (16/602 files) ← category-specific
-- `using Aspose.Imaging.FileFormats.Psd;` (13/602 files) ← category-specific
+- `using System.Collections.Generic;` (24/602 files)
+- `using Aspose.Imaging.FileFormats.Webp;` (24/602 files) ← category-specific
+- `using Aspose.Imaging.FileFormats.Pdf;` (22/602 files) ← category-specific
+- `using Aspose.Imaging.FileFormats.Emf;` (21/602 files) ← category-specific
+- `using Aspose.Imaging.FileFormats.Bmp;` (19/602 files) ← category-specific
+- `using System.Linq;` (18/602 files)
+- `using Aspose.Imaging.FileFormats.Gif;` (14/602 files) ← category-specific
 - `using Aspose.Imaging.FileFormats.Cdr;` (10/602 files) ← category-specific
-- `using Aspose.Imaging.FileFormats.Dng;` (8/602 files) ← category-specific
-- `using Aspose.Imaging.FileFormats.Cmx;` (7/602 files) ← category-specific
-- `using Aspose.Imaging.FileFormats.Eps;` (7/602 files) ← category-specific
-- `using Aspose.Imaging.FileFormats.Jpeg2000;` (6/602 files) ← category-specific
+- `using Aspose.Imaging.FileFormats.Psd;` (10/602 files) ← category-specific
+- `using Aspose.Imaging.FileFormats.Eps;` (9/602 files) ← category-specific
+- `using Aspose.Imaging.FileFormats.Svg;` (9/602 files) ← category-specific
+- `using Aspose.Imaging.FileFormats.Dng;` (7/602 files) ← category-specific
+- `using Aspose.Imaging.FileFormats.Gif.Blocks;` (6/602 files) ← category-specific
 - `using Aspose.Imaging.Brushes;` (5/602 files) ← category-specific
-- `using System.Threading.Tasks;` (5/602 files)
-- `using Aspose.Imaging.FileFormats.Svg;` (5/602 files) ← category-specific
-- `using Aspose.Imaging.FileFormats.Gif.Blocks;` (5/602 files) ← category-specific
-- `using Aspose.Imaging.Shapes;` (4/602 files) ← category-specific
-- `using Aspose.Imaging.Exif;` (3/602 files) ← category-specific
-- `using Aspose.Imaging.FileFormats.Tga;` (2/602 files) ← category-specific
+- `using Aspose.Imaging.FileFormats.Jpeg2000;` (4/602 files) ← category-specific
+- `using Aspose.Imaging.FileFormats.Cmx;` (3/602 files) ← category-specific
+- `using System.Text;` (3/602 files)
+- `using System.Threading.Tasks;` (3/602 files)
+- `using Aspose.Imaging.ImageFilters.FilterOptions;` (2/602 files) ← category-specific
+- `using Aspose.Imaging.FileFormats;` (2/602 files) ← category-specific
+- `using Aspose.Imaging.Exif;` (2/602 files) ← category-specific
+- `using Aspose.Imaging.Shapes;` (2/602 files) ← category-specific
 - `using Aspose.Imaging.FileFormats.BigTiff;` (2/602 files) ← category-specific
-- `using System.Collections;` (1/602 files)
-- `using Aspose.Imaging.ImageFilters.FilterOptions;` (1/602 files) ← category-specific
-- `using Aspose.Imaging.MagicWand;` (1/602 files) ← category-specific
-- `using Aspose.Imaging.MagicWand.ImageMasks;` (1/602 files) ← category-specific
-- `using Aspose.Imaging.FileFormats;` (1/602 files) ← category-specific
-- `using System.Text;` (1/602 files)
+- `using System.Text.RegularExpressions;` (1/602 files)
+- `using Aspose.Imaging.FileFormats.Emf.Graphics;` (1/602 files) ← category-specific
+- `using System.Drawing;` (1/602 files)
 - `using Aspose.Imaging.FileFormats.Wmf;` (1/602 files) ← category-specific
+- `using Aspose.Imaging.FileFormats.Tiff.PathResources;` (1/602 files) ← category-specific
+- `using Aspose.Imaging.ProgressManagement;` (1/602 files) ← category-specific
 
 ## Files in this folder
 
 | File | Key APIs | Description |
 |------|----------|-------------|
-| [load-a-bmp-image-from-the-file-system-and-retrieve-its-pixel-dimensions-for-processing.cs](./load-a-bmp-image-from-the-file-system-and-retrieve-its-pixel-dimensions-for-processing.cs) | `RasterImage` | Load a BMP image from the file system and retrieve its pixel dimensions for proc... |
+| [load-a-bmp-image-from-the-file-system-and-retrieve-its-pixel-dimensions-for-processing.cs](./load-a-bmp-image-from-the-file-system-and-retrieve-its-pixel-dimensions-for-processing.cs) |  | Load a BMP image from the file system and retrieve its pixel dimensions for proc... |
 | [save-a-loaded-bmp-image-as-png-while-preserving-the-original-color-depth-and-transparency.cs](./save-a-loaded-bmp-image-as-png-while-preserving-the-original-color-depth-and-transparency.cs) | `PngOptions` | Save a loaded BMP image as PNG while preserving the original color depth and tra... |
 | [convert-bmp-files-to-jpeg-using-configurable-compression-quality-via-the-net-imaging-api.cs](./convert-bmp-files-to-jpeg-using-configurable-compression-quality-via-the-net-imaging-api.cs) | `JpegOptions` | Convert BMP files to JPEG using configurable compression quality via the .NET im... |
-| [resize-a-bmp-image-to-a-specific-width-and-height-while-maintaining-its-aspect-ratio.cs](./resize-a-bmp-image-to-a-specific-width-and-height-while-maintaining-its-aspect-ratio.cs) | `BmpOptions`, `RasterImage` | Resize a BMP image to a specific width and height while maintaining its aspect r... |
-| [rotate-a-bmp-image-by-arbitrary-degrees-and-fill-empty-areas-with-a-transparent-background.cs](./rotate-a-bmp-image-by-arbitrary-degrees-and-fill-empty-areas-with-a-transparent-background.cs) | `BmpOptions` | Rotate a BMP image by arbitrary degrees and fill empty areas with a transparent ... |
+| [resize-a-bmp-image-to-a-specific-width-and-height-while-maintaining-its-aspect-ratio.cs](./resize-a-bmp-image-to-a-specific-width-and-height-while-maintaining-its-aspect-ratio.cs) | `BmpOptions` | Resize a BMP image to a specific width and height while maintaining its aspect r... |
+| [rotate-a-bmp-image-by-arbitrary-degrees-and-fill-empty-areas-with-a-transparent-background.cs](./rotate-a-bmp-image-by-arbitrary-degrees-and-fill-empty-areas-with-a-transparent-background.cs) | `PngOptions`, `RasterImage` | Rotate a BMP image by arbitrary degrees and fill empty areas with a transparent ... |
 | [flip-a-bmp-image-horizontally-and-vertically-to-create-mirrored-versions-for-ui-assets.cs](./flip-a-bmp-image-horizontally-and-vertically-to-create-mirrored-versions-for-ui-assets.cs) |  | Flip a BMP image horizontally and vertically to create mirrored versions for UI ... |
-| [change-bmp-image-color-depth-from-24-bit-to-8-bit-indexed-palette-using-dithering-options.cs](./change-bmp-image-color-depth-from-24-bit-to-8-bit-indexed-palette-using-dithering-options.cs) | `BmpOptions`, `RasterImage` | Change BMP image color depth from 24‑bit to 8‑bit indexed palette using ditherin... |
-| [apply-a-grayscale-filter-to-a-bmp-image-and-export-the-result-as-tiff-for-archival-storage.cs](./apply-a-grayscale-filter-to-a-bmp-image-and-export-the-result-as-tiff-for-archival-storage.cs) | `RasterImage`, `TiffOptions` | Apply a grayscale filter to a BMP image and export the result as TIFF for archiv... |
+| [change-bmp-image-color-depth-from-24-bit-to-8-bit-indexed-palette-using-dithering-options.cs](./change-bmp-image-color-depth-from-24-bit-to-8-bit-indexed-palette-using-dithering-options.cs) | `RasterImage` | Change BMP image color depth from 24‑bit to 8‑bit indexed palette using ditherin... |
+| [apply-a-grayscale-filter-to-a-bmp-image-and-export-the-result-as-tiff-for-archival-storage.cs](./apply-a-grayscale-filter-to-a-bmp-image-and-export-the-result-as-tiff-for-archival-storage.cs) | `RasterImage` | Apply a grayscale filter to a BMP image and export the result as TIFF for archiv... |
 | [adjust-brightness-and-contrast-of-a-bmp-image-with-custom-parameters-and-save-the-modified-copy.cs](./adjust-brightness-and-contrast-of-a-bmp-image-with-custom-parameters-and-save-the-modified-copy.cs) | `RasterImage` | Adjust brightness and contrast of a BMP image with custom parameters and save th... |
-| [add-a-textual-watermark-to-a-bmp-image-at-the-bottom-right-corner-with-configurable-opacity.cs](./add-a-textual-watermark-to-a-bmp-image-at-the-bottom-right-corner-with-configurable-opacity.cs) | `BmpOptions`, `Graphics`, `RasterImage` | Add a textual watermark to a BMP image at the bottom‑right corner with configura... |
+| [add-a-textual-watermark-to-a-bmp-image-at-the-bottom-right-corner-with-configurable-opacity.cs](./add-a-textual-watermark-to-a-bmp-image-at-the-bottom-right-corner-with-configurable-opacity.cs) | `Graphics`, `PngOptions`, `RasterImage` | Add a textual watermark to a BMP image at the bottom‑right corner with configura... |
 | [overlay-a-semi-transparent-logo-onto-a-bmp-background-for-branding-across-multiple-assets.cs](./overlay-a-semi-transparent-logo-onto-a-bmp-background-for-branding-across-multiple-assets.cs) | `BmpOptions` | Overlay a semi‑transparent logo onto a BMP background for branding across multip... |
-| [crop-a-rectangular-region-from-a-bmp-image-using-pixel-coordinates-and-export-the-cropped-piece.cs](./crop-a-rectangular-region-from-a-bmp-image-using-pixel-coordinates-and-export-the-cropped-piece.cs) | `BmpOptions`, `RasterImage` | Crop a rectangular region from a BMP image using pixel coordinates and export th... |
+| [crop-a-rectangular-region-from-a-bmp-image-using-pixel-coordinates-and-export-the-cropped-piece.cs](./crop-a-rectangular-region-from-a-bmp-image-using-pixel-coordinates-and-export-the-cropped-piece.cs) | `BmpOptions` | Crop a rectangular region from a BMP image using pixel coordinates and export th... |
 | [extract-exif-metadata-from-a-bmp-file-and-write-the-details-to-a-json-document.cs](./extract-exif-metadata-from-a-bmp-file-and-write-the-details-to-a-json-document.cs) |  | Extract EXIF metadata from a BMP file and write the details to a JSON document. |
-| [modify-the-dpi-metadata-of-a-bmp-image-to-300-dpi-for-high-resolution-printing-requirements.cs](./modify-the-dpi-metadata-of-a-bmp-image-to-300-dpi-for-high-resolution-printing-requirements.cs) | `BmpOptions` | Modify the DPI metadata of a BMP image to 300 DPI for high‑resolution printing r... |
+| [modify-the-dpi-metadata-of-a-bmp-image-to-300-dpi-for-high-resolution-printing-requirements.cs](./modify-the-dpi-metadata-of-a-bmp-image-to-300-dpi-for-high-resolution-printing-requirements.cs) | `BmpImage` | Modify the DPI metadata of a BMP image to 300 DPI for high‑resolution printing r... |
 | [batch-convert-all-bmp-files-in-a-directory-to-webp-format-using-lossless-compression.cs](./batch-convert-all-bmp-files-in-a-directory-to-webp-format-using-lossless-compression.cs) | `WebPOptions` | Batch convert all BMP files in a directory to WebP format using lossless compres... |
-| [generate-thumbnail-previews-of-bmp-images-with-a-fixed-size-for-gallery-display.cs](./generate-thumbnail-previews-of-bmp-images-with-a-fixed-size-for-gallery-display.cs) | `BmpImage`, `BmpOptions` | Generate thumbnail previews of BMP images with a fixed size for gallery display. |
+| [generate-thumbnail-previews-of-bmp-images-with-a-fixed-size-for-gallery-display.cs](./generate-thumbnail-previews-of-bmp-images-with-a-fixed-size-for-gallery-display.cs) | `JpegOptions`, `RasterImage` | Generate thumbnail previews of BMP images with a fixed size for gallery display. |
 | [apply-a-gaussian-blur-effect-to-a-bmp-image-for-background-softening-in-design-mockups.cs](./apply-a-gaussian-blur-effect-to-a-bmp-image-for-background-softening-in-design-mockups.cs) | `BmpOptions`, `RasterImage` | Apply a Gaussian blur effect to a BMP image for background softening in design m... |
-| [detect-and-automatically-remove-solid-color-borders-from-a-bmp-image-before-further-processing.cs](./detect-and-automatically-remove-solid-color-borders-from-a-bmp-image-before-further-processing.cs) | `BmpOptions` | Detect and automatically remove solid color borders from a BMP image before furt... |
+| [detect-and-automatically-remove-solid-color-borders-from-a-bmp-image-before-further-processing.cs](./detect-and-automatically-remove-solid-color-borders-from-a-bmp-image-before-further-processing.cs) | `BmpOptions`, `RasterImage` | Detect and automatically remove solid color borders from a BMP image before furt... |
 | [convert-multiple-bmp-images-into-a-multi-page-tiff-by-stacking-them-sequentially.cs](./convert-multiple-bmp-images-into-a-multi-page-tiff-by-stacking-them-sequentially.cs) | `BmpImage`, `RasterImage`, `TiffFrame` | Convert multiple BMP images into a multi‑page TIFF by stacking them sequentially... |
 | [export-a-bmp-image-to-a-pdf-document-preserving-resolution-and-embedding-it-as-a-single-page.cs](./export-a-bmp-image-to-a-pdf-document-preserving-resolution-and-embedding-it-as-a-single-page.cs) | `PdfOptions` | Export a BMP image to a PDF document preserving resolution and embedding it as a... |
 | [load-a-cmx-vector-file-and-enumerate-its-drawing-objects-for-analysis.cs](./load-a-cmx-vector-file-and-enumerate-its-drawing-objects-for-analysis.cs) | `CmxImage` | Load a CMX vector file and enumerate its drawing objects for analysis. |
 | [convert-a-cmx-file-to-svg-format-while-preserving-vector-shapes-and-text-elements.cs](./convert-a-cmx-file-to-svg-format-while-preserving-vector-shapes-and-text-elements.cs) | `SvgOptions` | Convert a CMX file to SVG format while preserving vector shapes and text element... |
-| [export-a-cmx-drawing-to-pdf-with-vector-fidelity-and-embedded-fonts-support.cs](./export-a-cmx-drawing-to-pdf-with-vector-fidelity-and-embedded-fonts-support.cs) | `PdfOptions` | Export a CMX drawing to PDF with vector fidelity and embedded fonts support. |
-| [rasterize-a-cmx-vector-image-to-png-at-a-specified-dpi-for-web-usage.cs](./rasterize-a-cmx-vector-image-to-png-at-a-specified-dpi-for-web-usage.cs) | `CmxImage`, `PngOptions`, `VectorRasterizationOptions` | Rasterize a CMX vector image to PNG at a specified DPI for web usage. |
-| [change-cmx-drawing-background-color-to-transparent-and-save-as-png-with-alpha-channel.cs](./change-cmx-drawing-background-color-to-transparent-and-save-as-png-with-alpha-channel.cs) | `PngOptions` | Change CMX drawing background color to transparent and save as PNG with alpha ch... |
-| [scale-a-cmx-drawing-uniformly-by-a-factor-of-two-while-maintaining-line-thickness-proportions.cs](./scale-a-cmx-drawing-uniformly-by-a-factor-of-two-while-maintaining-line-thickness-proportions.cs) | `CmxImage` | Scale a CMX drawing uniformly by a factor of two while maintaining line thicknes... |
+| [export-a-cmx-drawing-to-pdf-with-vector-fidelity-and-embedded-fonts-support.cs](./export-a-cmx-drawing-to-pdf-with-vector-fidelity-and-embedded-fonts-support.cs) | `PdfOptions`, `VectorRasterizationOptions` | Export a CMX drawing to PDF with vector fidelity and embedded fonts support. |
+| [rasterize-a-cmx-vector-image-to-png-at-a-specified-dpi-for-web-usage.cs](./rasterize-a-cmx-vector-image-to-png-at-a-specified-dpi-for-web-usage.cs) | `PngOptions`, `VectorRasterizationOptions` | Rasterize a CMX vector image to PNG at a specified DPI for web usage. |
+| [change-cmx-drawing-background-color-to-transparent-and-save-as-png-with-alpha-channel.cs](./change-cmx-drawing-background-color-to-transparent-and-save-as-png-with-alpha-channel.cs) | `CmxImage`, `PngImage`, `PngOptions` | Change CMX drawing background color to transparent and save as PNG with alpha ch... |
+| [scale-a-cmx-drawing-uniformly-by-a-factor-of-two-while-maintaining-line-thickness-proportions.cs](./scale-a-cmx-drawing-uniformly-by-a-factor-of-two-while-maintaining-line-thickness-proportions.cs) | `PngOptions` | Scale a CMX drawing uniformly by a factor of two while maintaining line thicknes... |
 | [rotate-cmx-vector-content-90-degrees-clockwise-and-export-the-rotated-version-as-emf.cs](./rotate-cmx-vector-content-90-degrees-clockwise-and-export-the-rotated-version-as-emf.cs) | `EmfOptions` | Rotate CMX vector content 90 degrees clockwise and export the rotated version as... |
-| [merge-multiple-cmx-files-into-a-single-composite-drawing-preserving-layer-order.cs](./merge-multiple-cmx-files-into-a-single-composite-drawing-preserving-layer-order.cs) | `CmxImage`, `PngOptions`, `RasterImage` | Merge multiple CMX files into a single composite drawing preserving layer order. |
+| [merge-multiple-cmx-files-into-a-single-composite-drawing-preserving-layer-order.cs](./merge-multiple-cmx-files-into-a-single-composite-drawing-preserving-layer-order.cs) | `PngOptions` | Merge multiple CMX files into a single composite drawing preserving layer order. |
 | [extract-text-strings-from-a-cmx-file-and-output-them-to-a-plain-text-file-for-indexing.cs](./extract-text-strings-from-a-cmx-file-and-output-them-to-a-plain-text-file-for-indexing.cs) |  | Extract text strings from a CMX file and output them to a plain text file for in... |
-| [apply-stroke-width-adjustment-to-all-lines-in-a-cmx-drawing-for-consistent-visual-weight.cs](./apply-stroke-width-adjustment-to-all-lines-in-a-cmx-drawing-for-consistent-visual-weight.cs) | `CmxImage` | Apply stroke width adjustment to all lines in a CMX drawing for consistent visua... |
-| *...and 572 more files* | | [View all](https://github.com/aspose-imaging/agentic-net-examples/tree/26.10.0/manipulate-different-image-file-formats) |
+| [apply-stroke-width-adjustment-to-all-lines-in-a-cmx-drawing-for-consistent-visual-weight.cs](./apply-stroke-width-adjustment-to-all-lines-in-a-cmx-drawing-for-consistent-visual-weight.cs) |  | Apply stroke width adjustment to all lines in a CMX drawing for consistent visua... |
+| *...and 572 more files* | | [View all](https://github.com/aspose-imaging/agentic-net-examples/tree/26.11.0/manipulate-different-image-file-formats) |
 
 ## Category Statistics
 - Total examples: 602
@@ -140,6 +141,7 @@ See the root [agents.md](../agents.md) for repository-wide conventions and bound
 - `LoadOptions`
 - `MetaImage`
 - `MultiPageOptions`
+- `OdRasterizationOptions`
 - `OdgRasterizationOptions`
 - `ParallelOptions`
 - `PdfCoreOptions`
@@ -185,5 +187,5 @@ All tasks passed ✅
 The techniques demonstrated here complement the **Convert Image Formats** category, where developers learn to transform images between specific file types with fine‑grained control. For scenarios that demand reduced file sizes after conversion, the **Image Compression** examples provide strategies to balance quality and storage. When preserving or extracting metadata during format changes, the **Image Metadata** section offers guidance on handling EXIF and other tags. Together, these adjacent categories give a comprehensive toolkit for any .NET developer working on multi‑format imaging workflows.
 
 <!-- AUTOGENERATED:START -->
-Updated: 2026-11-16 | Run: `20261015_043039` | Examples: 602
+Updated: 2026-12-15 | Run: `20261215_045439` | Examples: 602
 <!-- AUTOGENERATED:END -->

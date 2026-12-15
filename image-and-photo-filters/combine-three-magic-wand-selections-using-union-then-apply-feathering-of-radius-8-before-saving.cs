@@ -1,16 +1,15 @@
-// HOW-TO: Combine Multiple Magic Wand Selections with Feathering and Save as PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Combine Multiple Magic Wand Selections with Feathering in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.MagicWand;
 using Aspose.Imaging.MagicWand.ImageMasks;
 
@@ -18,32 +17,28 @@ class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.jpg";
-        string outputPath = "output.png";
+        string inputPath = "input.png";
+        string outputPath = "output/output.png";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
         try
         {
-            if (!File.Exists(inputPath))
-            {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
-
             using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                MagicWandTool.Select(image, new MagicWandSettings(50, 50))
-                    .Union(new MagicWandSettings(150, 150))
-                    .Union(new MagicWandSettings(250, 250))
+                MagicWandTool.Select(image, new MagicWandSettings(10, 10))
+                    .Union(new MagicWandSettings(50, 50))
+                    .Union(new MagicWandSettings(100, 100))
                     .GetFeathered(new FeatheringSettings() { Size = 8 })
                     .Apply();
 
-                PngOptions pngOptions = new PngOptions
-                {
-                    ColorType = PngColorType.TruecolorWithAlpha
-                };
-                image.Save(outputPath, pngOptions);
+                image.Save(outputPath, new PngOptions());
             }
         }
         catch (Exception ex)
@@ -55,9 +50,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to merge several non‑contiguous regions selected by the Magic Wand tool into a single mask and smooth its edges before exporting the result as a PNG with transparency in a C# application.
- * 2. When creating a composite selection of objects at different coordinates in a photograph, applying an 8‑pixel feather to blend them naturally, and saving the final image for web use.
- * 3. When automating background removal where multiple foreground areas are selected separately, combined, feathered, and then saved as a true‑color PNG with an alpha channel.
- * 4. When processing scanned documents that require selecting multiple text blocks, unifying the selections, applying a soft edge, and outputting a high‑quality PNG for OCR preprocessing.
- * 5. When developing a graphics editor feature that lets users pick several spots with the Magic Wand, join them into one selection, add a gentle feather effect, and store the edited image in PNG format for further composition.
+ * 1. When you need to merge several non‑contiguous areas of a PNG image into a single mask and smooth the edges for a seamless cut‑out.
+ * 2. When creating a composite graphic where three separate regions are selected with a magic wand and a soft feather of radius 8 is required before exporting.
+ * 3. When automating background removal in batch processing and you must combine multiple wand selections and apply feathering to avoid harsh borders.
+ * 4. When developing a photo‑editing tool that lets users pick multiple points, unions the selections, and adds a gentle blur to the selection edge before saving.
+ * 5. When preparing images for web publishing and you want to programmatically select, unite, and feather specific parts of a raster image to improve visual quality.
  */

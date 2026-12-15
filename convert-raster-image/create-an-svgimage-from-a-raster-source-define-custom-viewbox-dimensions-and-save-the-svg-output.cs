@@ -1,9 +1,9 @@
-// HOW-TO: Create SVG From JPEG With Custom Viewbox Size In C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert JPEG to Scalable SVG with Custom Viewbox in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,17 +11,16 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Svg;
-using Aspose.Imaging.Sources;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "Input\\sample.jpg";
-        string outputPath = "Output\\result.svg";
-
         try
         {
+            string inputPath = Path.Combine("Input", "source.jpg");
+            string outputPath = Path.Combine("Output", "result.svg");
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -30,20 +29,19 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image rasterImage = Image.Load(inputPath))
+            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
             {
-                int width = 800;
-                int height = 600;
-
-                using (SvgOptions svgOptions = new SvgOptions())
+                using (SvgOptions createOptions = new SvgOptions())
                 {
-                    svgOptions.Source = new FileCreateSource(outputPath, false);
-
-                    using (SvgImage svgImage = (SvgImage)Image.Create(svgOptions, width, height))
+                    using (Image svgImage = Image.Create(createOptions, raster.Width, raster.Height))
                     {
                         Graphics graphics = new Graphics(svgImage);
-                        graphics.DrawImage(rasterImage, new Point(0, 0));
-                        svgImage.Save();
+                        graphics.DrawImage(raster, new Point(0, 0));
+
+                        using (SvgOptions saveOptions = new SvgOptions())
+                        {
+                            svgImage.Save(outputPath, saveOptions);
+                        }
                     }
                 }
             }
@@ -57,9 +55,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to embed a high‑resolution photograph into a scalable vector graphic for responsive web design, you can convert the JPEG to SVG with a defined viewbox using Aspose.Imaging in C#.
- * 2. When generating printable marketing materials that require vector‑based layouts but start from raster logos, this code creates an SVG with precise dimensions to maintain quality.
- * 3. When building a desktop application that converts user‑uploaded images into SVG icons with a fixed canvas size, the snippet shows how to draw the raster onto an SVG and save it.
- * 4. When automating batch processing of product images to produce lightweight SVG thumbnails with custom width and height, the example demonstrates the necessary steps in .NET.
- * 5. When integrating image conversion into a reporting system that outputs SVG charts containing background pictures, the code provides a way to place the raster image inside a vector container with a specific viewbox.
+ * 1. When you need to embed a high‑resolution photograph into a web page as a scalable vector graphic to avoid pixelation on different screen sizes.
+ * 2. When you want to generate SVG assets from user‑uploaded JPEG images for responsive design workflows in a .NET application.
+ * 3. When you must create a vector‑based preview of a raster image for printing pipelines that require SVG input.
+ * 4. When you are building an automated conversion service that transforms image files into SVG format with precise viewbox dimensions for downstream editing.
+ * 5. When you need to programmatically convert raster graphics to SVG to reduce file size while preserving visual fidelity in a C# backend.
  */

@@ -1,25 +1,26 @@
-// HOW-TO: Apply Gaussian Blur to BMP Image in C# with Aspose.Imaging (Aspose.Imaging for .NET)
+// HOW-TO: Apply Gaussian Blur to BMP Image Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Bmp;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.bmp";
-        string outputPath = "output\\output.bmp";
-
         try
         {
+            string inputPath = "input.bmp";
+            string outputPath = "output/output.bmp";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -30,11 +31,9 @@ class Program
 
             using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.0);
+                var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.5);
                 image.Filter(image.Bounds, blurOptions);
-
-                BmpOptions bmpOptions = new BmpOptions();
-                image.Save(outputPath, bmpOptions);
+                image.Save(outputPath, new BmpOptions());
             }
         }
         catch (Exception ex)
@@ -46,9 +45,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to soften the background of a BMP mockup for a UI design, you can use this code to apply a Gaussian blur quickly.
- * 2. When generating low‑resolution preview thumbnails of BMP assets, applying a blur can reduce visual noise before scaling.
- * 3. When preparing BMP images for print layouts that require a subtle background effect, the Gaussian blur filter creates a smooth backdrop.
- * 4. When automating batch processing of BMP files to create blurred placeholders for lazy‑loading web pages, this snippet handles each image efficiently.
- * 5. When integrating image editing into a C# desktop application, you can use the code to let users apply a Gaussian blur to their BMP photos for creative effects.
+ * 1. When you need to soften the background of a BMP mockup for a UI prototype, you can apply a Gaussian blur with Aspose.Imaging in C#.
+ * 2. When preparing assets for a game UI and want to create a blurred placeholder image from a BMP file, this code automates the process.
+ * 3. When generating printable design drafts that require a subtle blur effect on BMP backgrounds, the filter can be applied programmatically.
+ * 4. When building an automated pipeline that converts raw BMP screenshots into blurred versions for privacy or aesthetic purposes, this snippet provides the needed steps.
+ * 5. When integrating image processing into a C# application that must blur BMP images before uploading them to a web service, the code demonstrates the required filter usage.
  */

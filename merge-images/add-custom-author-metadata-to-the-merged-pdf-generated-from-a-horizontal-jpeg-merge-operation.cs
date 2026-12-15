@@ -1,9 +1,9 @@
-// HOW-TO: Add Author Metadata to PDF Created from Horizontal JPEG Merge in C# (Aspose.Imaging for .NET)
+// HOW-TO: Add Author Metadata to Horizontally Merged JPEG PDF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-12-11
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -22,61 +22,66 @@ class Program
     {
         try
         {
-            string inputDirectory = Path.Combine(Directory.GetCurrentDirectory(), "Input");
-            string outputDirectory = Path.Combine(Directory.GetCurrentDirectory(), "Output");
-            Directory.CreateDirectory(outputDirectory);
-
-            string[] imageFiles = Directory.GetFiles(inputDirectory, "*.jpg");
-            if (imageFiles.Length == 0)
+            string[] inputPaths = new string[]
             {
-                Console.Error.WriteLine("No JPEG files found in input directory.");
-                return;
-            }
+                "Input/image1.jpg",
+                "Input/image2.jpg",
+                "Input/image3.jpg"
+            };
 
-            var dimensions = new List<(int Width, int Height)>();
-            foreach (string file in imageFiles)
+            foreach (string path in inputPaths)
             {
-                if (!File.Exists(file))
+                if (!File.Exists(path))
                 {
-                    Console.Error.WriteLine($"File not found: {file}");
+                    Console.Error.WriteLine($"File not found: {path}");
                     return;
                 }
+            }
 
-                using (RasterImage img = (RasterImage)Image.Load(file))
+            string outputPath = "Output/merged.pdf";
+            string tempCanvasPath = "Output/temp.jpg";
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(tempCanvasPath));
+
+            List<Size> sizes = new List<Size>();
+            foreach (string path in inputPaths)
+            {
+                using (RasterImage img = (RasterImage)Image.Load(path))
                 {
-                    dimensions.Add((img.Width, img.Height));
+                    sizes.Add(new Size(img.Width, img.Height));
                 }
             }
 
-            int totalWidth = dimensions.Sum(d => d.Width);
-            int maxHeight = dimensions.Max(d => d.Height);
+            int totalWidth = sizes.Sum(s => s.Width);
+            int maxHeight = sizes.Max(s => s.Height);
 
-            string tempCanvasPath = Path.Combine(outputDirectory, "temp_canvas.jpg");
-            Source tempSource = new FileCreateSource(tempCanvasPath, true);
-            JpegOptions jpegOptions = new JpegOptions() { Source = tempSource, Quality = 100 };
-
-            using (JpegImage canvas = (JpegImage)Image.Create(jpegOptions, totalWidth, maxHeight))
+            FileCreateSource source = new FileCreateSource(tempCanvasPath, false);
+            using (JpegOptions jpegOptions = new JpegOptions() { Source = source, Quality = 100 })
             {
-                int offsetX = 0;
-                for (int i = 0; i < imageFiles.Length; i++)
+                using (JpegImage canvas = (JpegImage)Image.Create(jpegOptions, totalWidth, maxHeight))
                 {
-                    string file = imageFiles[i];
-                    using (RasterImage img = (RasterImage)Image.Load(file))
+                    int offsetX = 0;
+                    foreach (string path in inputPaths)
                     {
-                        var bounds = new Rectangle(offsetX, 0, img.Width, img.Height);
-                        canvas.SaveArgb32Pixels(bounds, img.LoadArgb32Pixels(img.Bounds));
-                        offsetX += img.Width;
+                        using (RasterImage img = (RasterImage)Image.Load(path))
+                        {
+                            Rectangle bounds = new Rectangle(offsetX, 0, img.Width, img.Height);
+                            int[] pixels = img.LoadArgb32Pixels(img.Bounds);
+                            canvas.SaveArgb32Pixels(bounds, pixels);
+                            offsetX += img.Width;
+                        }
+                    }
+
+                    canvas.Save();
+
+                    using (PdfOptions pdfOptions = new PdfOptions())
+                    {
+                        pdfOptions.PdfDocumentInfo = new PdfDocumentInfo();
+                        pdfOptions.PdfDocumentInfo.Author = "Custom Author";
+                        canvas.Save(outputPath, pdfOptions);
                     }
                 }
-
-                string outputPdfPath = Path.Combine(outputDirectory, "merged.pdf");
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPdfPath));
-
-                PdfOptions pdfOptions = new PdfOptions();
-                pdfOptions.PdfDocumentInfo = new PdfDocumentInfo();
-                pdfOptions.PdfDocumentInfo.Author = "Custom Author";
-
-                canvas.Save(outputPdfPath, pdfOptions);
             }
         }
         catch (Exception ex)
@@ -88,9 +93,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to combine several scanned JPEG pages into a single PDF and embed the author's name for document tracking.
- * 2. When generating a PDF report from a series of product photos and want the author field to show the photographer's name.
- * 3. When automating the creation of e‑books from image chapters and must include author metadata for compliance with publishing standards.
- * 4. When building a document management system that merges uploaded JPEG invoices into a PDF and records the user who uploaded them.
- * 5. When creating archival PDFs from horizontal image strips and need to embed author information for future search and retrieval.
+ * 1. When you need to combine several product photos side‑by‑side into a single PDF catalog and embed the creator’s name for copyright tracking.
+ * 2. When generating a printable report that stitches landscape‑oriented JPEG screenshots into one page and requires author metadata for document management systems.
+ * 3. When automating the creation of a PDF portfolio from multiple JPEG artwork files and want to record the artist’s name in the PDF properties.
+ * 4. When building a batch process that merges scanned invoice images horizontally into a PDF and adds the accountant’s name as the author for audit trails.
+ * 5. When developing a web service that returns a merged PDF of user‑uploaded JPEGs and must include custom author metadata to comply with corporate document policies.
  */

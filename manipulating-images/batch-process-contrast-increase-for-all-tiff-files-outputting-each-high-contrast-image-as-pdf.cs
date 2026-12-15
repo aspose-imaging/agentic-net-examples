@@ -3,32 +3,34 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Collections.Generic;
+using System.Linq;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Tiff;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            string inputDir = @"C:\InputTiffs";
-            string outputDir = @"C:\OutputPdfs";
+            string baseDir = Directory.GetCurrentDirectory();
+            string inputDirectory = Path.Combine(baseDir, "Input");
+            string outputDirectory = Path.Combine(baseDir, "Output");
 
-            string[] tiffFiles1 = Directory.GetFiles(inputDir, "*.tif");
-            string[] tiffFiles2 = Directory.GetFiles(inputDir, "*.tiff");
-            var allFiles = new List<string>();
-            allFiles.AddRange(tiffFiles1);
-            allFiles.AddRange(tiffFiles2);
+            Directory.CreateDirectory(inputDirectory);
+            Directory.CreateDirectory(outputDirectory);
 
-            foreach (var inputPath in allFiles)
+            string[] files = Directory.GetFiles(inputDirectory, "*.*")
+                .Where(f => f.EndsWith(".tif", StringComparison.OrdinalIgnoreCase) ||
+                            f.EndsWith(".tiff", StringComparison.OrdinalIgnoreCase))
+                .ToArray();
+
+            foreach (string inputPath in files)
             {
                 if (!File.Exists(inputPath))
                 {
@@ -36,20 +38,20 @@ class Program
                     return;
                 }
 
+                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
+                string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".pdf");
+
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
                 using (Image image = Image.Load(inputPath))
                 {
-                    if (image is RasterImage raster)
+                    RasterImage raster = (RasterImage)image;
+                    raster.AdjustContrast(50f);
+
+                    using (PdfOptions pdfOptions = new PdfOptions())
                     {
-                        raster.AdjustContrast(50);
+                        image.Save(outputPath, pdfOptions);
                     }
-
-                    string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
-                    string outputPath = Path.Combine(outputDir, fileNameWithoutExt + ".pdf");
-
-                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                    var pdfOptions = new PdfOptions();
-                    image.Save(outputPath, pdfOptions);
                 }
             }
         }
@@ -62,9 +64,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically enhance the visual clarity of a large collection of scanned TIFF documents before archiving them as searchable PDFs.
- * 2. When a medical imaging workflow requires batch processing of radiology TIFF files to improve contrast and convert them to PDF for easier distribution to clinicians.
- * 3. When a legal firm wants to increase the readability of multi‑page TIFF contracts and output each file as a PDF for client review.
- * 4. When a printing service must prepare high‑contrast TIFF artwork for PDF preview without manually editing each image.
- * 5. When an automated document management system needs to standardize incoming TIFF scans by adjusting contrast and storing them in PDF format for long‑term storage.
+ * 1. When you need to automatically enhance the readability of scanned documents by increasing contrast and converting a folder of TIFF files to searchable PDF reports.
+ * 2. When a medical imaging system must batch‑process radiology TIFF scans to improve visual clarity before archiving them as PDF files.
+ * 3. When a legal firm wants to prepare high‑contrast PDFs from a collection of multi‑page TIFF evidence files for courtroom presentation.
+ * 4. When an archival project requires converting legacy TIFF photographs to PDF while boosting contrast to preserve detail for online viewing.
+ * 5. When a document management workflow needs to programmatically adjust contrast on all incoming TIFF uploads and store the results as PDF using C# and Aspose.Imaging.
  */

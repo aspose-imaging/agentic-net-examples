@@ -1,9 +1,9 @@
-// HOW-TO: Convert BMP to 8‑Bit Indexed PSD with Custom Grayscale Palette in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert BMP to PSD with 8‑Bit Indexed Palette in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,7 +11,6 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Psd;
-using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -19,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = Path.Combine("Input", "source.bmp");
-            string outputPath = Path.Combine("Output", "result.psd");
+            string inputPath = Path.Combine("Input", "sample.bmp");
+            string outputPath = Path.Combine("Output", "sample.psd");
 
             if (!File.Exists(inputPath))
             {
@@ -32,22 +31,19 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                PsdOptions options = new PsdOptions();
-                options.Source = new FileCreateSource(outputPath, false);
-                options.ColorMode = ColorModes.Indexed;
-
                 Color[] paletteColors = new Color[256];
                 for (int i = 0; i < 256; i++)
                 {
-                    paletteColors[i] = Color.FromArgb(i, i, i);
+                    byte value = (byte)i;
+                    paletteColors[i] = Color.FromArgb(255, value, value, value);
                 }
-                options.Palette = new ColorPalette(paletteColors);
 
-                using (Image psd = Image.Create(options, image.Width, image.Height))
+                using (PsdOptions options = new PsdOptions())
                 {
-                    Graphics graphics = new Graphics(psd);
-                    graphics.DrawImage(image, 0, 0);
-                    psd.Save();
+                    options.ColorMode = ColorModes.Indexed;
+                    options.Palette = new ColorPalette(paletteColors);
+
+                    image.Save(outputPath, options);
                 }
             }
         }
@@ -60,9 +56,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to import legacy BMP assets into Photoshop while preserving a limited 256‑color palette for web‑optimized graphics.
- * 2. When generating PSD files for a design pipeline that requires 8‑bit indexed mode to reduce file size without losing specific grayscale tones.
- * 3. When converting scanned bitmap images to PSD format to allow layer‑based editing in Photoshop while maintaining a custom color map.
- * 4. When building an automated batch process that transforms BMP icons into indexed PSDs for use in UI mockups with a predefined palette.
- * 5. When creating PSD previews of BMP textures for game development, ensuring the output uses an 8‑bit indexed color mode with a controlled palette.
+ * 1. When you need to export a bitmap image to Photoshop format while preserving a limited 256‑color palette for compatibility with older PSD files.
+ * 2. When you are generating PSD files programmatically from BMP assets for a design pipeline that requires indexed color mode.
+ * 3. When you must create a grayscale PSD with a custom palette for printing workflows that only support 8‑bit indexed images.
+ * 4. When you want to batch‑convert BMP icons into PSD layers that can be edited in Photoshop without losing color indexing.
+ * 5. When you are building a .NET service that transforms user‑uploaded BMP files into PSD files with a specific palette for downstream image analysis.
  */

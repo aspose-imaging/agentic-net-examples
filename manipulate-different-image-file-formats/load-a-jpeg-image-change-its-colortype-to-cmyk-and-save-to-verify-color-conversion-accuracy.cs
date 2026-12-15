@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-24
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -31,9 +31,11 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                JpegOptions options = new JpegOptions();
-                options.ColorType = JpegCompressionColorMode.Cmyk;
-                image.Save(outputPath, options);
+                var jpegOptions = new JpegOptions
+                {
+                    ColorType = JpegCompressionColorMode.Cmyk
+                };
+                image.Save(outputPath, jpegOptions);
             }
         }
         catch (Exception ex)
@@ -45,9 +47,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When preparing print‑ready artwork, you need to convert RGB JPEGs to CMYK to match the press color profile.
- * 2. When integrating a web service that receives JPEGs and must store them in CMYK for downstream publishing pipelines.
- * 3. When validating color conversion accuracy by saving a JPEG with the CMYK color mode and comparing it to the original.
- * 4. When migrating a legacy image library to Aspose.Imaging and need to ensure JPEGs are saved in CMYK for compliance with branding guidelines.
- * 5. When building a batch processing tool that converts user‑uploaded JPEG photos to CMYK before archiving them in a digital asset management system.
+ * 1. When preparing images for professional printing you need to convert RGB JPEGs to CMYK to ensure accurate color reproduction.
+ * 2. When integrating a .NET application with a workflow that requires all uploaded photos to be stored in CMYK JPEG format for downstream publishing systems.
+ * 3. When validating color profile conversions, you can load a JPEG, change its ColorType to CMYK, and save it to compare the results.
+ * 4. When migrating a legacy image library to use Aspose.Imaging, you may need to programmatically change JPEG color modes without manual editing.
+ * 5. When building an automated batch process that converts user‑submitted JPEGs to CMYK before sending them to a print‑on‑demand service.
  */

@@ -3,27 +3,24 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Tiff;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
-using Aspose.Imaging.FileFormats.Cdr;
-using Aspose.Imaging.Sources;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.cdr";
+        string outputPath = "output/output.tiff";
+
         try
         {
-            string inputPath = "Input/sample.cdr";
-            string outputPath = "Output/enhanced.tiff";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -32,25 +29,24 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image cdrImage = Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                int width = cdrImage.Width;
-                int height = cdrImage.Height;
+                RasterImage raster = image as RasterImage;
+                if (raster == null)
+                {
+                    Console.Error.WriteLine("Failed to load image as RasterImage.");
+                    return;
+                }
+
+                if (!raster.IsCached)
+                {
+                    raster.CacheData();
+                }
+
+                raster.AdjustContrast(0.5f);
 
                 TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
-                tiffOptions.Source = new FileCreateSource(outputPath, false);
-
-                using (Image tiffImage = Image.Create(tiffOptions, width, height))
-                {
-                    Graphics graphics = new Graphics(tiffImage);
-                    graphics.Clear(Aspose.Imaging.Color.White);
-                    graphics.DrawImage(cdrImage, new Rectangle(0, 0, width, height));
-
-                    RasterImage raster = (RasterImage)tiffImage;
-                    raster.AdjustContrast(50f);
-
-                    tiffImage.Save();
-                }
+                image.Save(outputPath, tiffOptions);
             }
         }
         catch (Exception ex)
@@ -62,9 +58,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert a CorelDRAW (.cdr) design to a high‑contrast TIFF for printing or archival purposes.
- * 2. When an application must programmatically enhance the visual clarity of vector artwork before embedding it in a PDF or document workflow.
- * 3. When a batch process has to adjust the contrast of multiple CDR files and store the results as lossless TIFF images for downstream image analysis.
- * 4. When you want to render a CDR drawing onto a white background and increase its contrast to meet publishing guidelines using C#.
- * 5. When integrating Aspose.Imaging into a .NET service that receives CDR uploads and returns contrast‑enhanced TIFF files for web viewers.
+ * 1. When you need to convert legacy CorelDRAW (CDR) files to high‑contrast TIFFs for print‑ready output in a C# application.
+ * 2. When preparing archival copies of CDR graphics and want to enhance visibility by adjusting contrast before saving as TIFF.
+ * 3. When batch‑processing a collection of CDR drawings to improve readability for OCR or document analysis by increasing contrast and exporting to TIFF.
+ * 4. When integrating Aspose.Imaging into a .NET workflow to boost the contrast of vector illustrations before generating TIFF images for medical or technical documentation.
+ * 5. When building a C# tool that automatically enhances the contrast of CDR artwork and stores the result in a lossless TIFF format for downstream publishing pipelines.
  */

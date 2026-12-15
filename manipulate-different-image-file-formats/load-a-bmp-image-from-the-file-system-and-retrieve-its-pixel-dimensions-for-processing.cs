@@ -3,13 +3,12 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
-using Aspose.Imaging.FileFormats.Bmp;
 
 class Program
 {
@@ -18,6 +17,7 @@ class Program
         try
         {
             string inputPath = "input.bmp";
+            string outputPath = "output.txt";
 
             if (!File.Exists(inputPath))
             {
@@ -25,13 +25,20 @@ class Program
                 return;
             }
 
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+
             using (Image image = Image.Load(inputPath))
             {
-                RasterImage raster = (RasterImage)image;
-                int width = raster.Width;
-                int height = raster.Height;
+                int width = image.Width;
+                int height = image.Height;
 
                 Console.WriteLine($"Width: {width}, Height: {height}");
+
+                using (var writer = new StreamWriter(outputPath))
+                {
+                    writer.WriteLine($"Width: {width}");
+                    writer.WriteLine($"Height: {height}");
+                }
             }
         }
         catch (Exception ex)
@@ -43,9 +50,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to validate that an uploaded BMP file meets specific size requirements before further processing.
- * 2. When generating thumbnails or resizing images, you first need the original BMP dimensions to calculate scaling ratios.
- * 3. When integrating BMP images into a PDF or report, you must know the pixel width and height to position them correctly.
- * 4. When performing batch image analysis, retrieving each BMP's dimensions helps filter out images that are too small or too large.
- * 5. When logging or auditing image assets, capturing the BMP's width and height provides essential metadata for inventory tracking.
+ * 1. When you need to read a BMP file and determine its pixel size before resizing or cropping it in a C# application.
+ * 2. When you want to validate that uploaded BMP images meet specific width and height requirements for a web portal.
+ * 3. When you are generating a report that lists the dimensions of a batch of BMP assets stored on disk.
+ * 4. When you need to feed image dimensions into a downstream algorithm, such as layout calculation or thumbnail generation, using Aspose.Imaging.
+ * 5. When you are troubleshooting image processing pipelines and need to log the original BMP dimensions to a text file for debugging.
  */

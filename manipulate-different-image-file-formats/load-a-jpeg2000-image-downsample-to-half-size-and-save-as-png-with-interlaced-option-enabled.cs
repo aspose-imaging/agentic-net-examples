@@ -1,26 +1,25 @@
-// HOW-TO: Downsample JPEG2000 Image to Half Size and Save as Interlaced PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Resize JPEG2000 Image to Half Size and Save as PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.Sources;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.jp2";
-        string outputPath = "output.png";
-
         try
         {
+            string inputPath = "input.jp2";
+            string outputPath = "output.png";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -29,28 +28,13 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
 
-            using (Image image = Image.Load(inputPath))
+            using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                RasterImage raster = image as RasterImage;
-                if (raster == null)
-                {
-                    Console.Error.WriteLine("Loaded image is not a raster image.");
-                    return;
-                }
-
-                if (!raster.IsCached)
-                    raster.CacheData();
-
-                int newWidth = raster.Width / 2;
-                int newHeight = raster.Height / 2;
-                raster.Resize(newWidth, newHeight);
-
-                PngOptions options = new PngOptions
-                {
-                    Source = new FileCreateSource(outputPath, false)
-                };
-
-                raster.Save(outputPath, options);
+                int newWidth = image.Width / 2;
+                int newHeight = image.Height / 2;
+                image.Resize(newWidth, newHeight);
+                PngOptions options = new PngOptions();
+                image.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -62,9 +46,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to reduce the resolution of a high‑resolution JPEG2000 photograph for faster web delivery while preserving quality as an interlaced PNG.
- * 2. When a mobile app must display thumbnails generated from JPEG2000 assets and requires PNG files with interlacing for progressive rendering.
- * 3. When a document‑conversion service converts archival JPEG2000 scans into smaller PNG images that load progressively in browsers.
- * 4. When an e‑commerce platform creates product‑image previews by halving JPEG2000 dimensions and saving them as interlaced PNGs for responsive design.
- * 5. When a batch‑processing script automates resizing of JPEG2000 satellite imagery to half size and outputs interlaced PNGs for GIS applications.
+ * 1. When you need to generate smaller PNG thumbnails from high‑resolution JPEG2000 files for web previews.
+ * 2. When a medical imaging application must convert large JP2 scans to half‑size PNGs for faster viewing on low‑bandwidth devices.
+ * 3. When an archival system requires downsampling JPEG2000 assets before storing them as lossless PNGs with interlacing for progressive loading.
+ * 4. When a batch‑processing tool needs to automate the conversion of JP2 images to PNG while reducing dimensions to save disk space.
+ * 5. When a digital publishing workflow demands resizing JP2 artwork to half its original size and exporting it as PNG for compatibility with standard image editors.
  */

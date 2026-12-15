@@ -1,9 +1,9 @@
-// HOW-TO: Save PNG Image With Aspose.Imaging In C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Edge Detection Convolution Filter to PNG Image in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-14
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -16,11 +16,11 @@ class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.png";
+        string outputPath = "output.png";
+
         try
         {
-            string inputPath = "Input/input.png";
-            string outputPath = "Output/output.png";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -29,13 +29,23 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
+            double[,] customKernel = new double[,]
+            {
+                { -1, -1, -1 },
+                { -1,  8, -1 },
+                { -1, -1, -1 }
+            };
+
             using (RasterImage raster = (RasterImage)Image.Load(inputPath))
             {
-                var pngOptions = new PngOptions
+                var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(customKernel);
+                raster.Filter(raster.Bounds, filterOptions);
+
+                PngOptions options = new PngOptions
                 {
                     Source = new FileCreateSource(outputPath, false)
                 };
-                raster.Save(outputPath, pngOptions);
+                raster.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -47,9 +57,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to load an existing PNG file, optionally modify it, and reliably save it back to disk using Aspose.Imaging in a C# application.
- * 2. When your .NET service must generate PNG thumbnails from user‑uploaded images while ensuring the output is created with Aspose.Imaging’s PNG options.
- * 3. When you want to programmatically copy or re‑encode a PNG image to a new location without losing quality in a Windows desktop tool.
- * 4. When an automated batch process has to verify that a PNG file exists, create the output folder if needed, and write the image using Aspose.Imaging’s file source handling.
- * 5. When integrating Aspose.Imaging into a CI pipeline to validate that PNG assets can be opened and saved without errors before deployment.
+ * 1. When you need to highlight edges in a scanned drawing before further analysis.
+ * 2. When you want to preprocess a PNG screenshot to emphasize outlines for OCR.
+ * 3. When you are building a C# tool that automatically detects borders in user‑uploaded images.
+ * 4. When you need to convert a raster image to a high‑contrast version for printing.
+ * 5. When you are creating a batch process that applies edge detection to multiple PNG files for visual inspection.
  */

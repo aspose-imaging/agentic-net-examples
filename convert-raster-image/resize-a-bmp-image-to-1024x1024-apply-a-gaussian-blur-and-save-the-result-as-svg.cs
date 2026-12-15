@@ -3,59 +3,61 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-20
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.ImageFilters.FilterOptions;
 
-class Program
+namespace ImagingNet
 {
-    static void Main(string[] args)
+    class Program
     {
-        string inputPath = "input.bmp";
-        string outputPath = "output/result.svg";
-
-        try
+        static void Main(string[] args)
         {
-            if (!File.Exists(inputPath))
+            try
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+                string inputPath = "input.bmp";
+                string outputPath = "output.svg";
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (Image image = Image.Load(inputPath))
-            {
-                RasterImage raster = image as RasterImage;
-                if (raster == null)
+                if (!File.Exists(inputPath))
                 {
-                    Console.Error.WriteLine("Loaded image is not a raster image.");
+                    Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
 
-                raster.Resize(1024, 1024);
-                var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.0);
-                raster.Filter(raster.Bounds, blurOptions);
-                SvgOptions svgOptions = new SvgOptions();
-                raster.Save(outputPath, svgOptions);
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                using (RasterImage image = (RasterImage)Image.Load(inputPath))
+                {
+                    if (!image.IsCached)
+                        image.CacheData();
+
+                    image.Resize(1024, 1024, ResizeType.NearestNeighbourResample);
+
+                    var blurOptions = new GaussianBlurFilterOptions(5, 1.0);
+                    image.Filter(image.Bounds, blurOptions);
+
+                    var svgOptions = new SvgOptions();
+                    image.Save(outputPath, svgOptions);
+                }
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Error: {ex.Message}");
+            }
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert a high‑resolution BMP logo into a scalable SVG for web use while smoothing edges with a Gaussian blur.
- * 2. When preparing product images for responsive design, you resize the bitmap to a fixed 1024×1024 size, blur it to reduce noise, and output SVG for crisp scaling.
- * 3. When generating vector‑based thumbnails from legacy BMP files, applying a blur to create a soft‑focus effect before saving as SVG.
- * 4. When automating a batch process that transforms scanned BMP documents into lightweight SVG graphics with a uniform size and subtle blur for visual consistency.
- * 5. When integrating image preprocessing into a C# application that requires raster images to be resized, blurred, and exported as SVG for further vector editing.
+ * 1. When a developer needs to convert a high‑resolution bitmap into a scalable vector for web graphics while applying a soft blur effect.
+ * 2. When an application must generate thumbnail‑size SVG previews from BMP files for faster loading in browsers.
+ * 3. When a batch‑processing tool has to standardize image dimensions to 1024×1024 and add a Gaussian blur before exporting to SVG for printing pipelines.
+ * 4. When a UI component requires blurred background images in SVG format to maintain crisp scaling on different screen densities.
+ * 5. When a migration script transforms legacy BMP assets into SVG with consistent size and blur for use in modern responsive designs.
  */

@@ -1,9 +1,9 @@
-// HOW-TO: Convert APNG Animation to GIF in C# Using Aspose.Imaging (Aspose.Imaging for .NET)
+// HOW-TO: Convert APNG Animation to GIF in C# with Aspose.Imaging (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-16
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,54 +11,40 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
-namespace ApngToGifConverter
+class Program
 {
-    class Program
+    static void Main(string[] args)
     {
-        static void Main()
+        try
         {
-            try
+            string inputPath = "Input\\animation.apng";
+            string outputPath = "Output\\animation.gif";
+
+            if (!File.Exists(inputPath))
             {
-                // Hardcoded input and output paths
-                string inputPath = "input.apng";
-                string outputPath = "output.gif";
-
-                // Verify input file exists
-                if (!File.Exists(inputPath))
-                {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
-                }
-
-                // Ensure output directory exists
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
-
-                // Load the APNG image
-                using (Image image = Image.Load(inputPath))
-                {
-                    // Save as GIF using appropriate options
-                    var gifOptions = new GifOptions
-                    {
-                        // Preserve animation frames if needed (default behavior)
-                    };
-                    image.Save(outputPath, gifOptions);
-                }
-
-                Console.WriteLine($"Successfully converted '{inputPath}' to '{outputPath}'.");
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
             }
-            catch (Exception ex)
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            using (Image image = Image.Load(inputPath))
             {
-                Console.Error.WriteLine($"Error: {ex.Message}");
+                image.Save(outputPath, new GifOptions());
             }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to serve animated images on browsers that only support GIF, you can convert APNG files to GIF using C# and Aspose.Imaging.
- * 2. When an e‑commerce platform stores product animations as APNG but the email marketing system only accepts GIF, this code enables batch conversion.
- * 3. When a game developer wants to reuse existing APNG sprite animations in a legacy UI that only renders GIF, the snippet provides a quick conversion.
- * 4. When a content management system must generate thumbnail previews of animated assets and store them as GIF for compatibility, this approach automates the process.
- * 5. When a mobile app backend receives user‑uploaded APNG files and must deliver them as GIF to ensure playback across all major browsers, the code handles the conversion safely.
+ * 1. When you need to display an animated PNG on browsers that only support GIF, you can convert the APNG to GIF using C# and Aspose.Imaging.
+ * 2. When preparing assets for email newsletters that require GIF format, you can transform APNG animations into GIFs programmatically.
+ * 3. When creating a fallback for mobile apps that cannot render APNG, you can generate a GIF version of the animation with this code.
+ * 4. When automating a batch process to migrate legacy APNG files to a universally supported GIF format for a content management system.
+ * 5. When testing cross‑browser compatibility, you can convert an APNG to GIF and verify that the resulting file plays correctly in major browsers.
  */

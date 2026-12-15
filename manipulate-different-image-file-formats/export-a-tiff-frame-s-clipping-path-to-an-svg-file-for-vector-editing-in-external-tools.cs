@@ -3,13 +3,17 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Tiff;
+using Aspose.Imaging.FileFormats.Tiff.PathResources;
+using Aspose.Imaging.FileFormats.Svg;
+using Aspose.Imaging.Sources;
 using Aspose.Imaging.Shapes;
 
 class Program
@@ -19,7 +23,7 @@ class Program
         try
         {
             string inputPath = "Input/sample.tif";
-            string outputPath = "Output/clip.svg";
+            string outputPath = "Output/clipPath.svg";
 
             if (!File.Exists(inputPath))
             {
@@ -29,27 +33,34 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (TiffImage tiff = (TiffImage)Aspose.Imaging.Image.Load(inputPath))
+            using (Image tiffImage = Image.Load(inputPath))
             {
-                TiffFrame frame = tiff.ActiveFrame;
-                var pathResources = frame.PathResources;
+                TiffImage tiff = (TiffImage)tiffImage;
+
+                var pathResources = tiff.ActiveFrame.PathResources;
                 if (pathResources == null || pathResources.Count == 0)
                 {
                     Console.Error.WriteLine("No clipping path found in the TIFF frame.");
                     return;
                 }
 
-                var pathResource = pathResources[0];
-                var graphicsPath = Aspose.Imaging.FileFormats.Tiff.PathResources.PathResourceConverter.ToGraphicsPath(
-                    new[] { pathResource }, frame.Size);
+                GraphicsPath graphicsPath = PathResourceConverter.ToGraphicsPath(
+                    pathResources.ToArray(),
+                    tiff.ActiveFrame.Size);
 
-                var svgOptions = new SvgOptions();
-                using (Aspose.Imaging.Image svgImage = Aspose.Imaging.Image.Create(svgOptions, frame.Width, frame.Height))
+                using (Image svgImage = Image.Create(
+                    new SvgOptions
+                    {
+                        Source = new FileCreateSource(outputPath, false)
+                    },
+                    tiff.Width,
+                    tiff.Height))
                 {
-                    var graphics = new Aspose.Imaging.Graphics(svgImage);
-                    var pen = new Aspose.Imaging.Pen(Aspose.Imaging.Color.Black);
+                    SvgImage svg = (SvgImage)svgImage;
+                    Graphics graphics = new Graphics(svg);
+                    Pen pen = new Pen(Color.Black);
                     graphics.DrawPath(pen, graphicsPath);
-                    svgImage.Save(outputPath);
+                    svg.Save();
                 }
             }
         }
@@ -62,9 +73,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to edit a TIFF image's vector clipping mask in Illustrator, you can extract it as an SVG file.
- * 2. When converting legacy scanned documents that contain clipping paths into scalable vector graphics for web display.
- * 3. When preparing print‑ready assets and you must separate the clipping path from a multi‑page TIFF for further vector editing.
- * 4. When automating a workflow that moves region‑of‑interest data from TIFF frames into SVG for use in CAD or GIS tools.
- * 5. When building a C# application that validates the presence of a clipping path in a TIFF and exports it for downstream vector processing.
+ * 1. When you need to extract a vector clipping mask from a multi‑page TIFF and edit it in a design tool such as Adobe Illustrator, you can export the path to an SVG file.
+ * 2. When a publishing workflow requires converting raster‑based TIFF cut‑outs into scalable SVG assets for responsive web layouts, this code automates the conversion.
+ * 3. When a digital archiving system must preserve the original clipping information of scanned documents and make it searchable as vector data, you can save the path as SVG.
+ * 4. When a graphics application needs to reuse a TIFF’s embedded clipping path as a vector shape for further drawing or animation in a C# project, the code provides the necessary export.
+ * 5. When you are building a batch‑processing tool that extracts and validates clipping paths from thousands of TIFF files before sending them to a vector‑editing pipeline, this snippet handles the extraction and SVG creation.
  */

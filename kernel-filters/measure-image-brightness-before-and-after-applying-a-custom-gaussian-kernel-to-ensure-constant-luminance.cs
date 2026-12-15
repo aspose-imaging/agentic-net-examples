@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -15,42 +15,61 @@ class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.jpg";
-        string outputPath = "output.jpg";
-
-        if (!File.Exists(inputPath))
-        {
-            Console.Error.WriteLine($"File not found: {inputPath}");
-            return;
-        }
-
-        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
         try
         {
-            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
-            {
-                Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)image;
+            string inputPath = "input.jpg";
+            string outputPath = "output\\output.jpg";
 
-                int[] beforePixels = raster.LoadArgb32Pixels(raster.Bounds);
-                double beforeBrightness = ComputeAverageBrightness(beforePixels);
-                Console.WriteLine($"Average brightness before: {beforeBrightness:F4}");
+            if (!File.Exists(inputPath))
+            {
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            using (var image = Aspose.Imaging.Image.Load(inputPath))
+            {
+                var raster = (Aspose.Imaging.RasterImage)image;
+                if (!raster.IsCached)
+                    raster.CacheData();
+
+                int[] pixelsBefore = raster.LoadArgb32Pixels(raster.Bounds);
+                long totalBefore = 0;
+                foreach (int pixel in pixelsBefore)
+                {
+                    int r = (pixel >> 16) & 0xFF;
+                    int g = (pixel >> 8) & 0xFF;
+                    int b = pixel & 0xFF;
+                    totalBefore += r + g + b;
+                }
+                double brightnessBefore = totalBefore / (double)(pixelsBefore.Length * 3);
+                Console.WriteLine($"Brightness before: {brightnessBefore}");
 
                 double[,] customKernel = new double[,]
                 {
-                    { 0.0625, 0.125, 0.0625 },
-                    { 0.125,  0.25,  0.125 },
-                    { 0.0625, 0.125, 0.0625 }
+                    { 0.0625, 0.125,  0.0625 },
+                    { 0.125,  0.25,   0.125  },
+                    { 0.0625, 0.125,  0.0625 }
                 };
 
-                raster.Filter(raster.Bounds, new ConvolutionFilterOptions(customKernel));
+                var filterOptions = new ConvolutionFilterOptions(customKernel);
+                raster.Filter(raster.Bounds, filterOptions);
 
-                int[] afterPixels = raster.LoadArgb32Pixels(raster.Bounds);
-                double afterBrightness = ComputeAverageBrightness(afterPixels);
-                Console.WriteLine($"Average brightness after: {afterBrightness:F4}");
+                int[] pixelsAfter = raster.LoadArgb32Pixels(raster.Bounds);
+                long totalAfter = 0;
+                foreach (int pixel in pixelsAfter)
+                {
+                    int r = (pixel >> 16) & 0xFF;
+                    int g = (pixel >> 8) & 0xFF;
+                    int b = pixel & 0xFF;
+                    totalAfter += r + g + b;
+                }
+                double brightnessAfter = totalAfter / (double)(pixelsAfter.Length * 3);
+                Console.WriteLine($"Brightness after: {brightnessAfter}");
 
-                var jpegOptions = new JpegOptions();
-                image.Save(outputPath, jpegOptions);
+                var saveOptions = new JpegOptions();
+                raster.Save(outputPath, saveOptions);
             }
         }
         catch (Exception ex)
@@ -58,26 +77,13 @@ class Program
             Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
-
-    static double ComputeAverageBrightness(int[] argbPixels)
-    {
-        long total = 0;
-        foreach (int pixel in argbPixels)
-        {
-            int r = (pixel >> 16) & 0xFF;
-            int g = (pixel >> 8) & 0xFF;
-            int b = pixel & 0xFF;
-            total += (r + g + b) / 3;
-        }
-        return (double)total / argbPixels.Length;
-    }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to verify that applying a custom Gaussian blur does not unintentionally darken or brighten JPEG photos in an automated editing workflow.
- * 2. When building a quality‑control step that logs average luminance before and after smoothing to ensure consistent visual output across a batch of images.
- * 3. When developing a machine‑vision preprocessing pipeline that requires brightness monitoring to maintain reliable detection after applying a convolution filter.
- * 4. When preparing medical or scientific images for analysis and must confirm that a custom kernel preserves overall brightness while reducing noise.
- * 5. When creating an artistic effect with a custom kernel and want to compare pre‑ and post‑filter brightness to fine‑tune the visual impact.
+ * 1. When you need to verify that applying a Gaussian blur does not unintentionally darken or brighten a JPEG photo in an automated image‑processing pipeline.
+ * 2. When you want to compare the average luminance of an image before and after a custom convolution filter for quality‑control in a photo‑editing application.
+ * 3. When you are building a C# service that caches raster data, applies a custom kernel, and must log brightness changes for compliance reporting.
+ * 4. When you need to ensure consistent visual appearance across filtered images by measuring and adjusting brightness after applying Aspose.Imaging’s ConvolutionFilterOptions.
+ * 5. When you are debugging a custom image‑enhancement algorithm and need to output the before‑and‑after brightness values for PNG or BMP files.
  */

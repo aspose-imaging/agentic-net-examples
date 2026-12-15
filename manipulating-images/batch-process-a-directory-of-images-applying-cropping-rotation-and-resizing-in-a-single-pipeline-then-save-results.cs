@@ -1,9 +1,9 @@
-// HOW-TO: Batch Crop Rotate and Resize Images in a Folder Using C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Crop Rotate and Resize Images from Folder Using Aspose.Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,79 +12,52 @@ using Aspose.Imaging;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string baseDir = Directory.GetCurrentDirectory();
-            string inputDirectory = Path.Combine(baseDir, "Input");
-            string outputDirectory = Path.Combine(baseDir, "Output");
+            string inputDirectory = @"C:\Images\Input";
+            string outputDirectory = @"C:\Images\Output";
 
-            if (!Directory.Exists(inputDirectory))
-            {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
-                return;
-            }
+            // Ensure the base output directory exists
+            Directory.CreateDirectory(outputDirectory);
 
-            if (!Directory.Exists(outputDirectory))
-            {
-                Directory.CreateDirectory(outputDirectory);
-            }
+            // Processing parameters
+            int cropLeft = 10;
+            int cropRight = 10;
+            int cropTop = 10;
+            int cropBottom = 10;
+            float rotationAngle = 90f; // degrees
+            int resizeWidth = 800;
+            int resizeHeight = 600;
 
-            string[] files = Directory.GetFiles(inputDirectory);
-            foreach (string inputPath in files)
+            foreach (string inputPath in Directory.GetFiles(inputDirectory))
             {
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
-                    continue;
+                    return;
                 }
 
-                string fileName = Path.GetFileNameWithoutExtension(inputPath);
-                string extension = Path.GetExtension(inputPath);
-                string outputPath = Path.Combine(outputDirectory, fileName + "_processed" + extension);
+                string fileName = Path.GetFileName(inputPath);
+                string outputPath = Path.Combine(outputDirectory, fileName);
 
+                // Ensure the directory for the output file exists
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                using (Image image = Image.Load(inputPath))
+                using (RasterImage image = (RasterImage)Image.Load(inputPath))
                 {
-                    if (image is RasterImage rasterImage)
-                    {
-                        if (!rasterImage.IsCached)
-                        {
-                            rasterImage.CacheData();
-                        }
+                    // Crop by shifts
+                    image.Crop(cropLeft, cropRight, cropTop, cropBottom);
 
-                        // Crop 50 pixels from each side if possible
-                        int cropLeft = 50;
-                        int cropTop = 50;
-                        int cropRight = 50;
-                        int cropBottom = 50;
-                        int newWidth = rasterImage.Width - cropLeft - cropRight;
-                        int newHeight = rasterImage.Height - cropTop - cropBottom;
+                    // Rotate by specific angle
+                    image.Rotate(rotationAngle);
 
-                        if (newWidth > 0 && newHeight > 0)
-                        {
-                            Rectangle cropRect = new Rectangle(cropLeft, cropTop, newWidth, newHeight);
-                            rasterImage.Crop(cropRect);
-                        }
+                    // Resize
+                    image.Resize(resizeWidth, resizeHeight);
 
-                        // Rotate 90 degrees clockwise with white background
-                        rasterImage.Rotate(90f, true, Color.White);
-
-                        // Resize to half of current dimensions
-                        int resizeWidth = rasterImage.Width / 2;
-                        int resizeHeight = rasterImage.Height / 2;
-                        rasterImage.Resize(resizeWidth, resizeHeight, ResizeType.NearestNeighbourResample);
-
-                        rasterImage.Save(outputPath);
-                    }
-                    else
-                    {
-                        // For non‑raster images, simply save a copy
-                        image.Save(outputPath);
-                    }
+                    // Save the processed image
+                    image.Save(outputPath);
                 }
             }
         }
@@ -97,9 +70,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically trim borders, rotate, and resize dozens of JPEG or PNG photos stored in a folder before uploading them to a web gallery.
- * 2. When a document management system must preprocess scanned TIFF files by cropping edges, aligning orientation, and scaling them to a standard size during import.
- * 3. When an e‑commerce platform wants to generate uniformly sized product thumbnails from a batch of high‑resolution images on the server side.
- * 4. When a mobile app backend has to prepare user‑submitted images by removing unwanted margins, correcting rotation, and reducing dimensions to meet API size limits.
- * 5. When a reporting tool requires batch conversion of raw camera RAW files into smaller, correctly oriented PNGs for inclusion in PDF reports.
+ * 1. When you need to automatically prepare a large set of product photos by trimming borders, rotating them to portrait orientation, and scaling them to a standard size before uploading to an e‑commerce site.
+ * 2. When a desktop application must process scanned documents in bulk, removing unwanted margins, aligning pages, and resizing them to fit a predefined template for archival storage.
+ * 3. When a photo‑management tool has to generate thumbnails for an entire gallery, applying a uniform crop, rotating images to a consistent angle, and resizing them to thumbnail dimensions.
+ * 4. When a batch conversion script is required to normalize image assets for a mobile app, ensuring each picture is cropped, rotated to landscape, and resized to the app’s required resolution.
+ * 5. When a server‑side service needs to clean up user‑uploaded images by cutting off edge artifacts, correcting orientation, and adjusting dimensions before saving them to a cloud bucket.
  */

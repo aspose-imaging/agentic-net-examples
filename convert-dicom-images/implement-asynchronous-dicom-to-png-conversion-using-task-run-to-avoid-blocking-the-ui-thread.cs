@@ -1,9 +1,9 @@
-// HOW-TO: Asynchronously Convert DICOM Files To PNG In C# Using Task.Run (Aspose.Imaging for .NET)
+// HOW-TO: Asynchronously Convert DICOM To PNG Using Task.Run In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,16 +12,16 @@ using System.Threading.Tasks;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
-namespace DicomToPngConverter
+namespace DicomToPngAsync
 {
     class Program
     {
-        static async Task Main(string[] args)
+        static async Task Main()
         {
             try
             {
                 string inputPath = "input.dcm";
-                string outputPath = "output\\converted.png";
+                string outputPath = "output\\output.png";
 
                 if (!File.Exists(inputPath))
                 {
@@ -35,8 +35,8 @@ namespace DicomToPngConverter
                 {
                     using (Image image = Image.Load(inputPath))
                     {
-                        var pngOptions = new PngOptions();
-                        image.Save(outputPath, pngOptions);
+                        var options = new PngOptions();
+                        image.Save(outputPath, options);
                     }
                 });
             }
@@ -50,9 +50,9 @@ namespace DicomToPngConverter
 
 /*
  * Real-World Use Cases:
- * 1. When a medical imaging application needs to display DICOM scans as PNG thumbnails without freezing the UI.
- * 2. When a radiology web service must batch‑convert incoming DICOM studies to PNG for browser‑compatible viewing.
- * 3. When a desktop tool processes patient scans and saves them as PNG files while keeping the UI responsive for other tasks.
- * 4. When an automated pipeline extracts DICOM images and stores them as PNG for integration with non‑medical image libraries.
- * 5. When a Windows Forms or WPF application allows users to select a DICOM file and instantly see a PNG preview without blocking the main thread.
+ * 1. When a medical imaging application needs to display DICOM scans as PNG thumbnails without freezing the user interface.
+ * 2. When a desktop health‑records system must batch‑convert large numbers of DICOM files to PNG format while keeping the UI responsive.
+ * 3. When a radiology viewer wants to export a selected DICOM image to PNG for sharing with non‑medical colleagues using asynchronous code.
+ * 4. When a C# WinForms or WPF program processes patient scans and must save them as PNG files on a background thread to avoid UI lag.
+ * 5. When a healthcare integration service converts incoming DICOM files to PNG for web display, ensuring the conversion runs off the main thread.
  */

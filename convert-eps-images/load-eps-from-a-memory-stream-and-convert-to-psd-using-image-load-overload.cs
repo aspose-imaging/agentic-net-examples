@@ -1,9 +1,9 @@
-// HOW-TO: Convert EPS to PSD from MemoryStream Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert EPS to PSD from Memory Stream in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,7 +11,7 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
-namespace MyApp
+namespace EpsToPsdConverter
 {
     class Program
     {
@@ -28,12 +28,14 @@ namespace MyApp
                     return;
                 }
 
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? string.Empty);
+                byte[] epsBytes = File.ReadAllBytes(inputPath);
+                using var memoryStream = new MemoryStream(epsBytes);
+                using var image = Image.Load(memoryStream);
 
-                using var ms = new MemoryStream(File.ReadAllBytes(inputPath));
-                using var image = Image.Load(ms);
-                var options = new PsdOptions();
-                image.Save(outputPath, options);
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+
+                var psdOptions = new PsdOptions();
+                image.Save(outputPath, psdOptions);
             }
             catch (Exception ex)
             {
@@ -45,9 +47,9 @@ namespace MyApp
 
 /*
  * Real-World Use Cases:
- * 1. When a web service receives an EPS file as a byte array and needs to generate a PSD file for further editing in Photoshop.
- * 2. When an automated batch job reads EPS graphics from a database BLOB and must store them as PSD files on disk without writing temporary files.
- * 3. When a desktop application allows users to import vector EPS artwork and export it as a layered PSD for compatibility with Adobe tools.
- * 4. When a cloud function processes uploaded EPS images from a storage bucket and converts them to PSD format for downstream image‑processing pipelines.
- * 5. When a legacy system supplies EPS data over a network stream and the developer must load it into memory and save it as a PSD using Aspose.Imaging.
+ * 1. When a desktop application receives an EPS file as a byte array and needs to generate a Photoshop PSD for further editing.
+ * 2. When a web API uploads EPS data to the server and must convert it to PSD without writing temporary files to disk.
+ * 3. When a batch processing script reads EPS files from a database BLOB column and saves them as PSD files for designers.
+ * 4. When an automated workflow converts vector EPS assets embedded in email attachments into PSD format for preview in a content management system.
+ * 5. When a cloud function processes EPS images stored in memory to create layered PSD files for downstream graphics pipelines.
  */

@@ -1,19 +1,18 @@
-// HOW-TO: Apply Gaussian Blur to Multiple CDR Files and Merge into Multi‑Page TIFF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Gaussian Blur to Multiple CDR Files and Merge into Multipage TIFF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.ImageFilters.FilterOptions;
-using Aspose.Imaging.FileFormats.Cdr;
 using Aspose.Imaging.FileFormats.Tiff;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
+using Aspose.Imaging.FileFormats.Cdr;
 
 class Program
 {
@@ -21,18 +20,16 @@ class Program
     {
         try
         {
-            string[] cdrPaths = new string[]
-            {
-                "input1.cdr",
-                "input2.cdr",
-                "input3.cdr"
-            };
-
+            // Hardcoded input CDR file paths
+            string[] cdrPaths = { "input1.cdr", "input2.cdr", "input3.cdr" };
+            // Hardcoded output TIFF path
             string outputPath = "output/merged.tif";
 
+            // Ensure output directory exists
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            foreach (var path in cdrPaths)
+            // Validate input files
+            foreach (string path in cdrPaths)
             {
                 if (!File.Exists(path))
                 {
@@ -41,51 +38,55 @@ class Program
                 }
             }
 
-            TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.TiffLzwRgb);
-            TiffImage tiffImage = null;
-
-            for (int i = 0; i < cdrPaths.Length; i++)
+            // Process first CDR to create the TIFF canvas
+            string firstCdrPath = cdrPaths[0];
+            using (CdrImage firstCdr = (CdrImage)Image.Load(firstCdrPath))
+            using (MemoryStream firstMs = new MemoryStream())
             {
-                string cdrPath = cdrPaths[i];
-                using (var cdr = (CdrImage)Image.Load(cdrPath))
+                firstCdr.Save(firstMs, new PngOptions());
+                firstMs.Position = 0;
+                using (RasterImage firstRaster = (RasterImage)Image.Load(firstMs))
                 {
-                    using (var ms = new MemoryStream())
-                    {
-                        var pngOptions = new PngOptions
-                        {
-                            VectorRasterizationOptions = new CdrRasterizationOptions
-                            {
-                                PageWidth = cdr.Width,
-                                PageHeight = cdr.Height
-                            }
-                        };
-                        cdr.Save(ms, pngOptions);
-                        ms.Position = 0;
-                        using (var raster = (RasterImage)Image.Load(ms))
-                        {
-                            var blurOptions = new GaussianBlurFilterOptions(5, 1.0f);
-                            raster.Filter(raster.Bounds, blurOptions);
+                    // Apply Gaussian blur
+                    firstRaster.Filter(firstRaster.Bounds,
+                        new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.0));
 
-                            if (i == 0)
+                    // Prepare TIFF options
+                    TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.TiffLzwRgb);
+
+                    // Create TIFF image with dimensions of the first raster
+                    using (TiffImage tiffImage = (TiffImage)Image.Create(tiffOptions, firstRaster.Width, firstRaster.Height))
+                    {
+                        // Save first page pixels
+                        tiffImage.SavePixels(tiffImage.Bounds, firstRaster.LoadPixels(firstRaster.Bounds));
+
+                        // Process remaining CDR files
+                        for (int i = 1; i < cdrPaths.Length; i++)
+                        {
+                            string cdrPath = cdrPaths[i];
+                            using (CdrImage cdr = (CdrImage)Image.Load(cdrPath))
+                            using (MemoryStream ms = new MemoryStream())
                             {
-                                tiffImage = (TiffImage)Image.Create(tiffOptions, raster.Width, raster.Height);
-                                tiffImage.SavePixels(tiffImage.Bounds, raster.LoadPixels(raster.Bounds));
-                            }
-                            else
-                            {
-                                tiffImage.AddPage(new TiffFrame(tiffOptions, raster.Width, raster.Height));
-                                var frame = tiffImage.Frames[i];
-                                frame.SavePixels(frame.Bounds, raster.LoadPixels(raster.Bounds));
+                                cdr.Save(ms, new PngOptions());
+                                ms.Position = 0;
+                                using (RasterImage raster = (RasterImage)Image.Load(ms))
+                                {
+                                    // Apply Gaussian blur
+                                    raster.Filter(raster.Bounds,
+                                        new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.0));
+
+                                    // Create a new frame and copy pixels
+                                    TiffFrame frame = new TiffFrame(tiffOptions, raster.Width, raster.Height);
+                                    frame.SavePixels(frame.Bounds, raster.LoadPixels(raster.Bounds));
+                                    tiffImage.AddFrame(frame);
+                                }
                             }
                         }
+
+                        // Save the multipage TIFF
+                        tiffImage.Save(outputPath, tiffOptions);
                     }
                 }
-            }
-
-            if (tiffImage != null)
-            {
-                tiffImage.Save(outputPath);
-                tiffImage.Dispose();
             }
         }
         catch (Exception ex)
@@ -97,9 +98,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to create a blurred preview of several CorelDRAW (CDR) drawings and combine them into a single searchable multi‑page TIFF for archival or printing.
- * 2. When an application must programmatically convert CDR pages to raster images, apply a Gaussian blur filter for aesthetic or privacy reasons, and output the results as a compressed LZW TIFF.
- * 3. When a batch processing tool has to load multiple vector CDR files, rasterize them to PNG, apply a 5‑pixel radius blur, and merge the blurred pages into one TIFF document for easy distribution.
- * 4. When you want to automate the generation of blurred thumbnails from CDR artwork and store them in a multi‑page TIFF to be used in document management systems.
- * 5. When a .NET service needs to read CDR files, apply image filtering, and produce a single TIFF file that can be opened by standard image viewers without requiring CorelDRAW.
+ * 1. When you need to batch‑process CorelDRAW (CDR) artwork, apply a soft Gaussian blur to each page and combine them into a single multipage TIFF for printing or archival.
+ * 2. When creating a preview catalog of design drafts, you can blur sensitive details in multiple CDR files before merging them into one TIFF document.
+ * 3. When automating a workflow that converts vector CDR drawings into raster images with a uniform blur effect and stores them as a compressed LZW‑encoded TIFF stack.
+ * 4. When generating a slideshow of blurred background images from several CDR sources, merging them into a multipage TIFF simplifies loading in presentation software.
+ * 5. When preparing a set of blurred CDR pages for a web service that expects a single TIFF file, this code consolidates the processed pages into the required format.
  */

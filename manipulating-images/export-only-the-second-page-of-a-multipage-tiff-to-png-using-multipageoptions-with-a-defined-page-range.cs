@@ -1,39 +1,43 @@
-// HOW-TO: Export Second Page of Multipage TIFF to PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Export Second Page Of Multipage TIFF To PNG In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Tiff;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.tif";
-        string outputPath = "output\\second_page.png";
-
         try
         {
+            string inputPath = "Input/multipage.tif";
+            string outputPath = "Output/page2.png";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            string outputDir = Path.GetDirectoryName(outputPath);
+            Directory.CreateDirectory(outputDir);
 
-            using (Image tiff = Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                PngOptions options = new PngOptions();
-                options.MultiPageOptions = new MultiPageOptions(new IntRange(2, 2));
-                tiff.Save(outputPath, options);
+                using (PngOptions options = new PngOptions())
+                {
+                    options.MultiPageOptions = new MultiPageOptions(new IntRange(1, 1));
+                    image.Save(outputPath, options);
+                }
             }
         }
         catch (Exception ex)
@@ -45,9 +49,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to extract a single page from a multi‑page scanned document (TIFF) and save it as a lightweight PNG for web preview in a C# application.
- * 2. When generating thumbnails for specific pages of a multi‑page TIFF archive, such as the second page of a fax, using Aspose.Imaging’s MultiPageOptions.
- * 3. When automating a workflow that converts only the relevant page of a multi‑page medical image (TIFF) to PNG for inclusion in a patient report.
- * 4. When creating a batch process that isolates and exports a particular page from large TIFF files to PNG to reduce storage size and improve loading speed.
- * 5. When integrating image processing into a .NET service that must deliver only the second page of a multi‑page TIFF as a PNG to downstream systems or APIs.
+ * 1. When you need to extract a specific page from a multi‑page TIFF for use in a web thumbnail or report.
+ * 2. When converting scanned document pages to PNG format while preserving only the required page to reduce file size.
+ * 3. When integrating Aspose.Imaging into a batch process that isolates individual pages from a multi‑page TIFF for further image analysis.
+ * 4. When generating PNG assets from a multi‑page medical image and you only need the second slice.
+ * 5. When creating a preview image of a particular page in a multi‑page fax or invoice stored as TIFF without loading the entire document.
  */

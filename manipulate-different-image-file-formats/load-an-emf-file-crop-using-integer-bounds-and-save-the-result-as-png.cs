@@ -1,27 +1,25 @@
-// HOW-TO: Crop an EMF Image to Specific Area and Save as PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Crop EMF Image With Fixed Margins And Save As PNG In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
-using Aspose.Imaging.FileFormats.Emf;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Png;
-using Aspose.Imaging.Sources;
+using Aspose.Imaging.FileFormats.Emf;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string inputPath = "Input\\sample.emf";
-            string outputPath = "Output\\cropped.png";
+            string inputPath = "input.emf";
+            string outputPath = "output/output.png";
 
             if (!File.Exists(inputPath))
             {
@@ -31,20 +29,17 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (EmfImage emf = (EmfImage)Image.Load(inputPath))
+            using (EmfImage image = (EmfImage)Image.Load(inputPath))
             {
                 int left = 10;
+                int right = 10;
                 int top = 10;
-                int width = 200;
-                int height = 200;
-                var cropRect = new Rectangle(left, top, width, height);
-                emf.Crop(cropRect);
+                int bottom = 10;
 
-                var pngOptions = new PngOptions
-                {
-                    Source = new FileCreateSource(outputPath, false)
-                };
-                emf.Save(outputPath, pngOptions);
+                image.Crop(left, right, top, bottom);
+
+                var options = new PngOptions();
+                image.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -56,9 +51,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to extract a portion of a vector‑based EMF diagram for inclusion in a web page as a lightweight PNG thumbnail.
- * 2. When generating report assets that require converting and trimming EMF charts to fixed‑size PNG images for email attachments.
- * 3. When preprocessing legacy EMF icons to create uniformly sized PNG sprites for a desktop application UI.
- * 4. When automating batch conversion of scanned EMF drawings, cropping out margins before saving them as PNG files for archival.
- * 5. When building a document conversion service that must isolate a specific region of an EMF file and deliver it as a PNG to downstream systems.
+ * 1. When you need to extract a specific region from a vector EMF logo and convert it to a raster PNG for web display.
+ * 2. When you must remove unwanted borders from an EMF diagram before embedding it into a PDF report.
+ * 3. When an application generates EMF charts that need to be cropped to a uniform size and saved as PNG thumbnails.
+ * 4. When you are automating batch processing of EMF files to create PNG assets with consistent padding for a UI.
+ * 5. When you need to programmatically trim whitespace from scanned EMF drawings and output them as PNG images for archival.
  */

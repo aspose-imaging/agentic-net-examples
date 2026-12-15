@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-13
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,9 +17,8 @@ class Program
     {
         try
         {
-            string baseDir = Directory.GetCurrentDirectory();
-            string inputDirectory = Path.Combine(baseDir, "Input");
-            string outputDirectory = Path.Combine(baseDir, "Output");
+            string inputDirectory = "Input";
+            string outputDirectory = "Output";
 
             if (!Directory.Exists(inputDirectory))
             {
@@ -33,22 +32,30 @@ class Program
                 Directory.CreateDirectory(outputDirectory);
             }
 
-            string[] files = Directory.GetFiles(inputDirectory, "*.svg");
-            foreach (string inputPath in files)
+            string[] files = Directory.GetFiles(inputDirectory, "*.*");
+
+            foreach (string file in files)
             {
-                if (!File.Exists(inputPath))
-                {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
+                if (!file.EndsWith(".svg", StringComparison.OrdinalIgnoreCase))
                     continue;
+
+                if (!File.Exists(file))
+                {
+                    Console.Error.WriteLine($"File not found: {file}");
+                    return;
                 }
 
-                string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".pdf");
+                string fileName = Path.GetFileNameWithoutExtension(file);
+                string outputPath = Path.Combine(outputDirectory, fileName + ".pdf");
+
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                using (Image image = Image.Load(inputPath))
-                using (PdfOptions pdfOptions = new PdfOptions())
+                using (Image image = Image.Load(file))
                 {
-                    image.Save(outputPath, pdfOptions);
+                    using (PdfOptions pdfOptions = new PdfOptions())
+                    {
+                        image.Save(outputPath, pdfOptions);
+                    }
                 }
             }
         }
@@ -61,9 +68,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically generate printable PDF documents from a folder of vector SVG graphics in a .NET application.
- * 2. When a web service must provide PDF versions of user‑uploaded SVG logos for downstream workflows.
- * 3. When a desktop tool has to batch‑process design assets, converting them from SVG to PDF for archival or sharing.
- * 4. When an automated build pipeline should transform SVG icons into PDF files for inclusion in documentation PDFs.
- * 5. When a reporting engine requires SVG charts to be rendered as PDF pages using Aspose.Imaging in C#.
+ * 1. When you need to automatically transform a folder of SVG vector graphics into PDF documents within a .NET application.
+ * 2. When a web service must generate printable PDFs from user‑uploaded SVG logos without manual intervention.
+ * 3. When an enterprise workflow requires batch conversion of design assets to PDF for archival or compliance purposes.
+ * 4. When a desktop tool has to convert SVG diagrams to PDF for inclusion in documentation or e‑books while preserving vector quality.
+ * 5. When a background job must process multiple SVG files and save them as PDFs using Aspose.Imaging in C#.
  */
