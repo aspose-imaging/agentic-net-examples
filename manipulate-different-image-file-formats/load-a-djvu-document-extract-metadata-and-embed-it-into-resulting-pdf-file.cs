@@ -1,9 +1,9 @@
-// HOW-TO: Convert DjVu To PDF With Embedded Metadata Using C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert DjVu to PDF with Metadata Embedded Using C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,11 +17,11 @@ class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.djvu";
-        string outputPath = "output/output.pdf";
-
         try
         {
+            string inputPath = "Input\\sample.djvu";
+            string outputPath = "Output\\result.pdf";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -30,14 +30,25 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (DjvuImage djvu = (DjvuImage)Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                var pdfOptions = new PdfOptions();
-                var pdfInfo = new PdfDocumentInfo();
+                DjvuImage djvu = (DjvuImage)image;
 
-                pdfOptions.PdfDocumentInfo = pdfInfo;
+                int width = djvu.Width;
+                int height = djvu.Height;
+                int pageCount = djvu.PageCount;
 
-                djvu.Save(outputPath, pdfOptions);
+                PdfOptions pdfOptions = new PdfOptions
+                {
+                    PdfDocumentInfo = new PdfDocumentInfo
+                    {
+                        Title = $"DjVu document - {pageCount} pages",
+                        Author = "Extracted by Aspose.Imaging",
+                        Subject = $"Dimensions: {width}x{height}"
+                    }
+                };
+
+                image.Save(outputPath, pdfOptions);
             }
         }
         catch (Exception ex)
@@ -49,9 +60,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to archive scanned books originally in DjVu format as searchable PDFs that retain the original document metadata.
- * 2. When a legal software solution must convert court filings from DjVu to PDF while preserving case numbers and author information embedded in the file.
- * 3. When an e‑learning platform wants to transform DjVu lecture notes into PDF handouts and keep the title and creation date for proper cataloging.
- * 4. When a digital library migrates its collection from DjVu to PDF and requires the metadata to be carried over for indexing by search engines.
- * 5. When a document management system automates batch conversion of DjVu contracts to PDF and needs the embedded metadata for workflow routing.
+ * 1. When you need to archive scanned DjVu documents as searchable PDFs while preserving original dimensions and page count in the PDF properties.
+ * 2. When a document management system requires PDF files with descriptive metadata extracted from legacy DjVu files for indexing and retrieval.
+ * 3. When converting multi‑page DjVu manuals into PDFs and want the PDF title to reflect the number of pages automatically.
+ * 4. When generating PDFs from DjVu images for printing and need the PDF subject to contain the image dimensions for quality control.
+ * 5. When integrating Aspose.Imaging into a C# workflow to batch‑process DjVu files and embed author information into the resulting PDFs.
  */
