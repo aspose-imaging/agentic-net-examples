@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,8 +17,8 @@ class Program
     {
         try
         {
-            string inputPath = Path.Combine("Input", "source.bmp");
-            string outputPath = Path.Combine("Output", "result.jp2");
+            string inputPath = "Input\\source.bmp";
+            string outputPath = "Output\\result.jp2";
 
             if (!File.Exists(inputPath))
             {
@@ -30,7 +30,7 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                var options = new Jpeg2000Options();
+                Jpeg2000Options options = new Jpeg2000Options();
                 image.Save(outputPath, options);
             }
         }
@@ -43,9 +43,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to archive high‑resolution bitmap graphics without quality loss by converting them to JPEG2000 files in a .NET application.
- * 2. When a medical imaging system requires lossless JPEG2000 output from BMP scans for DICOM compliance using C#.
- * 3. When a digital publishing workflow must reduce file size of source BMP assets while preserving exact pixel data for print‑ready PDFs.
- * 4. When a GIS application converts raster map tiles stored as BMP into JPEG2000 to enable efficient storage and fast retrieval.
- * 5. When an e‑learning platform generates lossless JPEG2000 thumbnails from BMP diagrams to ensure crisp visuals across devices.
+ * 1. When you need to archive high‑resolution BMP scans as lossless JPEG2000 files to reduce storage while preserving pixel‑perfect quality.
+ * 2. When converting legacy bitmap assets for a web application that requires JPEG2000 support for faster loading without quality loss.
+ * 3. When preparing images for medical or scientific analysis where lossless compression is mandatory and JPEG2000 is the preferred format.
+ * 4. When migrating a digital library’s BMP collection to a standardized JPEG2000 format for long‑term preservation and interoperability.
+ * 5. When integrating image processing pipelines that read BMP files and output JPEG2000 for downstream tools that only accept lossless JP2 images.
  */
