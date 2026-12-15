@@ -3,14 +3,14 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.Sources;
+using Aspose.Imaging.FileFormats.Png;
 
 class Program
 {
@@ -18,39 +18,40 @@ class Program
     {
         try
         {
-            string tiffPath = "Input/source.tif";
-            string pngPath = "Output/result.png";
+            string inputPath = "input/input.tif";
+            string outputPath = "output/output.png";
 
-            if (!File.Exists(tiffPath))
+            if (!File.Exists(inputPath))
             {
-                Console.Error.WriteLine($"File not found: {tiffPath}");
+                Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(pngPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image tiffImage = Image.Load(tiffPath))
+            using (Image tiffImage = Image.Load(inputPath))
             {
-                using (PngOptions pngOptions = new PngOptions { Source = new FileCreateSource(pngPath, false) })
+                PngOptions pngOptions = new PngOptions
                 {
-                    tiffImage.Save(pngPath, pngOptions);
-                }
+                    ColorType = PngColorType.TruecolorWithAlpha
+                };
+                tiffImage.Save(outputPath, pngOptions);
             }
 
-            using (RasterImage pngImage = (RasterImage)Image.Load(pngPath))
+            using (RasterImage pngRaster = (RasterImage)Image.Load(outputPath))
             {
-                int[] pixels = pngImage.LoadArgb32Pixels(pngImage.Bounds);
-                bool hasAlpha = false;
-                foreach (int pixel in pixels)
+                int[] argbPixels = pngRaster.LoadArgb32Pixels(pngRaster.Bounds);
+                bool hasTransparency = false;
+                foreach (int pixel in argbPixels)
                 {
                     int alpha = (pixel >> 24) & 0xFF;
-                    if (alpha != 255)
+                    if (alpha < 255)
                     {
-                        hasAlpha = true;
+                        hasTransparency = true;
                         break;
                     }
                 }
-                Console.WriteLine(hasAlpha ? "PNG has transparency." : "PNG is fully opaque.");
+                Console.WriteLine(hasTransparency ? "PNG has transparency." : "PNG is fully opaque.");
             }
         }
         catch (Exception ex)
@@ -62,9 +63,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to verify whether a PNG generated from a TIFF contains any transparent pixels before displaying it on a website.
- * 2. When you want to ensure that images converted for PDF creation remain fully opaque to prevent rendering artifacts.
- * 3. When an automated batch job must log the transparency status of exported PNGs to decide if additional compositing steps are required.
- * 4. When integrating a legacy TIFF asset pipeline and you must detect transparency to apply the correct background handling.
- * 5. When performing quality checks on exported PNGs to confirm they comply with branding guidelines that forbid semi‑transparent graphics.
+ * 1. When you need to verify that a PNG generated from a multi‑page TIFF retains any transparent areas for web publishing.
+ * 2. When you want to log whether a converted image contains an alpha channel before sending it to a graphics pipeline that only accepts opaque PNGs.
+ * 3. When you are building an automated batch that converts TIFF assets to PNG and must flag files that require a background fill due to partial transparency.
+ * 4. When you need to ensure compliance with a printing workflow that rejects PNGs with any transparency, so you can programmatically detect and handle them.
+ * 5. When you are creating a diagnostic tool that reports the transparency status of images after format conversion for quality‑assurance testing.
  */
