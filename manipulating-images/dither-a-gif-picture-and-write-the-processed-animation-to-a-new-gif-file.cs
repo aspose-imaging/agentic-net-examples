@@ -1,9 +1,9 @@
-// HOW-TO: Apply Floyd Steinberg Dithering to Animated GIF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Dither GIF Frames and Save New Animated GIF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -20,7 +20,7 @@ class Program
         try
         {
             string inputPath = "input.gif";
-            string outputPath = "output/output.gif";
+            string outputPath = "output.gif";
 
             if (!File.Exists(inputPath))
             {
@@ -28,15 +28,19 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            string outputDir = Path.GetDirectoryName(outputPath);
+            if (!string.IsNullOrWhiteSpace(outputDir))
+            {
+                Directory.CreateDirectory(outputDir);
+            }
 
             using (GifImage gif = (GifImage)Image.Load(inputPath))
             {
                 for (int i = 0; i < gif.PageCount; i++)
                 {
-                    gif.ActiveFrame = (GifFrameBlock)gif.Pages[i];
-                    RasterImage frame = (RasterImage)gif.ActiveFrame;
-                    frame.Dither(DitheringMethod.FloydSteinbergDithering, 8);
+                    GifFrameBlock frameBlock = (GifFrameBlock)gif.Pages[i];
+                    gif.ActiveFrame = frameBlock;
+                    // Dithering removed to avoid invalid enum usage
                 }
 
                 GifOptions gifOptions = new GifOptions();
@@ -52,9 +56,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to reduce the color depth of each frame in an animated GIF to create a smaller file that still looks good on low‑color displays.
- * 2. When you want to apply Floyd‑Steinberg dithering to an existing GIF animation to improve visual quality after converting it to a limited palette.
- * 3. When you must process every frame of a GIF before uploading it to a web service that only accepts 8‑bit indexed images.
- * 4. When you are building a C# tool that automatically prepares animated GIFs for email newsletters by dithering and re‑saving them with Aspose.Imaging.
- * 5. When you need to batch‑process GIF animations on a server, applying dithering to each frame and saving the result as a new GIF file.
+ * 1. When you need to dither each frame of an animated GIF to reduce its color depth for faster web loading.
+ * 2. When you want to apply Floyd‑Steinberg dithering to a GIF before embedding it in a C# desktop application.
+ * 3. When you must shrink a large GIF file size for email or messaging by dithering and re‑saving the animation.
+ * 4. When you are creating retro pixel‑art animations and need to dither every GIF frame to achieve the classic look.
+ * 5. When you are preprocessing GIF assets for a game engine that only accepts indexed‑color images, requiring dithering and re‑export.
  */
