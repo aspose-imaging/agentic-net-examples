@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input\\sample.tif";
-            string outputPath = "Output\\result.pdf";
+            string inputPath = Path.Combine("Input", "input.tif");
+            string outputPath = Path.Combine("Output", "output.pdf");
 
             if (!File.Exists(inputPath))
             {
@@ -32,20 +32,11 @@ class Program
             using (Image image = Image.Load(inputPath))
             {
                 RasterImage raster = (RasterImage)image;
-                if (!raster.IsCached)
-                {
-                    raster.CacheData();
-                }
-
-                raster.AdjustGamma(1.2f);
-
-                var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.0f);
+                raster.AdjustGamma(2.2f);
+                var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.5);
                 raster.Filter(raster.Bounds, blurOptions);
-
-                using (PdfOptions pdfOptions = new PdfOptions())
-                {
-                    raster.Save(outputPath, pdfOptions);
-                }
+                var pdfOptions = new PdfOptions();
+                image.Save(outputPath, pdfOptions);
             }
         }
         catch (Exception ex)
@@ -57,9 +48,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to improve the brightness and reduce noise of scanned TIFF documents before archiving them as searchable PDFs.
- * 2. When preparing high‑resolution TIFF images for printing, applying gamma correction and a subtle blur to achieve consistent visual quality in the final PDF.
- * 3. When converting medical imaging TIFF files to PDF while adjusting gamma to enhance contrast and applying Gaussian blur to smooth artifacts.
- * 4. When automating a workflow that processes batch TIFF photos, corrects exposure, adds a softening effect, and outputs them as PDF reports.
- * 5. When integrating Aspose.Imaging in a C# application to transform legacy TIFF assets with gamma and blur filters before delivering them to end‑users in PDF format.
+ * 1. When you need to enhance the brightness of a scanned TIFF document and then soften its details before distributing it as a PDF report.
+ * 2. When a medical imaging application must apply gamma correction to improve contrast of a TIFF X‑ray image and add a blur filter to anonymize patient identifiers before exporting to PDF.
+ * 3. When an archival system requires converting legacy TIFF photographs, adjusting their gamma for accurate colors, applying a subtle blur to reduce noise, and saving the result as a searchable PDF.
+ * 4. When a web service generates PDF catalogs from high‑resolution TIFF product images, using gamma correction for consistent lighting and Gaussian blur for a smooth visual finish.
+ * 5. When a document workflow automates the preparation of TIFF‑based forms, applying gamma correction and blur to meet printing standards and then bundling them into a single PDF file.
  */
