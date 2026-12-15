@@ -1,60 +1,65 @@
-// HOW-TO: Merge Multiple JPEG Files into a Single PNG Using Aspose.Imaging C# (Aspose.Imaging for .NET)
+// HOW-TO: Merge Multiple JPEG Images Horizontally into a PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-24
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using System.Collections.Generic;
-using System.Linq;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.Sources;
 
-public class Program
+class Program
 {
     static void Main(string[] args)
     {
         try
         {
-            string[] inputPaths = new[] { "input1.jpg", "input2.jpg" };
+            // Hardcoded input and output paths
+            string[] inputPaths = new string[] { "input1.jpg", "input2.jpg" };
             string outputPath = "merged.png";
 
-            foreach (var path in inputPaths)
+            // Validate input files
+            foreach (string inputPath in inputPaths)
             {
-                if (!File.Exists(path))
+                if (!File.Exists(inputPath))
                 {
-                    Console.Error.WriteLine($"File not found: {path}");
+                    Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            // Ensure output directory exists
+            string outputDir = Path.GetDirectoryName(outputPath);
+            Directory.CreateDirectory(string.IsNullOrEmpty(outputDir) ? "." : outputDir);
 
-            var sizes = new List<Size>();
-            foreach (var path in inputPaths)
+            // Calculate canvas size (horizontal merge)
+            int totalWidth = 0;
+            int maxHeight = 0;
+            foreach (string inputPath in inputPaths)
             {
-                using (RasterImage img = (RasterImage)Image.Load(path))
+                using (RasterImage img = (RasterImage)Image.Load(inputPath))
                 {
-                    sizes.Add(img.Size);
+                    totalWidth += img.Width;
+                    if (img.Height > maxHeight)
+                        maxHeight = img.Height;
                 }
             }
 
-            int totalWidth = sizes.Sum(s => s.Width);
-            int maxHeight = sizes.Max(s => s.Height);
-
-            Source src = new FileCreateSource(outputPath, false);
-            PngOptions pngOptions = new PngOptions() { Source = src };
-
+            // Create PNG canvas
+            Source source = new FileCreateSource(outputPath, false);
+            PngOptions pngOptions = new PngOptions() { Source = source };
             using (RasterImage canvas = (RasterImage)Image.Create(pngOptions, totalWidth, maxHeight))
             {
                 int offsetX = 0;
-                foreach (var path in inputPaths)
+                foreach (string inputPath in inputPaths)
                 {
-                    using (RasterImage img = (RasterImage)Image.Load(path))
+                    using (RasterImage img = (RasterImage)Image.Load(inputPath))
                     {
                         Rectangle bounds = new Rectangle(offsetX, 0, img.Width, img.Height);
                         canvas.SaveArgb32Pixels(bounds, img.LoadArgb32Pixels(img.Bounds));
@@ -73,9 +78,9 @@ public class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to combine several product photos stored as JPEGs into one horizontal strip PNG for a web gallery.
- * 2. When generating a sprite sheet from individual frame images to improve loading performance in a game.
- * 3. When creating a printable catalog page that merges multiple high‑resolution JPEGs into a single PNG layout.
- * 4. When automating batch processing of scanned documents, stitching them side by side into a single PNG file.
- * 5. When ensuring proper resource cleanup while merging images, using using statements to automatically dispose of Aspose.Imaging objects.
+ * 1. When you need to combine several JPEG photos side‑by‑side into a single PNG for web galleries, this code creates a horizontal canvas and merges them safely.
+ * 2. When generating a composite image for a product brochure where source pictures are JPEGs and the final output must be a lossless PNG, the example shows how to calculate dimensions and render the merge.
+ * 3. When building an automated batch process that reads multiple JPEG files, merges them, and ensures all Image objects are disposed to avoid memory leaks, the using statements handle resource cleanup.
+ * 4. When preparing a printable sprite sheet from individual JPEG assets and requiring the result in PNG format with Aspose.Imaging, the code demonstrates canvas creation and image placement.
+ * 5. When developing a C# service that validates input files, creates the output directory, and merges images while managing file streams efficiently, this snippet provides a complete workflow.
  */
