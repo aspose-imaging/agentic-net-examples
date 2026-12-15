@@ -1,45 +1,42 @@
-// HOW-TO: Read WebP Image Metadata and Save to Text File in C# (Aspose.Imaging for .NET)
+// HOW-TO: Load WebP Image from URL Stream and Read Metadata in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
-using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.FileFormats.Webp;
 
-class Program
+public class Program
 {
-    static void Main(string[] args)
+    public static void Main(string[] args)
     {
         try
         {
-            string inputPath = "sample.webp";
-            string outputPath = "output\\metadata.txt";
+            string url = "https://example.com/sample.webp";
 
-            if (!File.Exists(inputPath))
+            using (var httpClient = new System.Net.Http.HttpClient())
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+                using (var stream = httpClient.GetStreamAsync(url).GetAwaiter().GetResult())
+                {
+                    using (var webpImage = Image.Load(stream) as WebPImage)
+                    {
+                        if (webpImage == null)
+                        {
+                            Console.Error.WriteLine("Failed to load WebP image.");
+                            return;
+                        }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (Image image = Image.Load(inputPath))
-            {
-                bool isWebP = image is WebPImage;
-                string metadata = "=== WebP Image Metadata ===\n";
-                metadata += $"Width: {image.Width}\n";
-                metadata += $"Height: {image.Height}\n";
-                metadata += $"Bits Per Pixel: {image.BitsPerPixel}\n";
-                metadata += $"Is WebP Image: {(isWebP ? "Yes" : "No")}\n";
-                metadata += $"File Format: {image.FileFormat}\n";
-
-                Console.WriteLine(metadata);
-                File.WriteAllText(outputPath, metadata);
+                        Console.WriteLine($"Format: {webpImage.FileFormat}");
+                        Console.WriteLine($"Width: {webpImage.Width}");
+                        Console.WriteLine($"Height: {webpImage.Height}");
+                        Console.WriteLine($"BitsPerPixel: {webpImage.BitsPerPixel}");
+                        Console.WriteLine($"Frames: {webpImage.Pages?.Length ?? 0}");
+                    }
+                }
             }
         }
         catch (Exception ex)
@@ -51,9 +48,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to log the dimensions and format of WebP images received from a web service for audit trails.
- * 2. When you want to verify that a file is a valid WebP image before processing it in an image conversion pipeline.
- * 3. When you are building a diagnostic tool that extracts pixel depth and other properties from user‑uploaded WebP files.
- * 4. When you need to generate a simple text report of WebP image characteristics to include in automated test results.
- * 5. When you are troubleshooting image rendering issues and require a quick way to dump WebP metadata to a log file.
+ * 1. When you need to log the dimensions and format of a WebP image downloaded from a remote server for analytics.
+ * 2. When you want to verify that a WebP file retrieved via HTTP meets expected pixel depth before processing it further.
+ * 3. When an application must extract basic metadata such as width, height, and bit depth from user‑provided WebP URLs for validation.
+ * 4. When you are building a monitoring tool that records image properties of WebP assets served by a CDN.
+ * 5. When you need to ensure a streamed WebP image can be loaded successfully and its frame count is captured for debugging animated WebP files.
  */
