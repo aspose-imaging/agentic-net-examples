@@ -3,13 +3,12 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
-using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Gif;
 using Aspose.Imaging.FileFormats.Gif.Blocks;
 using Aspose.Imaging.MagicWand;
@@ -20,7 +19,7 @@ class Program
     static void Main(string[] args)
     {
         string inputPath = "input.gif";
-        string outputPath = "output\\output.gif";
+        string outputPath = "output.gif";
 
         if (!File.Exists(inputPath))
         {
@@ -28,23 +27,31 @@ class Program
             return;
         }
 
-        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
         try
         {
             using (GifImage gif = (GifImage)Image.Load(inputPath))
             {
-                // Set active frame to the first frame
+                if (gif.PageCount == 0)
+                {
+                    Console.Error.WriteLine("The GIF contains no frames.");
+                    return;
+                }
+
                 gif.ActiveFrame = (GifFrameBlock)gif.Pages[0];
 
-                // Apply Magic Wand selection on the active frame
-                RasterImage frame = (RasterImage)gif.ActiveFrame;
-                MagicWandTool.Select(frame, new MagicWandSettings(10, 10))
-                    .Apply();
+                using (RasterImage frame = (RasterImage)gif.ActiveFrame)
+                {
+                    MagicWandTool.Select(frame, new MagicWandSettings(10, 10))
+                        .Apply();
+                }
 
-                // Save the modified GIF animation
-                GifOptions gifOptions = new GifOptions();
-                gif.Save(outputPath, gifOptions);
+                string outDir = Path.GetDirectoryName(outputPath);
+                if (!string.IsNullOrWhiteSpace(outDir))
+                {
+                    Directory.CreateDirectory(outDir);
+                }
+
+                gif.Save(outputPath);
             }
         }
         catch (Exception ex)
@@ -56,9 +63,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to isolate a specific region in the first frame of an animated GIF for further editing or masking using Aspose.Imaging.
- * 2. When you want to programmatically remove the background from the initial frame of a GIF before adding text or graphics overlays in C#.
- * 3. When you are building a batch process that applies a magic wand selection to the first frame of multiple GIF files to prepare them for compositing.
- * 4. When you need to create a GIF where only the first frame has a selective effect while preserving the rest of the animation unchanged.
- * 5. When you are developing a web service that receives GIFs, selects a region in the first frame with a tolerance setting, and returns the modified animation.
+ * 1. When you need to programmatically isolate a region in the first frame of an animated GIF for further editing or masking.
+ * 2. When you want to automate background removal from the initial frame of a GIF before applying effects to the whole animation.
+ * 3. When you are building a web service that extracts a specific area from a GIF’s first frame to generate thumbnails or previews.
+ * 4. When you need to apply a Magic Wand selection to a GIF frame to create a custom shape mask for compositing with other images.
+ * 5. When you are processing user‑uploaded GIFs and must select and preserve a region in the first frame while keeping the original animation intact.
  */
