@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,8 +17,8 @@ class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input\\source.bmp";
-        string outputPath = "output\\cleaned.png";
+        string inputPath = "input.bmp";
+        string outputPath = "output.png";
 
         try
         {
@@ -30,21 +30,23 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image image = Image.Load(inputPath))
+            using (var image = Image.Load(inputPath))
             {
-                RasterImage raster = (RasterImage)image;
+                var raster = (RasterImage)image;
 
-                var mask = new Aspose.Imaging.GraphicsPath();
-                var figure = new Aspose.Imaging.Figure();
-                figure.AddShape(new RectangleShape(new Aspose.Imaging.RectangleF(0, 0, raster.Width, raster.Height)));
+                var mask = new GraphicsPath();
+                var figure = new Figure();
+                var rectF = new RectangleF(0, 0, raster.Width, raster.Height);
+                figure.AddShape(new EllipseShape(rectF));
                 mask.AddFigure(figure);
 
                 var options = new Aspose.Imaging.Watermark.Options.TeleaWatermarkOptions(mask);
-                using (RasterImage result = Aspose.Imaging.Watermark.WatermarkRemover.PaintOver(raster, options))
+
+                using (var result = Aspose.Imaging.Watermark.WatermarkRemover.PaintOver(raster, options))
                 {
                     var pngOptions = new PngOptions
                     {
-                        ResolutionSettings = new Aspose.Imaging.ResolutionSetting(300, 300),
+                        ResolutionSettings = new ResolutionSetting(300, 300),
                         Source = new FileCreateSource(outputPath, false)
                     };
                     result.Save(outputPath, pngOptions);
@@ -60,9 +62,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically clean scanned BMP documents that contain watermarks and output them as print‑ready 300 dpi PNG files.
- * 2. When a batch process must strip logos from legacy BMP assets before uploading them to a web gallery that requires high‑resolution PNGs.
- * 3. When an application has to convert watermark‑protected BMP screenshots into editable PNG images for further image analysis.
- * 4. When a document management system requires removing embedded watermarks from BMP scans and storing the results in lossless PNG format with specific DPI settings.
- * 5. When you want to integrate Aspose.Imaging’s PaintOver method into a C# service that prepares BMP images for high‑quality printing by eliminating watermarks and saving them as PNG.
+ * 1. When you need to automatically clean scanned documents that contain a faint logo watermark before archiving them as high‑resolution PNG files.
+ * 2. When a web service receives BMP images with embedded watermarks and must return a printable PNG without the watermark for downstream processing.
+ * 3. When preparing product photos for an e‑commerce catalog, you want to remove placeholder watermarks from BMP source files and export them at 300 dpi PNG for print quality.
+ * 4. When converting legacy BMP assets from a legacy system, you must strip watermarks and preserve image dimensions while saving them as lossless PNGs for a modern UI.
+ * 5. When building a batch job that sanitizes confidential BMP screenshots by erasing watermarks and storing the cleaned images as high‑resolution PNGs for compliance records.
  */
