@@ -1,9 +1,9 @@
-// HOW-TO: Convert First GIF Frame to Lossless WebP in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert First GIF Frame to Lossless WebP Using Aspose.Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,6 +12,7 @@ using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Gif;
 using Aspose.Imaging.FileFormats.Gif.Blocks;
+using Aspose.Imaging.FileFormats.Webp;
 
 class Program
 {
@@ -19,36 +20,35 @@ class Program
     {
         try
         {
-            string inputPath = "input.gif";
-            string outputPath = "output.webp";
+            string inputGifPath = "input.gif";
+            string outputWebpPath = "output\\output.webp";
 
-            if (!File.Exists(inputPath))
+            if (!File.Exists(inputGifPath))
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
+                Console.Error.WriteLine($"File not found: {inputGifPath}");
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(outputWebpPath));
 
-            using (Image img = Image.Load(inputPath))
+            using (GifImage gif = (GifImage)Image.Load(inputGifPath))
             {
-                GifImage gif = (GifImage)img;
-
                 if (gif.PageCount == 0)
                 {
-                    Console.Error.WriteLine("No frames found in the GIF image.");
+                    Console.Error.WriteLine("GIF has no frames.");
                     return;
                 }
 
-                GifFrameBlock frame = (GifFrameBlock)gif.Pages[0];
-                gif.ActiveFrame = frame;
-
-                WebPOptions webpOptions = new WebPOptions
+                gif.ActiveFrame = (GifFrameBlock)gif.Pages[0];
+                using (RasterImage frameRaster = (RasterImage)gif.ActiveFrame)
                 {
-                    Lossless = true
-                };
+                    WebPOptions webpOptions = new WebPOptions
+                    {
+                        Lossless = true
+                    };
 
-                gif.Save(outputPath, webpOptions);
+                    frameRaster.Save(outputWebpPath, webpOptions);
+                }
             }
         }
         catch (Exception ex)
@@ -60,9 +60,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to extract the first frame of an animated GIF and store it as a high‑quality, lossless WebP image for faster web loading.
- * 2. When optimizing product thumbnails that originate from GIFs, converting a single frame to WebP reduces file size while preserving visual fidelity.
- * 3. When generating preview images for a media library, you can programmatically convert a GIF’s initial frame to a lossless WebP using Aspose.Imaging in C#.
- * 4. When building a server‑side image pipeline that requires consistent image formats, converting GIF frames to WebP ensures compatibility with modern browsers.
- * 5. When creating assets for mobile apps where bandwidth is limited, converting a GIF frame to lossless WebP helps maintain quality with minimal data usage.
+ * 1. When you need to extract a single frame from an animated GIF and store it as a high‑quality, lossless WebP image for web delivery.
+ * 2. When you want to reduce the file size of a GIF thumbnail while preserving pixel‑perfect quality by converting it to lossless WebP in a .NET application.
+ * 3. When an e‑commerce site requires product animation frames to be saved as WebP for faster loading on browsers that support the format.
+ * 4. When a mobile app processes user‑uploaded GIFs and must generate a lossless WebP preview for caching or sharing.
+ * 5. When you are building an automated image‑processing pipeline that converts the first frame of each GIF into a lossless WebP asset using Aspose.Imaging for .NET.
  */
