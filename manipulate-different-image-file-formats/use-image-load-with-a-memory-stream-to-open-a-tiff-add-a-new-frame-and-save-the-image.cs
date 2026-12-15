@@ -1,9 +1,9 @@
-// HOW-TO: Load TIFF From MemoryStream, Add New Frame, and Save In C# (Aspose.Imaging for .NET)
+// HOW-TO: Add a New Frame to a TIFF Image Using MemoryStream in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -20,7 +20,7 @@ class Program
         try
         {
             string inputPath = "input.tif";
-            string outputPath = "output.tif";
+            string outputPath = "output\\output.tif";
 
             if (!File.Exists(inputPath))
             {
@@ -28,31 +28,17 @@ class Program
                 return;
             }
 
-            string outputDir = Path.GetDirectoryName(outputPath);
-            if (!string.IsNullOrWhiteSpace(outputDir))
-            {
-                Directory.CreateDirectory(outputDir);
-            }
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            byte[] fileBytes = File.ReadAllBytes(inputPath);
-            using (var memoryStream = new MemoryStream(fileBytes))
-            using (Image loadedImage = Image.Load(memoryStream))
+            using (var ms = new MemoryStream(File.ReadAllBytes(inputPath)))
             {
-                TiffImage tiffImage = loadedImage as TiffImage;
-                if (tiffImage == null)
+                using (TiffImage tiff = (TiffImage)Image.Load(ms))
                 {
-                    Console.Error.WriteLine("The loaded image is not a TIFF image.");
-                    return;
+                    TiffOptions options = new TiffOptions(TiffExpectedFormat.Default);
+                    TiffFrame newFrame = new TiffFrame(options, tiff.Width, tiff.Height);
+                    tiff.AddFrame(newFrame);
+                    tiff.Save(outputPath);
                 }
-
-                int width = tiffImage.Width;
-                int height = tiffImage.Height;
-
-                TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
-                TiffFrame newFrame = new TiffFrame(tiffOptions, width, height);
-                tiffImage.AddFrame(newFrame);
-
-                tiffImage.Save(outputPath);
             }
         }
         catch (Exception ex)
@@ -64,9 +50,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to open a TIFF stored in a byte array, insert a new blank page, and write the updated multi‑page TIFF back to disk in a .NET application.
- * 2. When processing scanned documents where each page is a TIFF frame and you must add an extra placeholder frame without reading the file directly from the file system.
- * 3. When building a server‑side service that receives TIFF data via a web request, adds a new frame, and returns the modified TIFF to the client.
- * 4. When converting images saved in a database BLOB to a multi‑frame TIFF by loading the bytes into a MemoryStream, appending a frame, and saving the result.
- * 5. When automating archival workflows that require adding a cover page to existing TIFF files using Aspose.Imaging without creating temporary files on disk.
+ * 1. When you need to programmatically append a blank page to an existing multi‑page TIFF stored in a byte array before sending it to a document management system.
+ * 2. When a scanning application receives TIFF data over a network stream and must add an extra frame for a cover page before saving the file locally.
+ * 3. When generating a multi‑page TIFF report where each page is created separately and you need to insert a new frame into the loaded image without writing to disk first.
+ * 4. When converting in‑memory image data to a TIFF, then adding a watermark frame to the stack before exporting the final file.
+ * 5. When a legacy system provides TIFF files as byte streams and you must augment them with an additional frame for compliance metadata before archiving.
  */
