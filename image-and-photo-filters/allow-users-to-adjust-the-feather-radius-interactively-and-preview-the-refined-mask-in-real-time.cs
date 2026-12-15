@@ -1,9 +1,9 @@
-// HOW-TO: Interactively Adjust Feather Radius and Preview Mask with Aspose.Imaging C# (Aspose.Imaging for .NET)
+// HOW-TO: Interactively Adjust Feather Radius for Auto Masking and Preview in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,8 +11,10 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Png;
-using Aspose.Imaging.MagicWand;
-using Aspose.Imaging.MagicWand.ImageMasks;
+using Aspose.Imaging.Sources;
+using Aspose.Imaging.Masking;
+using Aspose.Imaging.Masking.Options;
+using Aspose.Imaging.Masking.Result;
 
 class Program
 {
@@ -21,7 +23,8 @@ class Program
         try
         {
             string inputPath = "input.jpg";
-            string outputDirectory = "output";
+            string outputPath = "output.png";
+            string previewPath = "preview.png";
 
             if (!File.Exists(inputPath))
             {
@@ -29,33 +32,74 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(outputDirectory);
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+            Directory.CreateDirectory(Path.GetDirectoryName(previewPath) ?? ".");
 
-            while (true)
+            using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                Console.Write("Enter feather radius (or 'exit' to quit): ");
-                string line = Console.ReadLine();
-                if (string.IsNullOrWhiteSpace(line) || line.Equals("exit", StringComparison.OrdinalIgnoreCase))
+                double featherRadius = 3;
+
+                while (true)
                 {
-                    break;
+                    Console.Write("Enter feather radius (or 'q' to quit): ");
+                    string line = Console.ReadLine();
+                    if (line == null) break;
+                    if (line.Trim().ToLower() == "q") break;
+
+                    if (!double.TryParse(line, out featherRadius) || featherRadius <= 0)
+                    {
+                        Console.WriteLine("Invalid radius.");
+                        continue;
+                    }
+
+                    AutoMaskingGraphCutOptions options = new AutoMaskingGraphCutOptions
+                    {
+                        CalculateDefaultStrokes = true,
+                        FeatheringRadius = (int)featherRadius,
+                        Method = SegmentationMethod.GraphCut,
+                        Decompose = false,
+                        ExportOptions = new PngOptions
+                        {
+                            ColorType = PngColorType.TruecolorWithAlpha,
+                            Source = new StreamSource(new MemoryStream())
+                        },
+                        BackgroundReplacementColor = Color.Transparent
+                    };
+
+                    using (MaskingResult results = new ImageMasking(image).Decompose(options))
+                    {
+                        using (RasterImage foreground = (RasterImage)results[1].GetImage())
+                        {
+                            foreground.Save(previewPath, new PngOptions { ColorType = PngColorType.TruecolorWithAlpha });
+                        }
+                    }
+
+                    Console.WriteLine($"Preview saved to {previewPath} with radius {featherRadius}.");
                 }
 
-                if (!int.TryParse(line, out int radius) || radius < 0)
+                AutoMaskingGraphCutOptions finalOptions = new AutoMaskingGraphCutOptions
                 {
-                    Console.WriteLine("Invalid radius. Please enter a non‑negative integer.");
-                    continue;
+                    CalculateDefaultStrokes = true,
+                    FeatheringRadius = (int)featherRadius,
+                    Method = SegmentationMethod.GraphCut,
+                    Decompose = false,
+                    ExportOptions = new PngOptions
+                    {
+                        ColorType = PngColorType.TruecolorWithAlpha,
+                        Source = new StreamSource(new MemoryStream())
+                    },
+                    BackgroundReplacementColor = Color.Transparent
+                };
+
+                using (MaskingResult finalResults = new ImageMasking(image).Decompose(finalOptions))
+                {
+                    using (RasterImage finalForeground = (RasterImage)finalResults[1].GetImage())
+                    {
+                        finalForeground.Save(outputPath, new PngOptions { ColorType = PngColorType.TruecolorWithAlpha });
+                    }
                 }
 
-                using (RasterImage image = (RasterImage)Image.Load(inputPath))
-                {
-                    MagicWandTool.Select(image, new MagicWandSettings(0, 0))
-                        .GetFeathered(new FeatheringSettings() { Size = radius })
-                        .Apply();
-
-                    string previewPath = Path.Combine(outputDirectory, $"preview_{radius}.png");
-                    image.Save(previewPath, new PngOptions());
-                    Console.WriteLine($"Preview saved to: {previewPath}");
-                }
+                Console.WriteLine($"Final image saved to {outputPath}.");
             }
         }
         catch (Exception ex)
@@ -67,9 +111,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to let users fine‑tune the softness of a selection edge and see the result instantly for photo editing tools.
- * 2. When building a desktop application that creates masks for background removal and requires real‑time preview of different feather sizes.
- * 3. When automating batch processing but want to test the optimal feather radius on a sample image before applying it to the whole set.
- * 4. When integrating Aspose.Imaging into a UI that lets designers experiment with mask feathering without writing separate scripts.
- * 5. When developing a command‑line utility for graphic designers to quickly generate PNG previews of feathered selections at various radii.
+ * 1. When a developer needs to let users fine‑tune the feathering of a cut‑out mask and see the result instantly while processing JPEG images to PNG with transparency.
+ * 2. When building a desktop tool that creates soft‑edged selections for photo editing by letting users input different feather radii and preview the mask before saving.
+ * 3. When integrating Aspose.Imaging into an application that requires real‑time feedback on graph‑cut segmentation parameters for background removal.
+ * 4. When automating batch processing but still offering a manual override to adjust the mask softness for challenging images.
+ * 5. When developing a UI that lets non‑technical users experiment with mask feathering to achieve smoother edges on exported PNG assets.
  */

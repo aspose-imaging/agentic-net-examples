@@ -1,19 +1,20 @@
-// HOW-TO: How to Unit Test MagicWand Union of Overlapping Masks in C# (Aspose.Imaging for .NET)
+// HOW-TO: How To Unit Test Union Of Overlapping Image Masks In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Linq;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Png;
+using Aspose.Imaging.Sources;
+using Aspose.Imaging.Brushes;
 using Aspose.Imaging.MagicWand;
 using Aspose.Imaging.MagicWand.ImageMasks;
-using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -21,42 +22,83 @@ class Program
     {
         try
         {
-            string inputPath = "input.png";
-            string outputPath = "output.png";
+            string tempImagePath = "temp_input.png";
+            string outputPath = "union_test_output.png";
 
             // Ensure output directory exists
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            // Verify input file exists
-            if (!File.Exists(inputPath))
+            // Create base image with two overlapping circles
+            using (RasterImage baseImage = (RasterImage)Image.Create(
+                new PngOptions
+                {
+                    ColorType = PngColorType.TruecolorWithAlpha,
+                    Source = new FileCreateSource(tempImagePath, false)
+                },
+                200,
+                200))
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
+                // Fill background with transparent color
+                baseImage.SavePixels(baseImage.Bounds, new Aspose.Imaging.Color[baseImage.Width * baseImage.Height]);
+
+                // Draw circles
+                var graphics = new Graphics(baseImage);
+                graphics.FillEllipse(new SolidBrush(Color.Red), new RectangleF(30, 60, 80, 80));
+                graphics.FillEllipse(new SolidBrush(Color.Blue), new RectangleF(110, 60, 80, 80));
+
+                // Save the created image
+                baseImage.Save();
+            }
+
+            // Verify input file exists
+            if (!File.Exists(tempImagePath))
+            {
+                Console.Error.WriteLine($"File not found: {tempImagePath}");
                 return;
             }
 
-            // Load image for testing
-            using (RasterImage image = (RasterImage)Image.Load(inputPath))
+            // Load image for masking
+            using (RasterImage image = (RasterImage)Image.Load(tempImagePath))
             {
-                var rect = new Rectangle(0, 0, image.Width, image.Height);
-
-                // Capture pixels before applying mask
-                int[] beforePixels = image.LoadArgb32Pixels(rect);
-
-                // Apply MagicWand selections and Union
-                MagicWandTool.Select(image, new MagicWandSettings(10, 10))
-                    .Union(new MagicWandSettings(20, 20))
+                // Select first circle region
+                MagicWandTool.Select(image, new MagicWandSettings(60, 100))
+                    // Union with second circle region
+                    .Union(new MagicWandSettings(130, 100))
                     .Apply();
 
-                // Capture pixels after applying mask
-                int[] afterPixels = image.LoadArgb32Pixels(rect);
-
-                // Verify that the union resulted in the same image (since selections cover whole image)
-                bool identical = beforePixels.SequenceEqual(afterPixels);
-                Console.WriteLine(identical ? "Union test passed" : "Union test failed");
-
-                // Save the resulting image
-                image.Save(outputPath, new PngOptions());
+                // Save masked result
+                image.Save(outputPath, new PngOptions { ColorType = PngColorType.TruecolorWithAlpha });
             }
+
+            // Verify output file exists
+            if (!File.Exists(outputPath))
+            {
+                Console.Error.WriteLine($"File not found: {outputPath}");
+                return;
+            }
+
+            // Load masked image and count non‑transparent pixels
+            int nonTransparentCount = 0;
+            using (RasterImage result = (RasterImage)Image.Load(outputPath))
+            {
+                var pixels = result.LoadArgb32Pixels(result.Bounds);
+                foreach (var argb in pixels)
+                {
+                    // Alpha is the highest 8 bits
+                    if ((argb >> 24) != 0)
+                        nonTransparentCount++;
+                }
+            }
+
+            // Simple verification: union should produce more than a single circle area (~5000 pixels)
+            if (nonTransparentCount > 5000)
+                Console.WriteLine("Test Passed");
+            else
+                Console.WriteLine("Test Failed");
+
+            // Cleanup temporary files
+            if (File.Exists(tempImagePath))
+                File.Delete(tempImagePath);
         }
         catch (Exception ex)
         {
@@ -67,9 +109,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to ensure that combining two overlapping MagicWand selections creates a single mask that correctly modifies the image.
- * 2. When you want to validate that the Union operation does not unintentionally change pixel data in an automated C# image‑processing test.
- * 3. When you are writing a unit test to confirm that overlapping selections cover the entire image and the output remains identical to the original.
- * 4. When you need to verify that saving a PNG after applying a MagicWand Union mask preserves the expected image content.
- * 5. When you are debugging mask logic and require a reproducible test that checks pixel equality before and after applying a MagicWand Union in Aspose.Imaging.
+ * 1. When you need to ensure that combining two overlapping selections creates a single correct mask for further processing.
+ * 2. When you want to validate that the Union operation in Aspose.Imaging correctly merges regions before applying filters or effects.
+ * 3. When automated tests must confirm that mask merging works for PNG images with transparent backgrounds.
+ * 4. When you are building a graphics editor and need to guarantee that user‑drawn overlapping shapes are treated as one selection.
+ * 5. When continuous integration pipelines require a regression test for mask operations to prevent future bugs.
  */

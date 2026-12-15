@@ -1,17 +1,15 @@
-// HOW-TO: Switch To Telea Watermark Removal When ContentAwareFill Is Slow In C# (Aspose.Imaging for .NET)
+// HOW-TO: Fallback to Telea Algorithm When ContentAwareFill Exceeds Time Limit in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Diagnostics;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.Shapes;
 
 class Program
@@ -37,24 +35,43 @@ class Program
 
                 var mask = new GraphicsPath();
                 var figure = new Figure();
-                figure.AddShape(new EllipseShape(new RectangleF(50, 50, 100, 100)));
+                figure.AddShape(new EllipseShape(new RectangleF(50, 50, 200, 200)));
                 mask.AddFigure(figure);
 
-                var caOptions = new Aspose.Imaging.Watermark.Options.ContentAwareFillWatermarkOptions(mask);
-                var stopwatch = Stopwatch.StartNew();
-                var result = Aspose.Imaging.Watermark.WatermarkRemover.PaintOver(rasterImage, caOptions);
-                stopwatch.Stop();
+                const double timeLimitSeconds = 5.0;
+                RasterImage resultImage = null;
 
-                if (stopwatch.Elapsed > TimeSpan.FromSeconds(5))
+                try
                 {
-                    result.Dispose();
+                    var contentOptions = new Aspose.Imaging.Watermark.Options.ContentAwareFillWatermarkOptions(mask);
+                    DateTime start = DateTime.Now;
+                    var contentResult = Aspose.Imaging.Watermark.WatermarkRemover.PaintOver(rasterImage, contentOptions);
+                    DateTime end = DateTime.Now;
+
+                    if ((end - start).TotalSeconds <= timeLimitSeconds)
+                    {
+                        resultImage = contentResult;
+                    }
+                    else
+                    {
+                        var teleaOptions = new Aspose.Imaging.Watermark.Options.TeleaWatermarkOptions(mask);
+                        var teleaResult = Aspose.Imaging.Watermark.WatermarkRemover.PaintOver(rasterImage, teleaOptions);
+                        resultImage = teleaResult;
+                    }
+                }
+                catch (Exception)
+                {
                     var teleaOptions = new Aspose.Imaging.Watermark.Options.TeleaWatermarkOptions(mask);
-                    result = Aspose.Imaging.Watermark.WatermarkRemover.PaintOver(rasterImage, teleaOptions);
+                    resultImage = Aspose.Imaging.Watermark.WatermarkRemover.PaintOver(rasterImage, teleaOptions);
                 }
 
-                using (result)
+                if (resultImage != null)
                 {
-                    result.Save(outputPath, new PngOptions());
+                    using (resultImage)
+                    {
+                        var saveOptions = new PngOptions();
+                        resultImage.Save(outputPath, saveOptions);
+                    }
                 }
             }
         }
@@ -67,9 +84,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to remove a watermark from a PNG image but want to avoid long processing times, you can use a timed ContentAwareFill fallback to the faster Telea algorithm in C#.
- * 2. When an automated image‑processing pipeline must guarantee completion within a few seconds, you can measure the ContentAwareFill duration and switch to Telea if the limit is exceeded.
- * 3. When working with irregular mask shapes such as an elliptical region and want to ensure consistent results even on large images, the code falls back to Telea after a 5‑second threshold.
- * 4. When integrating Aspose.Imaging into a desktop application that processes user‑uploaded PNG files, this approach prevents UI freezes by limiting the ContentAwareFill execution time.
- * 5. When you need a reliable way to handle cases where ContentAwareFill fails or is too slow on high‑resolution images, the fallback to Telea provides a seamless alternative without manual intervention.
+ * 1. When you need to remove a watermark from a PNG image but want to avoid long processing times on large files, you can switch to the faster Telea algorithm if ContentAwareFill exceeds a set limit.
+ * 2. When building a batch image‑processing service that must complete within a strict SLA, the fallback ensures each image is processed even if the advanced ContentAwareFill step is too slow.
+ * 3. When deploying an application on low‑power devices or servers with limited CPU, the code automatically chooses the less resource‑intensive Telea method after a timeout.
+ * 4. When maintaining UI responsiveness in a desktop app that lets users erase objects, the fallback prevents the UI from freezing by limiting the ContentAwareFill duration.
+ * 5. When handling images with complex backgrounds where ContentAwareFill may struggle, the fallback guarantees a result by using Telea as a reliable backup algorithm.
  */
