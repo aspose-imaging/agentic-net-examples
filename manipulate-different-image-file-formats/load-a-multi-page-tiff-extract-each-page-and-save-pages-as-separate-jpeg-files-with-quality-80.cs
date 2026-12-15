@@ -1,9 +1,9 @@
-// HOW-TO: Extract TIFF Pages to JPEG Files with Quality 80 in C# (Aspose.Imaging for .NET)
+// HOW-TO: Extract Pages from Multi‑Page TIFF and Save as JPEG with Quality 80 in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -14,11 +14,11 @@ using Aspose.Imaging.FileFormats.Tiff;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string inputPath = "input.tif";
+            string inputPath = "input/multipage.tif";
             string outputDirectory = "output";
 
             if (!File.Exists(inputPath))
@@ -27,12 +27,18 @@ class Program
                 return;
             }
 
-            using (TiffImage tiff = (TiffImage)Image.Load(inputPath))
+            // Ensure the output directory exists
+            Directory.CreateDirectory(outputDirectory);
+
+            using (TiffImage tiffImage = (TiffImage)Image.Load(inputPath))
             {
                 int pageIndex = 0;
-                foreach (TiffFrame frame in tiff.Frames)
+                foreach (TiffFrame frame in tiffImage.Frames)
                 {
+                    pageIndex++;
                     string outputPath = Path.Combine(outputDirectory, $"page_{pageIndex}.jpg");
+
+                    // Ensure the directory for the output file exists
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                     JpegOptions jpegOptions = new JpegOptions
@@ -41,7 +47,6 @@ class Program
                     };
 
                     frame.Save(outputPath, jpegOptions);
-                    pageIndex++;
                 }
             }
         }
@@ -54,9 +59,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert scanned multi‑page documents (TIFF) into separate high‑quality JPEG images for web preview.
- * 2. When a medical imaging system stores patient scans as multi‑page TIFFs and you must export each slice as an 80‑quality JPEG for integration with other software.
- * 3. When an archival workflow requires extracting each page of a TIFF manuscript and saving them as JPEGs to reduce file size while preserving visual fidelity.
- * 4. When a printing service receives multi‑page TIFF proofs and needs to generate individual JPEG files for proofing on devices that only support JPEG.
- * 5. When a batch processing script must automate the conversion of TIFF pages to JPEGs with a specific compression quality using C# and Aspose.Imaging.
+ * 1. When you need to split a scanned multi‑page TIFF document into individual JPEG images for web preview.
+ * 2. When you want to generate lower‑size JPEG thumbnails from each page of a multi‑page TIFF for a mobile app.
+ * 3. When a batch process must convert each frame of a TIFF fax archive to JPEG with a specific quality setting.
+ * 4. When you are preparing separate JPEG files from a multi‑page medical imaging TIFF for integration with a reporting system.
+ * 5. When you need to automate extraction of TIFF pages to JPEGs for archival or OCR preprocessing in a C# application.
  */
