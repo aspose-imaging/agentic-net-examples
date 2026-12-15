@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,7 +12,7 @@ using Aspose.Imaging;
 using Aspose.Imaging.FileFormats.Webp;
 using Aspose.Imaging.ImageOptions;
 
-namespace WebpToGifBatch
+namespace BatchWebPToGif
 {
     class Program
     {
@@ -21,36 +21,38 @@ namespace WebpToGifBatch
             try
             {
                 // Hardcoded input and output directories
-                string inputDirectory = @"C:\Images\Input";
-                string outputDirectory = @"C:\Images\Output";
+                string inputDirectory = @"C:\InputWebP";
+                string outputDirectory = @"C:\OutputGIF";
 
-                // Get all WebP files in the input directory
-                string[] webpFiles = Directory.GetFiles(inputDirectory, "*.webp", SearchOption.TopDirectoryOnly);
+                // Ensure the output directory exists
+                Directory.CreateDirectory(outputDirectory);
 
-                foreach (string inputPath in webpFiles)
+                // Process each WebP file in the input directory
+                foreach (string filePath in Directory.GetFiles(inputDirectory, "*.webp"))
                 {
-                    // Verify input file exists
+                    string inputPath = filePath;
                     if (!File.Exists(inputPath))
                     {
                         Console.Error.WriteLine($"File not found: {inputPath}");
                         return;
                     }
 
-                    // Determine output path with .gif extension
-                    string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
-                    string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".gif");
+                    string outputPath = Path.Combine(
+                        outputDirectory,
+                        Path.GetFileNameWithoutExtension(inputPath) + ".gif");
 
-                    // Ensure output directory exists
+                    // Ensure the output directory for this file exists
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                    // Load WebP image and save as GIF
+                    // Load the WebP image
                     using (WebPImage webpImage = new WebPImage(inputPath))
                     {
+                        // Set GIF options (default options are sufficient for basic conversion)
                         GifOptions gifOptions = new GifOptions();
+
+                        // Save as GIF
                         webpImage.Save(outputPath, gifOptions);
                     }
-
-                    Console.WriteLine($"Converted: {inputPath} -> {outputPath}");
                 }
             }
             catch (Exception ex)
@@ -63,9 +65,9 @@ namespace WebpToGifBatch
 
 /*
  * Real-World Use Cases:
- * 1. When you need to process a folder of WebP graphics and generate GIF versions for web animation compatibility.
- * 2. When an automated build script must convert user‑uploaded WebP assets to GIFs before publishing to a legacy CMS.
- * 3. When a desktop utility has to batch convert images from WebP to GIF for email newsletters that only support GIF.
- * 4. When migrating a photo archive from modern WebP format to GIF for use in older Windows applications that cannot read WebP.
- * 5. When creating a server‑side service that scans a directory, converts each WebP file to GIF, and stores the results for downstream processing.
+ * 1. When you need to convert a large collection of WebP assets to GIF for compatibility with browsers that only support GIF.
+ * 2. When an automated build script must process all WebP files in a folder and generate GIF versions for email newsletters.
+ * 3. When a desktop application has to re‑encode user‑uploaded WebP pictures into GIFs before saving them to a legacy system.
+ * 4. When a migration tool moves image resources from a WebP‑based repository to a GIF‑based content management system in bulk.
+ * 5. When a scheduled service scans a directory for new WebP files and creates corresponding GIF thumbnails for a media gallery.
  */
