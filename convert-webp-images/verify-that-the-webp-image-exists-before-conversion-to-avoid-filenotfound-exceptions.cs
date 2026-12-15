@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,41 +11,43 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
-class Program
+namespace WebPConversion
 {
-    static void Main()
+    class Program
     {
-        try
+        static void Main()
         {
-            string inputPath = "input.webp";
-            string outputPath = "output\\output.png";
-
-            if (!File.Exists(inputPath))
+            try
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
+                string inputPath = "input.webp";
+                string outputPath = "output.png";
+
+                if (!File.Exists(inputPath))
+                {
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
+                }
+
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                using (Image image = Image.Load(inputPath))
+                {
+                    image.Save(outputPath);
+                }
             }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (Image image = Image.Load(inputPath))
+            catch (Exception ex)
             {
-                var options = new PngOptions();
-                image.Save(outputPath, options);
+                Console.Error.WriteLine($"Error: {ex.Message}");
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When an application processes user‑uploaded WebP images and must ensure the file is present before converting it to PNG to avoid runtime errors.
- * 2. When a batch job converts a folder of WebP assets to PNG for compatibility with browsers that do not support WebP.
- * 3. When a server‑side service validates image paths before transformation to prevent FileNotFound exceptions in a .NET microservice.
- * 4. When a desktop utility needs to create the output directory automatically while converting WebP screenshots to PNG format.
- * 5. When developers want to handle missing source images gracefully using Aspose.Imaging in a C# image‑processing pipeline.
+ * 1. When an application needs to safely convert user‑uploaded WebP images to PNG without crashing if the source file is missing.
+ * 2. When a batch processing script must verify the presence of WebP files before generating PNG thumbnails.
+ * 3. When a server‑side service converts WebP assets to PNG for browsers that do not support WebP, ensuring the source file exists first.
+ * 4. When automating image migration, you need to create output directories and handle absent WebP files gracefully.
+ * 5. When building a C# utility that logs errors for missing WebP files while converting them to PNG using Aspose.Imaging.
  */
