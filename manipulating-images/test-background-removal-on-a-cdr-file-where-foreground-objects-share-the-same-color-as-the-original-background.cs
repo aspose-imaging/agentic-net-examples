@@ -1,9 +1,9 @@
-// HOW-TO: Remove Background from CDR and Save as Transparent PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Remove Background From CDR and Export Transparent PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,15 +17,18 @@ class Program
     static void Main(string[] args)
     {
         string inputPath = "input.cdr";
-        string outputPath = "output.png";
+        string outputPath = "output\\result.png";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
         try
         {
-            if (!File.Exists(inputPath))
-            {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
             using (var image = Image.Load(inputPath))
             {
                 var pngOptions = new PngOptions
@@ -37,11 +40,13 @@ class Program
                         PageSize = image.Size
                     }
                 };
+
                 var vectorImage = image as VectorImage;
                 if (vectorImage != null)
                 {
                     vectorImage.RemoveBackground(new RemoveBackgroundSettings());
                 }
+
                 image.Save(outputPath, pngOptions);
             }
         }
@@ -54,9 +59,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to extract foreground graphics from a CorelDRAW (CDR) file and generate a PNG with a transparent background for web or UI assets.
- * 2. When an e‑commerce platform must automatically remove the original background color from product illustrations stored as CDR files before displaying them on a transparent canvas.
- * 3. When a batch conversion tool has to process vector drawings that share the same color as the original background, ensuring the background becomes fully transparent in the resulting PNG.
- * 4. When a mobile app requires on‑the‑fly conversion of vector CDR assets to PNG with alpha channel support without manual editing.
- * 5. When a reporting system generates charts in CorelDRAW format and needs to embed them into PDFs or HTML with no background, using Aspose.Imaging in C#.
+ * 1. When you need to convert a CorelDRAW (CDR) illustration to a PNG with a transparent background for web or UI use.
+ * 2. When the foreground objects in the CDR share the same color as the original background but must be isolated as separate transparent elements.
+ * 3. When you want to automate batch processing of CDR files in a C# application to generate PNG assets with preserved vector quality.
+ * 4. When you must rasterize a vector CDR page to a specific size while retaining an alpha channel for compositing.
+ * 5. When building a C# workflow that programmatically removes backgrounds from vector graphics before embedding them in reports or presentations.
  */
