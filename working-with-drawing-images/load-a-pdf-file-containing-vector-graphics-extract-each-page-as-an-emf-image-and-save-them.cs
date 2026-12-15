@@ -1,9 +1,9 @@
-// HOW-TO: Extract PDF Pages as EMF Images Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Extract PDF Pages As EMF Vector Images Using Aspose.Imaging In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,7 +11,7 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Emf;
-using Aspose.Imaging.FileFormats.Tiff.Enums;
+using Aspose.Imaging.FileFormats.Emf.Graphics;
 
 class Program
 {
@@ -20,7 +20,7 @@ class Program
         try
         {
             string inputPath = "Input\\sample.pdf";
-            string outputDir = "Output";
+            string outputDirectory = "Output";
 
             if (!File.Exists(inputPath))
             {
@@ -28,33 +28,46 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(outputDir);
+            Directory.CreateDirectory(outputDirectory);
 
             using (Image pdfImage = Image.Load(inputPath))
             {
                 if (pdfImage is IMultipageImage multipage)
                 {
-                    int pageCount = multipage.PageCount;
-                    for (int i = 0; i < pageCount; i++)
+                    for (int i = 0; i < multipage.PageCount; i++)
                     {
-                        string outputPath = Path.Combine(outputDir, $"page_{i + 1}.emf");
-                        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                        using (EmfOptions options = new EmfOptions())
+                        using (Image page = multipage.Pages[i])
                         {
-                            options.MultiPageOptions = new MultiPageOptions(new IntRange(i, i));
-                            pdfImage.Save(outputPath, options);
+                            string outputPath = Path.Combine(outputDirectory, $"page_{i + 1}.emf");
+                            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                            using (var emfOptions = new EmfOptions())
+                            {
+                                emfOptions.VectorRasterizationOptions = new VectorRasterizationOptions
+                                {
+                                    BackgroundColor = Color.White,
+                                    PageWidth = page.Width,
+                                    PageHeight = page.Height
+                                };
+                                page.Save(outputPath, emfOptions);
+                            }
                         }
                     }
                 }
                 else
                 {
-                    string outputPath = Path.Combine(outputDir, "page_1.emf");
+                    string outputPath = Path.Combine(outputDirectory, "page_1.emf");
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                    using (EmfOptions options = new EmfOptions())
+                    using (var emfOptions = new EmfOptions())
                     {
-                        pdfImage.Save(outputPath, options);
+                        emfOptions.VectorRasterizationOptions = new VectorRasterizationOptions
+                        {
+                            BackgroundColor = Color.White,
+                            PageWidth = pdfImage.Width,
+                            PageHeight = pdfImage.Height
+                        };
+                        pdfImage.Save(outputPath, emfOptions);
                     }
                 }
             }
@@ -68,9 +81,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to convert each page of a vector‑based PDF into separate EMF files for high‑quality scaling in Windows applications.
- * 2. When an automated reporting system must generate editable vector graphics from PDF invoices for inclusion in Microsoft Office documents.
- * 3. When a batch‑processing tool has to extract vector graphics from multi‑page PDFs to create printable EMF assets for CAD or GIS workflows.
- * 4. When a migration script has to preserve vector fidelity while moving PDF diagrams into a legacy system that only accepts EMF format.
- * 5. When a document‑management application requires per‑page EMF thumbnails of PDFs for fast preview and annotation in a .NET environment.
+ * 1. When you need to convert each page of a PDF containing vector graphics into separate EMF files for high‑quality scaling in a Windows application.
+ * 2. When you want to generate editable vector thumbnails of PDF pages for inclusion in reports or design tools.
+ * 3. When you must preserve the original vector data while extracting PDF pages for later editing in Microsoft Office or CAD software.
+ * 4. When you are building a batch process that extracts and archives each PDF page as an EMF image for document management systems.
+ * 5. When you require programmatic conversion of PDF pages to EMF to maintain crisp lines and colors for printing or print previews.
  */
