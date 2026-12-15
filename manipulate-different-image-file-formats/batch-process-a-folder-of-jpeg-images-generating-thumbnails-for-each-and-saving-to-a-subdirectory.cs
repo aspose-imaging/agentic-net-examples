@@ -3,73 +3,57 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Jpeg;
 
-public class Program
+class Program
 {
-    public static void Main(string[] args)
+    static void Main(string[] args)
     {
         try
         {
             string baseDir = Directory.GetCurrentDirectory();
             string inputDirectory = Path.Combine(baseDir, "Input");
             string outputDirectory = Path.Combine(baseDir, "Output");
-
             if (!Directory.Exists(inputDirectory))
             {
                 Directory.CreateDirectory(inputDirectory);
                 Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
                 return;
             }
-
             if (!Directory.Exists(outputDirectory))
             {
                 Directory.CreateDirectory(outputDirectory);
             }
-
-            string thumbDirectory = Path.Combine(outputDirectory, "Thumbnails");
-            Directory.CreateDirectory(thumbDirectory);
-
             string[] files = Directory.GetFiles(inputDirectory, "*.*");
-            foreach (string filePath in files)
+            string thumbnailsDir = Path.Combine(outputDirectory, "Thumbnails");
+            Directory.CreateDirectory(thumbnailsDir);
+            foreach (var inputPath in files)
             {
-                if (!File.Exists(filePath))
+                if (!File.Exists(inputPath))
                 {
-                    Console.Error.WriteLine($"File not found: {filePath}");
+                    Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
-
-                string ext = Path.GetExtension(filePath).ToLowerInvariant();
-                if (ext != ".jpg" && ext != ".jpeg")
+                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
+                string thumbnailPath = Path.Combine(thumbnailsDir, fileNameWithoutExt + "_thumb.jpg");
+                Directory.CreateDirectory(Path.GetDirectoryName(thumbnailPath));
+                using (Image image = Image.Load(inputPath))
                 {
-                    continue;
-                }
-
-                string fileName = Path.GetFileNameWithoutExtension(filePath);
-                string outputPath = Path.Combine(thumbDirectory, fileName + "_thumb.jpg");
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                using (JpegImage image = (JpegImage)Aspose.Imaging.Image.Load(filePath))
-                {
-                    const int maxThumbWidth = 150;
-                    const int maxThumbHeight = 150;
-                    double ratio = Math.Min((double)maxThumbWidth / image.Width, (double)maxThumbHeight / image.Height);
+                    const int maxSize = 150;
+                    double ratio = Math.Min((double)maxSize / image.Width, (double)maxSize / image.Height);
                     int thumbWidth = (int)(image.Width * ratio);
                     int thumbHeight = (int)(image.Height * ratio);
-                    if (thumbWidth == 0) thumbWidth = 1;
-                    if (thumbHeight == 0) thumbHeight = 1;
-
-                    image.Resize(thumbWidth, thumbHeight, Aspose.Imaging.ResizeType.NearestNeighbourResample);
-
-                    JpegOptions options = new JpegOptions();
-                    options.Quality = 80;
-                    image.Save(outputPath, options);
+                    if (thumbWidth <= 0) thumbWidth = 1;
+                    if (thumbHeight <= 0) thumbHeight = 1;
+                    image.Resize(thumbWidth, thumbHeight, ResizeType.NearestNeighbourResample);
+                    var jpegOptions = new JpegOptions { Quality = 90 };
+                    image.Save(thumbnailPath, jpegOptions);
                 }
             }
         }
@@ -84,7 +68,7 @@ public class Program
  * Real-World Use Cases:
  * 1. When you need to generate small preview images for a large collection of JPEG photos before uploading them to a web gallery.
  * 2. When an e‑commerce site must create uniform product thumbnail images from high‑resolution JPEG files stored in a directory.
- * 3. When a desktop application has to prepare thumbnail versions of user‑supplied JPEG pictures for faster display in a file‑browser view.
- * 4. When an automated script must resize uploaded JPEG attachments to a fixed 150 × 150 size for email newsletters.
- * 5. When a migration tool has to batch‑process existing JPEG assets and store the thumbnails in a separate “Thumbnails” subfolder for downstream processing.
+ * 3. When a desktop application has to batch‑process user‑uploaded pictures and store scaled‑down versions in a separate folder for faster loading.
+ * 4. When a digital asset management system requires automatic thumbnail generation for every new JPEG added to an input folder.
+ * 5. When you want to automate the creation of 150‑pixel maximum thumbnails for JPEG files to use in email newsletters or reports.
  */
