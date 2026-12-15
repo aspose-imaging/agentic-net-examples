@@ -1,26 +1,26 @@
-// HOW-TO: Compare PNG Histogram Before and After Sharpen Filter in C# (Aspose.Imaging for .NET)
+// HOW-TO: How To Sharpen A PNG And Compare Histograms In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-14
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.ImageFilters.FilterOptions;
+using Aspose.Imaging.FileFormats.Png;
+using Aspose.Imaging.Sources;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.png";
-        string outputPath = "output/output.png";
-
         try
         {
+            string inputPath = "input.png";
+            string outputPath = "output.png";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -29,57 +29,51 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
+            using (Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(inputPath))
             {
-                int width = raster.Width;
-                int height = raster.Height;
-                Rectangle bounds = new Rectangle(0, 0, width, height);
-
-                int[] originalPixels = raster.LoadArgb32Pixels(bounds);
-                int[] originalHist = new int[256];
-                foreach (int pixel in originalPixels)
+                int[] histogramBefore = new int[256];
+                int[] pixelsBefore = raster.LoadArgb32Pixels(raster.Bounds);
+                foreach (int argb in pixelsBefore)
                 {
-                    int r = (pixel >> 16) & 0xFF;
-                    int g = (pixel >> 8) & 0xFF;
-                    int b = pixel & 0xFF;
+                    int r = (argb >> 16) & 0xFF;
+                    int g = (argb >> 8) & 0xFF;
+                    int b = argb & 0xFF;
                     int intensity = (r + g + b) / 3;
-                    originalHist[intensity]++;
+                    histogramBefore[intensity]++;
                 }
 
-                double[,] sharpenKernel = new double[,]
+                Console.WriteLine("Histogram before processing:");
+                for (int i = 0; i < histogramBefore.Length; i++)
                 {
-                    {  0, -1,  0 },
-                    { -1,  5, -1 },
-                    {  0, -1,  0 }
+                    if (histogramBefore[i] > 0)
+                        Console.WriteLine($"{i}: {histogramBefore[i]}");
+                }
+
+                raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.SharpenFilterOptions());
+
+                int[] histogramAfter = new int[256];
+                int[] pixelsAfter = raster.LoadArgb32Pixels(raster.Bounds);
+                foreach (int argb in pixelsAfter)
+                {
+                    int r = (argb >> 16) & 0xFF;
+                    int g = (argb >> 8) & 0xFF;
+                    int b = argb & 0xFF;
+                    int intensity = (r + g + b) / 3;
+                    histogramAfter[intensity]++;
+                }
+
+                Console.WriteLine("Histogram after processing:");
+                for (int i = 0; i < histogramAfter.Length; i++)
+                {
+                    if (histogramAfter[i] > 0)
+                        Console.WriteLine($"{i}: {histogramAfter[i]}");
+                }
+
+                var options = new PngOptions
+                {
+                    Source = new FileCreateSource(outputPath, false)
                 };
-                var filterOptions = new ConvolutionFilterOptions(sharpenKernel);
-                raster.Filter(bounds, filterOptions);
-
-                var saveOptions = new PngOptions();
-                raster.Save(outputPath, saveOptions);
-
-                int[] processedPixels = raster.LoadArgb32Pixels(bounds);
-                int[] processedHist = new int[256];
-                foreach (int pixel in processedPixels)
-                {
-                    int r = (pixel >> 16) & 0xFF;
-                    int g = (pixel >> 8) & 0xFF;
-                    int b = pixel & 0xFF;
-                    int intensity = (r + g + b) / 3;
-                    processedHist[intensity]++;
-                }
-
-                Console.WriteLine("Original Histogram:");
-                for (int i = 0; i < 256; i++)
-                {
-                    Console.WriteLine($"{i}: {originalHist[i]}");
-                }
-
-                Console.WriteLine("Processed Histogram:");
-                for (int i = 0; i < 256; i++)
-                {
-                    Console.WriteLine($"{i}: {processedHist[i]}");
-                }
+                raster.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -91,9 +85,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to evaluate how a sharpening filter affects the brightness distribution of a PNG image for quality control.
- * 2. When building an automated pipeline that sharpens scanned photos and verifies the change by comparing pre‑ and post‑filter histograms.
- * 3. When creating a diagnostic tool in C# that logs intensity histogram shifts after applying a convolution filter to detect over‑sharpening.
- * 4. When generating side‑by‑side comparisons of original and processed PNGs to demonstrate the visual impact of a 3×3 sharpen kernel.
- * 5. When performing batch image enhancement with Aspose.Imaging and need to ensure each file’s histogram stays within acceptable limits after processing.
+ * 1. When you need to enhance the sharpness of a PNG image for printing while verifying that the intensity distribution remains acceptable.
+ * 2. When building an automated quality‑control pipeline that applies a 3×3 sharpen filter and logs histogram changes to detect over‑sharpening.
+ * 3. When creating a before‑and‑after visual comparison for a photo‑editing tool that must show how pixel intensity frequencies shift after processing.
+ * 4. When developing a diagnostic utility that loads PNG files, applies a filter, and compares histograms to ensure compliance with image‑processing standards.
+ * 5. When performing batch image optimization in C# and want to programmatically measure the effect of sharpening on grayscale intensity distribution.
  */
