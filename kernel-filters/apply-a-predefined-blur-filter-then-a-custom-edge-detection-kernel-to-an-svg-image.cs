@@ -1,70 +1,68 @@
-// HOW-TO: Apply Blur Then Edge Detection to SVG and Save as PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Gaussian Blur and Edge Detection to SVG and Export as PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Svg;
-using Aspose.Imaging.FileFormats.Png;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.svg";
+        string outputPath = "output.png";
+
         try
         {
-            string inputPath = "input.svg";
-            string tempPath = "temp/temp.png";
-            string outputPath = "output/output.png";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(tempPath));
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            // Convert SVG to PNG
-            using (Image svgImage = Image.Load(inputPath))
+            using (Aspose.Imaging.Image svgImage = Aspose.Imaging.Image.Load(inputPath))
             {
-                SvgImage svg = (SvgImage)svgImage;
-                var pngOptions = new PngOptions();
-                svg.Save(tempPath, pngOptions);
-            }
+                string tempPngPath = Path.Combine(Path.GetDirectoryName(outputPath), "temp.png");
+                Directory.CreateDirectory(Path.GetDirectoryName(tempPngPath));
 
-            // Load raster image and apply filters
-            using (Image rasterImage = Image.Load(tempPath))
-            {
-                RasterImage raster = (RasterImage)rasterImage;
-
-                // Predefined blur filter (Box blur 5x5)
-                raster.Filter(
-                    raster.Bounds,
-                    new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(
-                        Aspose.Imaging.ImageFilters.Convolution.ConvolutionFilter.GetBlurBox(5)));
-
-                // Custom edge‑detection kernel
-                double[,] edgeKernel = new double[,]
+                PngOptions pngOptions = new PngOptions();
+                pngOptions.VectorRasterizationOptions = new SvgRasterizationOptions
                 {
-                    { -1, -1, -1 },
-                    { -1,  8, -1 },
-                    { -1, -1, -1 }
+                    PageWidth = ((Aspose.Imaging.FileFormats.Svg.SvgImage)svgImage).Width,
+                    PageHeight = ((Aspose.Imaging.FileFormats.Svg.SvgImage)svgImage).Height,
+                    BackgroundColor = Aspose.Imaging.Color.White
                 };
-                raster.Filter(
-                    raster.Bounds,
-                    new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(edgeKernel));
+                svgImage.Save(tempPngPath, pngOptions);
 
-                // Save final image
-                var outPngOptions = new PngOptions();
-                raster.Save(outputPath, outPngOptions);
+                using (Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(tempPngPath))
+                {
+                    var gaussianOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.0);
+                    raster.Filter(raster.Bounds, gaussianOptions);
+
+                    double[,] edgeKernel = new double[,]
+                    {
+                        { -1, -1, -1 },
+                        { -1, 8, -1 },
+                        { -1, -1, -1 }
+                    };
+                    var convOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(edgeKernel);
+                    raster.Filter(raster.Bounds, convOptions);
+
+                    raster.Save(outputPath);
+                }
+
+                if (File.Exists(tempPngPath))
+                {
+                    File.Delete(tempPngPath);
+                }
             }
         }
         catch (Exception ex)
@@ -76,9 +74,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert vector SVG graphics to raster PNG files while applying a soft blur before further processing.
- * 2. When you want to highlight the outlines of an SVG image by applying a custom edge‑detection kernel after rasterization.
- * 3. When building a C# image‑processing pipeline that requires sequential filters such as blur and edge detection on the same picture.
- * 4. When preparing SVG assets for web thumbnails or previews that need both smoothing and edge emphasis using Aspose.Imaging.
- * 5. When automating batch conversion of SVG icons into PNGs with built‑in filters to improve visual clarity for UI design.
+ * 1. When you need to preprocess vector graphics by softening them and highlighting edges before converting them to raster PNGs for web thumbnails.
+ * 2. When generating print‑ready PNGs from SVG logos with a blur effect to reduce aliasing and an edge‑detect filter for stylized outlines.
+ * 3. When building a C# batch‑processing tool that automatically applies a Gaussian blur followed by custom convolution to a folder of SVG icons.
+ * 4. When creating visual effects for a game UI where SVG assets must be blurred and edge‑enhanced before being saved as PNG textures.
+ * 5. When implementing an automated pipeline that converts SVG diagrams to PNGs with preprocessing to improve OCR accuracy by smoothing and emphasizing edges.
  */
