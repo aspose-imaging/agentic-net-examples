@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,17 +11,14 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Cdr;
-using Aspose.Imaging.FileFormats.Png;
-using Aspose.Imaging.FileFormats.Tiff;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
-using Aspose.Imaging.Sources;
 
 class Program
 {
     static void Main(string[] args)
     {
         string inputPath = "input.cdr";
-        string outputPath = "output.tiff";
+        string outputPath = "output.tif";
 
         if (!File.Exists(inputPath))
         {
@@ -29,7 +26,7 @@ class Program
             return;
         }
 
-        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
 
         try
         {
@@ -37,33 +34,24 @@ class Program
             {
                 using (MemoryStream ms = new MemoryStream())
                 {
-                    cdr.Save(ms, new PngOptions
+                    var pngOptions = new PngOptions
                     {
                         VectorRasterizationOptions = new CdrRasterizationOptions
                         {
                             PageWidth = cdr.Width,
                             PageHeight = cdr.Height
                         }
-                    });
+                    };
+                    cdr.Save(ms, pngOptions);
                     ms.Position = 0;
 
                     using (RasterImage raster = (RasterImage)Image.Load(ms))
                     {
                         raster.AdjustBrightness(-50);
+                        bool hasAlpha = raster.HasAlpha;
+                        Console.WriteLine($"Alpha channel present: {hasAlpha}");
 
-                        bool hasAlpha = false;
-                        Color[] pixels = raster.LoadPixels(raster.Bounds);
-                        foreach (Color pixel in pixels)
-                        {
-                            if (pixel.A < 255)
-                            {
-                                hasAlpha = true;
-                                break;
-                            }
-                        }
-                        Console.WriteLine(hasAlpha ? "Alpha channel present." : "No alpha channel.");
-
-                        TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
+                        var tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
                         raster.Save(outputPath, tiffOptions);
                     }
                 }
@@ -78,9 +66,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to import a CorelDRAW (CDR) file into a .NET application, darken it for a watermark effect, verify if any transparency exists, and export the result as a high‑resolution TIFF for printing.
- * 2. When a batch‑processing tool must reduce the brightness of vector graphics, detect alpha transparency, and store the modified images in a lossless TIFF format for archival.
- * 3. When generating preview thumbnails for a document management system, you may dim the original CDR artwork, confirm whether it contains an alpha channel, and save the preview as a TIFF to maintain quality.
- * 4. When preparing assets for a publishing workflow that requires TIFF files, you might need to adjust the CDR source’s brightness, ensure no unintended transparency, and output a ready‑to‑print TIFF.
- * 5. When creating a server‑side image conversion service that accepts CDR uploads, you may want to lower the image’s brightness, check for alpha, and return a TIFF file compatible with downstream graphics pipelines.
+ * 1. When converting a CorelDRAW (.cdr) design to a printable TIFF, you may need to darken the image and verify that transparency is preserved.
+ * 2. When preparing graphics for a publishing workflow that requires reduced brightness to meet print guidelines, you can adjust the CDR file and output a TIFF with Aspose.Imaging.
+ * 3. When migrating legacy CDR assets to a TIFF archive, checking the alpha channel ensures that any transparent elements are not lost after rasterization.
+ * 4. When generating low‑light previews of vector drawings for a web gallery, you can dim the image, confirm transparency, and save it as a high‑quality TIFF.
+ * 5. When automating batch processing of CDR files in a .NET application, this code lets you uniformly lower brightness, detect alpha presence, and store the results in TIFF format for downstream tools.
  */
