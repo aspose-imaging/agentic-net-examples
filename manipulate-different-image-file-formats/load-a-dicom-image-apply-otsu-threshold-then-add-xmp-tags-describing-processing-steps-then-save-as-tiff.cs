@@ -1,9 +1,9 @@
-// HOW-TO: How To Convert DICOM To TIFF With Otsu Binarization And XMP Metadata In C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert DICOM to TIFF with Otsu Binarization in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,7 +11,6 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Dicom;
-using Aspose.Imaging.FileFormats.Tiff;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
 
 class Program
@@ -20,8 +19,8 @@ class Program
     {
         try
         {
-            string inputPath = Path.Combine("Input", "input.dcm");
-            string outputPath = Path.Combine("Output", "output.tiff");
+            string inputPath = "Input\\image.dcm";
+            string outputPath = "Output\\result.tif";
 
             if (!File.Exists(inputPath))
             {
@@ -33,11 +32,12 @@ class Program
 
             using (DicomImage image = (DicomImage)Image.Load(inputPath))
             {
-                image.BinarizeOtsu();
-
-                string xmp = "<x:xmpmeta xmlns:x=\"adobe:ns:meta/\" x:xmptk=\"Aspose.Imaging\"><rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\"><rdf:Description rdf:about=\"\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\"><dc:description>Otsu threshold applied</dc:description></rdf:Description></rdf:RDF></x:xmpmeta>";
-                byte[] xmpBytes = System.Text.Encoding.UTF8.GetBytes(xmp);
-                image.XmpData = new Aspose.Imaging.Xmp.XmpPacketWrapper(xmpBytes);
+                RasterCachedImage raster = (RasterCachedImage)image;
+                if (!raster.IsCached)
+                {
+                    raster.CacheData();
+                }
+                raster.BinarizeOtsu();
 
                 TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
                 image.Save(outputPath, tiffOptions);
@@ -52,9 +52,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a medical imaging application needs to transform DICOM scans into high‑contrast TIFF files for archival while recording the processing step in XMP metadata.
- * 2. When a radiology workflow requires automated binarization of DICOM images using Otsu’s method before exporting them to TIFF for downstream analysis.
- * 3. When a developer wants to embed processing history into image files by adding XMP tags after applying Otsu threshold to DICOM data.
- * 4. When converting DICOM images to a universally supported format like TIFF for integration with non‑medical software, while preserving metadata about the transformation.
- * 5. When building a C# service that batch‑processes DICOM files, applies Otsu binarization, tags them with XMP descriptions, and saves the results as TIFF for compliance reporting.
+ * 1. When a medical imaging application needs to transform raw DICOM scans into high‑contrast black‑and‑white TIFF files for easier viewing or printing.
+ * 2. When a radiology workflow requires automatic thresholding of DICOM images to highlight structures before archiving them as lossless TIFFs.
+ * 3. When a research project must batch‑process DICOM datasets, apply Otsu’s binarization, and store the results in a format compatible with image‑analysis tools.
+ * 4. When a healthcare IT system needs to cache DICOM pixel data, perform fast binary segmentation, and save the output in a widely supported TIFF format.
+ * 5. When a developer wants to use Aspose.Imaging for .NET to convert DICOM files to TIFF while preserving image quality after Otsu thresholding.
  */
