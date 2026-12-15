@@ -3,21 +3,21 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
-using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.MagicWand;
+using Aspose.Imaging.MagicWand.ImageMasks;
 
 class Program
 {
     static void Main(string[] args)
     {
         string inputPath = "input.jpg";
-        string outputPath = "output.jpg";
+        string outputPath = "output\\output.jpg";
 
         try
         {
@@ -27,15 +27,11 @@ class Program
                 return;
             }
 
-            string outputDir = Path.GetDirectoryName(outputPath);
-            if (!string.IsNullOrEmpty(outputDir))
-            {
-                Directory.CreateDirectory(outputDir);
-            }
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
             using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                image.Resize(800, 600, ResizeType.NearestNeighbourResample);
+                image.Resize(800, 600);
 
                 int pointX = image.Width / 2;
                 int pointY = image.Height / 2;
@@ -43,10 +39,7 @@ class Program
                 MagicWandTool.Select(image, new MagicWandSettings(pointX, pointY) { Threshold = 40 })
                     .Apply();
 
-                using (JpegOptions jpegOptions = new JpegOptions())
-                {
-                    image.Save(outputPath, jpegOptions);
-                }
+                image.Save(outputPath);
             }
         }
         catch (Exception ex)
@@ -58,9 +51,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to downscale high‑resolution photos to a standard 800×600 size before extracting a region with a magic‑wand tool for further editing.
- * 2. When an automated batch process must prepare user‑uploaded JPEGs for web thumbnails and then isolate a specific area based on color similarity using a threshold of 40.
- * 3. When building a C# application that selects the central object of an image after resizing it to reduce memory usage and improve selection speed.
- * 4. When creating a server‑side service that receives large JPEG files, resizes them, applies a magic‑wand selection for background removal, and returns the edited JPEG.
- * 5. When integrating Aspose.Imaging into a workflow that requires consistent image dimensions and precise region selection for downstream computer‑vision or reporting tasks.
+ * 1. When you need to downscale a high‑resolution photo to a web‑friendly size before extracting a region with the Magic Wand tool.
+ * 2. When preparing product images for an e‑commerce site, you resize them to 800×600 and select the background for removal using a threshold of 40.
+ * 3. When automating batch processing of user‑uploaded JPEGs, you first standardize dimensions then isolate a specific area for further editing.
+ * 4. When creating thumbnails that require precise region selection, you resize the image and use the Magic Wand to capture the central object.
+ * 5. When integrating image analysis into a C# application, you resize the source picture and apply a Magic Wand mask to identify similar‑colored pixels for segmentation.
  */
