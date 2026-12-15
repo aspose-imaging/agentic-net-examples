@@ -1,18 +1,17 @@
-// HOW-TO: Create BMP with Light Blue Background and Overlapping Transparent Rectangles in C# (Aspose.Imaging for .NET)
+// HOW-TO: Create Light Blue BMP and Draw Overlapping Semi Transparent Rectangles in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Bmp;
-using Aspose.Imaging.Brushes;
 using Aspose.Imaging.Sources;
+using Aspose.Imaging.Brushes;
 
 class Program
 {
@@ -20,32 +19,34 @@ class Program
     {
         try
         {
-            string outputPath = "output\\result.bmp";
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            string outputPath = "output.bmp";
+            string outputDir = Path.GetDirectoryName(outputPath);
+            Directory.CreateDirectory(string.IsNullOrEmpty(outputDir) ? "." : outputDir);
 
             int width = 400;
-            int height = 400;
+            int height = 300;
 
-            BmpOptions bmpOptions = new BmpOptions();
-            bmpOptions.Source = new FileCreateSource(outputPath, false);
-            bmpOptions.BitsPerPixel = 32;
+            BmpOptions bmpOptions = new BmpOptions
+            {
+                Source = new FileCreateSource(outputPath, false)
+            };
 
-            using (RasterImage image = (RasterImage)Image.Create(bmpOptions, width, height))
+            using (Image image = Image.Create(bmpOptions, width, height))
             {
                 Graphics graphics = new Graphics(image);
-                graphics.Clear(Color.FromArgb(255, 173, 216, 230));
+                Aspose.Imaging.Color lightBlue = Aspose.Imaging.Color.FromArgb(255, 173, 216, 230);
+                graphics.Clear(lightBlue);
 
-                using (SolidBrush brush1 = new SolidBrush(Color.FromArgb(128, 255, 0, 0)))
+                // First semi‑transparent rectangle (red)
+                using (SolidBrush brush1 = new SolidBrush(Aspose.Imaging.Color.FromArgb(128, 255, 0, 0)))
                 {
                     graphics.FillRectangle(brush1, 50, 50, 200, 150);
                 }
-                using (SolidBrush brush2 = new SolidBrush(Color.FromArgb(128, 0, 255, 0)))
+
+                // Second semi‑transparent rectangle (green)
+                using (SolidBrush brush2 = new SolidBrush(Aspose.Imaging.Color.FromArgb(128, 0, 255, 0)))
                 {
                     graphics.FillRectangle(brush2, 150, 100, 200, 150);
-                }
-                using (SolidBrush brush3 = new SolidBrush(Color.FromArgb(128, 0, 0, 255)))
-                {
-                    graphics.FillRectangle(brush3, 100, 200, 200, 150);
                 }
 
                 image.Save();
@@ -60,9 +61,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a BMP report card with a light‑blue canvas and layered colored highlights to indicate different score ranges.
- * 2. When creating a game map thumbnail where semi‑transparent red, green, and blue zones overlap to show territory control.
- * 3. When producing a UI mockup that requires a background color and overlapping translucent buttons rendered directly to a BMP file.
- * 4. When automating the creation of printable labels that use colored transparent overlays to mark priority levels on a light‑blue background.
- * 5. When building a diagnostic tool that visualizes sensor zones as overlapping semi‑transparent rectangles on a BMP image for easy analysis.
+ * 1. When you need to generate a BMP background with a specific solid color before adding graphics, such as a light‑blue canvas for a UI mockup.
+ * 2. When you want to overlay semi‑transparent colored shapes on an image to illustrate layering effects or highlight regions in a report.
+ * 3. When creating placeholder images for testing image‑processing pipelines that require BMP format with alpha‑blended rectangles.
+ * 4. When building a simple graphics editor that lets users draw translucent shapes on a solid‑color background without using external libraries.
+ * 5. When producing visual assets for documentation where overlapping red and green rectangles demonstrate blend modes on a BMP file.
  */
