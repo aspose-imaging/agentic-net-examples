@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,33 +17,32 @@ class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.tif";
+        string outputPath = "output.tif";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+
         try
         {
-            string inputPath = "input.tif";
-            string outputPath = "output.tif";
-
-            if (!File.Exists(inputPath))
-            {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
-
             using (TiffImage tiffImage = (TiffImage)Image.Load(inputPath))
             {
-                RasterImage raster = tiffImage.ActiveFrame;
+                int newWidth = tiffImage.Width / 2;
+                int newHeight = tiffImage.Height / 2;
+                if (newWidth < 1) newWidth = 1;
+                if (newHeight < 1) newHeight = 1;
 
-                int newWidth = raster.Width / 2;
-                int newHeight = raster.Height / 2;
-                if (newWidth <= 0) newWidth = raster.Width;
-                if (newHeight <= 0) newHeight = raster.Height;
+                tiffImage.Resize(newWidth, newHeight, ResizeType.LanczosResample);
 
-                raster.Resize(newWidth, newHeight, ResizeType.LanczosResample);
-                raster.EmbedDigitalSignature("StrongPassword123");
+                ((RasterImage)tiffImage).EmbedDigitalSignature("securePass");
 
-                TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
-                tiffImage.Save(outputPath, tiffOptions);
+                TiffOptions options = new TiffOptions(TiffExpectedFormat.Default);
+                tiffImage.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -55,9 +54,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to shrink large TIFF scans for faster transmission while preserving quality with Lanczos resampling and ensure the file is tamper‑evident by embedding a password‑protected digital signature.
- * 2. When archiving scanned legal documents you want to reduce file size, keep high‑quality details, and embed a signature so only users who know the strong password can verify authenticity.
- * 3. When preparing medical imaging (e.g., radiology TIFFs) for integration into a PACS system, you may resize the images to fit storage constraints and add a digital signature to meet compliance and audit requirements.
- * 4. When creating a digital asset pipeline for a publishing house, you can downscale high‑resolution TIFF artwork and embed a password‑protected signature to protect copyright before distribution.
- * 5. When automating batch processing of engineering drawings, you can resize each TIFF to a standard dimension and embed a digital signature to guarantee that the drawings have not been altered after export.
+ * 1. When a medical imaging system must reduce large TIFF scans for faster transmission while ensuring the file remains tamper‑evident with a password‑protected digital signature.
+ * 2. When a publishing workflow needs to create smaller, high‑quality TIFF thumbnails for print previews and embed a signature to verify the source before distribution.
+ * 3. When an archival solution has to downsize high‑resolution TIFF documents for storage efficiency and protect them with a digital signature that requires a password longer than four characters.
+ * 4. When a GIS application wants to resample satellite TIFF imagery using Lanczos for minimal quality loss and embed a secure signature to meet regulatory audit requirements.
+ * 5. When a document management system automates the conversion of incoming TIFF files, resizes them for web display, and adds a password‑protected digital signature to guarantee authenticity.
  */
