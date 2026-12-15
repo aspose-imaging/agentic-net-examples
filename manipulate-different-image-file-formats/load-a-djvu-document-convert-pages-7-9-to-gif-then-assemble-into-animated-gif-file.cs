@@ -1,21 +1,21 @@
-// HOW-TO: Create Animated GIF From Specific DjVu Pages In C# (Aspose.Imaging for .NET)
+// HOW-TO: Create Animated GIF From DjVu Pages 7 To 9 Using C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
-using Aspose.Imaging.FileFormats.Djvu;
-using Aspose.Imaging.FileFormats.Gif;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Djvu;
+using Aspose.Imaging.FileFormats.Tiff.Enums;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
@@ -30,12 +30,13 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (DjvuImage djvuImage = (DjvuImage)Image.Load(inputPath))
+            using (DjvuImage djvu = (DjvuImage)Image.Load(inputPath))
             {
                 GifOptions gifOptions = new GifOptions();
-                // Export pages 7‑9 (zero‑based indexes 6,7,8)
-                gifOptions.MultiPageOptions = new DjvuMultiPageOptions(new int[] { 6, 7, 8 });
-                djvuImage.Save(outputPath, gifOptions);
+                gifOptions.MultiPageOptions = new MultiPageOptions(new IntRange(7, 9));
+                // LoopsCount property is not available; omitted.
+
+                djvu.Save(outputPath, gifOptions);
             }
         }
         catch (Exception ex)
@@ -47,9 +48,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to extract a subset of pages from a multi‑page DjVu document and generate a single animated GIF for web preview.
- * 2. When building a document viewer that shows selected DjVu pages as a looping animation in a Windows application.
- * 3. When automating batch conversion of specific DjVu pages to an animated GIF for inclusion in marketing emails.
- * 4. When creating a lightweight preview of scanned book chapters stored in DjVu by converting pages 7‑9 into an animated GIF.
- * 5. When integrating Aspose.Imaging into a C# service that produces animated GIF thumbnails from chosen DjVu pages for a content management system.
+ * 1. When you need to extract a subset of pages from a DjVu file and generate a lightweight animated preview for web display.
+ * 2. When you want to create an animated GIF that cycles through selected DjVu pages for inclusion in a presentation or documentation.
+ * 3. When you are building a document conversion service that must transform specific DjVu pages into a single GIF animation for mobile devices.
+ * 4. When you need to automate the generation of animated thumbnails from multi‑page DjVu scans for a digital library catalog.
+ * 5. When you are developing a batch process that converts particular DjVu pages into an animated GIF to reduce file size compared to separate image files.
  */
