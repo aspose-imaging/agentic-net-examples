@@ -1,9 +1,9 @@
-// HOW-TO: Subtract Green Selection from Blue Region and Save as BMP in C# (Aspose.Imaging for .NET)
+// HOW-TO: Subtract Green Magic Wand Selection From Blue Area And Save As BMP In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -28,13 +28,15 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+            string outputDir = Path.GetDirectoryName(outputPath);
+            if (!string.IsNullOrEmpty(outputDir))
+                Directory.CreateDirectory(outputDir);
 
             using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                // Select blue region (example point 10,10) and subtract green region (example point 20,20)
-                MagicWandTool.Select(image, new MagicWandSettings(10, 10))
-                    .Subtract(new MagicWandSettings(20, 20))
+                // Example points: blue selection at (100,100), green selection at (10,10)
+                MagicWandTool.Select(image, new MagicWandSettings(100, 100))
+                    .Subtract(new MagicWandSettings(10, 10))
                     .Apply();
 
                 image.Save(outputPath, new BmpOptions());
@@ -49,9 +51,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to remove a green object from a blue background in a PNG and export the cleaned image as a BMP for legacy Windows applications.
- * 2. When creating a mask that excludes a specific color region (green) from another selected area (blue) before saving the result in a format that preserves uncompressed pixel data.
- * 3. When automating batch processing to isolate and delete green highlights from scanned diagrams that are primarily blue, then storing the final files as BMP for further analysis.
- * 4. When integrating Aspose.Imaging into a C# tool that extracts a blue region, subtracts overlapping green elements, and outputs the composition as a BMP for use in GIS or CAD workflows.
- * 5. When developing a graphics pipeline that requires precise color‑based selection subtraction using the Magic Wand tool and needs the resulting image in BMP format for compatibility with older imaging libraries.
+ * 1. When you need to remove a green‑colored object from a blue background in a PNG image and export the cleaned result as a BMP file using Aspose.Imaging for .NET.
+ * 2. When you want to create a mask that subtracts one region selected by the Magic Wand tool from another region before saving the final image in a lossless BMP format.
+ * 3. When you are building an automated image‑processing pipeline that isolates and discards unwanted green elements from scanned graphics while preserving the remaining blue content.
+ * 4. When you must programmatically edit screenshots, eliminating green UI highlights that overlap a blue panel, and store the output as a BMP for further analysis.
+ * 5. When you are converting PNG assets to BMP after performing selective subtraction of colors, ensuring the resulting file meets legacy system requirements.
  */
