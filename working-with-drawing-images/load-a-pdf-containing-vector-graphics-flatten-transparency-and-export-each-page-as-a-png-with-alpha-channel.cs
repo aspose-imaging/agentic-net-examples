@@ -1,15 +1,17 @@
-// HOW-TO: Convert PDF Vector Pages to PNG with Alpha Transparency in C# (Aspose.Imaging for .NET)
+// HOW-TO: Export PDF Pages as PNG with Transparency Using Aspose.Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-13
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-12-14
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Png;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -17,45 +19,37 @@ class Program
     {
         try
         {
-            string inputPath = "Input/sample.pdf";
-            string outputDir = "Output";
-
-            if (!File.Exists(inputPath))
+            string inputPdfPath = "input.pdf";
+            if (!File.Exists(inputPdfPath))
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
+                Console.Error.WriteLine($"File not found: {inputPdfPath}");
                 return;
             }
 
-            Directory.CreateDirectory(outputDir);
-
-            using (Aspose.Imaging.Image pdfImage = Aspose.Imaging.Image.Load(inputPath))
+            using (Image pdf = Image.Load(inputPdfPath))
             {
-                Aspose.Imaging.IMultipageImage multipage = pdfImage as Aspose.Imaging.IMultipageImage;
-                if (multipage == null)
-                {
-                    Console.Error.WriteLine("The loaded file is not a multipage image.");
-                    return;
-                }
+                var multipage = pdf as IMultipageImage;
+                int pageCount = multipage?.PageCount ?? 1;
 
-                for (int i = 0; i < multipage.PageCount; i++)
+                for (int i = 0; i < pageCount; i++)
                 {
-                    using (Aspose.Imaging.Image page = (Aspose.Imaging.Image)multipage.Pages[i])
+                    string outputPath = $"page_{i + 1}.png";
+
+                    string outputDir = Path.GetDirectoryName(outputPath);
+                    if (!string.IsNullOrWhiteSpace(outputDir))
                     {
-                        var options = new PngOptions
-                        {
-                            ColorType = PngColorType.TruecolorWithAlpha,
-                            VectorRasterizationOptions = new VectorRasterizationOptions
-                            {
-                                BackgroundColor = Aspose.Imaging.Color.White,
-                                PageWidth = page.Width,
-                                PageHeight = page.Height
-                            }
-                        };
-
-                        string outputPath = Path.Combine(outputDir, $"page_{i + 1}.png");
-                        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-                        page.Save(outputPath, options);
+                        Directory.CreateDirectory(outputDir);
                     }
+
+                    Source src = new FileCreateSource(outputPath, false);
+                    PngOptions options = new PngOptions()
+                    {
+                        ColorType = PngColorType.TruecolorWithAlpha,
+                        Source = src,
+                        MultiPageOptions = new MultiPageOptions(new IntRange(i, 1))
+                    };
+
+                    pdf.Save(outputPath, options);
                 }
             }
         }
@@ -68,9 +62,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate transparent PNG thumbnails from each page of a multi‑page PDF that contains vector graphics for web previews.
- * 2. When you must preserve the original vector quality while flattening transparency for use in UI overlays or game assets.
- * 3. When an automated reporting system has to export PDF charts as PNG images with an alpha channel for inclusion in PowerPoint slides.
- * 4. When a document processing pipeline requires converting each PDF page to a PNG file that can be composited over other images without a background.
- * 5. When you are building a C# application that extracts individual pages from a PDF and saves them as high‑resolution PNGs with transparent backgrounds for print‑ready layouts.
+ * 1. When you need to convert each page of a vector‑based PDF into separate PNG files that preserve alpha transparency for web thumbnails.
+ * 2. When you must flatten PDF transparency before rasterizing so the resulting PNGs display correctly in browsers that support RGBA.
+ * 3. When generating assets for a mobile app and require high‑quality PNG images with true‑color and alpha from multi‑page PDFs.
+ * 4. When automating a document workflow that extracts individual pages from a PDF and saves them as PNGs for further image processing or OCR.
+ * 5. When creating printable overlays where each PDF page’s vector graphics need to be exported as PNGs with an alpha channel for compositing in design tools.
  */
