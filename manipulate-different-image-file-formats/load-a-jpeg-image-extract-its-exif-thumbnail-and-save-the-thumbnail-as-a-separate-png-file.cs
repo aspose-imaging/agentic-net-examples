@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,55 +11,51 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.FileFormats.Jpeg;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.Exif;
 
-namespace ExifThumbnailExtractor
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main()
+        try
         {
-            try
-            {
-                string inputPath = "input.jpg";
-                string outputPath = "thumbnail.png";
+            string inputPath = "input.jpg";
+            string outputPath = "thumbnail.png";
 
-                if (!File.Exists(inputPath))
+            if (!File.Exists(inputPath))
+            {
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
+
+            using (JpegImage jpeg = (JpegImage)Image.Load(inputPath))
+            {
+                ExifData exif = jpeg.ExifData;
+                if (exif == null || exif.Thumbnail == null)
                 {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    Console.Error.WriteLine("No EXIF thumbnail found.");
                     return;
                 }
 
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
-
-                using (JpegImage jpeg = (JpegImage)Image.Load(inputPath))
+                using (var thumb = exif.Thumbnail)
                 {
-                    var thumbnail = jpeg.ExifData?.Thumbnail;
-                    if (thumbnail == null)
-                    {
-                        Console.Error.WriteLine("No EXIF thumbnail found in the image.");
-                        return;
-                    }
-
-                    using (thumbnail)
-                    {
-                        var pngOptions = new PngOptions();
-                        thumbnail.Save(outputPath, pngOptions);
-                    }
+                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+                    thumb.Save(outputPath, new PngOptions());
                 }
             }
-            catch (Exception ex)
-            {
-                Console.Error.WriteLine($"Error: {ex.Message}");
-            }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate quick preview images from a large collection of JPEG photos by extracting their embedded EXIF thumbnails and converting them to PNG for web display.
- * 2. When building a digital asset management system that must catalog image metadata and store low‑resolution thumbnails separately for faster browsing.
- * 3. When creating a mobile app that reads camera‑generated JPEG files and extracts the EXIF thumbnail to use as a placeholder while the full‑size image loads.
- * 4. When migrating legacy photo archives and you want to preserve the original EXIF thumbnail as a standalone PNG file for archival or indexing purposes.
- * 5. When implementing a server‑side image processing pipeline that validates the presence of an EXIF thumbnail in uploaded JPEGs and saves it as a PNG for further analysis.
+ * 1. When a web application needs to display a small preview of user‑uploaded photos without loading the full‑size JPEG, developers can extract the embedded EXIF thumbnail and serve it as a lightweight PNG.
+ * 2. When building a digital asset management system that indexes image metadata, extracting the EXIF thumbnail allows quick generation of catalog thumbnails for faster browsing.
+ * 3. When creating a photo‑sharing mobile app that must conserve bandwidth, developers can pull the EXIF thumbnail from high‑resolution JPEGs and convert it to PNG for efficient transmission.
+ * 4. When migrating legacy image archives to a new platform, extracting and saving EXIF thumbnails as separate PNG files preserves original preview images for legacy compatibility.
+ * 5. When implementing automated image quality checks, extracting the EXIF thumbnail lets developers compare the embedded preview against the full image to detect mismatched orientations or corrupt data.
  */
