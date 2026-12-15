@@ -1,15 +1,16 @@
-// HOW-TO: Rotate PNG 90 Degrees, Blend Transparent Overlay, Save as GIF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Rotate PNG 90 Degrees, Blend Overlay, Save as GIF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Gif;
 using Aspose.Imaging.Sources;
 
 class Program
@@ -18,44 +19,35 @@ class Program
     {
         string inputPath = "input.png";
         string overlayPath = "overlay.png";
-        string outputPath = "output/output.gif";
+        string outputPath = "output.gif";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        if (!File.Exists(overlayPath))
+        {
+            Console.Error.WriteLine($"File not found: {overlayPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
         try
         {
-            if (!File.Exists(inputPath))
-            {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
-
-            if (!File.Exists(overlayPath))
-            {
-                Console.Error.WriteLine($"File not found: {overlayPath}");
-                return;
-            }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
             using (RasterImage baseImage = (RasterImage)Image.Load(inputPath))
             {
-                if (!baseImage.IsCached)
-                    baseImage.CacheData();
-
                 baseImage.RotateFlip(RotateFlipType.Rotate90FlipNone);
 
                 using (RasterImage overlay = (RasterImage)Image.Load(overlayPath))
                 {
-                    if (!overlay.IsCached)
-                        overlay.CacheData();
-
                     baseImage.Blend(new Point(0, 0), overlay, 128);
                 }
 
-                GifOptions gifOptions = new GifOptions
-                {
-                    Source = new FileCreateSource(outputPath, false)
-                };
-
+                Source outSource = new FileCreateSource(outputPath, false);
+                GifOptions gifOptions = new GifOptions() { Source = outSource };
                 baseImage.Save(outputPath, gifOptions);
             }
         }
@@ -68,9 +60,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to rotate a product photo 90° and add a semi‑transparent watermark before publishing it as an animated GIF for a web carousel.
- * 2. When you want to combine a base PNG map with a translucent overlay of traffic data, rotate it for correct orientation, and output the result as a GIF for low‑bandwidth distribution.
- * 3. When you are generating game sprites that require a 90° rotation and a semi‑transparent effect layer, then saving them as GIFs for use in legacy browsers.
- * 4. When you must process user‑uploaded PNG images, apply a rotated logo overlay with 50% opacity, and store the final image as a GIF for email attachments.
- * 5. When you are creating promotional banners that need a rotated background PNG, a translucent promotional badge, and a GIF output to ensure compatibility with older email clients.
+ * 1. When you need to rotate a product photo 90° and add a watermark before converting it to an animated GIF for web display.
+ * 2. When generating thumbnail previews that require a rotated base image with a semi‑transparent logo overlay saved as a GIF for email newsletters.
+ * 3. When creating a GIF banner where a PNG background must be turned sideways and blended with a translucent promotional graphic.
+ * 4. When processing user‑uploaded PNG avatars, rotating them to correct orientation, applying a transparent frame, and exporting as GIF for compatibility with older browsers.
+ * 5. When automating batch conversion of rotated PNG screenshots with a semi‑transparent overlay into GIFs for inclusion in documentation or presentations.
  */
