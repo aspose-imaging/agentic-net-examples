@@ -1,16 +1,15 @@
-// HOW-TO: Batch Convert BMP Images to JPEG with Custom Edge Detection in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert BMP Images to JPEG with Edge Detection in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Jpeg;
 
 class Program
 {
@@ -41,7 +40,7 @@ class Program
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
+                    continue;
                 }
 
                 if (!string.Equals(Path.GetExtension(inputPath), ".bmp", StringComparison.OrdinalIgnoreCase))
@@ -49,22 +48,35 @@ class Program
                     continue;
                 }
 
-                string outputFileName = Path.GetFileNameWithoutExtension(inputPath) + ".jpg";
-                string outputPath = Path.Combine(outputDirectory, outputFileName);
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                double[,] customKernel = new double[,]
+                string outputPath = Path.Combine(outputDirectory, Path.ChangeExtension(Path.GetFileName(inputPath), ".jpg"));
+                string outputDir = Path.GetDirectoryName(outputPath);
+                if (!string.IsNullOrEmpty(outputDir))
                 {
-                    { -1, -1, -1 },
-                    { -1, 8, -1 },
-                    { -1, -1, -1 }
-                };
+                    Directory.CreateDirectory(outputDir);
+                }
 
-                using (RasterImage raster = (RasterImage)Image.Load(inputPath))
+                using (Image image = Image.Load(inputPath))
                 {
+                    RasterImage raster = image as RasterImage;
+                    if (raster == null)
+                    {
+                        Console.Error.WriteLine($"Unable to process non-raster image: {inputPath}");
+                        continue;
+                    }
+
+                    double[,] customKernel = new double[,]
+                    {
+                        { -1, -1, -1 },
+                        { -1,  8, -1 },
+                        { -1, -1, -1 }
+                    };
+
                     raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(customKernel));
-                    JpegOptions jpegOptions = new JpegOptions();
-                    raster.Save(outputPath, jpegOptions);
+
+                    using (JpegOptions jpegOptions = new JpegOptions())
+                    {
+                        raster.Save(outputPath, jpegOptions);
+                    }
                 }
             }
         }
@@ -77,9 +89,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically apply an edge‑detect filter to a folder of BMP photos and save the results as compressed JPEG files for web publishing.
- * 2. When a legacy system stores scanned documents as BMP and you must convert them to JPEG while highlighting outlines for OCR preprocessing.
- * 3. When a desktop application must process thousands of BMP assets, detect edges using a custom convolution kernel, and output JPEGs for faster loading in a UI.
- * 4. When you want to integrate Aspose.Imaging into a C# batch job that transforms BMP graphics into JPEG thumbnails with edge enhancement for visual inspection.
- * 5. When a reporting tool requires BMP charts to be edge‑enhanced and stored as JPEGs to reduce file size before emailing to stakeholders.
+ * 1. When you need to automatically apply an edge‑detection filter to a folder of legacy BMP scans and save the results as compressed JPEGs for web publishing.
+ * 2. When a desktop application must process thousands of BMP files from a scanner, detect edges, and generate JPEG thumbnails for a gallery view.
+ * 3. When migrating a legacy image archive from BMP to JPEG format while preserving visual edge details using a custom convolution kernel in C#.
+ * 4. When building a batch image‑processing pipeline that reads BMP files, applies a Sobel‑like edge detection, and outputs JPEGs for downstream machine‑learning models.
+ * 5. When creating an automated script to convert BMP assets in a game’s resource folder to JPEGs with edge enhancement for faster loading on mobile devices.
  */
