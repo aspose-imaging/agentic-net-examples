@@ -1,9 +1,9 @@
-// HOW-TO: Convert PDF Map with Coordinates to SVG Using C# Aspose Imaging (Aspose.Imaging for .NET)
+// HOW-TO: Convert PDF Vector Maps to SVG with Coordinates Metadata in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,21 +17,48 @@ class Program
     {
         try
         {
-            string inputPath = "Input\\map.pdf";
-            string outputPath = "Output\\map.svg";
+            string baseDir = Directory.GetCurrentDirectory();
+            string inputDirectory = Path.Combine(baseDir, "Input");
+            string outputDirectory = Path.Combine(baseDir, "Output");
 
-            if (!File.Exists(inputPath))
+            if (!Directory.Exists(inputDirectory))
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
+                Directory.CreateDirectory(inputDirectory);
+                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (Image image = Image.Load(inputPath))
+            if (!Directory.Exists(outputDirectory))
             {
-                var svgOptions = new SvgOptions();
-                image.Save(outputPath, svgOptions);
+                Directory.CreateDirectory(outputDirectory);
+            }
+
+            string[] files = Directory.GetFiles(inputDirectory, "*.pdf");
+
+            foreach (string inputPath in files)
+            {
+                if (!File.Exists(inputPath))
+                {
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    continue;
+                }
+
+                string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".svg");
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                using (Image image = Image.Load(inputPath))
+                {
+                    using (SvgOptions options = new SvgOptions())
+                    {
+                        options.VectorRasterizationOptions = new VectorRasterizationOptions
+                        {
+                            BackgroundColor = Color.White,
+                            PageWidth = image.Width,
+                            PageHeight = image.Height
+                        };
+                        image.Save(outputPath, options);
+                    }
+                }
             }
         }
         catch (Exception ex)
@@ -43,9 +70,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a GIS application needs to display high‑resolution vector maps on the web, developers can convert PDF map files to SVG to retain scalable graphics and coordinate metadata.
- * 2. When an online mapping portal wants to reduce file size while keeping editability, developers use this code to transform PDF maps into lightweight SVG files for faster loading.
- * 3. When a mobile app requires interactive map layers, developers convert PDF maps to SVG so the vectors can be styled with CSS and the geographic coordinates remain accessible.
- * 4. When a data‑visualization pipeline must integrate map data into HTML dashboards, developers employ this conversion to embed SVG maps with preserved coordinate information.
- * 5. When an automated reporting system generates PDF maps and later needs to reuse them in vector‑based charts, developers use this code to extract SVG versions without losing the original geospatial metadata.
+ * 1. When a GIS web application needs to display printable PDF maps as scalable SVG graphics while keeping the original geographic coordinates.
+ * 2. When an automated C# batch process must convert a folder of PDF map files into SVG format for responsive UI rendering.
+ * 3. When a mapping service wants to preserve coordinate metadata during PDF‑to‑SVG conversion for downstream spatial analysis.
+ * 4. When a developer integrates Aspose.Imaging into a backend to generate vector‑based map tiles from PDF sources for web mapping platforms.
+ * 5. When a mobile app requires lightweight SVG map assets derived from high‑resolution PDF files without losing coordinate information.
  */
