@@ -1,27 +1,28 @@
-// HOW-TO: Convert DICOM to PNG with Otsu Binarization Using Low Memory in C# (Aspose.Imaging for .NET)
+// HOW-TO: Load DICOM Image, Apply Otsu Threshold, Save as PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
-using Aspose.Imaging.FileFormats.Dicom;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Dicom;
+using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.Sources;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "Input\\sample.dcm";
-        string outputPath = "Output\\result.png";
-
         try
         {
+            string inputPath = "Input\\sample.dcm";
+            string outputPath = "Output\\sample.png";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -30,16 +31,25 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (DicomImage dicom = (DicomImage)Image.Load(inputPath, new LoadOptions { BufferSizeHint = 1024 * 1024 }))
+            using (DicomImage image = (DicomImage)Image.Load(inputPath, new LoadOptions { BufferSizeHint = 1024 * 1024 }))
             {
-                dicom.BinarizeOtsu();
+                if (image is RasterCachedImage rasterImage)
+                {
+                    if (!rasterImage.IsCached)
+                        rasterImage.CacheData();
 
-                using (PngOptions pngOptions = new PngOptions
+                    rasterImage.BinarizeOtsu();
+
+                    PngOptions pngOptions = new PngOptions
+                    {
+                        Source = new FileCreateSource(outputPath, false)
+                    };
+
+                    image.Save(outputPath, pngOptions);
+                }
+                else
                 {
-                    Source = new FileCreateSource(outputPath, false)
-                })
-                {
-                    dicom.Save(outputPath, pngOptions);
+                    Console.Error.WriteLine("Loaded image is not rasterizable.");
                 }
             }
         }
@@ -52,9 +62,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a medical imaging application needs to display DICOM scans on web browsers, converting them to PNG after Otsu binarization reduces file size and improves visibility.
- * 2. When processing large DICOM datasets on a server with limited RAM, using the BufferSizeHint low‑memory strategy enables efficient loading and thresholding without out‑of‑memory errors.
- * 3. When preparing DICOM images for machine‑learning preprocessing, applying Otsu’s automatic threshold creates binary masks that can be saved as PNG for downstream algorithms.
- * 4. When integrating Aspose.Imaging into a C# desktop tool that extracts diagnostic regions from DICOM files, the code converts the binary result to PNG for easy annotation and sharing.
- * 5. When archiving radiology images in a format compatible with standard image viewers, converting DICOM to PNG with Otsu binarization ensures consistent contrast across different platforms.
+ * 1. When a medical imaging application must convert large DICOM scans to lightweight binary PNGs without exhausting RAM.
+ * 2. When a radiology workflow needs to preprocess CT or MRI images using Otsu binarization before analysis in a .NET service.
+ * 3. When a server‑side batch job processes thousands of DICOM files and must use Aspose.Imaging’s low‑memory loading to avoid out‑of‑memory errors.
+ * 4. When a developer wants to generate high‑contrast PNG thumbnails from DICOM data for web viewers or reporting tools.
+ * 5. When integrating Aspose.Imaging into a C# PACS system to automatically export thresholded DICOM images for machine‑learning pipelines.
  */
