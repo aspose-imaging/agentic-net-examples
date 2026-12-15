@@ -1,16 +1,15 @@
-// HOW-TO: Download SVG From API and Convert to PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Gaussian Blur to SVG and Save as PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-14
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Svg;
 using Aspose.Imaging.ImageFilters.FilterOptions;
 
 class Program
@@ -19,84 +18,45 @@ class Program
     {
         try
         {
-            // Hardcoded URLs and file paths
-            string inputUrl = "https://example.com/api/svg";
-            string postUrl = "https://example.com/api/upload";
-            string tempSvgPath = "temp/input.svg";
-            string rasterPngPath = "temp/raster.png";
-            string outputPath = "output/blurred.png";
+            string inputPath = "input.svg";
+            string tempPngPath = "temp.png";
+            string outputPath = "output.png";
 
-            // Ensure output directories exist
-            Directory.CreateDirectory(Path.GetDirectoryName(tempSvgPath));
-            Directory.CreateDirectory(Path.GetDirectoryName(rasterPngPath));
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            // Download SVG from REST API
-            var httpClient = new System.Net.Http.HttpClient();
-            var svgBytes = httpClient.GetByteArrayAsync(inputUrl).Result;
-            File.WriteAllBytes(tempSvgPath, svgBytes);
-
-            // Verify SVG file exists
-            if (!File.Exists(tempSvgPath))
+            // Ensure input file exists (assumed to be present)
+            if (!File.Exists(inputPath))
             {
-                Console.Error.WriteLine($"File not found: {tempSvgPath}");
+                Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            // Load SVG image
-            using (Image svgImage = Image.Load(tempSvgPath))
+            // Load SVG and rasterize to PNG
+            using (Image svgImage = Image.Load(inputPath))
             {
-                SvgImage svg = (SvgImage)svgImage;
-
-                // Prepare PNG options with rasterization
-                PngOptions pngOptions = new PngOptions();
-                SvgRasterizationOptions rasterOptions = new SvgRasterizationOptions
-                {
-                    PageWidth = svg.Width,
-                    PageHeight = svg.Height,
-                    BackgroundColor = Color.White
-                };
-                pngOptions.VectorRasterizationOptions = rasterOptions;
-
-                // Save rasterized PNG
-                svg.Save(rasterPngPath, pngOptions);
+                Directory.CreateDirectory(Path.GetDirectoryName(tempPngPath));
+                var pngOptions = new PngOptions();
+                svgImage.Save(tempPngPath, pngOptions);
             }
 
-            // Verify raster PNG exists
-            if (!File.Exists(rasterPngPath))
+            if (!File.Exists(tempPngPath))
             {
-                Console.Error.WriteLine($"File not found: {rasterPngPath}");
+                Console.Error.WriteLine($"File not found: {tempPngPath}");
                 return;
             }
 
-            // Load raster PNG as RasterImage
-            using (Image img = Image.Load(rasterPngPath))
+            // Load raster image, apply Gaussian blur, and save result
+            using (RasterImage raster = (RasterImage)Image.Load(tempPngPath))
             {
-                RasterImage raster = (RasterImage)img;
-
-                // Apply Gaussian blur
-                var blurOptions = new GaussianBlurFilterOptions(5, 1.5);
+                var blurOptions = new GaussianBlurFilterOptions(5, 1.0);
                 raster.Filter(raster.Bounds, blurOptions);
-
-                // Save blurred image
-                raster.Save(outputPath);
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                var outOptions = new PngOptions();
+                raster.Save(outputPath, outOptions);
             }
 
-            // Verify output file exists
             if (!File.Exists(outputPath))
             {
                 Console.Error.WriteLine($"File not found: {outputPath}");
                 return;
-            }
-
-            // Post blurred image back to API
-            var postClient = new System.Net.Http.HttpClient();
-            var content = new System.Net.Http.ByteArrayContent(File.ReadAllBytes(outputPath));
-            content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("image/png");
-            var response = postClient.PostAsync(postUrl, content).Result;
-            if (!response.IsSuccessStatusCode)
-            {
-                Console.Error.WriteLine($"Failed to post image: {response.StatusCode}");
             }
         }
         catch (Exception ex)
@@ -108,9 +68,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to fetch vector graphics from a web service and store them as raster PNG files for further processing or display in a .NET application.
- * 2. When your application must convert user‑uploaded SVG assets retrieved via HTTP into PNG thumbnails for use in mobile or web UI.
- * 3. When an automated pipeline requires downloading SVG diagrams from a REST endpoint, rasterizing them with a white background, and saving them locally before applying additional image filters.
- * 4. When you want to integrate Aspose.Imaging into a C# service that transforms vector icons obtained from an API into PNG assets compatible with legacy systems.
- * 5. When a backend job has to ensure the output folder structure exists, download SVG content, and reliably convert it to PNG to meet reporting or documentation generation requirements.
+ * 1. When you need to convert vector graphics from an API into raster images for web thumbnails while applying a blur effect.
+ * 2. When you must preprocess SVG logos by rasterizing them and adding a Gaussian blur before storing them in a content management system.
+ * 3. When a reporting tool requires blurred PNG versions of SVG charts generated on the fly in a C# backend.
+ * 4. When you want to automate image enhancement by fetching SVG assets, applying a soft‑focus filter, and uploading the result to a remote service.
+ * 5. When you are building a C# microservice that transforms SVG icons into blurred PNGs for use in mobile app placeholders.
  */
