@@ -1,27 +1,25 @@
-// HOW-TO: Apply Gaussian Blur With Sigma 2.8 To SVG In C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Gaussian Blur with Sigma 2.8 to SVG and Save as PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Svg;
 using Aspose.Imaging.FileFormats.Png;
 
-class Program
+public class Program
 {
-    static void Main(string[] args)
+    public static void Main(string[] args)
     {
         try
         {
             string inputPath = "input.svg";
-            string tempPath = "temp.png";
-            string outputPath = "output.png";
+            string outputPath = "output\\output.png";
 
             if (!File.Exists(inputPath))
             {
@@ -29,60 +27,47 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(tempPath));
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            // Load SVG and rasterize to temporary PNG
-            using (Image svgImage = Image.Load(inputPath))
+            using (Aspose.Imaging.Image svgImage = Aspose.Imaging.Image.Load(inputPath))
             {
-                var rasterOptions = new SvgRasterizationOptions();
-                rasterOptions.PageWidth = svgImage.Width;
-                rasterOptions.PageHeight = svgImage.Height;
-                rasterOptions.BackgroundColor = Color.White;
+                string tempPng = Path.Combine(Path.GetTempPath(), "temp_raster.png");
+                Directory.CreateDirectory(Path.GetDirectoryName(tempPng));
 
                 var pngOptions = new PngOptions();
-                pngOptions.VectorRasterizationOptions = rasterOptions;
+                svgImage.Save(tempPng, pngOptions);
 
-                svgImage.Save(tempPath, pngOptions);
-            }
-
-            // Load raster image
-            using (RasterImage raster = (RasterImage)Image.Load(tempPath))
-            {
-                double sigma = 2.8;
-                int size = 2 * (int)Math.Ceiling(3 * sigma) + 1;
-                double[,] kernel = new double[size, size];
-                double sum = 0;
-                int half = size / 2;
-                double sigma2 = sigma * sigma;
-
-                for (int y = -half; y <= half; y++)
+                using (Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(tempPng))
                 {
-                    for (int x = -half; x <= half; x++)
+                    double sigma = 2.8;
+                    int radius = (int)Math.Ceiling(3 * sigma);
+                    int size = 2 * radius + 1;
+                    double[,] kernel = new double[size, size];
+                    double sum = 0.0;
+
+                    for (int y = -radius; y <= radius; y++)
                     {
-                        double value = Math.Exp(-(x * x + y * y) / (2 * sigma2));
-                        kernel[y + half, x + half] = value;
-                        sum += value;
+                        for (int x = -radius; x <= radius; x++)
+                        {
+                            double exponent = -(x * x + y * y) / (2 * sigma * sigma);
+                            double value = Math.Exp(exponent);
+                            kernel[y + radius, x + radius] = value;
+                            sum += value;
+                        }
                     }
-                }
 
-                for (int i = 0; i < size; i++)
-                {
-                    for (int j = 0; j < size; j++)
+                    for (int i = 0; i < size; i++)
                     {
-                        kernel[i, j] /= sum;
+                        for (int j = 0; j < size; j++)
+                        {
+                            kernel[i, j] /= sum;
+                        }
                     }
+
+                    var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(kernel);
+                    raster.Filter(raster.Bounds, filterOptions);
+                    raster.Save(outputPath);
                 }
-
-                var convOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(kernel);
-                raster.Filter(raster.Bounds, convOptions);
-                raster.Save(outputPath, new PngOptions());
-            }
-
-            // Clean up temporary file
-            if (File.Exists(tempPath))
-            {
-                File.Delete(tempPath);
             }
         }
         catch (Exception ex)
@@ -94,9 +79,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert a vector SVG logo to a raster PNG and add a smooth Gaussian blur for web‑ready thumbnails.
- * 2. When you want to programmatically generate a custom Gaussian kernel and apply it to vector graphics for consistent visual effects across a UI.
- * 3. When you are preparing SVG illustrations for print and require a subtle blur to reduce sharp edges before compositing.
- * 4. When you need to preprocess SVG‑derived images with a 2.8 sigma blur before feeding them into a computer‑vision model.
- * 5. When you are building an automated pipeline that rasterizes SVG assets and applies a Gaussian blur to create background images for mobile apps.
+ * 1. When you need to add a custom Gaussian blur to vector graphics before rasterizing them for web thumbnails.
+ * 2. When you must programmatically generate a blur kernel with a specific sigma value for consistent image processing across multiple SVG assets.
+ * 3. When you want to convert an SVG logo to a high‑quality PNG with a smooth blur effect for print or UI design.
+ * 4. When an automated pipeline requires applying the same Gaussian filter to every SVG file before storing them in a PNG cache.
+ * 5. When you are building a C# application that dynamically blurs user‑uploaded SVG images to protect sensitive details before saving them as PNGs.
  */
