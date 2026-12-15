@@ -1,9 +1,9 @@
-// HOW-TO: Set Gamma of CDR File and Save as TIFF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Set Gamma of CDR Image to 0.8 and Save as TIFF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,8 +11,6 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Cdr;
-using Aspose.Imaging.FileFormats.Png;
-using Aspose.Imaging.FileFormats.Tiff;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
 
 class Program
@@ -20,7 +18,7 @@ class Program
     static void Main(string[] args)
     {
         string inputPath = "input.cdr";
-        string outputPath = "output/output.tiff";
+        string outputPath = "output\\output.tiff";
 
         if (!File.Exists(inputPath))
         {
@@ -36,7 +34,7 @@ class Program
             {
                 using (MemoryStream ms = new MemoryStream())
                 {
-                    var pngOptions = new PngOptions
+                    PngOptions pngOptions = new PngOptions
                     {
                         VectorRasterizationOptions = new CdrRasterizationOptions
                         {
@@ -50,7 +48,7 @@ class Program
                     using (RasterImage raster = (RasterImage)Image.Load(ms))
                     {
                         raster.AdjustGamma(0.8f);
-                        var tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
+                        TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
                         raster.Save(outputPath, tiffOptions);
                     }
                 }
@@ -65,9 +63,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to correct the brightness of a CorelDRAW (CDR) illustration before archiving it as a high‑resolution TIFF.
- * 2. When a printing workflow requires gamma‑adjusted TIFF images generated from vector CDR source files in a .NET application.
- * 3. When converting CDR designs to a lossless TIFF format while applying a specific gamma value to match monitor calibration.
- * 4. When automating batch processing of CDR assets to produce TIFF files with consistent gamma for digital asset management.
- * 5. When integrating Aspose.Imaging into a C# service that transforms CDR graphics into TIFFs with precise gamma correction for downstream image analysis.
+ * 1. When a designer needs to correct the brightness of a CorelDRAW (CDR) illustration before archiving it as a high‑resolution TIFF for print production.
+ * 2. When an automated workflow must convert CDR files to TIFF while applying a specific gamma correction to ensure consistent color appearance across different devices.
+ * 3. When a batch process has to rasterize vector CDR pages to a lossless format, adjust gamma for visual fidelity, and store the result in a TIFF file for archival compliance.
+ * 4. When a .NET application integrates Aspose.Imaging to prepare CDR artwork for a publishing pipeline that requires TIFF images with calibrated gamma values.
+ * 5. When a developer wants to programmatically load a CDR document, apply a 0.8 gamma curve, and output a TIFF without creating intermediate files on disk.
  */
