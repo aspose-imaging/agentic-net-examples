@@ -1,9 +1,9 @@
-// HOW-TO: Apply Custom Convolution Kernel to Indexed PNG While Preserving Palette in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Emboss Filter to Indexed PNG While Preserving Palette in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,6 +11,7 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Png;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -27,24 +28,21 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
 
             using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                if (!image.IsCached) image.CacheData();
+                // Apply emboss kernel using convolution filter
+                image.Filter(
+                    image.Bounds,
+                    new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(
+                        Aspose.Imaging.ImageFilters.Convolution.ConvolutionFilter.Emboss3x3));
 
-                double[,] kernel = new double[,]
+                // Preserve indexed palette when saving
+                var options = new PngOptions
                 {
-                    { -2, -1, 0 },
-                    { -1, 1, 1 },
-                    { 0, 1, 2 }
-                };
-
-                image.Filter(image.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(kernel));
-
-                PngOptions options = new PngOptions()
-                {
-                    ColorType = PngColorType.IndexedColor
+                    ColorType = PngColorType.IndexedColor,
+                    Palette = ColorPaletteHelper.GetCloseImagePalette(image, 256)
                 };
 
                 image.Save(outputPath, options);
@@ -59,9 +57,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to sharpen or edge‑detect an indexed‑color PNG without losing its original palette, you can apply a custom convolution kernel using Aspose.Imaging in C#.
- * 2. When converting legacy game assets that use indexed PNGs, you may want to apply a color‑adjustment filter while keeping the limited color table intact.
- * 3. When processing map tiles stored as indexed PNGs, a developer can run a convolution filter to enhance features and still output a palette‑based PNG for fast web rendering.
- * 4. When creating stylized thumbnails from indexed PNG icons, applying a custom kernel lets you add artistic effects while preserving the small file size of indexed colors.
- * 5. When performing batch image preprocessing for a printing workflow that requires indexed PNGs, you can use this code to apply a filter and ensure the saved files remain in the indexed color format.
+ * 1. When you need to add an emboss effect to a PNG that uses an indexed color palette without losing the original colors.
+ * 2. When you are generating stylized thumbnails for a web gallery and must keep the file size low by retaining indexed colors.
+ * 3. When you are processing legacy game assets stored as indexed PNGs and want to apply a convolution filter while maintaining compatibility with the original palette.
+ * 4. When you need to batch‑process scanned diagrams, applying a 3×3 emboss kernel and saving them as indexed PNGs for fast loading in mobile apps.
+ * 5. When you are creating custom map overlays where the palette must stay consistent after applying image filters using Aspose.Imaging for .NET.
  */
