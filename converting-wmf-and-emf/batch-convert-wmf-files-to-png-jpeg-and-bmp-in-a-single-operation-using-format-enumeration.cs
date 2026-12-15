@@ -1,68 +1,91 @@
-// HOW-TO: Batch Convert WMF Files To PNG JPEG And BMP In C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert WMF to PNG JPEG BMP Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Png;
+using Aspose.Imaging.FileFormats.Jpeg;
+using Aspose.Imaging.FileFormats.Bmp;
 
-namespace WmfBatchConverter
+class Program
 {
-    class Program
+    static void Main(string[] args)
     {
-        static void Main()
+        try
         {
-            string inputDirectory = "C:\\InputWMF";
-            string outputDirectory = "C:\\OutputImages";
+            string baseDir = Directory.GetCurrentDirectory();
+            string inputDirectory = Path.Combine(baseDir, "Input");
+            string outputDirectory = Path.Combine(baseDir, "Output");
 
-            try
+            if (!Directory.Exists(inputDirectory))
             {
-                string[] wmfFiles = Directory.GetFiles(inputDirectory, "*.wmf");
-                foreach (string inputPath in wmfFiles)
+                Directory.CreateDirectory(inputDirectory);
+                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
+                return;
+            }
+
+            if (!Directory.Exists(outputDirectory))
+            {
+                Directory.CreateDirectory(outputDirectory);
+            }
+
+            string[] files = Directory.GetFiles(inputDirectory, "*.wmf");
+
+            foreach (string inputPath in files)
+            {
+                if (!File.Exists(inputPath))
                 {
-                    if (!File.Exists(inputPath))
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
+                }
+
+                using (Image image = Image.Load(inputPath))
+                {
+                    // PNG
+                    string pngPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".png");
+                    Directory.CreateDirectory(Path.GetDirectoryName(pngPath));
+                    using (PngOptions pngOptions = new PngOptions())
                     {
-                        Console.Error.WriteLine($"File not found: {inputPath}");
-                        return;
+                        image.Save(pngPath, pngOptions);
                     }
 
-                    using (Image image = Image.Load(inputPath))
+                    // JPEG
+                    string jpegPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".jpg");
+                    Directory.CreateDirectory(Path.GetDirectoryName(jpegPath));
+                    using (JpegOptions jpegOptions = new JpegOptions())
                     {
-                        // PNG
-                        string pngPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".png");
-                        Directory.CreateDirectory(Path.GetDirectoryName(pngPath));
-                        image.Save(pngPath, new PngOptions());
+                        image.Save(jpegPath, jpegOptions);
+                    }
 
-                        // JPEG
-                        string jpegPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".jpg");
-                        Directory.CreateDirectory(Path.GetDirectoryName(jpegPath));
-                        image.Save(jpegPath, new JpegOptions());
-
-                        // BMP
-                        string bmpPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".bmp");
-                        Directory.CreateDirectory(Path.GetDirectoryName(bmpPath));
-                        image.Save(bmpPath, new BmpOptions());
+                    // BMP
+                    string bmpPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".bmp");
+                    Directory.CreateDirectory(Path.GetDirectoryName(bmpPath));
+                    using (BmpOptions bmpOptions = new BmpOptions())
+                    {
+                        image.Save(bmpPath, bmpOptions);
                     }
                 }
             }
-            catch (Exception ex)
-            {
-                Console.Error.WriteLine($"Error: {ex.Message}");
-            }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When a legacy application stores diagrams as WMF and you need to generate web‑ready PNG, JPEG, and BMP thumbnails automatically.
- * 2. When migrating a large collection of WMF assets to multiple raster formats for cross‑platform compatibility in a C# batch job.
- * 3. When creating a build step that converts all WMF icons into PNG, JPEG, and BMP files for inclusion in mobile and desktop UI resources.
- * 4. When automating the archival process that requires storing each WMF document in several raster formats to meet different client specifications.
- * 5. When developing a reporting tool that must render WMF charts as PNG, JPEG, and BMP images on the fly using Aspose.Imaging in .NET.
+ * 1. When you need to generate web‑ready PNG, JPEG, and BMP thumbnails from a collection of legacy WMF vector files in a .NET application.
+ * 2. When an automated build process must convert all WMF assets in a folder to multiple raster formats for cross‑platform compatibility.
+ * 3. When a reporting tool requires WMF diagrams to be saved as PNG for transparent backgrounds, JPEG for compressed previews, and BMP for high‑color fidelity.
+ * 4. When migrating a design library from Windows Metafile to standard image formats to support mobile devices that cannot render WMF.
+ * 5. When a batch image‑processing service must read WMF files from a directory and output them in several formats without writing separate conversion scripts for each format.
  */
