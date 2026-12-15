@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,14 +12,14 @@ using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.Sources;
 
-class Program
+public class Program
 {
-    static void Main(string[] args)
+    public static void Main(string[] args)
     {
         try
         {
-            string inputPath = Path.Combine("Input", "image.tif");
-            string outputPath = Path.Combine("Output", "dithered.png");
+            string inputPath = "Input\\sample.tif";
+            string outputPath = "Output\\dithered.png";
 
             if (!File.Exists(inputPath))
             {
@@ -29,11 +29,9 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image image = Image.Load(inputPath))
+            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
             {
-                RasterImage raster = (RasterImage)image;
-                raster.Dither(DitheringMethod.FloydSteinbergDithering, 8, null);
-
+                raster.Dither(DitheringMethod.FloydSteinbergDithering, 8);
                 using (PngOptions pngOptions = new PngOptions())
                 {
                     pngOptions.Source = new FileCreateSource(outputPath, false);
@@ -50,9 +48,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to reduce a high‑color TIFF to an 8‑bit PNG with Floyd‑Steinberg dithering for sharper web graphics.
- * 2. When preparing scanned documents for low‑bandwidth transmission and you want to preserve visual detail by dithering before saving as PNG.
- * 3. When converting archival TIFF images to PNG thumbnails while applying dithering to maintain contrast on displays that support only limited colors.
- * 4. When generating game assets from TIFF source files and require Floyd‑Steinberg dithering to avoid banding in the final PNG sprites.
- * 5. When automating a batch process that transforms multi‑page TIFFs into dithered PNGs for printing workflows that require indexed color images.
+ * 1. When you need to convert high‑color TIFF scans into a smaller 8‑bit PNG for web preview while preserving visual detail with Floyd‑Steinberg dithering.
+ * 2. When generating printable line‑art thumbnails from TIFF source images and want a dithered PNG that reduces banding on low‑resolution displays.
+ * 3. When preparing legacy TIFF graphics for mobile apps and need to shrink file size by converting to an 8‑bit PNG with error‑diffusion dithering.
+ * 4. When creating assets for e‑ink devices where a dithered PNG from a TIFF provides better grayscale representation.
+ * 5. When automating a batch process that reads TIFF files, applies Floyd‑Steinberg dithering, and outputs PNGs for archival or distribution.
  */
