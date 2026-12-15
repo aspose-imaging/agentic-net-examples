@@ -1,9 +1,9 @@
-// HOW-TO: Export PNG With Preserved Alpha After Magic Wand Mask In C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Magic Wand Selection With Feathering And Preserve Alpha Channel In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,7 +11,6 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Png;
-using Aspose.Imaging.Sources;
 using Aspose.Imaging.MagicWand;
 using Aspose.Imaging.MagicWand.ImageMasks;
 
@@ -34,15 +33,19 @@ class Program
 
             using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                MagicWandTool.Select(image, new MagicWandSettings(10, 10)).Apply();
+                int pointX = image.Width / 2;
+                int pointY = image.Height / 2;
 
-                var pngOptions = new PngOptions
+                MagicWandTool.Select(image, new MagicWandSettings(pointX, pointY))
+                    .GetFeathered(new FeatheringSettings() { Size = 5 })
+                    .Apply();
+
+                PngOptions options = new PngOptions
                 {
-                    ColorType = PngColorType.TruecolorWithAlpha,
-                    Source = new FileCreateSource(outputPath, false)
+                    ColorType = PngColorType.TruecolorWithAlpha
                 };
 
-                image.Save(outputPath, pngOptions);
+                image.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -54,9 +57,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to remove a background from a PNG while keeping the remaining transparent areas intact for web graphics.
- * 2. When generating product thumbnails that require selective masking and the output must retain alpha transparency for overlay in UI.
- * 3. When processing scanned images to isolate objects using a magic wand selection and exporting the result as a PNG with an alpha channel for further compositing.
- * 4. When creating custom icons where only the selected shape should stay visible and the rest of the canvas stays transparent in the saved file.
- * 5. When automating batch image cleanup in a .NET application and the final PNG files must preserve transparency after applying mask selections.
+ * 1. When you need to isolate and softly feather a central area of a PNG while keeping the surrounding transparent background intact.
+ * 2. When you want to programmatically remove or highlight a specific region of an image and export it with preserved transparency for web graphics.
+ * 3. When creating custom cut‑out masks for UI assets where the mask must retain the original PNG’s alpha channel after processing.
+ * 4. When automating batch processing of photos to apply a magic‑wand selection around a focal point and save the result as a true‑color PNG with alpha.
+ * 5. When integrating image editing features into a .NET application that require selective masking and seamless export of images with transparent regions.
  */
