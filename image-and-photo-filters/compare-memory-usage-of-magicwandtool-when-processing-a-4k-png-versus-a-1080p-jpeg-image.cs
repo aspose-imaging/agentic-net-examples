@@ -1,13 +1,14 @@
-// HOW-TO: Measure MagicWandTool Memory Usage for 4K PNG vs 1080p JPEG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Measure Memory Usage of MagicWandTool for 4K PNG vs 1080p JPEG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using System.Diagnostics;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Png;
@@ -22,60 +23,51 @@ class Program
     {
         try
         {
-            string pngInputPath = "input4k.png";
-            string jpegInputPath = "input1080.jpg";
-            string outputDirectory = "Output";
-            string pngOutputPath = Path.Combine(outputDirectory, "output4k.png");
-            string jpegOutputPath = Path.Combine(outputDirectory, "output1080.jpg");
+            string inputPng = "Input\\image4k.png";
+            string outputPng = "Output\\image4k_processed.png";
+            string inputJpeg = "Input\\image1080.jpg";
+            string outputJpeg = "Output\\image1080_processed.jpg";
 
-            if (!File.Exists(pngInputPath))
+            if (!File.Exists(inputPng))
             {
-                Console.Error.WriteLine($"File not found: {pngInputPath}");
+                Console.Error.WriteLine($"File not found: {inputPng}");
+                return;
+            }
+            if (!File.Exists(inputJpeg))
+            {
+                Console.Error.WriteLine($"File not found: {inputJpeg}");
                 return;
             }
 
-            if (!File.Exists(jpegInputPath))
+            // Process 4K PNG
+            long memBeforePng = Process.GetCurrentProcess().PrivateMemorySize64;
+            using (RasterImage rasterPng = (RasterImage)Image.Load(inputPng))
             {
-                Console.Error.WriteLine($"File not found: {jpegInputPath}");
-                return;
-            }
-
-            // Process PNG
-            long memBeforePng = GC.GetTotalMemory(true);
-            using (RasterImage pngImage = (RasterImage)Image.Load(pngInputPath))
-            {
-                MagicWandTool.Select(pngImage, new MagicWandSettings(10, 10))
-                    .Apply();
-
-                Directory.CreateDirectory(Path.GetDirectoryName(pngOutputPath));
+                MagicWandTool.Select(rasterPng, new MagicWandSettings(0, 0)).Apply();
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPng));
                 PngOptions pngOptions = new PngOptions
                 {
-                    Source = new FileCreateSource(pngOutputPath, false)
+                    Source = new FileCreateSource(outputPng, false)
                 };
-                pngImage.Save();
+                rasterPng.Save(outputPng, pngOptions);
             }
-            long memAfterPng = GC.GetTotalMemory(true);
-            long pngMemoryIncrease = memAfterPng - memBeforePng;
+            long memAfterPng = Process.GetCurrentProcess().PrivateMemorySize64;
+            Console.WriteLine($"PNG processing memory usage: {memAfterPng - memBeforePng} bytes");
 
-            // Process JPEG
-            long memBeforeJpeg = GC.GetTotalMemory(true);
-            using (RasterImage jpegImage = (RasterImage)Image.Load(jpegInputPath))
+            // Process 1080p JPEG
+            long memBeforeJpeg = Process.GetCurrentProcess().PrivateMemorySize64;
+            using (RasterImage rasterJpeg = (RasterImage)Image.Load(inputJpeg))
             {
-                MagicWandTool.Select(jpegImage, new MagicWandSettings(10, 10))
-                    .Apply();
-
-                Directory.CreateDirectory(Path.GetDirectoryName(jpegOutputPath));
+                MagicWandTool.Select(rasterJpeg, new MagicWandSettings(0, 0)).Apply();
+                Directory.CreateDirectory(Path.GetDirectoryName(outputJpeg));
                 JpegOptions jpegOptions = new JpegOptions
                 {
-                    Source = new FileCreateSource(jpegOutputPath, false)
+                    Source = new FileCreateSource(outputJpeg, false)
                 };
-                jpegImage.Save();
+                rasterJpeg.Save(outputJpeg, jpegOptions);
             }
-            long memAfterJpeg = GC.GetTotalMemory(true);
-            long jpegMemoryIncrease = memAfterJpeg - memBeforeJpeg;
-
-            Console.WriteLine($"PNG processing memory increase: {pngMemoryIncrease} bytes");
-            Console.WriteLine($"JPEG processing memory increase: {jpegMemoryIncrease} bytes");
+            long memAfterJpeg = Process.GetCurrentProcess().PrivateMemorySize64;
+            Console.WriteLine($"JPEG processing memory usage: {memAfterJpeg - memBeforeJpeg} bytes");
         }
         catch (Exception ex)
         {
@@ -86,9 +78,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to ensure that applying MagicWand selections on high‑resolution PNGs does not exceed your application’s memory budget.
- * 2. When you want to compare the memory impact of MagicWand processing on lossless PNG versus lossy JPEG files of different resolutions.
- * 3. When you are profiling an image‑editing service and must verify that garbage collection frees resources after each MagicWand operation.
- * 4. When you need to decide whether to store processed images as PNG or JPEG based on their runtime memory consumption in a .NET workflow.
- * 5. When you are troubleshooting out‑of‑memory exceptions in a batch job that uses MagicWandTool on mixed‑resolution image sets.
+ * 1. When you need to benchmark how much RAM the MagicWand selection algorithm consumes on high‑resolution PNG images versus standard‑resolution JPEGs.
+ * 2. When you want to ensure your server can handle batch processing of 4K PNG files without exceeding memory limits.
+ * 3. When you are optimizing an image‑editing pipeline and must compare resource usage between lossless PNG and lossy JPEG inputs.
+ * 4. When you are troubleshooting out‑of‑memory exceptions in a C# application that uses Aspose.Imaging’s MagicWandTool.
+ * 5. When you need to generate a report of memory consumption for different image formats to guide hardware provisioning.
  */
