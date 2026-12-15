@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,66 +11,51 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Svg;
+using Aspose.Imaging.FileFormats.Png;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.svg";
-        string outputPath = "output\\output.png";
-
-        if (!File.Exists(inputPath))
-        {
-            Console.Error.WriteLine($"File not found: {inputPath}");
-            return;
-        }
-
-        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
         try
         {
-            string tempPath = Path.Combine(Path.GetTempPath(), "temp.png");
-            Directory.CreateDirectory(Path.GetDirectoryName(tempPath));
+            string inputPath = "input.svg";
+            string outputPath = "output.png";
 
-            using (Image svgImage = Image.Load(inputPath))
+            if (!File.Exists(inputPath))
             {
-                var svg = (Aspose.Imaging.FileFormats.Svg.SvgImage)svgImage;
-
-                var rasterOptions = new SvgRasterizationOptions
-                {
-                    PageWidth = svg.Width,
-                    PageHeight = svg.Height,
-                    BackgroundColor = Color.White
-                };
-
-                var pngOptions = new PngOptions
-                {
-                    VectorRasterizationOptions = rasterOptions
-                };
-
-                svg.Save(tempPath, pngOptions);
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
             }
 
-            using (RasterImage raster = (RasterImage)Image.Load(tempPath))
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            using (Image image = Image.Load(inputPath))
             {
-                double[,] sobelVertical = new double[,]
-                {
-                    { -1, 0, 1 },
-                    { -2, 0, 2 },
-                    { -1, 0, 1 }
-                };
+                SvgImage svgImage = (SvgImage)image;
 
-                raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(sobelVertical));
-
-                using (var outOptions = new PngOptions())
+                using (MemoryStream ms = new MemoryStream())
                 {
-                    raster.Save(outputPath, outOptions);
+                    PngOptions pngOptions = new PngOptions();
+                    svgImage.Save(ms, pngOptions);
+                    ms.Position = 0;
+
+                    using (Image rasterImg = Image.Load(ms))
+                    {
+                        RasterImage raster = (RasterImage)rasterImg;
+
+                        double[,] sobelKernel = new double[,]
+                        {
+                            { -1, 0, 1 },
+                            { -2, 0, 2 },
+                            { -1, 0, 1 }
+                        };
+
+                        var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(sobelKernel);
+                        raster.Filter(raster.Bounds, filterOptions);
+                        raster.Save(outputPath, new PngOptions());
+                    }
                 }
-            }
-
-            if (File.Exists(tempPath))
-            {
-                File.Delete(tempPath);
             }
         }
         catch (Exception ex)
@@ -82,9 +67,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to extract vertical edges from a vector diagram and output a raster PNG for further computer‑vision processing.
- * 2. When you want to convert an SVG logo to a high‑resolution PNG while highlighting structural outlines for quality‑control checks.
- * 3. When building a web service that analyses technical drawings and requires edge maps generated from SVG files using a Sobel filter in C#.
- * 4. When preparing training data for a machine‑learning model that classifies shapes, and you must preprocess SVG assets with vertical edge detection before saving them as PNGs.
- * 5. When automating batch processing of SVG icons to create stylized edge‑enhanced PNG thumbnails for UI design tools.
+ * 1. When you need to extract vertical edges from a vector logo and output a raster PNG for further analysis.
+ * 2. When converting SVG diagrams to PNG thumbnails while highlighting structural lines for quality control.
+ * 3. When preprocessing SVG artwork for computer‑vision models that require edge maps as input.
+ * 4. When generating printable edge‑enhanced PNGs from scalable graphics for technical documentation.
+ * 5. When automating batch processing of SVG icons to create edge‑detected PNG assets for UI design.
  */
