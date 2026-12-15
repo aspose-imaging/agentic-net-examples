@@ -1,9 +1,9 @@
-// HOW-TO: Increase GIF Frame Contrast and Apply Lossy Compression in C# (Aspose.Imaging for .NET)
+// HOW-TO: Increase GIF Contrast and Apply Lossy Compression in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,11 +17,11 @@ class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.gif";
+        string outputPath = "output.gif";
+
         try
         {
-            string inputPath = "input.gif";
-            string outputPath = "output.gif";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -35,12 +35,12 @@ class Program
                 for (int i = 0; i < gif.PageCount; i++)
                 {
                     gif.ActiveFrame = (GifFrameBlock)gif.Pages[i];
-                    RasterImage frameRaster = (RasterImage)gif.ActiveFrame;
-                    if (!frameRaster.IsCached)
+                    RasterImage raster = (RasterImage)gif.ActiveFrame;
+                    if (!raster.IsCached)
                     {
-                        frameRaster.CacheData();
+                        raster.CacheData();
                     }
-                    frameRaster.AdjustContrast(0.5f);
+                    raster.AdjustContrast(50f);
                 }
 
                 GifOptions gifOptions = new GifOptions();
@@ -56,9 +56,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to make a low‑contrast animated GIF clearer before sending it in an email, you can boost each frame’s contrast and then reduce the file size with lossy GIF compression.
- * 2. When optimizing web‑ready animations, you may want to enhance visual sharpness of every frame and shrink the GIF to improve page load times using Aspose.Imaging in C#.
- * 3. When preparing a GIF for social‑media posting, increasing contrast helps the content stand out while lossy compression keeps the upload under platform size limits.
- * 4. When archiving a series of GIF frames for a presentation, you can programmatically adjust contrast for readability and compress the animation to save disk space.
- * 5. When building an automated image‑processing pipeline that receives raw GIFs, you can automatically improve contrast and apply lossy compression to standardize quality and size across all assets.
+ * 1. When you need to enhance the visual clarity of an animated GIF for a website while reducing its file size for faster loading.
+ * 2. When preparing marketing email banners that require brighter colors in each frame of a GIF without exceeding email size limits.
+ * 3. When processing user‑uploaded GIFs in a social‑media app to improve contrast and compress them before storing them in cloud storage.
+ * 4. When creating lightweight GIF tutorials for mobile apps, you can boost contrast for readability and apply lossy compression to keep the app bundle small.
+ * 5. When automating batch optimization of legacy GIF animations in a digital archive, you can programmatically adjust contrast and compress each frame using Aspose.Imaging for .NET.
  */
