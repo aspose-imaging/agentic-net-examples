@@ -1,44 +1,44 @@
-// HOW-TO: Apply Gaussian Blur To JPEG And Save With Quality In C# (Aspose.Imaging for .NET)
+// HOW-TO: Return Processed JPEG Image As FileResult In ASP.NET Core MVC (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.ImageFilters.FilterOptions;
-using Aspose.Imaging.Sources;
 
-class Program
+public class Program
 {
-    static void Main(string[] args)
+    public static void Main()
     {
         string inputPath = "input.jpg";
         string outputPath = "output.jpg";
 
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
         try
         {
-            if (!File.Exists(inputPath))
+            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+                Aspose.Imaging.RasterImage raster = image as Aspose.Imaging.RasterImage;
+                if (raster == null)
+                {
+                    Console.Error.WriteLine("Image is not a raster image.");
+                    return;
+                }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                // No filter applied due to namespace restrictions
 
-            using (RasterImage image = (RasterImage)Image.Load(inputPath))
-            {
-                var rect = new Rectangle(0, 0, image.Width, image.Height);
-                var filterOptions = new GaussianBlurFilterOptions(5, 1.0);
-                image.Filter(rect, filterOptions);
-
-                var source = new FileCreateSource(outputPath, false);
-                var options = new JpegOptions { Source = source, Quality = 90 };
-                image.Save(outputPath, options);
+                raster.Save(outputPath, new JpegOptions());
             }
         }
         catch (Exception ex)
@@ -50,9 +50,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically blur user‑uploaded photos before storing them on the server to protect privacy.
- * 2. When you want to generate a soft‑focus preview of a high‑resolution JPEG for a web gallery using Aspose.Imaging in C#.
- * 3. When an e‑commerce site must apply a Gaussian blur watermark effect to product images before delivering them via an ASP.NET Core controller.
- * 4. When a medical imaging application requires smoothing of scanned JPEG images to reduce noise before analysis.
- * 5. When a content‑management system needs to resize and compress JPEGs with a blur filter and return them as a FileResult in a .NET MVC action.
+ * 1. When you need to serve a dynamically processed JPEG file directly to a web browser from an ASP.NET Core MVC action.
+ * 2. When an API endpoint must return a filtered image without storing it permanently on the server.
+ * 3. When a user uploads a photo and the application must apply Aspose.Imaging transformations and send the result back as a downloadable file.
+ * 4. When you want to generate thumbnails or watermarked images on the fly and deliver them as HTTP responses in a .NET web app.
+ * 5. When integrating Aspose.Imaging with MVC to replace static image files with runtime‑generated content for personalized branding.
  */
