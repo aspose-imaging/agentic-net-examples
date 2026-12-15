@@ -1,9 +1,9 @@
-// HOW-TO: Remove Watermark From PNG Using Telea Algorithm With Error Handling In C# (Aspose.Imaging for .NET)
+// HOW-TO: Handle No Intersection Error When Removing Watermark With GraphicsPath In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -16,42 +16,36 @@ class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.png";
+        string outputPath = "output/output.png";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
         try
         {
-            string inputPath = "input.png";
-            string outputPath = "output.png";
-
-            if (!File.Exists(inputPath))
-            {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
             using (var image = Image.Load(inputPath))
             {
-                var rasterImage = (RasterImage)image;
+                var raster = (RasterImage)image;
 
                 var mask = new GraphicsPath();
                 var figure = new Figure();
-                figure.AddShape(new EllipseShape(new RectangleF(50, 50, 100, 100)));
+                figure.AddShape(new RectangleShape(new RectangleF(-1000, -1000, 10, 10)));
                 mask.AddFigure(figure);
 
-                try
-                {
-                    var result = Aspose.Imaging.Watermark.WatermarkRemover.PaintOver(
-                        rasterImage,
-                        new Aspose.Imaging.Watermark.Options.TeleaWatermarkOptions(mask));
+                var options = new Aspose.Imaging.Watermark.Options.TeleaWatermarkOptions(mask);
 
-                    using (result)
-                    {
-                        result.Save(outputPath, new PngOptions());
-                    }
-                }
-                catch (Exception ex)
+                var result = Aspose.Imaging.Watermark.WatermarkRemover.PaintOver(raster, options);
+
+                using (result)
                 {
-                    Console.Error.WriteLine($"Watermark removal error: {ex.Message}");
+                    var saveOptions = new PngOptions();
+                    result.Save(outputPath, saveOptions);
                 }
             }
         }
@@ -64,9 +58,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically erase a logo or text watermark from user‑uploaded PNG images while ensuring the program gracefully reports if the defined mask does not overlap any watermark.
- * 2. When building a batch image‑processing service that removes watermarks from scanned documents stored as PNG files and must continue processing even when some images lack watermarks.
- * 3. When integrating Aspose.Imaging into a C# desktop application that lets users draw custom shapes to specify watermark regions and requires robust error handling for mismatched selections.
- * 4. When creating a server‑side API that receives PNG files and a geometric mask, and you must return a clean image or a clear error message if the mask fails to intersect the watermark.
- * 5. When developing an automated workflow that cleans up product screenshots by removing embedded watermarks using the Telea inpainting method and needs to log any failures without crashing the application.
+ * 1. When you need to automatically delete watermarks from PNG images in a .NET application while ensuring the mask actually overlaps the watermark region.
+ * 2. When processing a batch of scanned documents and you must skip images where the defined GraphicsPath does not intersect any watermark to avoid unnecessary errors.
+ * 3. When integrating Aspose.Imaging into a C# service that validates user‑uploaded images and reports a clear exception if the watermark removal mask is invalid.
+ * 4. When building an image‑editing tool that lets users draw custom shapes to erase watermarks and you need to handle cases where the shape misses the watermark.
+ * 5. When creating a server‑side workflow that removes watermarks from product photos and must log a specific error message if the watermark region is not found.
  */
