@@ -1,16 +1,14 @@
-// HOW-TO: Add JPEG and PNG Frames to Existing TIFF from Memory Stream in C# (Aspose.Imaging for .NET)
+// HOW-TO: Load TIFF From MemoryStream and Append Frames From Other Images In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging.FileFormats.Tiff;
-using Aspose.Imaging.FileFormats.Tiff.Enums;
-using Aspose.Imaging.ImageOptions;
 
 class Program
 {
@@ -18,44 +16,34 @@ class Program
     {
         try
         {
-            string tiffInputPath = "input.tif";
-            string[] framePaths = { "frame1.jpg", "frame2.png" };
-            string outputPath = "output.tif";
+            string baseTiffPath = "input.tif";
+            string outputPath = "output/output.tif";
+            string framePath1 = "frame1.tif";
+            string framePath2 = "frame2.tif";
 
-            if (!File.Exists(tiffInputPath))
+            if (!File.Exists(baseTiffPath)) { Console.Error.WriteLine($"File not found: {baseTiffPath}"); return; }
+            if (!File.Exists(framePath1)) { Console.Error.WriteLine($"File not found: {framePath1}"); return; }
+            if (!File.Exists(framePath2)) { Console.Error.WriteLine($"File not found: {framePath2}"); return; }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            byte[] baseBytes = File.ReadAllBytes(baseTiffPath);
+            using (MemoryStream ms = new MemoryStream(baseBytes))
+            using (TiffImage baseTiff = (TiffImage)Aspose.Imaging.Image.Load(ms))
             {
-                Console.Error.WriteLine($"File not found: {tiffInputPath}");
-                return;
-            }
-            foreach (var fp in framePaths)
-            {
-                if (!File.Exists(fp))
+                using (TiffImage src1 = (TiffImage)Aspose.Imaging.Image.Load(framePath1))
                 {
-                    Console.Error.WriteLine($"File not found: {fp}");
-                    return;
-                }
-            }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
-
-            byte[] tiffBytes = File.ReadAllBytes(tiffInputPath);
-            using (var ms = new MemoryStream(tiffBytes))
-            using (TiffImage tiffImage = (TiffImage)Aspose.Imaging.Image.Load(ms))
-            {
-                foreach (var fp in framePaths)
-                {
-                    using (Aspose.Imaging.Image srcImg = Aspose.Imaging.Image.Load(fp))
-                    {
-                        Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)srcImg;
-                        TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
-                        TiffFrame newFrame = new TiffFrame(tiffOptions, raster.Width, raster.Height);
-                        Aspose.Imaging.Color[] pixels = raster.LoadPixels(raster.Bounds);
-                        newFrame.SavePixels(newFrame.Bounds, pixels);
-                        tiffImage.AddFrame(newFrame);
-                    }
+                    TiffFrame copy1 = TiffFrame.CopyFrame(src1.ActiveFrame);
+                    baseTiff.AddFrame(copy1);
                 }
 
-                tiffImage.Save(outputPath);
+                using (TiffImage src2 = (TiffImage)Aspose.Imaging.Image.Load(framePath2))
+                {
+                    TiffFrame copy2 = TiffFrame.CopyFrame(src2.ActiveFrame);
+                    baseTiff.AddFrame(copy2);
+                }
+
+                baseTiff.Save(outputPath);
             }
         }
         catch (Exception ex)
@@ -67,9 +55,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to combine separate JPEG or PNG images into a multi‑page TIFF document without writing the original TIFF to disk first.
- * 2. When a web service receives a TIFF file as a byte array and you must append additional scanned pages stored as image files before returning the updated file.
- * 3. When generating a printable report where each page is created as an image and then merged into a single TIFF for archival.
- * 4. When automating the creation of a multi‑frame medical image by adding frames from various image sources in a C# application.
- * 5. When building a batch process that reads a TIFF from a database BLOB, adds new frames from user‑uploaded pictures, and saves the result back to storage.
+ * 1. When you need to combine multiple single‑page TIFF files into a multi‑page TIFF without writing the base image to disk first.
+ * 2. When you are processing scanned documents stored in memory and must add extra pages from separate files before saving.
+ * 3. When a web service receives a TIFF as a byte array and must dynamically attach additional frames supplied as separate image files.
+ * 4. When you want to create a multi‑page TIFF report by loading a template TIFF from a stream and programmatically inserting chart images as new frames.
+ * 5. When you are building a batch conversion tool that merges existing TIFF pages with new pages while keeping the original file in memory to reduce I/O overhead.
  */
