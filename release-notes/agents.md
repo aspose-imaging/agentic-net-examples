@@ -6,12 +6,20 @@ Maps every Aspose.Imaging for .NET feature, fix and API covered by a release exa
 
 | Release | Examples | Folder |
 |---------|----------|--------|
+| 26.11 | 14 | [26-11/](./26-11/agents.md) |
 | 26.10 | 13 | [26-10/](./26-10/agents.md) |
 
 ## Tickets by release
 
 | Key | Summary | Release |
 |-----|---------|---------|
+| IMAGINGNET-8140 | Implement 3D LUT (.cube) Support | [26.11](./26-11/agents.md) |
+| IMAGINGNET-8231 | Fix palette-cache overflow and palette state handling in AVIF decoding | [26.11](./26-11/agents.md) |
+| IMAGINGNET-8202 | Incorrect TGA format detection | [26.11](./26-11/agents.md) |
+| IMAGINGNET-8189 | Fix Jpeg Icc profile processing issues | [26.11](./26-11/agents.md) |
+| IMAGINGNET-8082 | Enhance APNG & GIF image processing, optimize memory and performance, improve animation export quality when handling transparency, consolidate animated image property names | [26.11](./26-11/agents.md) |
+| IMAGINGNET-7306 | Fix alpha monochrome export | [26.11](./26-11/agents.md) |
+| IMAGINGNET-7304 | Fix excessive grain effect on AVIF images export | [26.11](./26-11/agents.md) |
 | IMAGINGNET-8135 | Improve AVIF processing performance and memory load | [26.10](./26-10/agents.md) |
 | IMAGINGNET-8171 | Add proper checking if a given TIFF file is supported (including XIF) | [26.10](./26-10/agents.md) |
 | IMAGINGNET-8123 | Fix inconsistent metadata removal from Tiff: TiffOptions expose metadata properties apart from Exif and Xmp metadata | [26.10](./26-10/agents.md) |
@@ -22,6 +30,10 @@ Maps every Aspose.Imaging for .NET feature, fix and API covered by a release exa
 
 | API | Release |
 |-----|---------|
+| `Aspose.Imaging.Exif.ExifData` | [26.11](./26-11/agents.md) |
+| `Aspose.Imaging.ImageFilters.FilterOptions.BlendingMode` | [26.11](./26-11/agents.md) |
+| `Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions` | [26.11](./26-11/agents.md) |
+| `Aspose.Imaging.ImageFilters.FilterOptions.ImageBlendingFilterOptions` | [26.11](./26-11/agents.md) |
 | `Aspose.Imaging.Exif.ExifData` | [26.10](./26-10/agents.md) |
 | `Aspose.Imaging.ImageFilters.FilterOptions.BlendingMode` | [26.10](./26-10/agents.md) |
 | `Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions` | [26.10](./26-10/agents.md) |
@@ -34,4 +46,4 @@ Maps every Aspose.Imaging for .NET feature, fix and API covered by a release exa
 - Examples organised by feature area (conversion, filters, drawing, ...) live in the root folders — see the root [agents.md](../agents.md).
 
 ---
-*Maintained by an [agentic example generation workflow](https://metrics.aspose.com/agents/product-families/imaging/) | For AI-friendly guidance, see [AGENTS.md](https://github.com/aspose-imaging/agentic-net-examples/blob/main/agents.md) | Last updated: 2026-10-20*
+*Maintained by an [agentic example generation workflow](https://metrics.aspose.com/agents/product-families/imaging/) | For AI-friendly guidance, see [AGENTS.md](https://github.com/aspose-imaging/agentic-net-examples/blob/main/agents.md) | Last updated: 2026-12-15*
