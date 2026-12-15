@@ -3,15 +3,14 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Jpeg;
-using Aspose.Imaging.FileFormats.Png;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -19,8 +18,9 @@ class Program
     {
         try
         {
-            string inputPath = Path.Combine("Input", "sample.otg");
-            string outputPath = Path.Combine("Output", "sample.jpg");
+            string inputPath = "Input\\sample.otg";
+            string outputPath = "Output\\result.jpg";
+            string tempPath = "temp.png";
 
             if (!File.Exists(inputPath))
             {
@@ -29,28 +29,36 @@ class Program
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(tempPath));
 
             using (Image vectorImage = Image.Load(inputPath))
             {
-                using (MemoryStream ms = new MemoryStream())
+                using (var pngOptions = new PngOptions())
                 {
-                    using (PngOptions pngOptions = new PngOptions())
+                    pngOptions.VectorRasterizationOptions = new VectorRasterizationOptions
                     {
-                        vectorImage.Save(ms, pngOptions);
-                    }
-
-                    ms.Position = 0;
-
-                    using (RasterImage raster = (RasterImage)Image.Load(ms))
-                    {
-                        raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.MedianFilterOptions(3));
-
-                        using (JpegOptions jpegOptions = new JpegOptions())
-                        {
-                            raster.Save(outputPath, jpegOptions);
-                        }
-                    }
+                        BackgroundColor = Aspose.Imaging.Color.White,
+                        PageWidth = vectorImage.Width,
+                        PageHeight = vectorImage.Height
+                    };
+                    vectorImage.Save(tempPath, pngOptions);
                 }
+            }
+
+            using (RasterImage raster = (RasterImage)Image.Load(tempPath))
+            {
+                raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.MedianFilterOptions(3));
+
+                using (var jpegOptions = new JpegOptions())
+                {
+                    jpegOptions.Source = new FileCreateSource(outputPath, false);
+                    raster.Save(outputPath, jpegOptions);
+                }
+            }
+
+            if (File.Exists(tempPath))
+            {
+                File.Delete(tempPath);
             }
         }
         catch (Exception ex)
@@ -62,9 +70,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to reduce noise in a vector OTG graphic before converting it to a JPEG for web display.
- * 2. When you must rasterize an OTG file, apply a median filter, and save the result as a compressed JPEG for email attachments.
- * 3. When preparing OTG drawings for a mobile app, you can use this code to clean the image and output a JPEG that balances quality and file size.
- * 4. When automating a batch process that converts legacy OTG assets to JPEG thumbnails with built‑in noise reduction using Aspose.Imaging in C#.
- * 5. When integrating image preprocessing into a document workflow, this snippet lets you filter and convert OTG diagrams to JPEGs ready for PDF embedding.
+ * 1. When you need to reduce noise in a vector OTG diagram before delivering a compressed JPEG for web publishing.
+ * 2. When a batch job must convert OTG drawings to JPEG thumbnails while applying a median filter to improve visual clarity.
+ * 3. When an automated report generator requires rasterizing OTG schematics, smoothing them, and embedding the result in a PDF as JPEG images.
+ * 4. When a mobile app backend processes user‑uploaded OTG files, applies a median filter to remove speckles, and stores the final JPEG in cloud storage.
+ * 5. When a legacy system only accepts JPEG files, you can rasterize OTG artwork, filter it, and save it as JPEG using Aspose.Imaging in C#.
  */

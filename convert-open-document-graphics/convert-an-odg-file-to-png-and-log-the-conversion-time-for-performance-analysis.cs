@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -16,11 +16,11 @@ class Program
 {
     static void Main()
     {
+        string inputPath = "input.odg";
+        string outputPath = "output\\converted.png";
+
         try
         {
-            string inputPath = "input.odg";
-            string outputPath = "output/output.png";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -31,7 +31,7 @@ class Program
 
             var stopwatch = Stopwatch.StartNew();
 
-            using (Image image = Image.Load(inputPath))
+            using (var image = Image.Load(inputPath))
             {
                 var options = new PngOptions();
                 image.Save(outputPath, options);
@@ -49,9 +49,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate PNG thumbnails from OpenDocument graphics (ODG) files in a .NET batch processing pipeline.
- * 2. When you want to benchmark the performance of ODG to PNG conversion using Aspose.Imaging for C#.
- * 3. When an application must ensure the output directory exists before saving converted images to avoid runtime errors.
- * 4. When you need to handle missing source files gracefully while converting ODG drawings to PNG format.
- * 5. When you are logging conversion latency to optimize image processing workflows in a server‑side C# service.
+ * 1. When you need to generate web‑ready PNG thumbnails from ODG drawings and want to know how long each conversion takes.
+ * 2. When profiling a document‑conversion pipeline that uses Aspose.Imaging to ensure ODG to PNG transformations meet performance SLAs.
+ * 3. When building an automated batch job that processes multiple ODG files into PNG assets and logs the elapsed time for each file.
+ * 4. When troubleshooting slow image conversions in a C# application by measuring the exact milliseconds spent converting ODG to PNG.
+ * 5. When integrating ODG support into a C# reporting tool and you must record conversion timings for monitoring and optimization.
  */

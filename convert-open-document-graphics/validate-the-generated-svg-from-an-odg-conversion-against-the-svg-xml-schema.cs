@@ -1,57 +1,50 @@
-// HOW-TO: Validate SVG Generated From ODG Conversion Against XSD In C# (Aspose.Imaging for .NET)
+// HOW-TO: Validate SVG Generated From ODG Conversion Using C# And Aspose.Imaging (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Xml;
-using System.Xml.Schema;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using System.Xml;
+using System.Xml.Schema;
 
 class Program
 {
     static void Main()
     {
+        string inputPath = "input/input.odg";
+        string outputPath = "output/output.svg";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
         try
         {
-            string inputPath = "input.odg";
-            string outputPath = "output.svg";
-            string schemaPath = "svg.xsd";
-
-            if (!File.Exists(inputPath))
-            {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
-
-            using (var image = Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
                 var options = new SvgOptions();
                 image.Save(outputPath, options);
             }
 
-            if (!File.Exists(schemaPath))
-            {
-                Console.Error.WriteLine($"File not found: {schemaPath}");
-                return;
-            }
-
-            bool hasErrors = false;
+            bool isValid = true;
             var settings = new XmlReaderSettings
             {
                 ValidationType = ValidationType.Schema
             };
-            settings.Schemas.Add(null, schemaPath);
+            settings.Schemas.Add(null, "http://www.w3.org/2000/svg");
             settings.ValidationEventHandler += (sender, e) =>
             {
-                hasErrors = true;
+                isValid = false;
                 Console.Error.WriteLine($"Validation {e.Severity}: {e.Message}");
             };
 
@@ -60,13 +53,13 @@ class Program
                 while (reader.Read()) { }
             }
 
-            if (!hasErrors)
+            if (isValid)
             {
                 Console.WriteLine("SVG validation succeeded.");
             }
             else
             {
-                Console.Error.WriteLine("SVG validation failed.");
+                Console.WriteLine("SVG validation failed.");
             }
         }
         catch (Exception ex)
@@ -78,9 +71,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to ensure that an SVG created from an OpenDocument graphic complies with the official SVG schema before publishing it.
- * 2. When a web application must convert user‑uploaded ODG files to SVG and guarantee the output is standards‑compatible for browsers.
- * 3. When an automated build pipeline generates SVG assets from ODG sources and wants to catch schema violations early.
- * 4. When integrating Aspose.Imaging into a document‑processing service that requires validated SVG for downstream vector editing tools.
- * 5. When performing quality‑assurance testing of batch ODG‑to‑SVG conversions to verify that each SVG file passes XML schema validation.
+ * 1. When you need to ensure that an SVG file produced from an OpenDocument Graphic (ODG) meets the official SVG XML schema before publishing it on a website.
+ * 2. When a batch conversion tool must automatically convert ODG diagrams to SVG and verify their validity to prevent rendering errors in browsers.
+ * 3. When integrating Aspose.Imaging into a C# application that generates SVG assets and you want to catch malformed SVG output early in the pipeline.
+ * 4. When performing quality assurance on exported graphics from a design workflow, checking that each SVG conforms to the W3C schema to satisfy compliance audits.
+ * 5. When building a server‑side service that receives ODG files, converts them to SVG, and needs to reject any SVG that fails schema validation to maintain data integrity.
  */

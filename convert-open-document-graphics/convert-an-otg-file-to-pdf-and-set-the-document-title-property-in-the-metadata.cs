@@ -1,9 +1,9 @@
-// HOW-TO: Convert OTG to PDF and Set Document Title in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert OTG File to PDF and Set Document Title in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,8 +18,24 @@ class Program
     {
         try
         {
-            string inputPath = Path.Combine("Input", "sample.otg");
-            string outputPath = Path.Combine("Output", "sample.pdf");
+            string baseDir = Directory.GetCurrentDirectory();
+            string inputDirectory = Path.Combine(baseDir, "Input");
+            string outputDirectory = Path.Combine(baseDir, "Output");
+
+            if (!Directory.Exists(inputDirectory))
+            {
+                Directory.CreateDirectory(inputDirectory);
+                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
+                return;
+            }
+
+            if (!Directory.Exists(outputDirectory))
+            {
+                Directory.CreateDirectory(outputDirectory);
+            }
+
+            string inputPath = Path.Combine(inputDirectory, "sample.otg");
+            string outputPath = Path.Combine(outputDirectory, "sample.pdf");
 
             if (!File.Exists(inputPath))
             {
@@ -33,9 +49,7 @@ class Program
             {
                 using (PdfOptions pdfOptions = new PdfOptions())
                 {
-                    pdfOptions.PdfDocumentInfo = new PdfDocumentInfo();
-                    pdfOptions.PdfDocumentInfo.Title = "Document Title";
-
+                    pdfOptions.PdfDocumentInfo = new PdfDocumentInfo { Title = "Converted OTG to PDF" };
                     image.Save(outputPath, pdfOptions);
                 }
             }
@@ -49,9 +63,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to embed a custom title into a PDF generated from an OTG design file for better document indexing.
- * 2. When automating a workflow that converts legacy OTG graphics to searchable PDF reports with metadata for archiving.
- * 3. When creating a batch process that transforms multiple OTG images into PDFs while assigning a consistent title for branding purposes.
- * 4. When integrating Aspose.Imaging into a C# application to produce PDF invoices from OTG templates and set the title for client reference.
- * 5. When preparing OTG artwork for distribution and want the resulting PDF to include a title property that appears in PDF viewers.
+ * 1. When you need to generate searchable PDF reports from OTG vector drawings while embedding a custom title for easier cataloging.
+ * 2. When automating a batch process that converts legacy OTG design files to PDF for archival and adds metadata for document management systems.
+ * 3. When building a web service that receives OTG images, converts them to PDF, and sets the title property so users can identify the file in PDF viewers.
+ * 4. When integrating Aspose.Imaging into a C# application to transform OTG schematics into PDF manuals and ensure the PDF metadata reflects the document’s purpose.
+ * 5. When preparing OTG artwork for printing and you want the resulting PDF to include a descriptive title for workflow tracking in print production software.
  */

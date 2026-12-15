@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,7 +18,7 @@ class Program
         try
         {
             string inputPath = "input.otg";
-            string outputPath = "output.bmp";
+            string outputPath = "output/output.bmp";
 
             if (!File.Exists(inputPath))
             {
@@ -30,14 +30,11 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                using (RasterImage rasterImage = (RasterImage)image)
+                var bmpOptions = new BmpOptions
                 {
-                    BmpOptions bmpOptions = new BmpOptions
-                    {
-                        BitsPerPixel = 32
-                    };
-                    rasterImage.Save(outputPath, bmpOptions);
-                }
+                    BitsPerPixel = 32
+                };
+                image.Save(outputPath, bmpOptions);
             }
         }
         catch (Exception ex)
@@ -49,9 +46,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to export vector OTG graphics to a BMP format for legacy Windows applications while preserving the alpha channel.
- * 2. When integrating Aspose.Imaging into a C# service that generates BMP thumbnails of OTG files for a web portal that only supports BMP images.
- * 3. When converting design assets from OTG to 32‑bit BMP to maintain transparency for printing workflows that require BMP input.
- * 4. When building a batch conversion tool that processes multiple OTG files into BMP files for use in game development pipelines.
- * 5. When migrating legacy OTG resources to BMP to ensure compatibility with third‑party software that cannot read OTG but supports transparent BMPs.
+ * 1. When a .NET application must show vector graphics from an OTG file in a Windows UI that only accepts BMP, while keeping the alpha channel for proper overlay.
+ * 2. When generating thumbnails for a document management system that stores source images as OTG but requires BMP files for legacy printing pipelines.
+ * 3. When converting CAD‑style OTG drawings to BMP for inclusion in reports where the BMP format must retain transparent backgrounds.
+ * 4. When batch‑processing a folder of OTG assets to create 32‑bit BMP sprites for a game engine that expects BMP textures with transparency.
+ * 5. When migrating an archival image library from OTG to BMP while ensuring no loss of transparency for future image analysis tasks.
  */

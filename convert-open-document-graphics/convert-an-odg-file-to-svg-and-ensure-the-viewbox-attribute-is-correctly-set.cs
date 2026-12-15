@@ -1,25 +1,26 @@
-// HOW-TO: Convert ODG to SVG with Proper ViewBox Using Aspose.Imaging C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert ODG to SVG with Proper ViewBox in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Svg.Graphics;
+using Aspose.Imaging.FileFormats.Svg;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.odg";
-        string outputPath = "output.svg";
-
         try
         {
+            string inputPath = Path.Combine("Input", "sample.odg");
+            string outputPath = Path.Combine("Output", "sample.svg");
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -28,17 +29,20 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                var options = new SvgOptions();
-                var rasterOptions = new SvgRasterizationOptions
+                using (SvgOptions options = new SvgOptions())
                 {
-                    PageWidth = image.Width,
-                    PageHeight = image.Height
-                };
-                options.VectorRasterizationOptions = rasterOptions;
+                    var rasterOptions = new SvgRasterizationOptions
+                    {
+                        PageWidth = image.Width,
+                        PageHeight = image.Height,
+                        BackgroundColor = Color.White
+                    };
+                    options.VectorRasterizationOptions = rasterOptions;
 
-                image.Save(outputPath, options);
+                    image.Save(outputPath, options);
+                }
             }
         }
         catch (Exception ex)
@@ -50,9 +54,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display an OpenDocument Graphic (ODG) in a web page that requires scalable SVG with an accurate viewBox for responsive layout.
- * 2. When a document conversion service must transform user‑uploaded ODG files into SVG assets while preserving the original dimensions for printing or further editing.
- * 3. When integrating a CAD‑like workflow in a C# application that exports vector drawings from ODG to SVG for use in modern browsers or design tools.
- * 4. When automating batch processing of ODG diagrams into SVG files and need the viewBox set automatically to avoid manual SVG editing.
- * 5. When building a cross‑platform reporting system that embeds ODG charts as SVG images, ensuring they scale correctly on different screen resolutions.
+ * 1. When you need to display OpenDocument graphics on the web, you can convert ODG files to scalable SVG format while preserving the correct viewBox dimensions using Aspose.Imaging in C#.
+ * 2. When integrating a document management system that stores drawings as ODG, you can generate SVG thumbnails with accurate scaling for preview panes by rasterizing the original size.
+ * 3. When building a cross‑platform reporting tool that requires vector graphics, you can programmatically transform ODG charts into SVG vectors with proper viewBox to ensure they render consistently across browsers.
+ * 4. When automating batch conversion of legacy ODG assets to modern web‑friendly SVG files, this code guarantees each output SVG retains the original canvas size for responsive design.
+ * 5. When creating an export feature for a CAD‑like application, you can use Aspose.Imaging to save user‑drawn ODG diagrams as SVG files with the correct viewBox so they can be edited in vector editors without distortion.
  */

@@ -1,9 +1,9 @@
-// HOW-TO: Convert OTG to SVG with Embedded CSS Styles in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert OTG to SVG With Aspose.Imaging In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -29,11 +29,9 @@ class Program
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
             using (Image image = Image.Load(inputPath))
+            using (SvgOptions options = new SvgOptions())
             {
-                using (SvgOptions options = new SvgOptions())
-                {
-                    image.Save(outputPath, options);
-                }
+                image.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -45,9 +43,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display a vector‑based OTG illustration on a web page, this code converts the file to SVG and embeds CSS so the graphics render consistently across browsers.
- * 2. If a design workflow requires exporting CAD‑style OTG drawings to a scalable format for responsive UI components, the snippet automates the conversion to SVG using Aspose.Imaging in C#.
- * 3. When integrating legacy OTG assets into a modern HTML5 application, the code generates SVG files with inline style definitions, eliminating the need for separate stylesheet management.
- * 4. For automated batch processing of OTG files into web‑ready SVGs with preserved styling, this example shows how to load, convert, and save each image programmatically.
- * 5. If you must preserve the visual appearance of an OTG diagram while reducing file size for cloud storage or CDN delivery, the snippet creates a compact SVG with embedded CSS using C#.
+ * 1. When you need to display a proprietary OTG diagram on a web page, converting it to scalable SVG lets browsers render it without loss of quality.
+ * 2. When an automated build process must transform OTG assets into vector format for inclusion in PDF reports, this code provides a programmatic conversion in C#.
+ * 3. When a design tool exports graphics as OTG and your application requires SVG for further editing or styling with CSS, the snippet handles the format change.
+ * 4. When migrating legacy engineering drawings stored as OTG to a modern asset library, converting them to SVG enables easy searching and thumbnail generation.
+ * 5. When creating a batch job that prepares OTG files for responsive UI components, the code quickly converts each file to SVG for resolution‑independent rendering.
  */

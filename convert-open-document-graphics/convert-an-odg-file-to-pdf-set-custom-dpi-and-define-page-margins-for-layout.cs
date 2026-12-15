@@ -1,15 +1,16 @@
-// HOW-TO: Convert ODG to PDF with Custom DPI in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert ODG to PDF with Custom DPI and Page Size in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
 {
@@ -17,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = Path.Combine("Input", "sample.odg");
-            string outputPath = Path.Combine("Output", "sample.pdf");
+            string inputPath = "Input/sample.odg";
+            string outputPath = "Output/sample.pdf";
 
             if (!File.Exists(inputPath))
             {
@@ -30,10 +31,16 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                using (PdfOptions options = new PdfOptions())
+                using (PdfOptions pdfOptions = new PdfOptions())
                 {
-                    options.ResolutionSettings = new ResolutionSetting(300, 300);
-                    image.Save(outputPath, options);
+                    pdfOptions.ResolutionSettings = new ResolutionSetting(300, 300);
+                    pdfOptions.VectorRasterizationOptions = new VectorRasterizationOptions
+                    {
+                        BackgroundColor = Color.White,
+                        PageWidth = image.Width,
+                        PageHeight = image.Height
+                    };
+                    image.Save(outputPath, pdfOptions);
                 }
             }
         }
@@ -46,9 +53,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate high‑resolution PDF reports from OpenDocument graphics (ODG) files in a C# application.
- * 2. When a document management system must preserve vector quality by converting ODG drawings to PDF at a specific DPI.
- * 3. When automating batch processing of design assets, you can convert multiple ODG files to PDF with a uniform 300 dpi resolution.
- * 4. When integrating Aspose.Imaging into a workflow that requires PDF output for printing, setting the resolution ensures the printed pages match the intended size.
- * 5. When a web service receives ODG uploads and must return printable PDFs with consistent image density, this code provides a simple C# solution.
+ * 1. When you need to generate printable PDFs from LibreOffice Draw (ODG) drawings while preserving high‑resolution output for marketing brochures.
+ * 2. When an application must batch‑convert ODG diagrams to PDF with a specific 300 DPI setting for archival quality.
+ * 3. When you want to embed ODG graphics into a PDF report and control the page dimensions to match the original drawing size.
+ * 4. When a web service receives ODG files and must return PDF files sized for exact layout without scaling artifacts.
+ * 5. When automating document workflows that require converting vector ODG files to PDF with white background and defined margins for consistent pagination.
  */

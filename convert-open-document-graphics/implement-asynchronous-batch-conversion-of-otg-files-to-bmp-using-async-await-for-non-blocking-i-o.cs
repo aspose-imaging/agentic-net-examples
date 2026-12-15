@@ -3,48 +3,34 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Linq;
 using System.Threading.Tasks;
+using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
 class Program
 {
-    static async Task Main(string[] args)
+    static async Task Main()
     {
+        const string inputPath = "C:\\InputOTG";
+        const string outputPath = "C:\\OutputBMP";
+
         try
         {
-            // Hardcoded input and output directories
-            string inputDirectory = "input";
-            string outputDirectory = "output";
+            Directory.CreateDirectory(outputPath);
 
-            // Get all OTG files recursively
-            var otgFiles = Directory.GetFiles(inputDirectory, "*.otg", SearchOption.AllDirectories);
+            var otgFiles = Directory.GetFiles(inputPath, "*.otg");
+            var tasks = new List<Task>();
 
-            // Process each file asynchronously
-            var tasks = otgFiles.Select(async filePath =>
+            foreach (var file in otgFiles)
             {
-                // Verify input file exists
-                if (!File.Exists(filePath))
-                {
-                    Console.Error.WriteLine($"File not found: {filePath}");
-                    return;
-                }
-
-                // Determine relative path and corresponding output path with .bmp extension
-                string relativePath = Path.GetRelativePath(inputDirectory, filePath);
-                string outputPath = Path.Combine(outputDirectory, Path.ChangeExtension(relativePath, ".bmp"));
-
-                // Ensure output directory exists
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                await ConvertOtgToBmpAsync(filePath, outputPath);
-            });
+                tasks.Add(ProcessFileAsync(file, outputPath));
+            }
 
             await Task.WhenAll(tasks);
         }
@@ -54,16 +40,30 @@ class Program
         }
     }
 
-    private static async Task ConvertOtgToBmpAsync(string inputPath, string outputPath)
+    static async Task ProcessFileAsync(string inputFile, string outputDir)
+    {
+        if (!File.Exists(inputFile))
+        {
+            Console.Error.WriteLine($"File not found: {inputFile}");
+            return;
+        }
+
+        string fileName = Path.GetFileNameWithoutExtension(inputFile);
+        string outputFile = Path.Combine(outputDir, fileName + ".bmp");
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputFile));
+
+        await ConvertOtgToBmpAsync(inputFile, outputFile);
+    }
+
+    static async Task ConvertOtgToBmpAsync(string inputFile, string outputFile)
     {
         await Task.Run(() =>
         {
-            // Load OTG image
-            using (Image image = Image.Load(inputPath))
+            using (var image = Image.Load(inputFile))
             {
-                // Save as BMP using default BmpOptions
-                var bmpOptions = new BmpOptions();
-                image.Save(outputPath, bmpOptions);
+                var options = new BmpOptions();
+                image.Save(outputFile, options);
             }
         });
     }
@@ -71,9 +71,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert a large collection of OTG drawings to BMP format on a server without blocking the thread pool.
- * 2. When you want to process OTG images stored in nested folders and save the results in a mirrored directory structure using asynchronous I/O.
- * 3. When you are building a .NET application that must keep the UI responsive while converting many OTG files to BMP in the background.
- * 4. When you require a scalable solution that leverages Aspose.Imaging to batch‑convert OTG files to BMP with minimal memory overhead.
- * 5. When you need to integrate non‑blocking image conversion into a cloud‑based workflow that handles OTG to BMP transformations on demand.
+ * 1. When you need to process a large folder of OTG drawings and generate BMP thumbnails without freezing the UI.
+ * 2. When a server application must convert incoming OTG images to BMP format in parallel to improve throughput.
+ * 3. When an automated build pipeline should transform OTG assets to BMP for downstream tools while keeping the process asynchronous.
+ * 4. When a desktop utility has to batch‑convert user‑selected OTG files to BMP while preserving responsiveness.
+ * 5. When you want to integrate Aspose.Imaging into a cloud service that converts OTG files to BMP using async/await for scalable, non‑blocking I/O.
  */

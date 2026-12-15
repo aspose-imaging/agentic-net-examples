@@ -1,9 +1,9 @@
-// HOW-TO: Apply Median Filter to ODG Image and Convert to PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Median Filter to ODG Image and Save as PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,6 +11,7 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Png;
+using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
 {
@@ -18,8 +19,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input/sample.odg";
-            string outputPath = "Output/result.png";
+            string inputPath = Path.Combine("Input", "sample.odg");
+            string outputPath = Path.Combine("Output", "result.png");
 
             if (!File.Exists(inputPath))
             {
@@ -29,18 +30,30 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            string tempPath = "Output/temp.png";
-            Directory.CreateDirectory(Path.GetDirectoryName(tempPath));
-
-            using (Image odgImage = Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                odgImage.Save(tempPath, new PngOptions());
-            }
+                using (MemoryStream ms = new MemoryStream())
+                {
+                    PngOptions pngOptions = new PngOptions
+                    {
+                        VectorRasterizationOptions = new VectorRasterizationOptions
+                        {
+                            BackgroundColor = Color.White,
+                            PageWidth = image.Width,
+                            PageHeight = image.Height
+                        }
+                    };
+                    image.Save(ms, pngOptions);
+                    ms.Position = 0;
 
-            using (RasterImage raster = (RasterImage)Image.Load(tempPath))
-            {
-                raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.MedianFilterOptions(3));
-                raster.Save(outputPath, new PngOptions());
+                    using (RasterImage raster = (RasterImage)Image.Load(ms))
+                    {
+                        raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.MedianFilterOptions(3));
+
+                        PngOptions finalOptions = new PngOptions();
+                        raster.Save(outputPath, finalOptions);
+                    }
+                }
             }
         }
         catch (Exception ex)
@@ -52,9 +65,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to reduce speckle noise in an OpenDocument Graphic (ODG) before delivering a clean PNG for web publishing.
- * 2. When a document conversion pipeline must preserve visual quality by applying a median filter to vector‑based ODG files prior to rasterizing them as PNGs in a C# application.
- * 3. When an automated report generator processes ODG diagrams and requires a noise‑free PNG output for inclusion in PDFs or presentations.
- * 4. When a batch‑processing tool converts legacy ODG assets to PNG thumbnails and needs to smooth edges using a 3×3 median filter to improve thumbnail clarity.
- * 5. When integrating Aspose.Imaging into a C# service that receives ODG uploads, applies image denoising, and returns optimized PNG files for downstream image‑analysis algorithms.
+ * 1. When you need to reduce noise in an ODG drawing before converting it to a high‑quality PNG for web display.
+ * 2. When you must preprocess vector‑based ODG files with a median filter to improve visual clarity in printed reports.
+ * 3. When an application imports ODG diagrams and requires a raster PNG output with noise reduction for PDF generation.
+ * 4. When you automate batch conversion of ODG assets, applying a median filter to each image to ensure consistent image quality.
+ * 5. When you integrate Aspose.Imaging into a C# workflow that needs to rasterize ODG files, filter them, and store the result as PNG for downstream processing.
  */

@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,41 +11,44 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
-class Program
+namespace OtgToPngConverter
 {
-    static void Main()
+    class Program
     {
-        try
+        static void Main()
         {
-            string inputPath = "input.otg";
-            string outputPath = "output\\output.png";
-
-            if (!File.Exists(inputPath))
+            try
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
+                string inputPath = "input.otg";
+                string outputPath = "output\\output.png";
+
+                if (!File.Exists(inputPath))
+                {
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
+                }
+
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                using (Image image = Image.Load(inputPath))
+                {
+                    var options = new PngOptions();
+                    image.Save(outputPath, options);
+                }
             }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (Image image = Image.Load(inputPath))
+            catch (Exception ex)
             {
-                var options = new PngOptions();
-                image.Save(outputPath, options);
+                Console.Error.WriteLine($"Error: {ex.Message}");
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display a vector OTG diagram on a web page that only supports raster PNG images.
- * 2. When you are building a C# service that converts user‑uploaded OTG files into PNG thumbnails for preview.
- * 3. When you must archive OTG artwork in a lossless PNG format for long‑term storage while preserving visual fidelity.
- * 4. When you integrate Aspose.Imaging into an automated pipeline that transforms OTG reports into PNG files for email attachments.
- * 5. When you create a desktop utility that reads OTG files and saves them as PNGs using default rasterization settings without manual configuration.
+ * 1. When a developer needs to display vector OTG graphics on a web page that only supports raster PNG images.
+ * 2. When an automated build pipeline must generate thumbnail previews of OTG diagrams for documentation.
+ * 3. When a Windows desktop application imports OTG drawings and saves them as PNG for printing or sharing.
+ * 4. When a cloud service processes user‑uploaded OTG files and converts them to PNG for storage in an image CDN.
+ * 5. When a batch conversion tool must rasterize multiple OTG files to PNG with default settings without manual intervention.
  */

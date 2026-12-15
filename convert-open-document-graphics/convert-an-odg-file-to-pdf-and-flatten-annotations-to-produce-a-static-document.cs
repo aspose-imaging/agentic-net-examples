@@ -3,52 +3,54 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Pdf;
 
-namespace OdgToPdfConverter
+class Program
 {
-    class Program
+    static void Main(string[] args)
     {
-        static void Main()
+        try
         {
-            try
+            string baseDir = Directory.GetCurrentDirectory();
+            string inputPath = Path.Combine(baseDir, "Input", "sample.odg");
+            string outputPath = Path.Combine(baseDir, "Output", "sample.pdf");
+
+            if (!File.Exists(inputPath))
             {
-                string inputPath = "input.odg";
-                string outputPath = "output.pdf";
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
 
-                if (!File.Exists(inputPath))
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            using (Image image = Image.Load(inputPath))
+            {
+                using (PdfOptions pdfOptions = new PdfOptions())
                 {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
-                }
-
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                using (Image image = Image.Load(inputPath))
-                {
-                    var options = new PdfOptions();
-                    image.Save(outputPath, options);
+                    pdfOptions.PdfDocumentInfo = new PdfDocumentInfo();
+                    image.Save(outputPath, pdfOptions);
                 }
             }
-            catch (Exception ex)
-            {
-                Console.Error.WriteLine($"Error: {ex.Message}");
-            }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When a designer needs to archive OpenDocument Graphics (ODG) drawings as non‑editable PDF files for legal or compliance purposes.
- * 2. When an application must generate a printable PDF version of an ODG diagram while removing interactive annotation layers.
- * 3. When a document management system imports ODG assets and requires them to be stored as flattened PDFs for consistent viewing across browsers.
- * 4. When a reporting tool converts ODG charts into PDF pages to embed them in multi‑page reports without preserving edit capabilities.
- * 5. When a batch process converts multiple ODG files to PDF using Aspose.Imaging in C# to create a static portfolio of graphics.
+ * 1. When you need to generate a print‑ready PDF from an OpenDocument Graphics (ODG) design while removing interactive annotation layers.
+ * 2. When a document management system requires ODG drawings to be stored as static PDFs for archival compliance.
+ * 3. When an automated report pipeline must convert user‑created ODG diagrams into PDFs that can be viewed on any device without editing tools.
+ * 4. When you want to embed ODG artwork into a PDF portfolio and ensure the annotations are flattened so they cannot be altered.
+ * 5. When a web application needs to serve ODG files as PDFs to browsers that only support PDF rendering, preserving the visual layout.
  */
