@@ -1,17 +1,16 @@
-// HOW-TO: Extract Embedded Raster Images from SVG and Save as JPEG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Extract Embedded Raster Images From SVG And Save As JPEG In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
-using Aspose.Imaging.FileFormats.Svg;
-using Aspose.Imaging.FileFormats.Jpeg;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Svg;
 
 class Program
 {
@@ -19,14 +18,16 @@ class Program
     {
         try
         {
-            string inputPath = "Input\\sample.svg";
-            string outputDirectory = "Output";
+            string inputPath = "input.svg";
+            string outputFolder = "output";
 
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
+
+            Directory.CreateDirectory(outputFolder);
 
             using (Image image = Image.Load(inputPath))
             {
@@ -35,11 +36,12 @@ class Program
                 int index = 0;
                 foreach (var embedded in embeddedImages)
                 {
-                    string outputPath = Path.Combine(outputDirectory, $"embedded_{index++}.jpg");
+                    string outputPath = Path.Combine(outputFolder, $"image_{index++}.jpg");
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
                     using (embedded)
                     {
-                        embedded.Image.Save(outputPath, new JpegOptions());
+                        var jpegOptions = new JpegOptions();
+                        embedded.Image.Save(outputPath, jpegOptions);
                     }
                 }
             }
@@ -53,9 +55,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to extract all raster graphics embedded in an SVG logo and convert them to JPEG files for use in a legacy web application.
- * 2. When a design workflow requires separating bitmap assets from an SVG illustration to generate high‑resolution JPEG thumbnails for a product catalog.
- * 3. When an automated build script must process SVG icons and output each embedded image as a JPEG to comply with a content management system’s image format restrictions.
- * 4. When a mobile app backend has to retrieve raster images stored inside SVG files and store them as JPEGs for faster loading on low‑bandwidth devices.
- * 5. When a reporting tool needs to convert embedded SVG images into JPEGs to embed them into PDF or Word documents that do not support vector graphics.
+ * 1. When you need to separate and reuse raster graphics embedded in an SVG logo for web optimization, you can extract them and convert to JPEG files.
+ * 2. When a design workflow requires converting embedded PNG or BMP images inside an SVG illustration to JPEG for compatibility with legacy publishing systems, this code automates the process.
+ * 3. When generating thumbnails for each raster element within an SVG map to display in a mobile app, extracting and saving them as JPEGs simplifies the workflow.
+ * 4. When auditing an SVG asset library to identify and archive all embedded images in a standardized format, the code extracts each image and stores it as a JPEG file.
+ * 5. When integrating SVG assets into a .NET application that only supports raster images, you can programmatically pull out the embedded pictures and convert them to JPEG for runtime rendering.
  */
