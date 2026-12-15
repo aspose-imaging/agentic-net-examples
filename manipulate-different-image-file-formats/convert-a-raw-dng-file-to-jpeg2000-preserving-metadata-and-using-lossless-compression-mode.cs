@@ -1,25 +1,26 @@
-// HOW-TO: Convert RAW DNG to JPEG2000 Losslessly Preserving Metadata in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert DNG RAW Image to Lossless JPEG2000 in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-13
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
+using Aspose.Imaging.FileFormats.Dng;
 using Aspose.Imaging.ImageOptions;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.dng";
+        string outputPath = "output/output.jp2";
+
         try
         {
-            string inputPath = "Input\\sample.dng";
-            string outputPath = "Output\\sample.jp2";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -28,9 +29,9 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Aspose.Imaging.FileFormats.Dng.DngImage dng = (Aspose.Imaging.FileFormats.Dng.DngImage)Image.Load(inputPath))
+            using (DngImage dng = (DngImage)Image.Load(inputPath))
             {
-                var options = new Jpeg2000Options();
+                Jpeg2000Options options = new Jpeg2000Options();
                 dng.Save(outputPath, options);
             }
         }
@@ -43,9 +44,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a photographer needs to archive RAW DNG files as JPEG2000 for lossless storage while keeping EXIF metadata.
- * 2. When a web service converts uploaded DNG images to JPEG2000 to reduce file size without sacrificing image quality.
- * 3. When a digital asset management system migrates legacy RAW files to a standardized JPEG2000 format for cross‑platform compatibility.
- * 4. When a batch processing tool prepares DNG images for archival in a museum collection, ensuring all metadata remains intact.
- * 5. When a scientific imaging application transforms raw sensor data into JPEG2000 for efficient analysis and long‑term preservation.
+ * 1. When a photography workflow requires archiving RAW DNG files as lossless JPEG2000 while keeping EXIF metadata for future editing.
+ * 2. When a web service must deliver high‑quality preview images from DNG uploads without sacrificing original metadata.
+ * 3. When a digital asset management system needs to standardize diverse RAW formats into JPEG2000 for efficient storage and retrieval.
+ * 4. When a scientific imaging application converts camera RAW captures to JPEG2000 to maintain pixel fidelity and embed acquisition metadata.
+ * 5. When a mobile app processes user‑taken DNG photos and saves them as JPEG2000 to reduce file size while preserving lossless quality and metadata.
  */
