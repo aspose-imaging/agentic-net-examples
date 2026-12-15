@@ -1,9 +1,9 @@
-// HOW-TO: Batch Convert Multiple SVG Files to BMP Using One Rasterization Options in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert Multiple SVG Files To BMP In C# With Aspose.Imaging (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -13,43 +13,53 @@ using Aspose.Imaging.ImageOptions;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            string inputDirectory = "input_svgs";
-            string outputDirectory = "output_bmps";
+            string baseDir = Directory.GetCurrentDirectory();
+            string inputDirectory = Path.Combine(baseDir, "Input");
+            string outputDirectory = Path.Combine(baseDir, "Output");
 
-            // Ensure the base output directory exists
-            Directory.CreateDirectory(outputDirectory);
-
-            // Single SvgRasterizationOptions instance for all conversions
-            var rasterOptions = new SvgRasterizationOptions();
-
-            // Get all SVG files in the input directory
-            string[] svgFiles = Directory.GetFiles(inputDirectory, "*.svg");
-
-            foreach (var inputPath in svgFiles)
+            if (!Directory.Exists(inputDirectory))
             {
-                if (!File.Exists(inputPath))
+                Directory.CreateDirectory(inputDirectory);
+                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
+                return;
+            }
+
+            if (!Directory.Exists(outputDirectory))
+            {
+                Directory.CreateDirectory(outputDirectory);
+            }
+
+            string[] files = Directory.GetFiles(inputDirectory, "*.svg");
+
+            var rasterOptions = new SvgRasterizationOptions
+            {
+                BackgroundColor = Color.White
+            };
+
+            using (BmpOptions bmpOptions = new BmpOptions())
+            {
+                bmpOptions.VectorRasterizationOptions = rasterOptions;
+
+                foreach (string inputPath in files)
                 {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
-                }
-
-                string fileName = Path.GetFileNameWithoutExtension(inputPath);
-                string outputPath = Path.Combine(outputDirectory, fileName + ".bmp");
-
-                // Ensure the directory for the output file exists
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                using (Image image = Image.Load(inputPath))
-                {
-                    var bmpOptions = new BmpOptions
+                    if (!File.Exists(inputPath))
                     {
-                        VectorRasterizationOptions = rasterOptions
-                    };
-                    image.Save(outputPath, bmpOptions);
+                        Console.Error.WriteLine($"File not found: {inputPath}");
+                        continue;
+                    }
+
+                    string fileName = Path.GetFileNameWithoutExtension(inputPath);
+                    string outputPath = Path.Combine(outputDirectory, fileName + ".bmp");
+                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                    using (Image image = Image.Load(inputPath))
+                    {
+                        image.Save(outputPath, bmpOptions);
+                    }
                 }
             }
         }
@@ -62,9 +72,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a web application needs to generate thumbnail BMP images from a large collection of SVG icons for legacy Windows software.
- * 2. When an automated build pipeline must convert design assets stored as SVG into BMP format for inclusion in a game engine that only supports bitmap textures.
- * 3. When a reporting tool has to batch‑process vector diagrams into BMP files to embed them in PDF reports that require raster images.
- * 4. When a migration script moves SVG logos to a legacy database that stores images as BMP, requiring efficient conversion with a single rasterization settings object.
- * 5. When a desktop utility needs to quickly rasterize multiple SVG charts into BMP files for printing on devices that do not support vector formats.
+ * 1. When you need to generate bitmap thumbnails for a large set of SVG icons to embed in a Windows desktop application.
+ * 2. When you must convert vector logos stored as SVG into BMP format for legacy printing systems that only accept bitmap files.
+ * 3. When an automated build pipeline has to rasterize SVG diagrams into BMP images for inclusion in PDF reports.
+ * 4. When a web service processes user‑uploaded SVG graphics and saves them as BMP files for compatibility with older image viewers.
+ * 5. When a migration script has to batch‑process SVG assets from a design repository into BMP assets for a game engine that only supports bitmap textures.
  */

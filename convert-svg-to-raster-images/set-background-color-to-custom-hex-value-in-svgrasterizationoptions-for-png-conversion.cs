@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,77 +12,80 @@ using System.Globalization;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Png;
-using Aspose.Imaging.FileFormats.Svg;
 
-class Program
+namespace SvgToPngWithBackground
 {
-    static void Main()
+    class Program
     {
-        try
+        static void Main()
         {
-            string inputPath = "input.svg";
-            string outputPath = "output.png";
-            string hexColor = "#FF00FF"; // custom hex value
-
-            if (!File.Exists(inputPath))
+            try
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
+                string inputPath = "input.svg";
+                string outputPath = "output\\result.png";
+
+                if (!File.Exists(inputPath))
+                {
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
+                }
+
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+
+                using (Image image = Image.Load(inputPath))
+                {
+                    var rasterizationOptions = new SvgRasterizationOptions
+                    {
+                        PageWidth = 800,
+                        PageHeight = 600,
+                        BackgroundColor = ParseHexColor("#FF00FF") // custom hex value
+                    };
+
+                    var pngOptions = new PngOptions
+                    {
+                        VectorRasterizationOptions = rasterizationOptions
+                    };
+
+                    image.Save(outputPath, pngOptions);
+                }
             }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
-
-            // Parse hex color (supports #RRGGBB or #AARRGGBB)
-            Color backgroundColor;
-            string cleanHex = hexColor.TrimStart('#');
-            if (cleanHex.Length == 6)
+            catch (Exception ex)
             {
-                int r = int.Parse(cleanHex.Substring(0, 2), NumberStyles.HexNumber);
-                int g = int.Parse(cleanHex.Substring(2, 2), NumberStyles.HexNumber);
-                int b = int.Parse(cleanHex.Substring(4, 2), NumberStyles.HexNumber);
-                backgroundColor = Color.FromArgb(255, r, g, b);
-            }
-            else if (cleanHex.Length == 8)
-            {
-                int a = int.Parse(cleanHex.Substring(0, 2), NumberStyles.HexNumber);
-                int r = int.Parse(cleanHex.Substring(2, 2), NumberStyles.HexNumber);
-                int g = int.Parse(cleanHex.Substring(4, 2), NumberStyles.HexNumber);
-                int b = int.Parse(cleanHex.Substring(6, 2), NumberStyles.HexNumber);
-                backgroundColor = Color.FromArgb(a, r, g, b);
-            }
-            else
-            {
-                Console.Error.WriteLine($"Invalid hex color format: {hexColor}");
-                return;
-            }
-
-            var rasterizationOptions = new SvgRasterizationOptions
-            {
-                BackgroundColor = backgroundColor
-            };
-
-            var pngOptions = new PngOptions
-            {
-                VectorRasterizationOptions = rasterizationOptions
-            };
-
-            using (Image image = Image.Load(inputPath))
-            {
-                image.Save(outputPath, pngOptions);
+                Console.Error.WriteLine($"Error: {ex.Message}");
             }
         }
-        catch (Exception ex)
+
+        static Aspose.Imaging.Color ParseHexColor(string hex)
         {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            if (hex.StartsWith("#"))
+                hex = hex.Substring(1);
+
+            if (hex.Length == 6)
+            {
+                int r = int.Parse(hex.Substring(0, 2), NumberStyles.HexNumber);
+                int g = int.Parse(hex.Substring(2, 2), NumberStyles.HexNumber);
+                int b = int.Parse(hex.Substring(4, 2), NumberStyles.HexNumber);
+                return Aspose.Imaging.Color.FromArgb(255, r, g, b);
+            }
+            if (hex.Length == 8)
+            {
+                int a = int.Parse(hex.Substring(0, 2), NumberStyles.HexNumber);
+                int r = int.Parse(hex.Substring(2, 2), NumberStyles.HexNumber);
+                int g = int.Parse(hex.Substring(4, 2), NumberStyles.HexNumber);
+                int b = int.Parse(hex.Substring(6, 2), NumberStyles.HexNumber);
+                return Aspose.Imaging.Color.FromArgb(a, r, g, b);
+            }
+
+            return Aspose.Imaging.Color.Transparent;
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to render an SVG logo on a solid brand‑color background and save it as a PNG for web use.
- * 2. When generating PNG assets from SVG diagrams and must apply a specific hex‑coded background to match corporate guidelines.
- * 3. When converting user‑uploaded SVG files to PNG for email attachments while replacing transparent areas with a defined color.
- * 4. When creating a batch process that rasterizes SVG icons to PNG with a preset background for mobile app resources.
- * 5. When integrating Aspose.Imaging in a C# service that produces printable PNGs from SVGs with a custom background to meet printing specifications.
+ * 1. When you need to generate PNG thumbnails from SVG assets with a specific brand color as the background.
+ * 2. When converting SVG icons for a web application and the design requires a magenta background defined by a hex code.
+ * 3. When automating batch processing of SVG diagrams and you must ensure each PNG output uses a consistent custom background color.
+ * 4. When preparing SVG graphics for print and the printer demands a solid background color specified in hexadecimal.
+ * 5. When integrating Aspose.Imaging into a C# service that creates PNG images from user‑uploaded SVG files with a user‑selected background shade.
  */

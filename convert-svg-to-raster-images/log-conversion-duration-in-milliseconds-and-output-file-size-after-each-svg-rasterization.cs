@@ -1,64 +1,55 @@
-// HOW-TO: Measure SVG to PNG Conversion Time and File Size in C# (Aspose.Imaging for .NET)
+// HOW-TO: Measure SVG to PNG Conversion Time and Output Size in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Diagnostics;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Svg;
+using Aspose.Imaging.FileFormats.Png;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "Input/sample.svg";
+        string outputPath = "Output/sample.png";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
         try
         {
-            string baseDir = Directory.GetCurrentDirectory();
-            string inputDirectory = Path.Combine(baseDir, "Input");
-            string outputDirectory = Path.Combine(baseDir, "Output");
-
-            if (!Directory.Exists(inputDirectory))
+            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
             {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
-                return;
-            }
+                var start = DateTime.Now;
 
-            if (!Directory.Exists(outputDirectory))
-            {
-                Directory.CreateDirectory(outputDirectory);
-            }
-
-            string[] files = Directory.GetFiles(inputDirectory, "*.svg");
-
-            foreach (var inputPath in files)
-            {
-                if (!File.Exists(inputPath))
+                var pngOptions = new PngOptions
                 {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
-                }
+                    VectorRasterizationOptions = new SvgRasterizationOptions
+                    {
+                        BackgroundColor = Aspose.Imaging.Color.White,
+                        PageWidth = image.Width,
+                        PageHeight = image.Height
+                    }
+                };
 
-                string fileName = Path.GetFileNameWithoutExtension(inputPath);
-                string outputPath = Path.Combine(outputDirectory, fileName + ".png");
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                image.Save(outputPath, pngOptions);
 
-                var stopwatch = Stopwatch.StartNew();
+                var end = DateTime.Now;
+                var durationMs = (end - start).TotalMilliseconds;
+                var fileSize = new FileInfo(outputPath).Length;
 
-                using (Image image = Image.Load(inputPath))
-                {
-                    image.Save(outputPath, new PngOptions());
-                }
-
-                stopwatch.Stop();
-
-                long fileSize = new FileInfo(outputPath).Length;
-                Console.WriteLine($"Converted {fileName}.svg to PNG in {stopwatch.ElapsedMilliseconds} ms, output size: {fileSize} bytes.");
+                Console.WriteLine($"Converted {Path.GetFileName(inputPath)} to {Path.GetFileName(outputPath)} in {durationMs} ms, size: {fileSize} bytes.");
             }
         }
         catch (Exception ex)
@@ -70,9 +61,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to batch‑convert a folder of SVG graphics to PNG while tracking how long each conversion takes for performance tuning.
- * 2. When you want to log the resulting PNG file size after rasterization to verify that image dimensions or compression settings meet storage constraints.
- * 3. When you are building a CI pipeline that must report conversion speed and output size for SVG assets to ensure they stay within defined limits.
- * 4. When you need to diagnose slowdowns in an automated image processing workflow by comparing stopwatch timings for each SVG file.
- * 5. When you are creating a usage‑statistics dashboard that displays both conversion duration and resulting file size for each SVG‑to‑PNG operation.
+ * 1. When you need to benchmark how long an SVG rasterization to PNG takes in a C# application.
+ * 2. When you want to log the resulting PNG file size after converting vector graphics for storage optimization.
+ * 3. When building a server‑side image service that must report conversion latency and output size to clients.
+ * 4. When performing batch processing of SVG assets and need to monitor performance metrics for each file.
+ * 5. When troubleshooting rendering issues and require precise timing and size data to compare different rasterization settings.
  */

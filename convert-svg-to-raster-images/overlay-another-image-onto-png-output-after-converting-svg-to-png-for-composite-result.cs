@@ -3,14 +3,13 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Svg;
 using Aspose.Imaging.Sources;
 
 class Program
@@ -21,7 +20,6 @@ class Program
         {
             string svgPath = "input.svg";
             string overlayPath = "overlay.png";
-            string tempPngPath = "temp_base.png";
             string outputPath = "output.png";
 
             if (!File.Exists(svgPath))
@@ -29,41 +27,36 @@ class Program
                 Console.Error.WriteLine($"File not found: {svgPath}");
                 return;
             }
+
             if (!File.Exists(overlayPath))
             {
                 Console.Error.WriteLine($"File not found: {overlayPath}");
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(tempPngPath) ?? ".");
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
             using (Image svgImage = Image.Load(svgPath))
             {
-                PngOptions pngOptions = new PngOptions();
-                svgImage.Save(tempPngPath, pngOptions);
-            }
-
-            using (RasterImage baseImg = (RasterImage)Image.Load(tempPngPath))
-            using (RasterImage overlayImg = (RasterImage)Image.Load(overlayPath))
-            {
-                if (overlayImg.Width > baseImg.Width || overlayImg.Height > baseImg.Height)
+                using (MemoryStream pngStream = new MemoryStream())
                 {
-                    int newW = Math.Min(overlayImg.Width, baseImg.Width);
-                    int newH = Math.Min(overlayImg.Height, baseImg.Height);
-                    overlayImg.Resize(newW, newH, ResizeType.NearestNeighbourResample);
+                    PngOptions pngOptions = new PngOptions();
+                    svgImage.Save(pngStream, pngOptions);
+                    pngStream.Position = 0;
+
+                    using (RasterImage baseImage = (RasterImage)Image.Load(pngStream))
+                    {
+                        using (RasterImage overlayImage = (RasterImage)Image.Load(overlayPath))
+                        {
+                            Graphics graphics = new Graphics(baseImage);
+                            graphics.DrawImage(overlayImage, new Point(0, 0));
+
+                            FileCreateSource outSource = new FileCreateSource(outputPath, false);
+                            PngOptions outOptions = new PngOptions { Source = outSource };
+                            baseImage.Save();
+                        }
+                    }
                 }
-
-                Rectangle destRect = new Rectangle(0, 0, overlayImg.Width, overlayImg.Height);
-                baseImg.SaveArgb32Pixels(destRect, overlayImg.LoadArgb32Pixels(overlayImg.Bounds));
-
-                PngOptions outOptions = new PngOptions();
-                baseImg.Save(outputPath, outOptions);
-            }
-
-            if (File.Exists(tempPngPath))
-            {
-                try { File.Delete(tempPngPath); } catch { }
             }
         }
         catch (Exception ex)
@@ -75,9 +68,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to add a logo or watermark PNG onto a dynamically generated SVG diagram and output a single PNG file.
- * 2. When you must combine a background illustration stored as SVG with a transparent PNG icon for a web‑app thumbnail.
- * 3. When you generate product labels in SVG and need to overlay a QR‑code PNG before publishing the final PNG image.
- * 4. When you create vector‑based UI assets in SVG and want to merge them with raster badges or icons in PNG for a composite screenshot.
- * 5. When you have an SVG map and need to place a PNG marker image on top, resizing the marker if it exceeds the map dimensions.
+ * 1. When you need to combine a vector logo in SVG format with a watermark PNG to create a branded PNG image for web publishing.
+ * 2. When you want to generate product thumbnails by converting SVG designs to PNG and adding a promotional badge overlay.
+ * 3. When you must create composite images for email newsletters by rendering scalable SVG graphics and placing a logo PNG on top.
+ * 4. When you are building a reporting tool that merges SVG charts with a company stamp PNG before saving the result as a PNG file.
+ * 5. When you need to automate batch processing that converts SVG icons to PNG and applies a consistent overlay PNG for branding.
  */
