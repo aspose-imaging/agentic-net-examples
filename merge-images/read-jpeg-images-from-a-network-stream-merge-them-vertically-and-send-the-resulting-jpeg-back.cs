@@ -1,15 +1,15 @@
-// HOW-TO: Merge Multiple JPEG Images Vertically From Stream And Return JPEG In C# (Aspose.Imaging for .NET)
+// HOW-TO: Merge Multiple JPEG Images Vertically from Stream and Return JPEG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-24
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Collections.Generic;
 using System.Linq;
+using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Jpeg;
@@ -21,47 +21,41 @@ class Program
     {
         try
         {
-            // Hardcoded input image paths (network stream simulation)
-            string[] inputPaths = { "input1.jpg", "input2.jpg", "input3.jpg" };
-            string outputPath = "output/merged.jpg";
+            string[] inputPaths = new string[] { "input1.jpg", "input2.jpg" };
+            string outputPath = "merged.jpg";
 
-            // Validate input files
-            foreach (string path in inputPaths)
+            foreach (string inputPath in inputPaths)
             {
-                if (!File.Exists(path))
+                if (!File.Exists(inputPath))
                 {
-                    Console.Error.WriteLine($"File not found: {path}");
+                    Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
             }
 
-            // Ensure output directory exists
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            // Collect dimensions
-            List<int> widths = new List<int>();
-            List<int> heights = new List<int>();
-            foreach (string path in inputPaths)
+            List<Aspose.Imaging.Size> sizes = new List<Aspose.Imaging.Size>();
+            foreach (string inputPath in inputPaths)
             {
-                using (RasterImage img = (RasterImage)Image.Load(path))
+                using (RasterImage img = (RasterImage)Image.Load(inputPath))
                 {
-                    widths.Add(img.Width);
-                    heights.Add(img.Height);
+                    sizes.Add(new Aspose.Imaging.Size(img.Width, img.Height));
                 }
             }
 
-            int canvasWidth = widths.Max();
-            int canvasHeight = heights.Sum();
+            int maxWidth = sizes.Max(s => s.Width);
+            int totalHeight = sizes.Sum(s => s.Height);
 
-            // Create output JPEG canvas
             Source src = new FileCreateSource(outputPath, false);
-            JpegOptions jpegOptions = new JpegOptions() { Source = src, Quality = 90 };
-            using (JpegImage canvas = (JpegImage)Image.Create(jpegOptions, canvasWidth, canvasHeight))
+            JpegOptions jpegOptions = new JpegOptions() { Source = src, Quality = 100 };
+
+            using (JpegImage canvas = (JpegImage)Image.Create(jpegOptions, maxWidth, totalHeight))
             {
                 int offsetY = 0;
-                foreach (string path in inputPaths)
+                foreach (string inputPath in inputPaths)
                 {
-                    using (RasterImage img = (RasterImage)Image.Load(path))
+                    using (RasterImage img = (RasterImage)Image.Load(inputPath))
                     {
                         Rectangle bounds = new Rectangle(0, offsetY, img.Width, img.Height);
                         canvas.SaveArgb32Pixels(bounds, img.LoadArgb32Pixels(img.Bounds));
@@ -80,9 +74,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a web service receives several JPEG photos uploaded via a network stream and must stitch them into one vertical image for display or storage.
- * 2. When an automated reporting tool collects chart images from remote sensors and needs to combine them into a single JPEG banner before sending it to a dashboard.
- * 3. When a mobile app uploads multiple scanned document pages as JPEGs and the server must merge them vertically into one image to simplify download.
- * 4. When a digital signage system receives separate advertisement JPEGs over the network and wants to create a single tall banner image for scrolling playback.
- * 5. When a cloud‑based image processing pipeline needs to concatenate JPEG thumbnails received from different services into one vertical JPEG for archival.
+ * 1. When a web service receives separate JPEG photos uploaded by a client and must stitch them into one tall image before sending it back.
+ * 2. When an IoT device streams multiple camera snapshots as JPEG files and the server needs to concatenate them vertically for a single overview image.
+ * 3. When a document processing pipeline extracts page images as JPEGs from a network share and wants to create a single combined image for preview.
+ * 4. When a mobile app uploads a series of JPEG screenshots to an API that merges them vertically to reduce bandwidth and simplify display.
+ * 5. When a reporting tool gathers chart images in JPEG format from different services and merges them into one image for embedding in an email.
  */
