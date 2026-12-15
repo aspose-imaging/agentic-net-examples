@@ -3,14 +3,15 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using System.Drawing.Text;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using System.Drawing.Text;
+using Aspose.Imaging.FileFormats.Png;
 
 class Program
 {
@@ -27,8 +28,7 @@ class Program
                 return;
             }
 
-            string outputDir = Path.GetDirectoryName(outputPath);
-            Directory.CreateDirectory(outputDir ?? ".");
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
             using (Image image = Image.Load(inputPath))
             {
@@ -52,9 +52,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to export layered Photoshop files to PNG while preserving crisp text for web thumbnails.
- * 2. When generating product catalog images from PSD designs and want the embedded labels to remain sharp after conversion.
- * 3. When automating batch conversion of PSD assets for a mobile app and require clear, anti‑aliased text in the PNG output.
- * 4. When creating printable PDFs from PSD sources and first convert them to PNG with high‑quality text rendering for preview generation.
- * 5. When integrating Aspose.Imaging into a CI pipeline to validate that text layers in PSD files render correctly in the final PNG assets.
+ * 1. When you need to export layered Photoshop files to PNG while keeping on‑screen text crisp for web thumbnails.
+ * 2. When generating printable assets from PSD designs and require high‑quality text rendering in the final PNG output.
+ * 3. When automating a batch conversion pipeline that converts PSD logos to PNG icons and must avoid blurry anti‑aliased text.
+ * 4. When creating image previews for a digital asset management system and want the text in the PSD to remain sharp in the PNG preview.
+ * 5. When developing a C# application that extracts UI mockups from PSD files and needs clear, readable text in the exported PNG screenshots.
  */
