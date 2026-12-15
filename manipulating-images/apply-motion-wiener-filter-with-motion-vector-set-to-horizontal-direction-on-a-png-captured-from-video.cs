@@ -3,14 +3,14 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.Sources;
+using Aspose.Imaging.ImageFilters.FilterOptions;
 
 class Program
 {
@@ -19,7 +19,7 @@ class Program
         try
         {
             string inputPath = "input.png";
-            string outputPath = "output\\output.png";
+            string outputPath = "output/output.png";
 
             if (!File.Exists(inputPath))
             {
@@ -31,14 +31,10 @@ class Program
 
             using (RasterImage raster = (RasterImage)Image.Load(inputPath))
             {
-                var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.MotionWienerFilterOptions(5, 1.0, 0.0);
+                var filterOptions = new MotionWienerFilterOptions(5, 1.0, 0.0);
                 raster.Filter(raster.Bounds, filterOptions);
 
-                var saveOptions = new PngOptions
-                {
-                    Source = new FileCreateSource(outputPath, false)
-                };
-
+                var saveOptions = new PngOptions();
                 raster.Save(outputPath, saveOptions);
             }
         }
@@ -51,9 +47,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to reduce motion blur in video frames saved as PNG before further analysis.
- * 2. When you want to enhance a horizontally moving object in a captured PNG by applying a motion‑aware Wiener filter.
- * 3. When preprocessing PNG screenshots from surveillance footage to improve clarity for automated detection algorithms.
- * 4. When preparing PNG assets from a video stream for archival, requiring noise reduction without changing image dimensions.
- * 5. When integrating Aspose.Imaging in a C# pipeline to clean up horizontal motion artifacts in PNG images extracted from a camera feed.
+ * 1. When you need to reduce motion blur in a video frame saved as PNG before further analysis.
+ * 2. When you want to improve the visual quality of surveillance footage by applying a horizontal motion deblurring filter in a C# application.
+ * 3. When processing PNG screenshots from a streaming video and you require automated deblurring using Aspose.Imaging’s MotionWiener filter.
+ * 4. When building a batch image‑processing pipeline that cleans up horizontally blurred PNG assets extracted from video recordings.
+ * 5. When integrating image enhancement into a .NET service that receives PNG frames from a camera and must apply motion‑compensated filtering to prepare them for OCR or computer‑vision tasks.
  */
