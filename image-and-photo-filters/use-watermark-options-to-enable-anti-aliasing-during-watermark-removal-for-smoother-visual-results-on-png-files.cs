@@ -1,9 +1,9 @@
-// HOW-TO: Remove Watermark From PNG With Anti‑Aliasing Using Telea In C# (Aspose.Imaging for .NET)
+// HOW-TO: Remove Watermark From PNG With Anti-Aliasing Using Aspose.Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -19,7 +19,7 @@ class Program
     {
         try
         {
-            string inputPath = "input/input.png";
+            string inputPath = "input.png";
             string outputPath = "output/output.png";
 
             if (!File.Exists(inputPath))
@@ -30,9 +30,9 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image image = Image.Load(inputPath))
+            using (var image = Image.Load(inputPath))
             {
-                RasterImage raster = (RasterImage)image;
+                var rasterImage = (RasterImage)image;
 
                 var mask = new GraphicsPath();
                 var figure = new Figure();
@@ -41,7 +41,7 @@ class Program
 
                 var options = new Aspose.Imaging.Watermark.Options.TeleaWatermarkOptions(mask);
 
-                using (RasterImage result = Aspose.Imaging.Watermark.WatermarkRemover.PaintOver(raster, options))
+                using (var result = Aspose.Imaging.Watermark.WatermarkRemover.PaintOver(rasterImage, options))
                 {
                     var saveOptions = new PngOptions();
                     result.Save(outputPath, saveOptions);
@@ -57,9 +57,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to clean up a scanned PNG image that contains a logo or text watermark and want the result to look smooth without jagged edges.
- * 2. When processing batch PNG files for a web gallery and you must automatically erase watermarks while preserving image quality for faster loading.
- * 3. When integrating image preprocessing in a C# application that prepares assets for printing, and you need to remove watermarks without introducing artifacts.
- * 4. When developing a document management system that receives user‑uploaded PNGs with confidential watermarks that must be removed before archival.
- * 5. When creating a photo‑editing tool that offers a “remove watermark” feature and you want the algorithm to apply anti‑aliasing for a natural look.
+ * 1. When you need to clean up scanned PNG logos by removing unwanted watermarks while preserving smooth edges in a C# application.
+ * 2. When an e‑commerce platform must automatically strip promotional watermarks from product PNG images before displaying them to customers.
+ * 3. When a digital archiving system requires high‑quality PNG thumbnails without visible watermark artifacts for searchable catalogs.
+ * 4. When a photo‑editing tool integrates Aspose.Imaging to let users erase watermarks from PNG files with anti‑aliased results.
+ * 5. When a batch‑processing script processes thousands of PNG files, removing watermarks and saving the cleaned images with consistent visual quality.
  */
