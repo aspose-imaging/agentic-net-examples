@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -14,51 +14,46 @@ using Aspose.Imaging.Sources;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            // Hardcoded paths
-            string inputPath = "input.raw";
             string outputPath = "output.bmp";
 
-            // Verify input file exists
-            if (!File.Exists(inputPath))
-            {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
 
-            // Read raw pixel data
-            byte[] rawData = File.ReadAllBytes(inputPath);
-
-            // Define image dimensions (example: 100x100)
-            int width = 100;
+            int width = 200;
             int height = 100;
+            int bytesPerPixel = 4;
+            byte[] rawPixels = new byte[width * height * bytesPerPixel];
 
-            // Ensure the raw data length matches expected size (32 bits per pixel)
-            int expectedLength = width * height * 4;
-            if (rawData.Length < expectedLength)
+            // Fill the raw pixel array with a solid color (e.g., opaque red)
+            for (int i = 0; i < rawPixels.Length; i += 4)
             {
-                Console.Error.WriteLine("Insufficient raw data for the specified dimensions.");
-                return;
+                rawPixels[i] = 0x00;     // Blue
+                rawPixels[i + 1] = 0x00; // Green
+                rawPixels[i + 2] = 0xFF; // Red
+                rawPixels[i + 3] = 0xFF; // Alpha
             }
 
-            // Set up BMP options with raw data source
-            BmpOptions bmpOptions = new BmpOptions
+            // Convert byte array to ARGB int array
+            int[] argbPixels = new int[width * height];
+            for (int i = 0, j = 0; i < rawPixels.Length; i += 4, j++)
             {
-                BitsPerPixel = 32,
-                Source = new StreamSource(new MemoryStream(rawData))
-            };
+                byte b = rawPixels[i];
+                byte g = rawPixels[i + 1];
+                byte r = rawPixels[i + 2];
+                byte a = rawPixels[i + 3];
+                argbPixels[j] = (a << 24) | (r << 16) | (g << 8) | b;
+            }
 
-            // Create the image from raw data
-            using (Image image = Image.Create(bmpOptions, width, height))
+            Source source = new FileCreateSource(outputPath, false);
+            BmpOptions bmpOptions = new BmpOptions() { Source = source };
+
+            using (RasterImage canvas = (RasterImage)Image.Create(bmpOptions, width, height))
             {
-                // Ensure output directory exists
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                // Save the image to BMP file
-                image.Save(outputPath);
+                canvas.SaveArgb32Pixels(new Rectangle(0, 0, width, height), argbPixels);
+                canvas.Save();
             }
         }
         catch (Exception ex)
@@ -70,9 +65,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert a raw sensor dump of 32‑bit pixel data into a standard BMP file for viewing or further processing in C#.
- * 2. When generating thumbnails from custom binary image streams without using third‑party image libraries.
- * 3. When importing raw frame buffers from a camera or video capture device and saving them as BMP images for diagnostics.
- * 4. When creating placeholder graphics from generated pixel arrays in automated testing or batch image pipelines.
- * 5. When converting legacy raw image files to BMP format to make them compatible with Windows applications.
+ * 1. When you need to generate a BMP file from sensor data that provides raw RGBA bytes, you can use this code to assemble the pixel array and save the image.
+ * 2. When creating a custom thumbnail or placeholder image on the fly without loading an existing file, the routine lets you define width, height, and solid color directly in memory.
+ * 3. When integrating with a graphics pipeline that outputs pixel buffers (e.g., a game engine or image processing algorithm), this approach converts the buffer into a standard BMP for storage or further processing.
+ * 4. When you must produce a BMP with a specific pixel format (ARGB32) for legacy Windows applications, the code shows how to set BmpOptions and write the pixel data correctly.
+ * 5. When automating batch generation of simple colored images for testing UI components or printing workflows, this snippet creates the BMP files programmatically in C# using Aspose.Imaging.
  */
