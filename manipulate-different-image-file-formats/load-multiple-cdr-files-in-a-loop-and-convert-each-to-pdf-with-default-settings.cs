@@ -1,9 +1,9 @@
-// HOW-TO: Batch Convert Multiple CDR Files to PDF Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert CorelDRAW CDR Files to PDF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -19,15 +19,12 @@ namespace CdrToPdfBatch
         {
             try
             {
-                // Hardcoded input CDR file paths
-                string[] inputPaths = new string[]
-                {
-                    @"C:\Images\file1.cdr",
-                    @"C:\Images\file2.cdr",
-                    @"C:\Images\file3.cdr"
-                };
+                string inputFolder = "input";
+                string outputFolder = "output";
 
-                foreach (string inputPath in inputPaths)
+                string[] cdrFiles = Directory.GetFiles(inputFolder, "*.cdr");
+
+                foreach (string inputPath in cdrFiles)
                 {
                     if (!File.Exists(inputPath))
                     {
@@ -35,16 +32,16 @@ namespace CdrToPdfBatch
                         return;
                     }
 
-                    string outputPath = Path.ChangeExtension(inputPath, ".pdf");
-                    // Ensure output directory exists
+                    string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
+                    string outputPath = Path.Combine(outputFolder, fileNameWithoutExt + ".pdf");
+
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                     using (Image image = Image.Load(inputPath))
                     {
-                        image.Save(outputPath, new PdfOptions());
+                        var pdfOptions = new PdfOptions();
+                        image.Save(outputPath, pdfOptions);
                     }
-
-                    Console.WriteLine($"Converted '{inputPath}' to '{outputPath}'.");
                 }
             }
             catch (Exception ex)
@@ -57,9 +54,9 @@ namespace CdrToPdfBatch
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automate the conversion of a collection of CorelDRAW (CDR) drawings into PDF documents for archiving or distribution.
- * 2. When a desktop or server application must process several CDR files in a single run without manual intervention.
- * 3. When you want to generate PDF versions of design assets on the fly before sending them to a printing service.
- * 4. When you are building a migration tool that moves legacy CDR artwork into a PDF‑based workflow.
- * 5. When you need to validate that each CDR file exists, create output folders, and convert them reliably using default Aspose.Imaging settings.
+ * 1. When a company needs to automatically transform a folder of CorelDRAW (.cdr) design files into PDF documents for distribution or printing.
+ * 2. When a developer wants to integrate a batch conversion step into a build pipeline that prepares graphic assets for client delivery.
+ * 3. When an archival system must migrate legacy CDR drawings to PDF format to ensure long‑term accessibility without manual intervention.
+ * 4. When a web application must generate PDF previews of uploaded CDR files on the fly for user review.
+ * 5. When a document management workflow requires converting multiple CDR files to PDF before indexing them in a searchable repository.
  */
