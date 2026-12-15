@@ -1,9 +1,9 @@
-// HOW-TO: Create 250x250 BMP With Bezier Curve and Save to MemoryStream in C# (Aspose.Imaging for .NET)
+// HOW-TO: Create 250x250 BMP With Bezier Curve And Save To MemoryStream In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,24 +18,38 @@ class Program
     {
         try
         {
+            // Hardcoded output path (used only for directory creation)
+            string outputPath = "output.bmp";
+
+            // Ensure output directory exists
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+
+            // Create BMP image with desired dimensions
             BmpOptions bmpOptions = new BmpOptions();
+
             using (Image image = Image.Create(bmpOptions, 250, 250))
             {
+                // Obtain graphics object for drawing
                 Graphics graphics = new Graphics(image);
-                graphics.Clear(Color.White);
+                graphics.Clear(Aspose.Imaging.Color.White);
 
-                Pen pen = new Pen(Color.Black, 2);
-                Point p1 = new Point(20, 200);
-                Point p2 = new Point(80, 20);
-                Point p3 = new Point(170, 230);
-                Point p4 = new Point(230, 30);
+                // Define pen for the Bezier curve
+                Pen pen = new Pen(Aspose.Imaging.Color.Blue, 2);
 
+                // Define four control points for the Bezier curve
+                PointF p1 = new PointF(20, 200);
+                PointF p2 = new PointF(80, 20);
+                PointF p3 = new PointF(170, 20);
+                PointF p4 = new PointF(230, 200);
+
+                // Draw the Bezier curve
                 graphics.DrawBezier(pen, p1, p2, p3, p4);
 
+                // Export the image to a MemoryStream
                 using (MemoryStream ms = new MemoryStream())
                 {
-                    image.Save(ms, new BmpOptions());
-                    Console.WriteLine($"MemoryStream length: {ms.Length}");
+                    image.Save(ms, bmpOptions);
+                    // The MemoryStream now contains the BMP data.
                 }
             }
         }
@@ -48,9 +62,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a thumbnail BMP image that contains a custom Bezier‑shaped watermark before sending it over a network.
- * 2. When you want to create a printable 250 × 250 BMP diagram with a smooth curve for inclusion in a PDF report generated in a .NET service.
- * 3. When you have to draw vector‑based graphics on a bitmap in memory for a game UI element without writing temporary files to disk.
- * 4. When you are building an API that returns dynamically drawn BMP images, such as signature or signature‑like curves, directly from a MemoryStream.
- * 5. When you need to test image‑processing pipelines by programmatically creating BMP files with known geometric shapes like a Bezier curve.
+ * 1. When you need to generate a BMP thumbnail that includes a custom Bezier‑shaped overlay and transmit it directly over a network without creating a temporary file.
+ * 2. When an application must create a bitmap image on the fly for a PDF report and embed a smooth curve drawn from specific control points.
+ * 3. When a game engine requires a procedural texture with a blue Bezier path and the image data must be kept in memory for further processing.
+ * 4. When a web service creates dynamic graphics for email signatures, drawing a curve and returning the BMP bytes as a MemoryStream.
+ * 5. When you want to programmatically produce a 250 × 250 bitmap for unit tests that validates drawing APIs without accessing the file system.
  */
