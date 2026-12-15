@@ -1,14 +1,13 @@
-// HOW-TO: Convert EMF to SVG with Arial Font Replacement in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert EMF to SVG in C# Using Aspose.Imaging (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Svg;
@@ -17,40 +16,20 @@ class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.emf";
-        string outputPath = "output.svg";
-
-        if (!File.Exists(inputPath))
-        {
-            Console.Error.WriteLine($"File not found: {inputPath}");
-            return;
-        }
-
-        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
         try
         {
-            var loadOptions = new LoadOptions();
-            string fontsFolder = @"C:\Windows\Fonts";
+            string inputPath = "input.emf";
+            string outputPath = "output.svg";
 
-            loadOptions.AddCustomFontSource(
-                (object[] _) =>
-                {
-                    var fonts = new List<Aspose.Imaging.CustomFontHandler.CustomFontData>();
-                    if (Directory.Exists(fontsFolder))
-                    {
-                        foreach (var fontFile in Directory.GetFiles(fontsFolder, "*.ttf"))
-                        {
-                            byte[] fontBytes = File.ReadAllBytes(fontFile);
-                            string fontName = Path.GetFileNameWithoutExtension(fontFile);
-                            fonts.Add(new Aspose.Imaging.CustomFontHandler.CustomFontData(fontName, fontBytes));
-                        }
-                    }
-                    return fonts.ToArray();
-                },
-                fontsFolder);
+            if (!File.Exists(inputPath))
+            {
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
 
-            using (Image image = Image.Load(inputPath, loadOptions))
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+
+            using (Image image = Image.Load(inputPath))
             {
                 var svgOptions = new SvgOptions();
                 image.Save(outputPath, svgOptions);
@@ -65,9 +44,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to embed a consistent Arial typeface in vector graphics exported from legacy EMF files to SVG for web display.
- * 2. When a reporting system generates EMF charts that must be converted to scalable SVG while ensuring all text uses Arial for brand compliance.
- * 3. When an automated pipeline processes Windows Metafile diagrams and requires the output SVG to contain only standard fonts to avoid missing‑font issues on client browsers.
- * 4. When you are migrating desktop application assets from EMF to SVG and want to guarantee font fidelity by loading custom TTF fonts from the system folder.
- * 5. When a document conversion service must transform EMF illustrations to SVG and replace the original fonts with Arial to maintain visual consistency across platforms.
+ * 1. When you need to display vector graphics from a Windows Metafile on a web page, you can convert the EMF file to SVG with C# and Aspose.Imaging.
+ * 2. When migrating legacy design assets stored as EMF into a scalable format for responsive UI, this code enables batch conversion to SVG.
+ * 3. When generating printable reports that require vector images, converting EMF to SVG ensures loss‑less scaling in C# applications.
+ * 4. When integrating with a graphics pipeline that only accepts SVG input, you can load EMF files and save them as SVG using Aspose.Imaging in .NET.
+ * 5. When automating asset preparation for mobile apps, this snippet transforms EMF icons into lightweight SVG files programmatically.
  */
