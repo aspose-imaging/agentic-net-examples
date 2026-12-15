@@ -1,14 +1,15 @@
-// HOW-TO: Convert WebP to GIF and Verify Output File in C# (Aspose.Imaging for .NET)
+// HOW-TO: How To Convert WebP To GIF And Verify Output In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
+using Aspose.Imaging.FileFormats.Webp;
 using Aspose.Imaging.ImageOptions;
 
 class Program
@@ -17,30 +18,35 @@ class Program
     {
         try
         {
+            // Hardcoded input and output paths
             string inputPath = "input.webp";
-            string outputPath = "output.gif";
+            string outputPath = "output/output.gif";
 
+            // Validate input file existence
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
+            // Ensure output directory exists
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image image = Image.Load(inputPath))
+            // Load the WebP image
+            using (WebPImage webpImage = (WebPImage)Image.Load(inputPath))
             {
-                var gifOptions = new GifOptions();
-                image.Save(outputPath, gifOptions);
+                // Save as GIF using default GifOptions
+                webpImage.Save(outputPath, new GifOptions());
             }
 
+            // Verify that the GIF file was created
             if (File.Exists(outputPath))
             {
-                Console.WriteLine($"GIF file created successfully: {outputPath}");
+                Console.WriteLine("GIF file created successfully.");
             }
             else
             {
-                Console.Error.WriteLine($"Failed to create GIF file: {outputPath}");
+                Console.Error.WriteLine("Failed to create GIF file.");
             }
         }
         catch (Exception ex)
@@ -52,9 +58,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display animated WebP assets on platforms that only support GIF, you can convert the WebP file to GIF using Aspose.Imaging in C# and confirm the conversion succeeded.
- * 2. When automating a batch process that prepares images for email newsletters, you can transform each WebP image to a GIF and verify the output file exists before sending.
- * 3. When integrating image handling in a web application that receives user‑uploaded WebP pictures, you can convert them to GIF for legacy browsers and ensure the file was created successfully.
- * 4. When building a migration tool that moves graphics from a modern format to a legacy format, you can use this code to convert WebP to GIF and check the result to avoid broken links.
- * 5. When creating a server‑side service that generates GIF previews from WebP thumbnails, the code lets you perform the conversion and validate the preview file was generated without errors.
+ * 1. When you need to convert user‑uploaded WebP images to GIF for compatibility with older browsers in a C# web application.
+ * 2. When an automated image‑processing pipeline must generate GIF thumbnails from WebP assets and confirm the files were created successfully.
+ * 3. When migrating a media library from WebP to GIF format and you want to programmatically verify each conversion using Aspose.Imaging in .NET.
+ * 4. When building a desktop tool that transforms animated WebP files into GIFs and needs to ensure the output file exists before further processing.
+ * 5. When integrating image conversion into a CI/CD workflow to test that WebP to GIF conversion succeeds without errors in a C# build script.
  */
