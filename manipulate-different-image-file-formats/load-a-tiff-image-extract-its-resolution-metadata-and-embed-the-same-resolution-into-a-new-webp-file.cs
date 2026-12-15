@@ -1,58 +1,51 @@
-// HOW-TO: Convert TIFF to WebP While Preserving Image Resolution in C# (Aspose.Imaging for .NET)
+// HOW-TO: Copy TIFF Resolution Metadata to WebP Image in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Tiff;
-using Aspose.Imaging.Sources;
+using Aspose.Imaging.FileFormats.Webp;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input/input.tif";
+        string outputPath = "output/output.webp";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
         try
         {
-            string inputPath = "input.tif";
-            string outputPath = "output/output.webp";
-
-            if (!File.Exists(inputPath))
+            using (Aspose.Imaging.Image tiffImage = Aspose.Imaging.Image.Load(inputPath))
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+                double xDpi = 96;
+                double yDpi = 96;
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (TiffImage tiffImage = (TiffImage)Image.Load(inputPath))
-            {
-                int width = tiffImage.Width;
-                int height = tiffImage.Height;
-                double hRes = tiffImage.HorizontalResolution;
-                double vRes = tiffImage.VerticalResolution;
+                if (tiffImage is TiffImage ti)
+                {
+                    xDpi = ti.HorizontalResolution;
+                    yDpi = ti.VerticalResolution;
+                }
 
                 WebPOptions webpOptions = new WebPOptions
                 {
-                    Source = new FileCreateSource(outputPath, false),
-                    ResolutionSettings = new ResolutionSetting(hRes, vRes)
+                    ResolutionSettings = new Aspose.Imaging.ResolutionSetting(xDpi, yDpi)
                 };
 
-                using (Image webpImage = Image.Create(webpOptions, width, height))
-                {
-                    RasterImage srcRaster = (RasterImage)tiffImage;
-                    RasterImage dstRaster = (RasterImage)webpImage;
-
-                    var pixels = srcRaster.LoadPixels(srcRaster.Bounds);
-                    dstRaster.SavePixels(dstRaster.Bounds, pixels);
-
-                    webpImage.Save();
-                }
+                tiffImage.Save(outputPath, webpOptions);
             }
         }
         catch (Exception ex)
@@ -64,9 +57,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate web‑optimized WebP thumbnails from high‑resolution TIFF scans while keeping the original DPI for accurate printing.
- * 2. When a document‑management system must convert archived TIFF files to WebP for faster web delivery but retain the source resolution metadata.
- * 3. When an e‑commerce platform wants to display product images in WebP format without losing the original resolution used for size calculations.
- * 4. When a GIS application converts georeferenced TIFF maps to WebP tiles and must preserve the horizontal and vertical resolution for correct scaling.
- * 5. When a digital asset pipeline automates batch conversion of TIFF artwork to WebP and needs to embed the same DPI values for downstream design tools.
+ * 1. When you need to convert high‑resolution scanned TIFF documents to lightweight WebP files while keeping the original DPI for accurate printing or display.
+ * 2. When a web application must serve images in WebP format but must preserve the source TIFF’s resolution metadata for downstream processing.
+ * 3. When migrating a digital asset library from TIFF to WebP and you want to retain the original horizontal and vertical resolution values for consistency.
+ * 4. When generating thumbnails in WebP from TIFF sources and the thumbnails must inherit the same DPI settings for correct sizing in PDF reports.
+ * 5. When integrating Aspose.Imaging into a C# workflow that extracts TIFF metadata and embeds it into WebP files to meet compliance or archival standards.
  */
