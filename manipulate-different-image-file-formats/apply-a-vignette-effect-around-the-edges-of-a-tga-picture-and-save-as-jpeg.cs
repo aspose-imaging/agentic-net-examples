@@ -3,60 +3,78 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.MagicWand;
-using Aspose.Imaging.MagicWand.ImageMasks;
-using Aspose.Imaging.Sources;
+using Aspose.Imaging.FileFormats.Jpeg;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
-        string inputPath = "Input\\sample.tga";
-        string outputPath = "Output\\result.jpg";
-
-        if (!File.Exists(inputPath))
-        {
-            Console.Error.WriteLine($"File not found: {inputPath}");
-            return;
-        }
-
-        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
         try
         {
-            using (Image image = Image.Load(inputPath))
+            string inputPath = "input.tga";
+            string outputPath = "output.jpg";
+
+            if (!File.Exists(inputPath))
             {
-                RasterImage raster = image as RasterImage;
-                if (raster == null)
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            using (RasterImage image = (RasterImage)Image.Load(inputPath))
+            {
+                int width = image.Width;
+                int height = image.Height;
+                Rectangle rect = new Rectangle(0, 0, width, height);
+                int[] pixels = image.LoadArgb32Pixels(rect);
+
+                double centerX = width / 2.0;
+                double centerY = height / 2.0;
+                double maxDist = Math.Sqrt(centerX * centerX + centerY * centerY);
+                double strength = 0.5; // vignette strength (0 to 1)
+
+                for (int y = 0; y < height; y++)
                 {
-                    Console.Error.WriteLine("Loaded image is not a raster image.");
-                    return;
+                    int rowOffset = y * width;
+                    for (int x = 0; x < width; x++)
+                    {
+                        int idx = rowOffset + x;
+                        int argb = pixels[idx];
+
+                        byte a = (byte)((argb >> 24) & 0xFF);
+                        byte r = (byte)((argb >> 16) & 0xFF);
+                        byte g = (byte)((argb >> 8) & 0xFF);
+                        byte b = (byte)(argb & 0xFF);
+
+                        double dx = x - centerX;
+                        double dy = y - centerY;
+                        double dist = Math.Sqrt(dx * dx + dy * dy);
+                        double factor = 1.0 - (dist / maxDist) * strength;
+                        if (factor < 0) factor = 0;
+
+                        r = (byte)(r * factor);
+                        g = (byte)(g * factor);
+                        b = (byte)(b * factor);
+
+                        pixels[idx] = (a << 24) | (r << 16) | (g << 8) | b;
+                    }
                 }
 
-                int centerX = raster.Width / 2;
-                int centerY = raster.Height / 2;
-                int radius = (int)(Math.Min(raster.Width, raster.Height) * 0.4);
+                image.SaveArgb32Pixels(rect, pixels);
 
-                var mask = MagicWandTool.Select(raster, new MagicWandSettings(centerX, centerY))
-                    .Union(new CircleMask(centerX, centerY, radius))
-                    .Invert()
-                    .GetFeathered(new FeatheringSettings { Size = 30 });
-
-                mask.Apply();
-
-                var jpegOptions = new JpegOptions
+                JpegOptions jpegOptions = new JpegOptions
                 {
-                    Source = new FileCreateSource(outputPath, false)
+                    Quality = 90
                 };
-
-                raster.Save(outputPath, jpegOptions);
+                image.Save(outputPath, jpegOptions);
             }
         }
         catch (Exception ex)
@@ -68,9 +86,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to create a photo‑style vignette around a TGA texture before publishing it as a JPEG for web galleries.
- * 2. When converting legacy TGA assets from a game project into compressed JPEGs while adding a soft border to focus viewer attention.
- * 3. When generating thumbnails with a darkened edge effect for an e‑commerce catalog that stores product images originally in TGA format.
- * 4. When preparing print‑ready images by applying a feathered mask to the edges of a TGA file and exporting it as a high‑quality JPEG.
- * 5. When automating batch processing of TGA screenshots to add a professional vignette and store the results in JPEG for email distribution.
+ * 1. When you need to darken the corners of a TGA texture for a game UI and output a JPEG for web preview.
+ * 2. When converting legacy TGA assets to JPEG while applying a vignette to improve visual focus in a photo gallery.
+ * 3. When generating thumbnails with a subtle vignette from high‑resolution TGA files for e‑commerce product listings.
+ * 4. When preparing TGA screenshots for documentation and want the edges softened before embedding them as JPEGs.
+ * 5. When automating batch processing of TGA graphics to add a vignette effect and compress them into JPEG format for email attachments.
  */
