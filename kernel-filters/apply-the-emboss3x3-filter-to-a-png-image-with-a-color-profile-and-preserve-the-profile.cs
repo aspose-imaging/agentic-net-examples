@@ -1,15 +1,18 @@
-// HOW-TO: Apply Emboss3x3 Filter to PNG and Keep ICC Profile Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Emboss 3x3 Filter to PNG While Preserving Color Profile in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-14
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.ImageFilters.FilterOptions;
+using Aspose.Imaging.ImageFilters.Convolution;
+using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.Sources;
 
 class Program
@@ -19,7 +22,7 @@ class Program
         try
         {
             string inputPath = "input.png";
-            string outputPath = "output.png";
+            string outputPath = "Output/output.png";
 
             if (!File.Exists(inputPath))
             {
@@ -31,12 +34,15 @@ class Program
 
             using (RasterImage raster = (RasterImage)Image.Load(inputPath))
             {
-                PngOptions options = new PngOptions
+                var embossOptions = new ConvolutionFilterOptions(ConvolutionFilter.Emboss3x3);
+                raster.Filter(raster.Bounds, embossOptions);
+
+                var saveOptions = new PngOptions
                 {
+                    ColorType = PngColorType.TruecolorWithAlpha,
                     Source = new FileCreateSource(outputPath, false)
                 };
-
-                raster.Save(outputPath, options);
+                raster.Save(outputPath, saveOptions);
             }
         }
         catch (Exception ex)
@@ -48,9 +54,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to add a 3×3 emboss effect to a PNG while ensuring the embedded ICC color profile remains unchanged for accurate color reproduction.
- * 2. When processing product‑photos in an e‑commerce pipeline and you must enhance texture with embossing without losing the original color management data.
- * 3. When converting scanned documents to PNG with a stylized emboss look and you have to preserve the source’s color profile for printing consistency.
- * 4. When building a desktop image‑editing tool that offers an emboss filter and must retain the image’s embedded profile so edited images display correctly on different monitors.
- * 5. When automating batch processing of PNG assets for a mobile app, applying emboss shading while keeping each file’s embedded color profile intact for consistent UI theming.
+ * 1. When you need to add a three‑dimensional embossed effect to a PNG asset for a web UI while keeping its embedded ICC color profile intact.
+ * 2. When generating product thumbnails that require a subtle depth effect without losing the original color accuracy in a C# batch‑processing pipeline.
+ * 3. When converting scanned PNG images into stylized graphics for print catalogs and must retain the source color profile for consistent reproduction.
+ * 4. When building an automated image‑enhancement service that applies convolution filters to user‑uploaded PNGs and must preserve their color management data.
+ * 5. When creating visual effects for a game’s UI sprites in C# and want to emboss the PNGs without stripping embedded color profile information.
  */
