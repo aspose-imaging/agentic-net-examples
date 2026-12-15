@@ -1,14 +1,17 @@
-// HOW-TO: Apply Gaussian Blur to JPEG Using Aspose.Imaging Convolution Filter in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply 5x5 Gaussian Blur with Sigma 1 Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
+using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.ImageFilters.FilterOptions;
+using Aspose.Imaging.ImageFilters.Convolution;
 
 class Program
 {
@@ -17,22 +20,23 @@ class Program
         string inputPath = "input.jpg";
         string outputPath = "output.jpg";
 
-        if (!File.Exists(inputPath))
-        {
-            Console.Error.WriteLine($"File not found: {inputPath}");
-            return;
-        }
-
-        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
         try
         {
+            if (!File.Exists(inputPath))
+            {
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
             using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                double[,] kernel = Aspose.Imaging.ImageFilters.Convolution.ConvolutionFilter.GetGaussian(5, 1.0);
-                var options = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(kernel);
-                image.Filter(image.Bounds, options);
-                image.Save(outputPath);
+                double[,] kernel = ConvolutionFilter.GetGaussian(5, 1.0);
+                image.Filter(image.Bounds, new ConvolutionFilterOptions(kernel));
+
+                JpegOptions options = new JpegOptions();
+                image.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -44,9 +48,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to soften a photo before uploading it to a web gallery, you can apply a 5×5 Gaussian blur with sigma 1.0 to a JPEG using Aspose.Imaging in C#.
- * 2. When preparing product images for an e‑commerce site, you can reduce sharp edge artifacts by blurring PNG thumbnails with a Gaussian kernel generated via ConvolutionFilter.GetGaussian.
- * 3. When creating a custom image‑processing pipeline that requires consistent smoothing across different image formats, you can generate the Gaussian kernel once and reuse it to filter BMP or TIFF files in .NET.
- * 4. When implementing a pre‑processing step for OCR or computer‑vision models, you can smooth scanned documents (e.g., PDF‑converted images) with a Gaussian blur to improve recognition accuracy.
- * 5. When building a desktop application that lets users apply artistic effects, you can let them choose the blur intensity and apply the generated kernel to their selected images before saving the result.
+ * 1. When you need to soften a photo for a web gallery by applying a subtle Gaussian blur before saving it as a JPEG.
+ * 2. When you want to reduce noise in scanned documents by using a 5×5 Gaussian kernel with sigma 1.0 and then export the cleaned image.
+ * 3. When you are building a C# batch‑processing tool that automatically applies a consistent blur effect to multiple images for a marketing campaign.
+ * 4. When you need to preprocess images for computer‑vision algorithms, smoothing them with a Gaussian filter to improve edge detection accuracy.
+ * 5. When you are creating thumbnails that require a gentle blur to hide sensitive details while preserving overall image quality.
  */
