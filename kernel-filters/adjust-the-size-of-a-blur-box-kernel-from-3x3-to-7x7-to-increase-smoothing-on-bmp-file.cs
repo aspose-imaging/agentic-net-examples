@@ -1,16 +1,15 @@
-// HOW-TO: Increase BMP Blur Smoothing with 7x7 Kernel in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply 7x7 Blur Filter to BMP Image Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Bmp;
 
 class Program
 {
@@ -18,8 +17,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input\\sample.bmp";
-            string outputPath = "Output\\blurred.bmp";
+            string inputPath = "input.bmp";
+            string outputPath = "output\\output.bmp";
 
             if (!File.Exists(inputPath))
             {
@@ -29,17 +28,25 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            double[,] customKernel = new double[7, 7];
-            double value = 1.0 / 49.0;
-            for (int i = 0; i < 7; i++)
-                for (int j = 0; j < 7; j++)
-                    customKernel[i, j] = value;
-
-            using (BmpImage image = (BmpImage)Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                image.Filter(image.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(customKernel));
-                BmpOptions options = new BmpOptions();
-                image.Save(outputPath, options);
+                RasterImage raster = (RasterImage)image;
+
+                double value = 1.0 / 49.0;
+                double[,] kernel = new double[7, 7];
+                for (int i = 0; i < 7; i++)
+                {
+                    for (int j = 0; j < 7; j++)
+                    {
+                        kernel[i, j] = value;
+                    }
+                }
+
+                var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(kernel);
+                raster.Filter(raster.Bounds, filterOptions);
+
+                var bmpOptions = new BmpOptions();
+                raster.Save(outputPath, bmpOptions);
             }
         }
         catch (Exception ex)
@@ -51,9 +58,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to reduce noise in a BMP photograph for a desktop publishing workflow, they can apply a 7x7 convolution blur using Aspose.Imaging in C#.
- * 2. When preparing BMP assets for a game’s background, a programmer may want a stronger smoothing effect to create a soft‑focus look, which this 7x7 kernel code provides.
- * 3. When converting scanned BMP documents into a more uniform appearance before OCR, applying a larger blur kernel helps eliminate speckles and uneven lighting.
- * 4. When generating thumbnail previews of BMP images for a web gallery, a developer can use the 7x7 blur to create a visually pleasing, less detailed version quickly.
- * 5. When implementing a custom image‑processing pipeline that requires consistent smoothing across multiple BMP files, this code demonstrates how to set a custom 7x7 kernel with Aspose.Imaging in C#.
+ * 1. When you need to reduce noise in a BMP photograph before OCR processing, you can apply a 7x7 averaging blur with Aspose.Imaging.
+ * 2. When preparing BMP textures for a game engine, a larger blur kernel can smooth harsh edges for a more natural look.
+ * 3. When converting scanned documents to a uniform appearance, increasing the blur size helps soften speckles in BMP scans.
+ * 4. When creating thumbnail previews of BMP files, applying a 7x7 convolution filter ensures consistent smoothing across varied images.
+ * 5. When performing pre‑processing for computer‑vision algorithms on BMP inputs, a 7x7 blur can improve feature detection reliability.
  */
