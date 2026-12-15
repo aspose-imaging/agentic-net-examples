@@ -1,9 +1,9 @@
-// HOW-TO: Apply Ordered Dithering to PSD and Convert to PDF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Ordered Dithering to PSD and Save as PDF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,7 +11,6 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Psd;
-using Aspose.Imaging;
 
 class Program
 {
@@ -32,13 +31,19 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
+                // Ensure the image is a raster image to apply dithering
                 if (image is RasterImage rasterImage)
                 {
                     // Apply ordered (threshold) dithering with 8-bit palette (256 colors)
                     rasterImage.Dither(DitheringMethod.ThresholdDithering, 8);
                 }
+                else
+                {
+                    Console.Error.WriteLine("Loaded image is not a raster image and cannot be dithered.");
+                    return;
+                }
 
-                var pdfOptions = new PdfOptions();
+                PdfOptions pdfOptions = new PdfOptions();
                 image.Save(outputPath, pdfOptions);
             }
         }
@@ -51,9 +56,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to reduce a large PSD file to a smaller 256‑color PDF for faster web preview.
- * 2. When preparing print‑ready PDFs from layered Photoshop files while preserving visual quality with ordered dithering.
- * 3. When automating batch conversion of PSD assets to PDF in a C# backend service that requires consistent color palette.
- * 4. When generating PDF reports that embed PSD graphics and need deterministic threshold dithering to avoid banding.
- * 5. When integrating Aspose.Imaging into a document workflow to transform PSD images into PDF format with controlled color depth.
+ * 1. When you need to reduce the color depth of a Photoshop PSD file for printing or web preview while preserving visual detail, you can apply ordered dithering and export it as a PDF using C#.
+ * 2. When a workflow requires converting layered PSD assets into a single‑page PDF for client review, and you want to ensure the output uses a limited 256‑color palette with dithering to avoid banding.
+ * 3. When automating batch processing of design files, you can programmatically load each PSD, apply threshold dithering to create a consistent look across documents, and save them as PDFs for archival.
+ * 4. When integrating Aspose.Imaging into a .NET application that generates reports, you may need to embed dithered PSD graphics into PDF pages to keep file size low while maintaining image quality.
+ * 5. When a developer must validate that a loaded image is raster before applying image effects, the code demonstrates checking the type, dithering the PSD, and saving the result as a PDF in C#.
  */
