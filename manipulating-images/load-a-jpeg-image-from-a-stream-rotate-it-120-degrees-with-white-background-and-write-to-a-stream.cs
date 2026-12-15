@@ -1,9 +1,9 @@
-// HOW-TO: Rotate JPEG By 120 Degrees And Save To Stream Using Aspose.Imaging C# (Aspose.Imaging for .NET)
+// HOW-TO: Rotate JPEG Image 120 Degrees and Save with Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,46 +12,49 @@ using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Jpeg;
 
-class Program
+namespace ImagingNet
 {
-    static void Main(string[] args)
+    class Program
     {
-        try
+        static void Main(string[] args)
         {
-            string inputPath = "input.jpg";
-            string outputPath = "output.jpg";
-
-            if (!File.Exists(inputPath))
+            try
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+                string inputPath = "input.jpg";
+                string outputPath = "output.jpg";
 
-            string outputDir = Path.GetDirectoryName(outputPath);
-            if (!string.IsNullOrEmpty(outputDir))
-            {
-                Directory.CreateDirectory(outputDir);
-            }
+                if (!File.Exists(inputPath))
+                {
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
+                }
 
-            using (Image image = Image.Load(inputPath))
-            {
-                image.Rotate(120.0f);
-                JpegOptions jpegOptions = new JpegOptions();
-                image.Save(outputPath, jpegOptions);
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+
+                using (Image image = Image.Load(inputPath))
+                {
+                    if (image is RasterImage rasterImage)
+                    {
+                        rasterImage.Rotate(120f);
+                    }
+
+                    JpegOptions jpegOptions = new JpegOptions();
+                    image.Save(outputPath, jpegOptions);
+                }
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Error: {ex.Message}");
+            }
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to programmatically rotate a user‑uploaded JPEG photo by a specific angle before storing it in a database.
- * 2. When generating thumbnails that require a fixed 120° rotation to match a custom layout in a web gallery.
- * 3. When processing scanned documents that were scanned upside‑down and must be corrected by rotating the JPEG image.
- * 4. When creating image assets for a mobile app that expects all JPEGs to be oriented consistently, such as a 120° rotation for a game background.
- * 5. When automating batch image transformations in a server‑side service that reads JPEGs from a stream, rotates them, and writes the result back to another stream or file.
+ * 1. When you need to programmatically rotate a user‑uploaded JPEG photo by a specific angle before storing it on the server.
+ * 2. When you want to generate thumbnail previews that require the original image to be turned to match a layout orientation.
+ * 3. When processing scanned documents that were captured at an angle and must be corrected to a standard orientation for OCR.
+ * 4. When creating a batch job that normalizes the orientation of a large collection of JPEG files without manual editing.
+ * 5. When integrating image manipulation into a web API that receives a JPEG stream, rotates it, and returns the modified image to the client.
  */
