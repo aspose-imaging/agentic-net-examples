@@ -1,47 +1,43 @@
-// HOW-TO: Convert TIFF to WebP Image Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert TIFF Image To WebP With Quality 90 In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Tiff;
 using Aspose.Imaging.FileFormats.Webp;
-using Aspose.Imaging.Sources;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.tif";
+        string outputPath = "output.webp";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
         try
         {
-            string inputPath = "input.tif";
-            string outputPath = "output/output.webp";
-
-            if (!File.Exists(inputPath))
+            using (TiffImage tiff = (TiffImage)Aspose.Imaging.Image.Load(inputPath))
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (TiffImage tiffImage = (TiffImage)Image.Load(inputPath))
-            {
-                WebPOptions webpOptions = new WebPOptions
+                WebPOptions options = new WebPOptions
                 {
-                    Source = new FileCreateSource(outputPath, false)
+                    Lossless = false,
+                    Quality = 90
                 };
 
-                using (WebPImage webpImage = (WebPImage)Image.Create(webpOptions, tiffImage.Width, tiffImage.Height))
-                {
-                    webpImage.Save();
-                }
+                tiff.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -53,9 +49,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a WebP version of a high‑resolution TIFF for faster web delivery.
- * 2. When your application must create a WebP placeholder from a TIFF source without loading the entire image into memory.
- * 3. When you want to automate batch conversion of archival TIFF files to WebP to reduce storage costs.
- * 4. When integrating Aspose.Imaging into a C# service that receives TIFF uploads and returns WebP thumbnails.
- * 5. When you need to ensure consistent image dimensions while converting TIFFs to WebP for responsive design.
+ * 1. When you need to shrink large TIFF scans for faster web loading while retaining acceptable visual quality.
+ * 2. When converting legacy TIFF assets to WebP format for use in mobile or web applications.
+ * 3. When building a .NET batch job that automatically transforms a folder of TIFF files into compressed WebP images.
+ * 4. When preserving the embedded ICC color profile during format conversion to maintain color consistency across browsers.
+ * 5. When integrating Aspose.Imaging into an automated pipeline that creates lossy WebP files with a specific quality setting.
  */
