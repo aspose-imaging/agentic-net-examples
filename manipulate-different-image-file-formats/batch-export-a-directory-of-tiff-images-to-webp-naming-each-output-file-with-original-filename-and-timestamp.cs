@@ -1,14 +1,13 @@
-// HOW-TO: Batch Convert TIFF Files to WebP with Timestamped Names in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert TIFF Files to WebP with Timestamped Filenames in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Linq;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
@@ -20,35 +19,32 @@ namespace BatchTiffToWebP
         {
             try
             {
-                string inputDir = @"C:\InputTiff";
-                string outputDir = @"C:\OutputWebP";
+                string inputDirectory = @"C:\InputTiff";
+                string outputDirectory = @"C:\OutputWebP";
 
-                // Ensure base output directory exists
-                Directory.CreateDirectory(outputDir);
-
-                string[] tiffFiles = Directory.GetFiles(inputDir, "*.tif");
-                string[] tiffFilesAlt = Directory.GetFiles(inputDir, "*.tiff");
-                var allFiles = tiffFiles.Concat(tiffFilesAlt).ToArray();
-
-                foreach (var inputPath in allFiles)
+                string[] files = Directory.GetFiles(inputDirectory, "*.*", SearchOption.TopDirectoryOnly);
+                foreach (string inputPath in files)
                 {
+                    string ext = Path.GetExtension(inputPath).ToLowerInvariant();
+                    if (ext != ".tif" && ext != ".tiff")
+                        continue;
+
                     if (!File.Exists(inputPath))
                     {
                         Console.Error.WriteLine($"File not found: {inputPath}");
                         return;
                     }
 
-                    string timestamp = DateTime.Now.ToString("yyyyMMddHHmmss");
-                    string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
-                    string outputFileName = $"{fileNameWithoutExt}_{timestamp}.webp";
-                    string outputPath = Path.Combine(outputDir, outputFileName);
-
-                    // Ensure directory for the output file exists
-                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
                     using (Image image = Image.Load(inputPath))
                     {
-                        var options = new WebPOptions();
+                        string timestamp = DateTime.Now.ToString("yyyyMMddHHmmss");
+                        string baseName = Path.GetFileNameWithoutExtension(inputPath);
+                        string outputFileName = $"{baseName}_{timestamp}.webp";
+                        string outputPath = Path.Combine(outputDirectory, outputFileName);
+
+                        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                        WebPOptions options = new WebPOptions();
                         image.Save(outputPath, options);
                     }
                 }
@@ -63,9 +59,9 @@ namespace BatchTiffToWebP
 
 /*
  * Real-World Use Cases:
- * 1. When you need to migrate a large collection of high‑resolution TIFF scans to the smaller WebP format for web delivery while preserving the original filenames with a processing timestamp.
- * 2. When an automated nightly job must convert newly added TIFF assets in a folder to WebP and store them with unique names to avoid overwriting previous exports.
- * 3. When you want to create timestamped WebP thumbnails from archival TIFF documents for version‑controlled content management systems.
- * 4. When a digital asset pipeline requires batch conversion of TIFF medical images to WebP for faster loading in browser‑based viewers, with each file uniquely identified by a timestamp.
- * 5. When you are building a C# utility that processes a directory of TIFF files, saves them as WebP, and ensures the output directory structure exists before writing each file.
+ * 1. When you need to archive a collection of scanned TIFF documents as smaller WebP files while preserving the original name and adding a timestamp for version tracking.
+ * 2. When a web application must serve legacy TIFF images in the modern WebP format to improve page load speed, and each output file must have a unique name to avoid caching conflicts.
+ * 3. When an automated build or CI pipeline processes a folder of high‑resolution TIFF assets and converts them to WebP for inclusion in a mobile app, appending a timestamp to each file to ensure the latest assets are used.
+ * 4. When a digital asset management system requires batch conversion of TIFF photos to WebP and needs the output filenames to include the conversion date and time for audit purposes.
+ * 5. When a developer creates a scheduled task that periodically converts newly added TIFF images in a directory to WebP, naming each file with the original base name and a timestamp to prevent overwriting existing files.
  */
