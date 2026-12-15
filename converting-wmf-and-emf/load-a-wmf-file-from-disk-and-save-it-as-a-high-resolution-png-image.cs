@@ -1,9 +1,9 @@
-// HOW-TO: Convert WMF to High Resolution PNG with 300 DPI in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert WMF to High Resolution PNG Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -19,8 +19,8 @@ class Program
     {
         try
         {
-            string inputPath = "data/input.wmf";
-            string outputPath = "output/highres.png";
+            string inputPath = "data\\sample.wmf";
+            string outputPath = "output\\sample.png";
 
             if (!File.Exists(inputPath))
             {
@@ -32,17 +32,17 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
+                var rasterizationOptions = new WmfRasterizationOptions
+                {
+                    PageWidth = 2000,
+                    PageHeight = 2000,
+                    BackgroundColor = Aspose.Imaging.Color.White,
+                    RenderMode = WmfRenderMode.Auto
+                };
+
                 var pngOptions = new PngOptions
                 {
-                    VectorRasterizationOptions = new WmfRasterizationOptions
-                    {
-                        // Set a high resolution (e.g., 300 DPI) by defining page size in pixels
-                        PageWidth = 3000,
-                        PageHeight = 3000,
-                        BackgroundColor = Color.White,
-                        // Optional: improve text rendering
-                        RenderMode = WmfRenderMode.Auto
-                    }
+                    VectorRasterizationOptions = rasterizationOptions
                 };
 
                 image.Save(outputPath, pngOptions);
@@ -57,9 +57,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display vector WMF graphics on web pages that only support raster PNG images, you can rasterize them at high resolution for crisp rendering.
- * 2. When generating printable assets from legacy WMF diagrams, converting them to a 300‑dpi PNG ensures the output meets print quality standards.
- * 3. When creating thumbnails or previews of WMF files for a document management system, saving them as high‑resolution PNGs preserves detail for zoom‑in functionality.
- * 4. When migrating old Windows Metafile assets to a cross‑platform .NET application, converting them to PNG allows consistent image handling across operating systems.
- * 5. When performing batch processing of WMF logos to embed them in marketing materials, using Aspose.Imaging to export high‑resolution PNGs automates the workflow.
+ * 1. When a developer needs to generate printable‑quality PNGs from legacy WMF vector drawings for reports or documentation.
+ * 2. When an application must batch‑convert WMF icons into high‑resolution PNG assets for modern UI designs.
+ * 3. When a web service receives WMF files and must render them as raster images with a white background for browser display.
+ * 4. When a CAD or diagram tool exports drawings as WMF and the developer wants to create large‑size PNG previews for thumbnails.
+ * 5. When migrating old Windows Metafile graphics to a platform‑independent format while preserving detail by specifying custom page dimensions.
  */
