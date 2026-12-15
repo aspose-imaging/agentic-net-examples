@@ -1,60 +1,61 @@
-// HOW-TO: Merge Multiple Images Horizontally Into a JPEG With Aspose.Imaging C# (Aspose.Imaging for .NET)
+// HOW-TO: Merge Multiple PNG Files Horizontally With Error Handling In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-24
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using System.Collections.Generic;
+using System.Linq;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Jpeg;
+using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.Sources;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string[] inputPaths = { "input1.jpg", "input2.png", "input3.bmp" };
-        string outputPath = "output/merged.jpg";
-
         try
         {
-            foreach (var path in inputPaths)
+            string[] inputPaths = new string[] { "image1.png", "image2.png", "image3.png" };
+            string outputPath = "merged.png";
+
+            foreach (string inputPath in inputPaths)
             {
-                if (!File.Exists(path))
+                if (!File.Exists(inputPath))
                 {
-                    Console.Error.WriteLine($"File not found: {path}");
+                    Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            int totalWidth = 0;
-            int maxHeight = 0;
-
-            foreach (var path in inputPaths)
+            List<Size> sizes = new List<Size>();
+            foreach (string inputPath in inputPaths)
             {
-                using (RasterImage img = (RasterImage)Image.Load(path))
+                using (RasterImage img = (RasterImage)Image.Load(inputPath))
                 {
-                    totalWidth += img.Width;
-                    if (img.Height > maxHeight)
-                        maxHeight = img.Height;
+                    sizes.Add(img.Size);
                 }
             }
 
-            Source src = new FileCreateSource(outputPath, false);
-            JpegOptions options = new JpegOptions() { Source = src, Quality = 90 };
+            int newWidth = sizes.Sum(s => s.Width);
+            int newHeight = sizes.Max(s => s.Height);
 
-            using (JpegImage canvas = (JpegImage)Image.Create(options, totalWidth, maxHeight))
+            Source outSource = new FileCreateSource(outputPath, false);
+            PngOptions pngOptions = new PngOptions() { Source = outSource };
+
+            using (RasterImage canvas = (RasterImage)Image.Create(pngOptions, newWidth, newHeight))
             {
                 int offsetX = 0;
-                foreach (var path in inputPaths)
+                foreach (string inputPath in inputPaths)
                 {
-                    using (RasterImage img = (RasterImage)Image.Load(path))
+                    using (RasterImage img = (RasterImage)Image.Load(inputPath))
                     {
                         Rectangle bounds = new Rectangle(offsetX, 0, img.Width, img.Height);
                         canvas.SaveArgb32Pixels(bounds, img.LoadArgb32Pixels(img.Bounds));
@@ -73,9 +74,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to combine several photos of different formats into a single side‑by‑side JPEG for a web gallery.
- * 2. When an application must generate a composite image from user‑uploaded pictures while ensuring the output folder exists.
- * 3. When you want to create a high‑quality JPEG collage from PNG and BMP files and handle missing files gracefully.
- * 4. When a batch process has to stitch product images together for a catalog and must catch file‑access errors.
- * 5. When you are building a reporting tool that merges chart images into one JPEG and needs robust exception handling.
+ * 1. When you need to combine several product photos into one wide banner while ensuring missing or locked files are reported gracefully.
+ * 2. When generating a single sprite sheet from individual UI icons for a game and want to handle file‑not‑found errors automatically.
+ * 3. When creating a printable collage of scanned documents in PNG format and must avoid crashes if any source file is inaccessible.
+ * 4. When building a web service that stitches uploaded PNG screenshots side‑by‑side and requires robust exception handling for file I/O.
+ * 5. When automating the preparation of a multi‑page PDF cover image by merging PNG pages and need to catch permission or path errors.
  */
