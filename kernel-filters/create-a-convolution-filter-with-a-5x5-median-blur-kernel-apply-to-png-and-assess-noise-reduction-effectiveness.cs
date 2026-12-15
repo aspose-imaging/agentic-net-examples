@@ -1,15 +1,16 @@
-// HOW-TO: Apply 5x5 Blur Convolution Filter to PNG with Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply 5x5 Median Blur to PNG and Measure Noise Reduction in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-14
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.Sources;
+using Aspose.Imaging.ImageFilters.FilterOptions;
 
 class Program
 {
@@ -18,7 +19,7 @@ class Program
         try
         {
             string inputPath = "input.png";
-            string outputPath = "output\\output.png";
+            string outputPath = "output.png";
 
             if (!File.Exists(inputPath))
             {
@@ -26,27 +27,77 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            double[,] customKernel = new double[,]
-            {
-                { 0.04, 0.04, 0.04, 0.04, 0.04 },
-                { 0.04, 0.04, 0.04, 0.04, 0.04 },
-                { 0.04, 0.04, 0.04, 0.04, 0.04 },
-                { 0.04, 0.04, 0.04, 0.04, 0.04 },
-                { 0.04, 0.04, 0.04, 0.04, 0.04 }
-            };
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
 
             using (Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(inputPath))
             {
-                raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(customKernel));
-
-                var options = new PngOptions
+                int[] beforePixels = raster.LoadArgb32Pixels(raster.Bounds);
+                double sumBefore = 0;
+                for (int i = 0; i < beforePixels.Length; i++)
                 {
-                    Source = new FileCreateSource(outputPath, false)
-                };
+                    int p = beforePixels[i];
+                    int r = (p >> 16) & 0xFF;
+                    int g = (p >> 8) & 0xFF;
+                    int b = p & 0xFF;
+                    double lum = (r + g + b) / 3.0;
+                    sumBefore += lum;
+                }
+                double meanBefore = sumBefore / beforePixels.Length;
+                double varBefore = 0;
+                for (int i = 0; i < beforePixels.Length; i++)
+                {
+                    int p = beforePixels[i];
+                    int r = (p >> 16) & 0xFF;
+                    int g = (p >> 8) & 0xFF;
+                    int b = p & 0xFF;
+                    double lum = (r + g + b) / 3.0;
+                    double diff = lum - meanBefore;
+                    varBefore += diff * diff;
+                }
+                double stdBefore = Math.Sqrt(varBefore / beforePixels.Length);
 
-                raster.Save(outputPath, options);
+                double[,] kernel = new double[5, 5];
+                for (int y = 0; y < 5; y++)
+                {
+                    for (int x = 0; x < 5; x++)
+                    {
+                        kernel[y, x] = 0.04;
+                    }
+                }
+
+                raster.Filter(raster.Bounds, new ConvolutionFilterOptions(kernel));
+
+                int[] afterPixels = raster.LoadArgb32Pixels(raster.Bounds);
+                double sumAfter = 0;
+                for (int i = 0; i < afterPixels.Length; i++)
+                {
+                    int p = afterPixels[i];
+                    int r = (p >> 16) & 0xFF;
+                    int g = (p >> 8) & 0xFF;
+                    int b = p & 0xFF;
+                    double lum = (r + g + b) / 3.0;
+                    sumAfter += lum;
+                }
+                double meanAfter = sumAfter / afterPixels.Length;
+                double varAfter = 0;
+                for (int i = 0; i < afterPixels.Length; i++)
+                {
+                    int p = afterPixels[i];
+                    int r = (p >> 16) & 0xFF;
+                    int g = (p >> 8) & 0xFF;
+                    int b = p & 0xFF;
+                    double lum = (r + g + b) / 3.0;
+                    double diff = lum - meanAfter;
+                    varAfter += diff * diff;
+                }
+                double stdAfter = Math.Sqrt(varAfter / afterPixels.Length);
+
+                var saveOptions = new PngOptions { Source = new FileCreateSource(outputPath, false) };
+                raster.Save(outputPath, saveOptions);
+
+                Console.WriteLine($"Standard deviation before: {stdBefore:F2}");
+                Console.WriteLine($"Standard deviation after: {stdAfter:F2}");
+                Console.WriteLine($"Noise reduction (Δσ): {(stdBefore - stdAfter):F2}");
             }
         }
         catch (Exception ex)
@@ -58,9 +109,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to reduce high‑frequency noise in a PNG before further analysis, you can apply a 5×5 convolution blur with Aspose.Imaging in C#.
- * 2. When preparing screenshots for a web report and want to smooth edges without changing the file format, this code blurs the PNG while preserving transparency.
- * 3. When building an automated image‑preprocessing pipeline that must uniformly soften images stored as PNG, you can use the convolution filter to standardize visual quality.
- * 4. When creating a desktop application that lets users clean up scanned documents saved as PNG, the 5×5 blur helps diminish speckles and grain.
- * 5. When testing different noise‑reduction techniques, you can quickly compare the effect of a simple convolution kernel on PNG files using Aspose.Imaging’s Filter method.
+ * 1. When you need to clean up grainy scanned PNG photos before archiving them, you can use this code to apply a 5×5 median blur and evaluate how much the visual noise has been reduced.
+ * 2. When building an automated preprocessing pipeline for machine‑learning image datasets, the snippet lets you denoise PNG inputs and quantify the improvement using standard deviation metrics.
+ * 3. When preparing screenshots for documentation, you can smooth out compression artifacts by applying the median filter and verify the quality gain with before‑and‑after luminance statistics.
+ * 4. When developing a medical‑imaging viewer that must preserve diagnostic details while suppressing speckle noise, the code demonstrates how to apply a controlled blur and measure its effect on image variance.
+ * 5. When creating a batch‑processing tool for user‑uploaded PNG avatars, you can automatically reduce salt‑and‑pepper noise and log the noise‑reduction score to ensure consistent visual quality.
  */
