@@ -1,19 +1,17 @@
-// HOW-TO: Fill a Polygon Shape in BMP Image Using Aspose.Imaging C# (Aspose.Imaging for .NET)
+// HOW-TO: Create PNG with Filled Black Triangle Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-13
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Bmp;
-using Aspose.Imaging.Brushes;
 using Aspose.Imaging.Shapes;
-using Aspose.Imaging.Sources;
+using Aspose.Imaging.Brushes;
 
 class Program
 {
@@ -21,41 +19,34 @@ class Program
     {
         try
         {
-            string outputPath = "output.bmp";
-
+            string outputPath = "output\\output.png";
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            int width = 500;
-            int height = 500;
-
-            BmpOptions options = new BmpOptions();
-            options.Source = new FileCreateSource(outputPath, false);
-
-            using (Image image = Image.Create(options, width, height))
+            using (Image image = Image.Create(new PngOptions(), 500, 500))
             {
-                Graphics graphics = new Graphics(image);
+                var graphicsPath = new GraphicsPath();
 
-                GraphicsPath path = new GraphicsPath();
+                var figure = new Figure();
 
-                Figure figure = new Figure();
-
-                Aspose.Imaging.PointF[] points = new Aspose.Imaging.PointF[]
+                var points = new PointF[]
                 {
-                    new Aspose.Imaging.PointF(100, 100),
-                    new Aspose.Imaging.PointF(400, 100),
-                    new Aspose.Imaging.PointF(250, 400)
+                    new PointF(100, 100),
+                    new PointF(400, 100),
+                    new PointF(250, 400)
                 };
 
-                PolygonShape polygon = new PolygonShape(points);
-                figure.AddShape(polygon);
-                path.AddFigure(figure);
+                var polygonShape = new PolygonShape(points);
+                figure.AddShape(polygonShape);
+                graphicsPath.AddFigure(figure);
 
-                using (SolidBrush brush = new SolidBrush(Aspose.Imaging.Color.Black))
+                using (var solidBrush = new SolidBrush(Color.Black))
                 {
-                    graphics.FillPath(brush, path);
+                    var graphics = new Graphics(image);
+                    graphics.Clear(Color.White);
+                    graphics.FillPath(solidBrush, graphicsPath);
                 }
 
-                image.Save();
+                image.Save(outputPath, new PngOptions());
             }
         }
         catch (Exception ex)
@@ -67,9 +58,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to programmatically generate a BMP file with a custom‑drawn triangle for reports or thumbnails.
- * 2. When you want to overlay a solid‑filled polygon onto an existing canvas using Aspose.Imaging’s GraphicsPath in C#.
- * 3. When you are creating vector‑based graphics such as icons or schematics that require precise point coordinates and solid color fills.
- * 4. When you need to automate the production of raster images with geometric shapes for testing image‑processing pipelines.
- * 5. When you are building a server‑side service that renders simple shapes into BMP images without relying on GDI+.
+ * 1. When you need to programmatically generate a PNG badge that contains a solid black triangular logo for a web application.
+ * 2. When creating dynamic report graphics that require drawing custom polygon shapes, such as arrows or markers, directly onto an image file.
+ * 3. When building a server‑side image processing service that produces simple geometric illustrations, like a filled triangle, without using external design tools.
+ * 4. When automating the creation of placeholder images with specific shapes and colors for UI mockups or testing image upload features.
+ * 5. When integrating Aspose.Imaging into a C# application to render vector‑based shapes into raster PNG files for printing or PDF embedding.
  */
