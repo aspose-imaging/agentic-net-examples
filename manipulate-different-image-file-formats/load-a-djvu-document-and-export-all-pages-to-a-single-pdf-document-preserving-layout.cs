@@ -1,55 +1,62 @@
-// HOW-TO: Convert Multi‑Page DjVu Document To Single PDF In C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert DjVu Document to Multi‑Page PDF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
-using Aspose.Imaging.FileFormats.Djvu;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Djvu;
 
-class Program
+namespace DjvuToPdfExport
 {
-    static void Main()
+    class Program
     {
-        try
+        static void Main()
         {
-            string inputPath = "input.djvu";
-            string outputPath = "output.pdf";
-
-            if (!File.Exists(inputPath))
+            try
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+                // Hardcoded input and output paths
+                string inputPath = "input.djvu";
+                string outputPath = "output.pdf";
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (DjvuImage djvuImage = (DjvuImage)Image.Load(inputPath))
-            {
-                var pdfOptions = new PdfOptions
+                // Validate input file existence
+                if (!File.Exists(inputPath))
                 {
-                    MultiPageOptions = new DjvuMultiPageOptions()
-                };
-                djvuImage.Save(outputPath, pdfOptions);
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
+                }
+
+                // Ensure output directory exists
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+
+                // Load DjVu document
+                using (DjvuImage djvuImage = (DjvuImage)Image.Load(inputPath))
+                {
+                    // Prepare PDF export options
+                    PdfOptions pdfOptions = new PdfOptions();
+
+                    // Export all pages to a single PDF preserving layout
+                    djvuImage.Save(outputPath, pdfOptions);
+                }
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Error: {ex.Message}");
+            }
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to archive scanned books stored as DjVu files by converting the entire multi‑page document into a single PDF for easy distribution.
- * 2. When a web application must generate PDF previews of user‑uploaded DjVu files without losing the original page layout.
- * 3. When an automated batch process has to transform a collection of DjVu manuals into PDF format for compliance reporting.
- * 4. When integrating document conversion into a C# desktop tool that consolidates DjVu lecture notes into one PDF for printing.
- * 5. When a cloud service requires converting DjVu invoices into PDF to attach them to email notifications while preserving each page’s formatting.
+ * 1. When you need to archive scanned books stored as DjVu files into a searchable PDF portfolio while keeping the original page layout.
+ * 2. When a web application must convert user‑uploaded DjVu manuals into a single PDF for easy viewing on browsers and mobile devices.
+ * 3. When a document‑management system requires batch conversion of multi‑page DjVu reports into PDF format for compliance and printing.
+ * 4. When integrating Aspose.Imaging in a C# service to transform DjVu technical drawings into PDF documents without losing visual fidelity.
+ * 5. When automating the migration of legacy DjVu archives to PDF to consolidate files and simplify distribution to non‑DjVu users.
  */
