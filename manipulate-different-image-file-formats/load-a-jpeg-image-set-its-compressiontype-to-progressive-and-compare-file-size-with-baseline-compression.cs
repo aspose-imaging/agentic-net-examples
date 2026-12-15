@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -28,19 +28,15 @@ class Program
                 return;
             }
 
-            // Ensure output directories exist
             Directory.CreateDirectory(Path.GetDirectoryName(baselinePath));
             Directory.CreateDirectory(Path.GetDirectoryName(progressivePath));
 
-            // Load the JPEG image
             using (Image image = Image.Load(inputPath))
             {
-                // Save baseline (default compression)
                 var baselineOptions = new JpegOptions();
                 image.Save(baselinePath, baselineOptions);
             }
 
-            // Load again for progressive save
             using (Image image = Image.Load(inputPath))
             {
                 var progressiveOptions = new JpegOptions
@@ -50,12 +46,12 @@ class Program
                 image.Save(progressivePath, progressiveOptions);
             }
 
-            // Compare file sizes
             long baselineSize = new FileInfo(baselinePath).Length;
             long progressiveSize = new FileInfo(progressivePath).Length;
 
-            Console.WriteLine($"Baseline size: {baselineSize} bytes");
-            Console.WriteLine($"Progressive size: {progressiveSize} bytes");
+            Console.WriteLine($"Baseline JPEG size: {baselineSize} bytes");
+            Console.WriteLine($"Progressive JPEG size: {progressiveSize} bytes");
+            Console.WriteLine($"Size difference (progressive - baseline): {progressiveSize - baselineSize} bytes");
         }
         catch (Exception ex)
         {
@@ -66,9 +62,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to determine whether using progressive JPEG compression reduces bandwidth for web page images.
- * 2. When you want to generate two versions of a photo—standard and progressive—to compare their storage requirements before choosing a delivery format.
- * 3. When optimizing a mobile app’s asset bundle and you must verify that progressive JPEGs fit within a size budget.
- * 4. When performing automated quality checks in a CI pipeline to ensure that switching to progressive compression does not unexpectedly increase file size.
- * 5. When building a content‑management system that offers both baseline and progressive JPEG options and you need to log the size difference for analytics.
+ * 1. When you need to decide whether to use progressive JPEGs to reduce bandwidth for web pages, you can compare their file sizes against baseline JPEGs using this code.
+ * 2. When optimizing image assets for mobile apps, you can generate both standard and progressive JPEGs in C# and measure which format yields a smaller download size.
+ * 3. When creating an automated image processing pipeline, you may want to log the size difference between baseline and progressive JPEG compression to monitor storage savings.
+ * 4. When evaluating the impact of progressive JPEG compression on image quality versus file size, this code lets you generate both versions and compare their byte counts.
+ * 5. When building a reporting tool that tracks image compression efficiency across a product catalog, you can use this snippet to save baseline and progressive JPEGs and record their size differences.
  */

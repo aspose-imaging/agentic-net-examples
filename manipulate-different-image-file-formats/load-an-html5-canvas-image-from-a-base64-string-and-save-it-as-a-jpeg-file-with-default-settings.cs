@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-13
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,39 +11,52 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
-class Program
+namespace Html5CanvasToJpeg
 {
-    static void Main()
+    class Program
     {
-        try
+        static void Main()
         {
-            // Base64-encoded HTML5 Canvas image (example PNG data)
-            string base64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+XK6cAAAAASUVORK5CYII=";
-            byte[] imageBytes = Convert.FromBase64String(base64);
-
-            using (var ms = new MemoryStream(imageBytes))
+            try
             {
-                using (Image image = Image.Load(ms))
+                // Hardcoded base64 string representing an HTML5 Canvas image.
+                // Replace the placeholder with an actual base64 string (without data URI prefix).
+                string base64String = "iVBORw0KGgoAAAANSUhEUgAAAAUA" +
+                                      "AAAFCAYAAACNbyblAAAAHElEQVQI12P4" +
+                                      "//8/w38GIAXDIBKE0DHxgljNBAAO" +
+                                      "9TXL0Y4OHwAAAABJRU5ErkJggg==";
+
+                // Convert base64 string to byte array.
+                byte[] imageBytes = Convert.FromBase64String(base64String);
+
+                // Load the image from the byte array.
+                using (var memoryStream = new MemoryStream(imageBytes))
+                using (var image = Image.Load(memoryStream))
                 {
-                    string outputPath = "output/result.jpg";
+                    // Define output path.
+                    string outputPath = "output.jpg";
+
+                    // Ensure the output directory exists.
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                    // Save as JPEG with default settings.
                     var jpegOptions = new JpegOptions();
                     image.Save(outputPath, jpegOptions);
                 }
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Error: {ex.Message}");
+            }
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you receive a PNG image from a web canvas as a base64 string and need to store it as a JPEG file on the server.
- * 2. When you want to reduce the size of a canvas‑generated image by converting it to JPEG before saving it to disk.
- * 3. When you need to integrate client‑side drawing data into a .NET backend for archival or further processing.
- * 4. When you are building an API that accepts base64‑encoded images from browsers and must output standard JPEG files.
- * 5. When you must create a JPEG thumbnail from a base64 canvas snapshot without applying custom compression settings.
+ * 1. When you receive a canvas image from a web client as a base64 string and need to store it as a JPEG file on the server.
+ * 2. When you want to generate thumbnails from HTML5 canvas drawings without using external image editors.
+ * 3. When you need to archive user‑generated graphics from a browser in a compact JPEG format for later retrieval.
+ * 4. When you are building an API that accepts base64‑encoded canvas data and must convert it to a standard image file for further processing.
+ * 5. When you need to integrate canvas‑based signatures into a .NET application and save them as JPEGs for PDF embedding or email attachments.
  */

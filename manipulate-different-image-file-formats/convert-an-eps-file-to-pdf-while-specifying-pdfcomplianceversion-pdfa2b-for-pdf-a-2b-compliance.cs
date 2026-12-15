@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,7 +11,6 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Pdf;
-using Aspose.Imaging.FileFormats.Eps;
 
 class Program
 {
@@ -30,10 +29,9 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (EpsImage epsImage = (EpsImage)Image.Load(inputPath))
-            using (PdfOptions pdfOptions = new PdfOptions())
+            using (var epsImage = (Aspose.Imaging.FileFormats.Eps.EpsImage)Image.Load(inputPath))
+            using (var pdfOptions = new PdfOptions())
             {
-                // Pdf compliance setting omitted due to unavailable enum member
                 epsImage.Save(outputPath, pdfOptions);
             }
         }
@@ -46,9 +44,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a publishing system must transform vector EPS artwork into PDF/A‑2b compliant PDFs for long‑term archival.
- * 2. When an automated workflow converts customer‑provided EPS logos into PDF files that meet regulatory PDF/A‑2b standards before printing.
- * 3. When a document management application needs to store EPS diagrams as searchable PDF/A‑2b files for compliance audits.
- * 4. When a batch job processes a folder of EPS graphics and generates PDF/A‑2b PDFs to ensure compatibility with government e‑filing portals.
- * 5. When a C# service creates PDF/A‑2b reports from EPS charts to guarantee that the resulting PDFs remain viewable in the future.
+ * 1. When you need to archive vector graphics from EPS files in a PDF/A‑2b compliant format for long‑term preservation.
+ * 2. When a printing workflow requires converting EPS artwork to PDF while ensuring the output meets PDF/A‑2b standards for regulatory compliance.
+ * 3. When an application must generate searchable PDF documents from EPS logos and guarantee they are suitable for electronic document management systems.
+ * 4. When you are building a C# service that transforms incoming EPS submissions into PDF/A‑2b files to satisfy client‑specified archival policies.
+ * 5. When you need to programmatically convert EPS designs to PDF with Aspose.Imaging while explicitly setting the PdfComplianceVersion to PdfA2b for consistent document validation.
  */

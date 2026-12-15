@@ -1,16 +1,15 @@
-// HOW-TO: Convert JPEG to Grayscale Image Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert JPEG Image to Grayscale and Save with Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Jpeg;
 
 class Program
 {
@@ -31,11 +30,15 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                var jpegOptions = new JpegOptions
+                RasterCachedImage raster = image as RasterCachedImage;
+                if (raster != null)
                 {
-                    ColorType = JpegCompressionColorMode.Grayscale
-                };
-                image.Save(outputPath, jpegOptions);
+                    if (!raster.IsCached) raster.CacheData();
+                    raster.Grayscale();
+                }
+
+                JpegOptions options = new JpegOptions();
+                image.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -47,9 +50,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to reduce file size for web thumbnails by converting color JPEGs to grayscale before uploading.
- * 2. When generating print‑ready documents that require all images in grayscale to meet publishing standards.
- * 3. When creating a batch script that normalizes a photo archive to grayscale for consistent visual style in a gallery.
- * 4. When preprocessing images for machine‑learning models that expect single‑channel grayscale input.
- * 5. When developing a C# desktop application that saves user‑edited photos as grayscale JPEGs for artistic effects.
+ * 1. When you need to generate black‑and‑white versions of user‑uploaded JPEG photos for printing or archival purposes.
+ * 2. When a web application must reduce file size by converting color JPEGs to grayscale before serving them to bandwidth‑limited clients.
+ * 3. When an image‑processing pipeline requires all JPEG assets to share a consistent grayscale color space for computer‑vision analysis.
+ * 4. When you want to batch‑process product catalog images, converting each JPEG to grayscale while preserving EXIF data using C#.
+ * 5. When a desktop utility must ensure a JPEG is cached, transformed to grayscale, and saved with default JPEG options for downstream workflows.
  */

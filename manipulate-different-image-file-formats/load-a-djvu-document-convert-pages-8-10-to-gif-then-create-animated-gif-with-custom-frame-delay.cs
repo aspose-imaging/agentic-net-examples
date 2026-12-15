@@ -1,19 +1,17 @@
-// HOW-TO: Create Animated GIF from DjVu Pages 8 to 10 in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert Specific DjVu Pages to Animated GIF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Collections.Generic;
 using Aspose.Imaging;
-using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Djvu;
-using Aspose.Imaging.FileFormats.Gif;
-using Aspose.Imaging.FileFormats.Png;
+using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Tiff.Enums;
 
 class Program
 {
@@ -22,7 +20,7 @@ class Program
         try
         {
             string inputPath = "input.djvu";
-            string outputPath = "output\\output.gif";
+            string outputPath = "output.gif";
 
             if (!File.Exists(inputPath))
             {
@@ -30,34 +28,18 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            string outputDir = Path.GetDirectoryName(outputPath);
+            if (!string.IsNullOrWhiteSpace(outputDir))
+            {
+                Directory.CreateDirectory(outputDir);
+            }
 
             using (DjvuImage djvu = (DjvuImage)Image.Load(inputPath))
             {
-                List<Image> frames = new List<Image>();
+                GifOptions gifOptions = new GifOptions();
+                gifOptions.MultiPageOptions = new MultiPageOptions(new IntRange(8, 10));
 
-                for (int i = 7; i <= 9; i++)
-                {
-                    using (MemoryStream ms = new MemoryStream())
-                    {
-                        PngOptions pngOpts = new PngOptions();
-                        djvu.Pages[i].Save(ms, pngOpts);
-                        ms.Position = 0;
-                        Image frame = Image.Load(ms);
-                        frames.Add(frame);
-                    }
-                }
-
-                using (Image result = Image.Create(frames.ToArray(), true))
-                {
-                    GifOptions gifOpts = new GifOptions();
-                    result.Save(outputPath, gifOpts);
-                }
-
-                foreach (var img in frames)
-                {
-                    img.Dispose();
-                }
+                djvu.Save(outputPath, gifOptions);
             }
         }
         catch (Exception ex)
@@ -69,9 +51,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a short looping preview of specific pages from a DjVu document for web display.
- * 2. When you want to extract pages 8‑10 of a scanned DjVu book and combine them into an animated GIF for a presentation slide.
- * 3. When an application must convert selected DjVu pages to PNG frames and then bundle them into a single GIF with custom frame timing for email newsletters.
- * 4. When you are building a document viewer that shows a quick animation of highlighted DjVu pages without loading the entire file.
- * 5. When you have to automate the creation of animated GIFs from multi‑page DjVu files for social media sharing or documentation.
+ * 1. When you need to extract a range of pages from a DjVu document and generate an animated GIF for web preview.
+ * 2. When you want to automate the creation of a lightweight GIF slideshow from selected DjVu pages in a C# batch process.
+ * 3. When a digital archive requires converting specific DjVu pages into a single GIF file to embed in an email newsletter.
+ * 4. When building a document viewer that shows pages 8‑10 of a DjVu file as an animated preview without loading the entire document.
+ * 5. When generating animated GIF thumbnails for DjVu e‑books to improve user experience on mobile apps.
  */

@@ -3,13 +3,13 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Bmp;
 
 class Program
 {
@@ -28,15 +28,19 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (RasterImage image = (RasterImage)Image.Load(inputPath))
+            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
             {
-                image.CacheData();
+                using (Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)image)
+                {
+                    if (!raster.IsCached)
+                        raster.CacheData();
 
-                var cropRect = new Rectangle(50, 30, 200, 150);
-                image.Crop(cropRect);
+                    // Define the crop rectangle (x, y, width, height)
+                    Aspose.Imaging.Rectangle cropRect = new Aspose.Imaging.Rectangle(50, 30, 200, 150);
+                    raster.Crop(cropRect);
 
-                var options = new BmpOptions();
-                image.Save(outputPath, options);
+                    raster.Save(outputPath, new BmpOptions());
+                }
             }
         }
         catch (Exception ex)
@@ -48,9 +52,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to extract a specific area from a large BMP scan for a thumbnail or preview in a C# desktop application.
- * 2. When you must isolate a region of a bitmap map (e.g., a section of a floor plan) before sending it to a reporting service.
- * 3. When an automated batch process has to trim borders from scanned documents saved as BMP files using Aspose.Imaging.
- * 4. When a game development tool requires cutting sprite sheets stored in BMP format into individual frames programmatically.
- * 5. When a legacy system stores images as BMP and you need to programmatically crop a region for further analysis or OCR.
+ * 1. When you need to extract a specific area from a large BMP screenshot for a UI thumbnail in a C# desktop application.
+ * 2. When generating printable cut‑out sections from scanned BMP documents before sending them to a laser cutter.
+ * 3. When creating custom sprite sheets by cropping individual frames from a BMP sprite atlas in a game built with .NET.
+ * 4. When preprocessing BMP medical images to isolate a region of interest for further analysis in a diagnostic tool.
+ * 5. When automating batch processing to remove unwanted borders from BMP files before archiving them in a file‑management system.
  */

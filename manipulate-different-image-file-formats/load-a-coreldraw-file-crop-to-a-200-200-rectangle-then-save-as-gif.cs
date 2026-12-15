@@ -1,9 +1,9 @@
-// HOW-TO: Crop CorelDRAW Image to 200x200 and Save as GIF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Crop CorelDRAW File to 200x200 and Save as GIF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,19 +18,19 @@ class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "Input\\sample.cdr";
+        string outputPath = "Output\\output.gif";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
         try
         {
-            string inputPath = "Input/input.cdr";
-            string outputPath = "Output/output.gif";
-
-            if (!File.Exists(inputPath))
-            {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
             using (CdrImage cdr = (CdrImage)Image.Load(inputPath))
             {
                 using (MemoryStream ms = new MemoryStream())
@@ -44,11 +44,12 @@ class Program
                         }
                     });
                     ms.Position = 0;
-
                     using (RasterImage raster = (RasterImage)Image.Load(ms))
                     {
-                        raster.Crop(new Rectangle(0, 0, 200, 200));
-                        raster.Save(outputPath, new GifOptions());
+                        var cropRect = new Rectangle(0, 0, 200, 200);
+                        raster.Crop(cropRect);
+                        var gifOptions = new GifOptions();
+                        raster.Save(outputPath, gifOptions);
                     }
                 }
             }
@@ -62,9 +63,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to extract a small thumbnail from a CorelDRAW design and deliver it as a lightweight GIF for web previews.
- * 2. When an automated pipeline must convert multi‑page CDR files into animated‑compatible GIFs after cropping a specific region.
- * 3. When a desktop application generates product icons by loading CDR artwork, cropping to a fixed size, and saving in GIF format for UI elements.
- * 4. When a batch process creates email‑friendly image attachments by converting CorelDRAW graphics to 200 × 200 GIFs.
- * 5. When a reporting tool requires a fixed‑size GIF snapshot of a CDR diagram to embed in PDF or HTML reports.
+ * 1. When you need to generate a small thumbnail GIF from a large CorelDRAW (CDR) illustration for web previews.
+ * 2. When an automated workflow must convert vector CDR pages to raster GIFs with a fixed 200 × 200 size for email newsletters.
+ * 3. When a desktop application has to extract a specific region of a CDR file and deliver it as a lightweight animated‑compatible GIF.
+ * 4. When a server‑side service processes user‑uploaded CDR files, crops them to a square area, and stores the result as GIF for caching.
+ * 5. When you want to rasterize a CDR document to PNG in memory first, then crop and save it as GIF without creating intermediate files on disk.
  */

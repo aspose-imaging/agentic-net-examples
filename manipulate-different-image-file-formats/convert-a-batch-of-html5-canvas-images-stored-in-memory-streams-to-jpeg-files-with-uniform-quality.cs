@@ -1,9 +1,9 @@
-// HOW-TO: Batch Convert Canvas Images to JPEG with Fixed Quality in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert HTML5 Canvas Streams to JPEG with Fixed Quality in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,7 +11,7 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
-namespace Html5CanvasToJpegBatch
+namespace Html5CanvasBatchToJpeg
 {
     class Program
     {
@@ -20,40 +20,43 @@ namespace Html5CanvasToJpegBatch
             try
             {
                 // Hardcoded input and output directories
-                string inputFolder = @"C:\InputCanvasImages";
-                string outputFolder = @"C:\OutputJpegImages";
+                string inputDirectory = "input";
+                string outputDirectory = "output";
 
-                // Ensure the output base directory exists
-                Directory.CreateDirectory(outputFolder);
-
-                // Get all files in the input folder
-                string[] inputFiles = Directory.GetFiles(inputFolder);
+                // Get all files from the input directory
+                string[] inputFiles = Directory.GetFiles(inputDirectory);
 
                 foreach (string inputPath in inputFiles)
                 {
+                    // Verify input file exists
                     if (!File.Exists(inputPath))
                     {
                         Console.Error.WriteLine($"File not found: {inputPath}");
                         return;
                     }
 
-                    // Build output path with .jpg extension
-                    string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
-                    string outputPath = Path.Combine(outputFolder, fileNameWithoutExt + ".jpg");
-
-                    // Ensure the output directory exists
-                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                    // Load image from file stream
-                    using (FileStream fs = new FileStream(inputPath, FileMode.Open, FileAccess.Read))
+                    // Load the image from a memory stream
+                    using (FileStream fileStream = File.OpenRead(inputPath))
+                    using (MemoryStream memoryStream = new MemoryStream())
                     {
-                        using (Image image = Image.Load(fs))
+                        fileStream.CopyTo(memoryStream);
+                        memoryStream.Position = 0;
+
+                        using (Image image = Image.Load(memoryStream))
                         {
                             // Set uniform JPEG quality
                             JpegOptions jpegOptions = new JpegOptions
                             {
-                                Quality = 90
+                                Quality = 90 // Adjust quality as needed
                             };
+
+                            // Prepare output path
+                            string outputPath = Path.Combine(
+                                outputDirectory,
+                                Path.GetFileNameWithoutExtension(inputPath) + ".jpg");
+
+                            // Ensure output directory exists
+                            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                             // Save as JPEG
                             image.Save(outputPath, jpegOptions);
@@ -71,9 +74,9 @@ namespace Html5CanvasToJpegBatch
 
 /*
  * Real-World Use Cases:
- * 1. When you need to export a collection of HTML5 Canvas drawings saved as files into JPEGs for web publishing while maintaining a consistent compression quality.
- * 2. When an automated server task must read canvas image streams, convert them to JPEG, and store them in a separate folder for downstream reporting.
- * 3. When a desktop utility has to process user‑generated canvas screenshots in bulk, applying a uniform 90 % JPEG quality to reduce file size without manual editing.
- * 4. When migrating legacy canvas assets to a standardized image format for a content‑management system, ensuring each output JPEG uses the same quality setting.
- * 5. When integrating Aspose.Imaging into a C# pipeline that reads image streams, converts them to JPEG, and saves them to a network share for archival purposes.
+ * 1. When you need to export a series of HTML5 canvas drawings saved as in‑memory streams into high‑quality JPEG files for web publishing.
+ * 2. When a server‑side C# service must process uploaded canvas images in bulk and store them as JPEGs with a consistent compression level.
+ * 3. When an automated build pipeline converts design mockups generated by a canvas editor into JPEG assets for inclusion in a mobile app.
+ * 4. When you want to archive user‑drawn canvas snapshots by converting them from streams to JPEGs while preserving a uniform visual quality.
+ * 5. When a desktop utility reads canvas image files from a folder, loads them via memory streams, and saves them as JPEGs for downstream image‑processing workflows.
  */

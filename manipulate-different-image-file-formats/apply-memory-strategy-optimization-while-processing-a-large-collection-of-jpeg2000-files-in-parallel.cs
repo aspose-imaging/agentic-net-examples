@@ -1,17 +1,19 @@
-// HOW-TO: Convert JPEG2000 Files to JPEG in Parallel with Memory Optimization in C# (Aspose.Imaging for .NET)
+// HOW-TO: Parallel Process Large JPEG2000 Files With Memory Optimization In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using System.Linq;
+using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Jpeg2000;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -19,8 +21,9 @@ class Program
     {
         try
         {
-            string inputDirectory = "Input";
-            string outputDirectory = "Output";
+            string baseDir = Directory.GetCurrentDirectory();
+            string inputDirectory = Path.Combine(baseDir, "Input");
+            string outputDirectory = Path.Combine(baseDir, "Output");
 
             if (!Directory.Exists(inputDirectory))
             {
@@ -34,26 +37,28 @@ class Program
                 Directory.CreateDirectory(outputDirectory);
             }
 
-            string[] files = Directory.GetFiles(inputDirectory, "*.jp2");
+            string[] files = Directory.GetFiles(inputDirectory, "*.*");
 
-            files.AsParallel().ForAll(inputPath =>
+            var jpeg2000Files = files.Where(f =>
+                f.EndsWith(".jp2", StringComparison.OrdinalIgnoreCase) ||
+                f.EndsWith(".j2k", StringComparison.OrdinalIgnoreCase) ||
+                f.EndsWith(".jpx", StringComparison.OrdinalIgnoreCase)).ToList();
+
+            System.Threading.Tasks.Parallel.ForEach(jpeg2000Files, filePath =>
             {
-                if (!File.Exists(inputPath))
+                if (!File.Exists(filePath))
                 {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    Console.Error.WriteLine($"File not found: {filePath}");
                     return;
                 }
 
-                string fileName = Path.GetFileNameWithoutExtension(inputPath);
-                string outputPath = Path.Combine(outputDirectory, fileName + ".jpg");
+                string outputPath = Path.Combine(outputDirectory, Path.GetFileName(filePath));
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                var loadOptions = new LoadOptions { BufferSizeHint = 100 };
-
-                using (Jpeg2000Image image = (Jpeg2000Image)Image.Load(inputPath, loadOptions))
+                using (Image image = Image.Load(filePath, new LoadOptions() { BufferSizeHint = 100 }))
                 {
-                    var jpegOptions = new JpegOptions();
-                    image.Save(outputPath, jpegOptions);
+                    Jpeg2000Options options = new Jpeg2000Options();
+                    image.Save(outputPath, options);
                 }
             });
         }
@@ -66,9 +71,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to batch‑convert a large set of JP2 satellite images to standard JPEGs while keeping RAM usage low.
- * 2. When you want to speed up image conversion by processing multiple JPEG2000 files simultaneously on a multi‑core server.
- * 3. When you must ensure each JP2 file is loaded with a custom buffer size to avoid out‑of‑memory errors during bulk processing.
- * 4. When you are building an automated pipeline that reads JP2 files from a folder, converts them to JPEG, and stores the results in another directory.
- * 5. When you need a simple C# solution that creates missing input or output folders, handles missing files gracefully, and logs errors during parallel image conversion.
+ * 1. When you need to convert or re‑save thousands of JP2, J2K, or JPX images quickly on a server without exhausting RAM.
+ * 2. When a batch image pipeline must read JPEG2000 files in parallel while limiting memory usage for large‑scale medical imaging archives.
+ * 3. When an automated workflow has to copy or re‑encode JPEG2000 assets into a new folder while preserving file names.
+ * 4. When a cloud‑based service processes user‑uploaded JPEG2000 pictures concurrently and wants to control buffer size to avoid out‑of‑memory errors.
+ * 5. When a desktop utility needs to scan a directory, load each JPEG2000 image with a small buffer, and save it unchanged for downstream processing.
  */

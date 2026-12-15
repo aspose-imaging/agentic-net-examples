@@ -1,19 +1,18 @@
-// HOW-TO: How To Load And Save A CMX Drawing With Aspose.Imaging In C# (Aspose.Imaging for .NET)
+// HOW-TO: Adjust Stroke Width of All Lines in a CMX Drawing Using C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
-using Aspose.Imaging.FileFormats.Cmx;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         string inputPath = "input.cmx";
         string outputPath = "output.cmx";
@@ -28,9 +27,42 @@ class Program
 
         try
         {
-            using (var image = (CmxImage)Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                image.Save(outputPath);
+                // Ensure we are working with a CMX image; otherwise, exit gracefully.
+                var imageType = image.GetType().Name;
+                if (imageType != "CmxImage")
+                {
+                    Console.Error.WriteLine("Unsupported image format. Expected a CMX file.");
+                    return;
+                }
+
+                // Use dynamic to access VectorObjects without compile‑time type knowledge.
+                dynamic cmxImage = image;
+                var vectorObjects = cmxImage.VectorObjects as System.Collections.IEnumerable;
+                if (vectorObjects == null)
+                {
+                    Console.Error.WriteLine("No vector objects found in the CMX image.");
+                    return;
+                }
+
+                const float newStrokeWidth = 2.0f;
+
+                foreach (var obj in vectorObjects)
+                {
+                    // Identify line objects by type name.
+                    var objType = obj.GetType().Name;
+                    if (objType == "CmxLine")
+                    {
+                        var strokeProp = obj.GetType().GetProperty("StrokeWidth");
+                        if (strokeProp != null && strokeProp.CanWrite)
+                        {
+                            strokeProp.SetValue(obj, newStrokeWidth);
+                        }
+                    }
+                }
+
+                cmxImage.Save(outputPath);
             }
         }
         catch (Exception ex)
@@ -42,9 +74,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to programmatically open a CorelDRAW CMX file in a .NET application to verify its integrity before further processing.
- * 2. When you want to copy a CMX drawing to a new location while ensuring it is saved using Aspose.Imaging’s native format handling.
- * 3. When you are building a batch job that reads multiple CMX files and re‑saves them to normalize file structure or update internal versioning.
- * 4. When you must load a CMX image to access its vector objects later, and the first step is to load and safely persist the file.
- * 5. When you need to integrate CMX support into a C# service that receives user‑uploaded drawings and stores them on the server without altering content.
+ * 1. When you need to standardize the visual weight of line objects in a legacy CMX CAD file before publishing.
+ * 2. When converting a batch of CMX drawings to ensure consistent line thickness for printing on technical documents.
+ * 3. When preparing a CMX illustration for overlay on a map and you must make all lines uniformly visible.
+ * 4. When updating an existing CMX diagram to match a new corporate style guide that specifies a 2‑pixel stroke.
+ * 5. When automating a workflow that modifies line attributes in CMX files without manually opening each drawing.
  */

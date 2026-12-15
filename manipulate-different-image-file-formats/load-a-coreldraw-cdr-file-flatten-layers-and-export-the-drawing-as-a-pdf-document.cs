@@ -3,24 +3,24 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Cdr;
+using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.cdr";
+        string outputPath = "output\\output.pdf";
+
         try
         {
-            string inputPath = "Input\\sample.cdr";
-            string outputPath = "Output\\result.pdf";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -31,11 +31,8 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                CdrImage cdr = (CdrImage)image;
-                using (PdfOptions pdfOptions = new PdfOptions())
-                {
-                    cdr.Save(outputPath, pdfOptions);
-                }
+                PdfOptions pdfOptions = new PdfOptions();
+                image.Save(outputPath, pdfOptions);
             }
         }
         catch (Exception ex)
@@ -47,9 +44,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a printable PDF from a CorelDRAW CDR file using Aspose.Imaging in an automated C# workflow.
- * 2. When a web service must accept CDR uploads and return PDF previews for user download with Aspose.Imaging.
- * 3. When batch processing a directory of CDR drawings to create PDF archives for document management in .NET.
- * 4. When integrating CorelDRAW artwork into a reporting system that only supports PDF output via C# code.
- * 5. When converting legacy CDR artwork to PDF to ensure compatibility with modern PDF viewers and printers.
+ * 1. When you need to programmatically generate a PDF version of a CorelDRAW design for printing or sharing without requiring CorelDRAW installed.
+ * 2. When an automated workflow must convert multiple CDR files to PDFs on a server using C# and Aspose.Imaging.
+ * 3. When you want to flatten all layers of a CDR drawing into a single PDF page for archival or compliance purposes.
+ * 4. When a web application needs to preview user‑uploaded CorelDRAW files as PDFs in the browser.
+ * 5. When integrating a document management system that stores drawings as PDFs, requiring conversion from CDR files via .NET code.
  */

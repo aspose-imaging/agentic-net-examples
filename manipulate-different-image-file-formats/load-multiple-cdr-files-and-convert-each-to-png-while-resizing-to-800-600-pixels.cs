@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -13,43 +13,53 @@ using Aspose.Imaging.ImageOptions;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            // Hardcoded input and output directories
-            string inputDirectory = @"C:\InputCdr";
-            string outputDirectory = @"C:\OutputPng";
+            string baseDir = Directory.GetCurrentDirectory();
+            string inputDirectory = Path.Combine(baseDir, "Input");
+            string outputDirectory = Path.Combine(baseDir, "Output");
 
-            // Get all CDR files in the input directory
-            string[] cdrFiles = Directory.GetFiles(inputDirectory, "*.cdr");
-
-            foreach (string inputPath in cdrFiles)
+            if (!Directory.Exists(inputDirectory))
             {
-                // Verify input file exists
+                Directory.CreateDirectory(inputDirectory);
+                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
+                return;
+            }
+
+            if (!Directory.Exists(outputDirectory))
+            {
+                Directory.CreateDirectory(outputDirectory);
+            }
+
+            string[] files = Directory.GetFiles(inputDirectory, "*.cdr");
+
+            foreach (string inputPath in files)
+            {
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
 
-                // Load the CDR file
+                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
+                string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".png");
+
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
                 using (Image image = Image.Load(inputPath))
                 {
-                    // Resize to 800x600
-                    image.Resize(800, 600);
-
-                    // Prepare output path
-                    string outputPath = Path.Combine(
-                        outputDirectory,
-                        Path.GetFileNameWithoutExtension(inputPath) + ".png");
-
-                    // Ensure output directory exists
-                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                    // Save as PNG
-                    var pngOptions = new PngOptions();
-                    image.Save(outputPath, pngOptions);
+                    PngOptions options = new PngOptions
+                    {
+                        VectorRasterizationOptions = new VectorRasterizationOptions
+                        {
+                            BackgroundColor = Color.White,
+                            PageWidth = 800,
+                            PageHeight = 600
+                        }
+                    };
+                    image.Save(outputPath, options);
                 }
             }
         }
@@ -62,9 +72,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate web‑ready thumbnails from a collection of CorelDRAW drawings.
- * 2. When a design workflow requires converting legacy CDR assets to PNG for cross‑platform compatibility.
- * 3. When automating the preparation of print‑ready images by resizing them to a standard 800×600 resolution.
- * 4. When migrating a folder of CDR files to a format that can be displayed in browsers without additional plugins.
- * 5. When building a batch processing tool that processes multiple vector files and outputs uniformly sized raster images.
+ * 1. When you need to generate web‑ready 800×600 PNG thumbnails from a collection of CorelDRAW (CDR) files.
+ * 2. When an automated build pipeline must transform multiple legacy CDR assets into PNG format for a content management system.
+ * 3. When you want to resize several vector designs to a fixed 800×600 resolution for preview images before printing.
+ * 4. When a desktop application has to batch‑process user‑uploaded CDR files and save them as PNGs for further editing.
+ * 5. When migrating a design library to a platform that only supports raster PNG images at a standard size.
  */

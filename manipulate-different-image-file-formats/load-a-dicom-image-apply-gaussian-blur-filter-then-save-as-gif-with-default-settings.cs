@@ -3,42 +3,38 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Dicom;
-using Aspose.Imaging.FileFormats.Gif;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.dcm";
+        string outputPath = "output.gif";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
         try
         {
-            string inputPath = "input.dcm";
-            string outputPath = "output\\output.gif";
-
-            if (!File.Exists(inputPath))
+            using (DicomImage dicom = (DicomImage)Aspose.Imaging.Image.Load(inputPath))
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (DicomImage dicom = (DicomImage)Image.Load(inputPath))
-            {
-                RasterImage raster = (RasterImage)dicom;
-                var rect = new Rectangle(0, 0, raster.Width, raster.Height);
                 var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.0);
-                raster.Filter(rect, blurOptions);
+                dicom.Filter((Aspose.Imaging.Rectangle)dicom.Bounds, blurOptions);
 
-                var gifOptions = new GifOptions();
-                raster.Save(outputPath, gifOptions);
+                GifOptions gifOptions = new GifOptions();
+                dicom.Save(outputPath, gifOptions);
             }
         }
         catch (Exception ex)
@@ -50,9 +46,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to anonymize patient details in a DICOM scan by blurring the image before sharing it as a lightweight GIF for web review.
- * 2. When converting high‑resolution medical DICOM images to animated GIFs for quick preview in a hospital’s mobile app, applying a Gaussian blur to reduce noise.
- * 3. When generating de‑identified GIF thumbnails of radiology images for inclusion in electronic health record reports.
- * 4. When preprocessing DICOM images with a Gaussian blur to smooth artifacts before exporting them to GIF format for machine‑learning training datasets.
- * 5. When creating GIF‑based visualizations of DICOM slices with a soft blur effect for presentation slides or educational material.
+ * 1. When a medical imaging application needs to anonymize patient details by blurring DICOM scans before sharing them as lightweight GIFs.
+ * 2. When a radiology web portal wants to display DICOM images with a soft focus effect and deliver them in a browser‑compatible GIF format.
+ * 3. When a research project requires batch processing of DICOM files to reduce noise using Gaussian blur and convert them to GIF for inclusion in presentations.
+ * 4. When a healthcare mobile app must convert high‑resolution DICOM scans to small GIF files after applying a blur filter to meet bandwidth constraints.
+ * 5. When a diagnostic tool needs to preprocess DICOM images with a Gaussian blur and store the result as GIF for archival or quick preview purposes.
  */

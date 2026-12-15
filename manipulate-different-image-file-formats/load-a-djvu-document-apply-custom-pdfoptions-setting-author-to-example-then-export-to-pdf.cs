@@ -3,15 +3,15 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Pdf;
 using Aspose.Imaging.FileFormats.Djvu;
+using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
 {
@@ -19,8 +19,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input/sample.djvu";
-            string outputPath = "Output/output.pdf";
+            string inputPath = "Input\\sample.djvu";
+            string outputPath = "Output\\result.pdf";
 
             if (!File.Exists(inputPath))
             {
@@ -28,24 +28,18 @@ class Program
                 return;
             }
 
-            string outputDir = Path.GetDirectoryName(outputPath);
-            Directory.CreateDirectory(outputDir);
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image image = Image.Load(inputPath))
+            using (DjvuImage djvu = (DjvuImage)Image.Load(inputPath))
             {
-                // Ensure the loaded image is a DjvuImage (optional cast)
-                DjvuImage djvu = image as DjvuImage;
-                if (djvu == null)
+                using (PdfOptions pdfOptions = new PdfOptions())
                 {
-                    Console.Error.WriteLine("The loaded file is not a DjVu image.");
-                    return;
+                    pdfOptions.PdfDocumentInfo = new PdfDocumentInfo
+                    {
+                        Author = "Example"
+                    };
+                    djvu.Save(outputPath, pdfOptions);
                 }
-
-                PdfOptions pdfOptions = new PdfOptions();
-                pdfOptions.PdfDocumentInfo = new PdfDocumentInfo();
-                pdfOptions.PdfDocumentInfo.Author = "Example";
-
-                image.Save(outputPath, pdfOptions);
             }
         }
         catch (Exception ex)
@@ -57,9 +51,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to archive scanned DjVu documents as searchable PDFs while embedding the author's name for proper attribution.
- * 2. When a publishing workflow requires converting multi-page DjVu files to PDF and setting PDF metadata programmatically in a C# application.
- * 3. When building a document management system that must preserve source author information during DjVu‑to‑PDF conversion using Aspose.Imaging.
- * 4. When automating batch processing of DjVu manuals into PDF format and you want to add a consistent author tag to each output file.
- * 5. When integrating file format conversion into a .NET service and you must ensure the resulting PDF contains custom metadata like the author field.
+ * 1. When you need to archive scanned DjVu documents as PDF files while preserving the author's name for legal or cataloging purposes.
+ * 2. When a document management system requires PDFs with specific metadata, and you must convert incoming DjVu files programmatically in C#.
+ * 3. When generating PDF reports from DjVu source material and you want to embed the creator's name for attribution.
+ * 4. When automating batch conversion of DjVu ebooks to PDF and need to set a consistent author field across all output files.
+ * 5. When integrating Aspose.Imaging into a .NET application to transform DjVu images into searchable PDFs with custom document information.
  */

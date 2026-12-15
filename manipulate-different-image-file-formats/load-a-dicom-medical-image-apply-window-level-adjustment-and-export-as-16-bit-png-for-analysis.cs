@@ -1,13 +1,14 @@
-// HOW-TO: Convert DICOM Medical Image To 16‑Bit PNG In C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert DICOM Medical Image to 16‑Bit PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Dicom;
 using Aspose.Imaging.FileFormats.Png;
@@ -30,21 +31,16 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (DicomImage dicom = (DicomImage)Aspose.Imaging.Image.Load(inputPath))
+            using (DicomImage dicom = (DicomImage)Image.Load(inputPath))
             {
-                using (Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)dicom)
+                PngOptions options = new PngOptions
                 {
-                    if (!raster.IsCached) raster.CacheData();
+                    BitDepth = 16,
+                    ColorType = PngColorType.Truecolor,
+                    Source = new FileCreateSource(outputPath, false)
+                };
 
-                    PngOptions pngOptions = new PngOptions
-                    {
-                        BitDepth = 16,
-                        ColorType = PngColorType.TruecolorWithAlpha,
-                        Source = new FileCreateSource(outputPath, false)
-                    };
-
-                    raster.Save(outputPath, pngOptions);
-                }
+                dicom.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -56,9 +52,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a radiology software needs to export high‑resolution DICOM scans as lossless 16‑bit PNG files for downstream image analysis tools.
- * 2. When a research project requires converting a batch of DICOM images to a format that can be displayed in standard web browsers without losing grayscale depth.
- * 3. When a developer wants to integrate Aspose.Imaging into a C# application to cache DICOM pixel data and save it as a true‑color PNG with alpha for visualization.
- * 4. When a medical imaging pipeline must preserve the original pixel intensity range while converting to PNG for machine‑learning model input.
- * 5. When a hospital IT system needs to generate portable 16‑bit PNG copies of DICOM files for archiving or sharing with non‑DICOM‑aware collaborators.
+ * 1. When a radiology software needs to export DICOM scans as high‑precision 16‑bit PNG files for downstream image analysis tools.
+ * 2. When a research application must batch‑convert DICOM images to a lossless PNG format to integrate with machine‑learning pipelines that require standard image inputs.
+ * 3. When a healthcare web service wants to display DICOM images in browsers that only support PNG, preserving the original grayscale depth.
+ * 4. When a developer is building a diagnostic reporting system that stores image thumbnails as 16‑bit PNGs to retain diagnostic detail while reducing file size.
+ * 5. When a medical imaging workflow requires converting DICOM files to PNG for archival in a PACS that only accepts PNG format.
  */

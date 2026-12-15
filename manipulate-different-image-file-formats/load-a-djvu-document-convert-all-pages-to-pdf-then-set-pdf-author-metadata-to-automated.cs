@@ -1,16 +1,15 @@
-// HOW-TO: Convert DjVu Document to PDF with Author Metadata in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert DjVu Document To Multi‑Page PDF With Author Metadata In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Djvu;
 using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
@@ -19,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = Path.Combine("Input", "sample.djvu");
-            string outputPath = Path.Combine("Output", "output.pdf");
+            string inputPath = "Input\\sample.djvu";
+            string outputPath = "Output\\result.pdf";
 
             if (!File.Exists(inputPath))
             {
@@ -30,13 +29,13 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (DjvuImage djvu = (DjvuImage)Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                var pdfOptions = new PdfOptions
-                {
-                    PdfDocumentInfo = new PdfDocumentInfo { Author = "Automated" }
-                };
-                djvu.Save(outputPath, pdfOptions);
+                var pdfOptions = new PdfOptions();
+                pdfOptions.PdfDocumentInfo = new PdfDocumentInfo { Author = "Automated" };
+                pdfOptions.MultiPageOptions = new DjvuMultiPageOptions();
+
+                image.Save(outputPath, pdfOptions);
             }
         }
         catch (Exception ex)
@@ -48,9 +47,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to programmatically archive scanned DjVu files as searchable PDFs and tag them with a consistent author name.
- * 2. When an automated document workflow must convert multi‑page DjVu manuals into PDF format while embedding metadata for downstream indexing.
- * 3. When a batch job processes incoming DjVu submissions and creates PDF versions with the author field set to “Automated” for audit trails.
- * 4. When a C# application integrates Aspose.Imaging to transform legacy DjVu graphics into PDFs and ensure the resulting files carry proper author information.
- * 5. When you want to generate PDFs from DjVu e‑books on the fly, adding author metadata so library systems can display the correct creator.
+ * 1. When a developer needs to batch‑convert scanned DjVu archives into searchable multi‑page PDFs while automatically adding an author tag for document tracking.
+ * 2. When an application must generate PDF reports from DjVu source files and embed consistent metadata such as the creator name for compliance purposes.
+ * 3. When a document management system requires converting user‑uploaded DjVu manuals into PDF format and setting the author field to indicate automated processing.
+ * 4. When a workflow automates the migration of legacy DjVu technical drawings into PDF portfolios, ensuring each PDF includes the "Automated" author metadata for audit logs.
+ * 5. When a C# service processes incoming DjVu e‑books, converts each page to a single PDF file, and assigns a predefined author value to simplify downstream indexing.
  */

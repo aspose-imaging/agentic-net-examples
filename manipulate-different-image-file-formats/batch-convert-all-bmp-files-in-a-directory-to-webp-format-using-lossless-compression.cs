@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,7 +11,7 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
-namespace BatchBmpToWebp
+namespace BatchConvertBmpToWebp
 {
     class Program
     {
@@ -19,38 +19,32 @@ namespace BatchBmpToWebp
         {
             try
             {
-                // Hardcoded input and output directories
-                string inputDirectory = @"C:\InputImages";
-                string outputDirectory = @"C:\OutputImages";
+                string inputDirectory = @"C:\Images\Input";
+                string outputDirectory = @"C:\Images\Output";
 
-                // Get all BMP files in the input directory
-                string[] bmpFiles = Directory.GetFiles(inputDirectory, "*.bmp");
+                Directory.CreateDirectory(outputDirectory);
 
-                foreach (string bmpFilePath in bmpFiles)
+                string[] bmpFiles = Directory.GetFiles(inputDirectory, "*.bmp", SearchOption.TopDirectoryOnly);
+                foreach (string inputPath in bmpFiles)
                 {
-                    // Validate input file existence
-                    if (!File.Exists(bmpFilePath))
+                    if (!File.Exists(inputPath))
                     {
-                        Console.Error.WriteLine($"File not found: {bmpFilePath}");
+                        Console.Error.WriteLine($"File not found: {inputPath}");
                         return;
                     }
 
-                    // Determine output file path with .webp extension
-                    string outputFilePath = Path.Combine(
-                        outputDirectory,
-                        Path.GetFileNameWithoutExtension(bmpFilePath) + ".webp");
+                    string outputFileName = Path.GetFileNameWithoutExtension(inputPath) + ".webp";
+                    string outputPath = Path.Combine(outputDirectory, outputFileName);
 
-                    // Ensure output directory exists
-                    Directory.CreateDirectory(Path.GetDirectoryName(outputFilePath));
+                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                    // Load BMP image and save as WebP with lossless compression
-                    using (Image image = Image.Load(bmpFilePath))
+                    using (Image image = Image.Load(inputPath))
                     {
                         WebPOptions options = new WebPOptions
                         {
                             Lossless = true
                         };
-                        image.Save(outputFilePath, options);
+                        image.Save(outputPath, options);
                     }
                 }
             }
@@ -64,9 +58,9 @@ namespace BatchBmpToWebp
 
 /*
  * Real-World Use Cases:
- * 1. When you need to shrink a large collection of legacy BMP assets for a web site while preserving pixel‑perfect quality, you can batch convert them to lossless WebP using C# and Aspose.Imaging.
- * 2. When automating a build pipeline that generates thumbnails from BMP source files, converting them to WebP reduces file size without visual loss, speeding up page loads.
- * 3. When migrating a desktop application’s image resources from BMP to a modern web‑friendly format, this code lets you process an entire folder in one run.
- * 4. When preparing images for a mobile app that only supports WebP, you can quickly convert all BMP files on a server to lossless WebP before deployment.
- * 5. When archiving design assets and you want to keep the original detail while minimizing storage, batch converting BMPs to lossless WebP with C# provides efficient compression.
+ * 1. When you need to reduce the size of a large collection of BMP assets for faster web loading while preserving pixel‑perfect quality, you can batch convert them to lossless WebP using C# and Aspose.Imaging.
+ * 2. When preparing game textures or UI graphics stored as BMP for deployment on bandwidth‑limited devices, converting the whole folder to WebP in a single run simplifies the workflow.
+ * 3. When automating an image pipeline that archives legacy BMP files and stores them in a more storage‑efficient format, this code creates lossless WebP copies in an output directory.
+ * 4. When integrating image optimization into a .NET backend service that processes user‑uploaded BMP files, the snippet shows how to convert each file to WebP on the fly.
+ * 5. When migrating a legacy Windows application’s image resources from BMP to a modern web‑friendly format, the batch conversion script quickly updates all files without manual editing.
  */

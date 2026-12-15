@@ -1,9 +1,9 @@
-// HOW-TO: Batch Convert EMF Files to Separate PDF Documents Using C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert Multiple EMF Files to PDF Documents in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -35,7 +35,7 @@ class Program
 
             string[] files = Directory.GetFiles(inputDirectory, "*.emf");
 
-            foreach (string inputPath in files)
+            foreach (var inputPath in files)
             {
                 if (!File.Exists(inputPath))
                 {
@@ -43,9 +43,7 @@ class Program
                     return;
                 }
 
-                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
-                string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".pdf");
-
+                string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".pdf");
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                 using (Image image = Image.Load(inputPath))
@@ -53,8 +51,6 @@ class Program
                 {
                     image.Save(outputPath, pdfOptions);
                 }
-
-                Console.WriteLine($"Converted: {inputPath} -> {outputPath}");
             }
         }
         catch (Exception ex)
@@ -66,9 +62,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically turn a collection of Windows Metafile (EMF) graphics into individual PDF reports for archiving or distribution.
- * 2. When a desktop application must process user‑uploaded EMF drawings and generate printable PDF files without manual conversion.
- * 3. When a server‑side service has to convert all EMF assets in a directory to PDFs as part of a document‑generation pipeline.
- * 4. When you want to integrate Aspose.Imaging in a C# batch job to migrate legacy EMF icons into PDF format for cross‑platform viewing.
- * 5. When a build script should ensure every EMF asset in a project’s resources folder is exported to PDF for inclusion in documentation.
+ * 1. When you need to generate printable PDF reports from a collection of vector EMF graphics stored in a folder.
+ * 2. When automating the migration of legacy EMF assets to PDF for archiving or compliance purposes in a .NET application.
+ * 3. When creating a batch job that converts user‑uploaded EMF diagrams into PDFs for easy viewing in browsers without requiring special plugins.
+ * 4. When preparing EMF‑based logos or illustrations for inclusion in PDF catalogs or marketing materials without manual conversion.
+ * 5. When building a server‑side service that processes multiple EMF files at once and outputs individual PDF files for downstream workflows.
  */

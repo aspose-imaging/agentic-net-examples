@@ -1,9 +1,9 @@
-// HOW-TO: Batch Convert Multiple CDR Files to GIF with Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert Multiple CDR Files to 256‑Color GIF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -34,32 +34,35 @@ class Program
                 Directory.CreateDirectory(outputDirectory);
             }
 
-            string[] files = Directory.GetFiles(inputDirectory, "*.*");
+            string[] files = Directory.GetFiles(inputDirectory, "*.cdr");
 
-            foreach (string inputPath in files)
+            foreach (var inputPath in files)
             {
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
-                    continue;
+                    return;
                 }
 
-                string outputFileName = Path.GetFileNameWithoutExtension(inputPath) + ".gif";
-                string outputPath = Path.Combine(outputDirectory, outputFileName);
+                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
+                string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".gif");
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                using (CdrImage cdr = (CdrImage)Image.Load(inputPath))
+                using (Image image = Image.Load(inputPath))
                 {
-                    using (GifOptions gifOptions = new GifOptions())
+                    var cdr = (CdrImage)image;
+
+                    var gifOptions = new GifOptions
                     {
-                        gifOptions.VectorRasterizationOptions = new VectorRasterizationOptions
+                        VectorRasterizationOptions = new VectorRasterizationOptions
                         {
                             BackgroundColor = Color.White,
                             PageWidth = cdr.Width,
                             PageHeight = cdr.Height
-                        };
-                        cdr.Save(outputPath, gifOptions);
-                    }
+                        }
+                    };
+
+                    cdr.Save(outputPath, gifOptions);
                 }
             }
         }
@@ -72,9 +75,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a design team needs to quickly generate web‑ready animated GIF previews of dozens of CorelDRAW (CDR) assets for an online catalog.
- * 2. When an automated build pipeline must convert newly added CDR drawings into 256‑color GIFs for legacy systems that only accept GIF input.
- * 3. When a desktop application processes user‑uploaded CDR files and saves them as GIFs to reduce file size before emailing them.
- * 4. When a migration script moves graphic assets from CorelDRAW format to GIF to ensure compatibility with older browsers that do not support vector formats.
- * 5. When a batch job creates thumbnail GIFs from a folder of CDR files for display in a content management system’s media library.
+ * 1. When you need to generate web‑ready GIF previews of a collection of CorelDRAW (CDR) drawings for an online portfolio.
+ * 2. When an e‑commerce site must display product illustrations originally created in CDR as lightweight 256‑color GIFs to improve page load speed.
+ * 3. When a legacy reporting tool only accepts GIF images and you have to batch‑convert archived CDR assets to meet that format requirement.
+ * 4. When automating the creation of email‑friendly graphics from designer‑provided CDR files without manually exporting each one.
+ * 5. When migrating a digital asset library from CorelDRAW format to a universally supported 256‑color GIF format for long‑term archival storage.
  */

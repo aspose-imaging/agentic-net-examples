@@ -3,15 +3,15 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Djvu;
 using Aspose.Imaging.FileFormats.Pdf;
+using Aspose.Imaging.FileFormats.Djvu;
 
 class Program
 {
@@ -19,8 +19,8 @@ class Program
     {
         try
         {
-            string inputPath = "sample.djvu";
-            string outputPath = "output/output.pdf";
+            string inputPath = "Input\\document.djvu";
+            string outputPath = "Output\\document.pdf";
 
             if (!File.Exists(inputPath))
             {
@@ -28,13 +28,18 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            string outputDir = Path.GetDirectoryName(outputPath);
+            Directory.CreateDirectory(outputDir);
 
-            using (DjvuImage image = (DjvuImage)Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                PdfOptions pdfOptions = new PdfOptions();
-                pdfOptions.PdfDocumentInfo = new PdfDocumentInfo();
-                pdfOptions.PdfDocumentInfo.Author = "Custom Author";
+                var pdfOptions = new PdfOptions
+                {
+                    PdfDocumentInfo = new PdfDocumentInfo
+                    {
+                        Author = "Custom Author"
+                    }
+                };
 
                 image.Save(outputPath, pdfOptions);
             }
@@ -48,9 +53,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to archive scanned DjVu files as PDF while embedding the author's name for document management systems.
- * 2. When a publishing workflow requires converting multi‑page DjVu manuscripts to PDF and setting custom metadata for copyright tracking.
- * 3. When an application must batch‑process DjVu e‑books into searchable PDFs and include author information for library catalogs.
- * 4. When you want to generate PDF reports from DjVu diagrams and ensure the PDF metadata reflects the creator for compliance audits.
- * 5. When integrating Aspose.Imaging into a C# service that transforms DjVu technical manuals into PDFs with author tags for version control.
+ * 1. When a developer needs to archive a multi‑page DjVu scan as a searchable PDF while embedding the creator’s name for document management systems.
+ * 2. When an application must batch‑convert DjVu manuals into PDFs and set a consistent author field for compliance reporting.
+ * 3. When a publishing workflow requires adding custom author metadata to PDFs generated from DjVu source files before distribution.
+ * 4. When a legal‑tech solution converts DjVu evidence files to PDF and needs to record the investigator’s name in the PDF metadata.
+ * 5. When a cloud service transforms user‑uploaded DjVu images into PDFs and wants to personalize the output with the uploader’s author information.
  */

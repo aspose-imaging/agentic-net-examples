@@ -3,13 +3,15 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using System.Collections.Generic;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
 {
@@ -17,8 +19,9 @@ class Program
     {
         try
         {
-            string inputPath = Path.Combine("Input", "sample.emf");
-            string outputPath = Path.Combine("Output", "sample.pdf");
+            string inputPath = "input.emf";
+            string outputPath = "output.pdf";
+            string fontsFolder = "fonts";
 
             if (!File.Exists(inputPath))
             {
@@ -28,8 +31,8 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            var loadOptions = new Aspose.Imaging.LoadOptions();
-            loadOptions.AddCustomFontSource((args) =>
+            var loadOptions = new LoadOptions();
+            loadOptions.AddCustomFontSource((object[] args) =>
             {
                 string fontsPath = args.Length > 0 ? args[0]?.ToString() : string.Empty;
                 var result = new List<Aspose.Imaging.CustomFontHandler.CustomFontData>();
@@ -43,9 +46,9 @@ class Program
                     }
                 }
                 return result.ToArray();
-            }, "Fonts");
+            }, fontsFolder);
 
-            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath, loadOptions))
+            using (Image image = Image.Load(inputPath, loadOptions))
             {
                 var pdfOptions = new PdfOptions();
                 image.Save(outputPath, pdfOptions);
@@ -60,9 +63,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a PDF report from vector EMF graphics while ensuring that all text uses corporate fonts stored in a separate directory.
- * 2. When an application must preserve the exact appearance of EMF diagrams in PDF documents by embedding custom TrueType or OpenType fonts during conversion.
- * 3. When automating batch processing of EMF files into PDFs on a server that has no system‑wide fonts installed, requiring you to supply the fonts manually.
- * 4. When creating printable PDFs from EMF logos for marketing materials and you want the fonts to be embedded so the files display correctly on any device.
- * 5. When integrating Aspose.Imaging into a C# workflow that converts user‑uploaded EMF files to PDFs and needs to include brand‑specific fonts from a configurable folder.
+ * 1. When you need to generate PDF reports from vector EMF graphics while ensuring that all text uses fonts stored in a specific folder.
+ * 2. When a desktop application must render legacy EMF diagrams as PDFs on machines that do not have the required fonts installed.
+ * 3. When automating batch conversion of EMF files to PDF and you want to embed corporate brand fonts that reside in a custom directory.
+ * 4. When creating printable PDFs from EMF logos and you must guarantee font fidelity by loading fonts from a designated folder at runtime.
+ * 5. When integrating Aspose.Imaging into a CI pipeline to convert EMF assets to PDF with embedded fonts for consistent rendering across platforms.
  */

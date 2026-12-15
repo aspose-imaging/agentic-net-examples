@@ -1,15 +1,15 @@
-// HOW-TO: Overlay Semi Transparent PNG Logo onto BMP Image in C# (Aspose.Imaging for .NET)
+// HOW-TO: Overlay Semi Transparent PNG Logo onto BMP Images in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using System.Collections.Generic;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Bmp;
 using Aspose.Imaging.Sources;
 
 class Program
@@ -18,37 +18,35 @@ class Program
     {
         try
         {
-            string backgroundPath = "background.bmp";
             string logoPath = "logo.png";
-            string outputPath = "output/output.bmp";
-
-            if (!File.Exists(backgroundPath))
-            {
-                Console.Error.WriteLine($"File not found: {backgroundPath}");
-                return;
-            }
             if (!File.Exists(logoPath))
             {
                 Console.Error.WriteLine($"File not found: {logoPath}");
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (Aspose.Imaging.Image bgImg = Aspose.Imaging.Image.Load(backgroundPath))
-            using (Aspose.Imaging.Image logoImg = Aspose.Imaging.Image.Load(logoPath))
+            using (Aspose.Imaging.RasterImage logo = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(logoPath))
             {
-                var background = (Aspose.Imaging.RasterImage)bgImg;
-                var logo = (Aspose.Imaging.RasterImage)logoImg;
+                var backgroundPaths = new List<string> { "bg1.bmp", "bg2.bmp" };
+                foreach (string bgPath in backgroundPaths)
+                {
+                    if (!File.Exists(bgPath))
+                    {
+                        Console.Error.WriteLine($"File not found: {bgPath}");
+                        continue;
+                    }
 
-                int x = (background.Width - logo.Width) / 2;
-                int y = (background.Height - logo.Height) / 2;
+                    using (Aspose.Imaging.RasterImage background = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(bgPath))
+                    {
+                        background.Blend(new Aspose.Imaging.Point(0, 0), logo, 127);
 
-                background.Blend(new Aspose.Imaging.Point(x, y), logo, 127);
+                        string outputPath = Path.Combine("output", Path.GetFileNameWithoutExtension(bgPath) + "_branded.bmp");
+                        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                var source = new FileCreateSource(outputPath, false);
-                var options = new BmpOptions() { Source = source };
-                background.Save(outputPath, options);
+                        BmpOptions options = new BmpOptions() { Source = new FileCreateSource(outputPath, false) };
+                        background.Save(outputPath, options);
+                    }
+                }
             }
         }
         catch (Exception ex)
@@ -60,9 +58,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to brand product screenshots by placing a semi‑transparent PNG logo at the center of a BMP file using C# and Aspose.Imaging.
- * 2. When you want to generate watermarked BMP assets for a marketing campaign without altering the original image dimensions.
- * 3. When you are preparing a set of legacy BMP icons that require a consistent logo overlay for corporate identity.
- * 4. When you need to programmatically add a centered transparent logo to BMP backgrounds before uploading them to a digital asset management system.
- * 5. When you are automating the creation of branded BMP thumbnails for a Windows desktop application using Aspose.Imaging’s Blend method.
+ * 1. When you need to brand a series of BMP product photos by adding a semi‑transparent PNG logo as a watermark in a batch process using C#.
+ * 2. When you want to programmatically place a company logo on legacy BMP assets without altering their original dimensions, preserving image quality.
+ * 3. When you must generate branded BMP files for printing pipelines, ensuring the logo appears with consistent opacity across all files.
+ * 4. When you are automating the creation of marketing assets and need to overlay a transparent PNG onto multiple background images stored as BMP.
+ * 5. When you require a simple C# solution to blend a PNG logo onto BMP backgrounds and save the results with Aspose.Imaging’s BmpOptions.
  */

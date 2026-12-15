@@ -1,9 +1,9 @@
-// HOW-TO: Convert DjVu Pages 10 To 15 To PNG Images In C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert DjVu Pages 10 to 15 to PNG Images in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,8 +11,6 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Djvu;
-using Aspose.Imaging.FileFormats.Png;
-using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -20,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input\\sample.djvu";
-            string outputDirectory = "Output";
+            string inputPath = "input.djvu";
+            string outputDir = "output";
 
             if (!File.Exists(inputPath))
             {
@@ -29,30 +27,27 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(outputDirectory);
+            Directory.CreateDirectory(outputDir);
 
             using (DjvuImage djvu = (DjvuImage)Image.Load(inputPath))
             {
                 int startPage = 10;
                 int endPage = 15;
 
+                if (startPage < 0) startPage = 0;
+                if (endPage >= djvu.Pages.Length) endPage = djvu.Pages.Length - 1;
+
                 for (int i = startPage; i <= endPage; i++)
                 {
-                    if (i < 0 || i >= djvu.Pages.Length)
-                    {
-                        Console.Error.WriteLine($"Page index out of range: {i}");
-                        continue;
-                    }
-
-                    string outputPath = Path.Combine(outputDirectory, $"page_{i}.png");
+                    string outputPath = Path.Combine(outputDir, $"page_{i}.png");
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                    using (var options = new PngOptions())
+                    PngOptions options = new PngOptions
                     {
-                        options.MultiPageOptions = new DjvuMultiPageOptions(i);
-                        options.Source = new FileCreateSource(outputPath, false);
-                        djvu.Save(outputPath, options);
-                    }
+                        MultiPageOptions = new DjvuMultiPageOptions(i)
+                    };
+
+                    djvu.Save(outputPath, options);
                 }
             }
         }
@@ -65,9 +60,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to extract a subset of pages from a multi‑page DjVu file and save them as separate PNG files for web preview.
- * 2. When you want to generate high‑resolution PNG thumbnails of specific DjVu pages for a document management system.
- * 3. When you are building a batch conversion tool that processes only selected pages of scanned DjVu archives into PNG for archival purposes.
- * 4. When you need to programmatically convert DjVu pages 10‑15 into PNG to feed into an OCR pipeline that only supports PNG input.
- * 5. When you are creating a custom viewer that loads only certain DjVu pages and renders them as PNG images for faster loading on mobile devices.
+ * 1. When you need to extract a specific range of pages from a DjVu document and save each page as a separate PNG file for web preview.
+ * 2. When you are building a document conversion service that must generate high‑quality PNG thumbnails for selected DjVu pages.
+ * 3. When you want to automate the creation of printable PNG images from a multi‑page DjVu file for archival or reporting purposes.
+ * 4. When a desktop application requires converting only certain DjVu pages (e.g., pages 10‑15) to PNG to reduce processing time and memory usage.
+ * 5. When you need to batch‑process DjVu files and export a defined page interval as PNG images for integration with other image‑processing pipelines.
  */

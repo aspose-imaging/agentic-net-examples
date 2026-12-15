@@ -1,24 +1,23 @@
-// HOW-TO: Convert EPS File to TIFF Image Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert EPS to TIFF in C# Using Aspose.Imaging (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Tiff.Enums;
+using Aspose.Imaging;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
             string inputPath = "input.eps";
-            string outputPath = "output.tiff";
+            string outputPath = "output/output.tiff";
 
             if (!File.Exists(inputPath))
             {
@@ -28,10 +27,9 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Aspose.Imaging.FileFormats.Eps.EpsImage image = (Aspose.Imaging.FileFormats.Eps.EpsImage)Aspose.Imaging.Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                var options = new TiffOptions(TiffExpectedFormat.Default);
-                image.Save(outputPath, options);
+                image.Save(outputPath);
             }
         }
         catch (Exception ex)
@@ -43,9 +41,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate high‑resolution TIFF previews of EPS artwork for print‑ready PDFs.
- * 2. When a document workflow requires converting vector EPS logos into raster TIFF files for archival storage.
- * 3. When an automated batch process must transform EPS diagrams into TIFF images for compatibility with legacy imaging systems.
- * 4. When a web service receives EPS uploads and must return TIFF thumbnails for quick display in browsers.
- * 5. When a GIS application imports EPS maps and saves them as TIFF tiles for raster‑based analysis.
+ * 1. When you need to generate high‑resolution TIFF previews of EPS artwork for print‑ready workflows.
+ * 2. When a web service must transform uploaded EPS logos into TIFF files for long‑term archival.
+ * 3. When automating batch conversion of vector EPS files to TIFF to support legacy imaging systems.
+ * 4. When creating TIFF thumbnails from EPS designs to display in a document management portal.
+ * 5. When integrating a C# application with Aspose.Imaging to convert EPS drawings into TIFF for OCR preprocessing.
  */

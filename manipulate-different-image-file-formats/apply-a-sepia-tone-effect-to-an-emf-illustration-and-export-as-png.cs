@@ -1,52 +1,52 @@
-// HOW-TO: Apply Sepia Tone to EMF Illustration and Save as PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Sepia Tone to EMF Image and Save as PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.Sources;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input\\illustration.emf";
-        string outputPath = "output\\sepia.png";
+        string inputPath = "input.emf";
+        string outputPath = "output.png";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
         try
         {
-            if (!File.Exists(inputPath))
+            using (Aspose.Imaging.Image emfImage = Aspose.Imaging.Image.Load(inputPath))
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+                int width = emfImage.Width;
+                int height = emfImage.Height;
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (Image emf = Image.Load(inputPath))
-            {
-                int width = emf.Width;
-                int height = emf.Height;
-
-                using (RasterImage canvas = (RasterImage)Image.Create(new PngOptions(), width, height))
+                using (Aspose.Imaging.RasterImage canvas = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Create(new PngOptions(), width, height))
                 {
-                    Graphics graphics = new Graphics(canvas);
-                    graphics.DrawImage(emf, new Rectangle(0, 0, width, height));
+                    Aspose.Imaging.Graphics graphics = new Aspose.Imaging.Graphics(canvas);
+                    graphics.DrawImage(emfImage, new Aspose.Imaging.Rectangle(0, 0, width, height));
 
-                    int[] pixels = canvas.LoadArgb32Pixels(new Rectangle(0, 0, width, height));
+                    Aspose.Imaging.Rectangle rect = new Aspose.Imaging.Rectangle(0, 0, width, height);
+                    int[] pixels = canvas.LoadArgb32Pixels(rect);
+
                     for (int i = 0; i < pixels.Length; i++)
                     {
-                        int argb = pixels[i];
-                        int a = (argb >> 24) & 0xFF;
-                        int r = (argb >> 16) & 0xFF;
-                        int g = (argb >> 8) & 0xFF;
-                        int b = argb & 0xFF;
+                        int pixel = pixels[i];
+                        int a = (pixel >> 24) & 0xFF;
+                        int r = (pixel >> 16) & 0xFF;
+                        int g = (pixel >> 8) & 0xFF;
+                        int b = pixel & 0xFF;
 
                         int tr = (int)(0.393 * r + 0.769 * g + 0.189 * b);
                         int tg = (int)(0.349 * r + 0.686 * g + 0.168 * b);
@@ -59,9 +59,9 @@ class Program
                         pixels[i] = (a << 24) | (tr << 16) | (tg << 8) | tb;
                     }
 
-                    canvas.SaveArgb32Pixels(new Rectangle(0, 0, width, height), pixels);
+                    canvas.SaveArgb32Pixels(rect, pixels);
 
-                    PngOptions pngOptions = new PngOptions();
+                    var pngOptions = new PngOptions();
                     canvas.Save(outputPath, pngOptions);
                 }
             }
@@ -75,9 +75,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert vector EMF graphics to raster PNG with a vintage sepia look for web publishing.
- * 2. When generating thumbnails of legacy EMF diagrams for a mobile app and want a consistent sepia color scheme.
- * 3. When preparing print‑ready assets from EMF files and require a sepia filter to match a brand’s retro aesthetic.
- * 4. When automating batch processing of engineering drawings stored as EMF and need to output them as PNG with sepia tone for documentation.
- * 5. When integrating image processing into a C# service that receives EMF uploads and must return a sepia‑styled PNG for preview.
+ * 1. When a Windows desktop application needs to display legacy vector illustrations with a vintage look, developers can load EMF files, apply a sepia filter, and export them as PNG for UI rendering.
+ * 2. When generating printable reports that include company logos stored as EMF, applying a sepia effect and converting to PNG ensures consistent color styling across PDF and web outputs.
+ * 3. When creating a batch process that archives old engineering diagrams as PNG thumbnails with a nostalgic sepia tone, this code automates the conversion from EMF to PNG in C#.
+ * 4. When a game asset pipeline requires vector assets to be rasterized and tinted with sepia for a retro aesthetic, developers can use this approach to transform EMF sprites into PNG textures.
+ * 5. When an e‑learning platform wants to embed historical diagrams with a sepia filter to match a period‑specific theme, the code provides a straightforward way to convert and style EMF illustrations in C#.
  */

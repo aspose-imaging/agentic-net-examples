@@ -1,39 +1,47 @@
-// HOW-TO: Load and Save Large TIFF Image in C# with Aspose.Imaging (Aspose.Imaging for .NET)
+// HOW-TO: Process Large TIFF With 200 MB Memory Limit In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Tiff;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
+using Aspose.Imaging.Sources;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.tif";
-        string outputPath = "output.tif";
-
-        if (!File.Exists(inputPath))
-        {
-            Console.Error.WriteLine($"File not found: {inputPath}");
-            return;
-        }
-
-        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
         try
         {
-            TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
+            string inputPath = "input.tif";
+            string outputPath = "output/output.tif";
 
-            using (Image image = Image.Load(inputPath))
+            if (!File.Exists(inputPath))
             {
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            var loadOptions = new LoadOptions
+            {
+                BufferSizeHint = 200 * 1024 * 1024
+            };
+
+            using (Image image = Image.Load(inputPath, loadOptions))
+            {
+                var tiffOptions = new TiffOptions(TiffExpectedFormat.Default)
+                {
+                    Source = new FileCreateSource(outputPath, false)
+                };
+
                 image.Save(outputPath, tiffOptions);
             }
         }
@@ -46,9 +54,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to open a multi‑page TIFF file and save it unchanged to a new location in a .NET application.
- * 2. When processing high‑resolution scanned images that are several hundred megabytes, you can load the TIFF with Aspose.Imaging and re‑save it while controlling memory consumption.
- * 3. When automating a batch job that moves raw TIFF files from a scanner into a standardized folder structure using C#.
- * 4. When integrating TIFF handling into a web service that must verify the source file exists before performing the save operation.
- * 5. When you want to catch and log any exceptions that occur while loading or saving large TIFF images to ensure reliable image processing.
+ * 1. When you need to convert or copy a multi‑gigabyte TIFF file in a .NET application without running out of RAM.
+ * 2. When processing high‑resolution scanned documents on a server that has limited memory resources.
+ * 3. When generating a new TIFF output from an existing large image while ensuring the process stays within a 200 MB memory budget.
+ * 4. When reading a massive medical or satellite TIFF image in C# and want to prevent OutOfMemory exceptions.
+ * 5. When building an automated image pipeline that must handle bulk TIFF files on machines with constrained memory.
  */

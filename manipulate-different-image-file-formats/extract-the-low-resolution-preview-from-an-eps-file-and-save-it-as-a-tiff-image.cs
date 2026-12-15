@@ -1,14 +1,17 @@
-// HOW-TO: Extract EPS Preview Image and Save As TIFF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Extract Low Resolution EPS Preview and Save as TIFF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Tiff;
+using Aspose.Imaging.FileFormats.Tiff.Enums;
 
 class Program
 {
@@ -27,11 +30,12 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Aspose.Imaging.FileFormats.Eps.EpsImage epsImage = (Aspose.Imaging.FileFormats.Eps.EpsImage)Aspose.Imaging.Image.Load(inputPath))
+            using (var epsImage = (Aspose.Imaging.FileFormats.Eps.EpsImage)Image.Load(inputPath))
             {
-                using (Aspose.Imaging.Image preview = epsImage.GetPreviewImage(Aspose.Imaging.FileFormats.Eps.EpsPreviewFormat.TIFF))
+                var preview = epsImage.GetPreviewImage(Aspose.Imaging.FileFormats.Eps.EpsPreviewFormat.TIFF);
+                using (preview)
                 {
-                    var tiffOptions = new TiffOptions(Aspose.Imaging.FileFormats.Tiff.Enums.TiffExpectedFormat.Default);
+                    var tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
                     preview.Save(outputPath, tiffOptions);
                 }
             }
@@ -45,9 +49,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a publishing workflow needs to generate quick thumbnail previews of EPS artwork for a web gallery, this code extracts the EPS preview and saves it as a TIFF.
- * 2. When a document management system must store a low‑resolution representation of vector EPS files for faster indexing, the snippet creates a TIFF preview that can be indexed quickly.
- * 3. When an e‑commerce platform wants to display product illustrations stored as EPS but requires a raster format for compatibility with older browsers, the code converts the EPS preview to a TIFF image.
- * 4. When a batch‑processing tool needs to archive EPS files with a preview image for quality‑control checks, this example extracts the preview and writes it to a TIFF file.
- * 5. When a digital asset pipeline must generate printable low‑resolution previews of EPS logos for proofing before high‑resolution rendering, the snippet provides a TIFF preview using Aspose.Imaging in C#.
+ * 1. When you need to generate a quick thumbnail of an EPS illustration for a web gallery without rendering the full vector content.
+ * 2. When a document management system must store a low‑resolution preview of uploaded EPS files as TIFF for faster indexing and previewing.
+ * 3. When converting legacy EPS artwork into a printable TIFF preview for legacy printers that only accept raster images.
+ * 4. When creating batch scripts that extract EPS previews to TIFF to embed them into PDF portfolios or reports.
+ * 5. When developing a C# application that validates EPS files by checking their embedded preview image and saving it for quality assurance.
  */

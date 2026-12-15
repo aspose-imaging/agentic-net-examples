@@ -1,9 +1,9 @@
-// HOW-TO: Convert TGA Image To PNG With Alpha Transparency In C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert TGA Image to PNG with Alpha Transparency in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -19,7 +19,7 @@ class Program
         try
         {
             string inputPath = "input.tga";
-            string outputPath = "output.png";
+            string outputPath = "output/output.png";
 
             if (!File.Exists(inputPath))
             {
@@ -27,16 +27,16 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
             using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                PngOptions options = new PngOptions
+                var options = new PngOptions
                 {
+                    ColorType = PngColorType.TruecolorWithAlpha,
                     CompressionLevel = 9,
-                    ColorType = PngColorType.TruecolorWithAlpha
+                    FilterType = PngFilterType.Avg
                 };
-
                 image.Save(outputPath, options);
             }
         }
@@ -49,9 +49,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a game developer needs to export legacy TGA textures with transparency to PNG for use in modern engines.
- * 2. When a UI designer wants to batch‑convert TGA assets to lossless PNG files while keeping the alpha channel for web deployment.
- * 3. When a photo‑processing service must compress TGA screenshots into PNG with maximum compression without losing transparent backgrounds.
- * 4. When an automation script has to verify the existence of a TGA file and safely generate a PNG version with Aspose.Imaging in a .NET application.
- * 5. When a cross‑platform tool requires converting raster images from TGA to PNG while preserving true‑color with alpha for further image analysis.
+ * 1. When you need to import legacy TGA textures into a modern game engine that only accepts PNG files with transparent backgrounds.
+ * 2. When you are preparing assets for a web application and must preserve the original alpha channel while reducing file size.
+ * 3. When converting batch graphics from a digital art pipeline that outputs TGA to PNG for cross‑platform mobile apps.
+ * 4. When you receive scanned images in TGA format from a graphics vendor and need to store them as lossless PNGs with full transparency for archival.
+ * 5. When automating a build process that transforms TGA sprites into PNGs for use in UI overlays while applying maximum compression.
  */

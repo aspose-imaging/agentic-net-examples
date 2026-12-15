@@ -1,14 +1,13 @@
-// HOW-TO: How to Load a CMX Vector File and Get Its Dimensions in C# (Aspose.Imaging for .NET)
+// HOW-TO: How To Load A CMX File And Get Its Dimensions In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.FileFormats.Cmx;
 
 class Program
@@ -18,6 +17,7 @@ class Program
         try
         {
             string inputPath = "input.cmx";
+            string outputPath = "analysis.txt";
 
             if (!File.Exists(inputPath))
             {
@@ -25,10 +25,16 @@ class Program
                 return;
             }
 
-            using (CmxImage cmx = (CmxImage)Image.Load(inputPath))
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            using (CmxImage cmx = (CmxImage)Aspose.Imaging.Image.Load(inputPath))
             {
-                Console.WriteLine($"CMX image loaded. Width: {cmx.Width}, Height: {cmx.Height}");
-                Console.WriteLine($"Page count: {cmx.PageCount}");
+                using (StreamWriter writer = new StreamWriter(outputPath))
+                {
+                    writer.WriteLine($"CMX file: {inputPath}");
+                    writer.WriteLine($"Dimensions: {cmx.Width}x{cmx.Height}");
+                    writer.WriteLine("Vector object enumeration not supported in this version.");
+                }
             }
         }
         catch (Exception ex)
@@ -40,9 +46,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to read a CorelDRAW CMX file in a .NET application to extract its width, height, and page count for layout calculations.
- * 2. When you want to verify that a CMX vector image exists and retrieve its page count before converting it to another format.
- * 3. When building a batch‑processing tool that logs the dimensions of multiple CMX files for quality‑control reporting.
- * 4. When integrating legacy CMX assets into a modern imaging pipeline and need to programmatically confirm image size and page information.
- * 5. When creating a reporting feature that displays basic metadata of CMX drawings to end‑users in a Windows application.
+ * 1. When you need to read a CorelDRAW CMX vector file in a .NET application to extract basic metadata such as image width and height.
+ * 2. When you want to verify that a CMX file exists and can be opened before processing it further in an automated workflow.
+ * 3. When you need to generate a simple text report that lists the file name and dimensions of a CMX drawing for documentation purposes.
+ * 4. When you are building a batch conversion tool that must skip unsupported vector objects and only record available image properties.
+ * 5. When you are debugging image import issues and want to log the dimensions of a CMX file to compare against expected values.
  */

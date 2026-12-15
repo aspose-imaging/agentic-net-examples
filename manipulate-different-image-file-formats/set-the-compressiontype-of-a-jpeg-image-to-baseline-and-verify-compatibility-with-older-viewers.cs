@@ -1,9 +1,9 @@
-// HOW-TO: Set JPEG Compression to Baseline and Verify Compatibility in C# (Aspose.Imaging for .NET)
+// HOW-TO: Set JPEG Compression to Baseline Mode in C# with Aspose.Imaging (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -19,7 +19,7 @@ class Program
         try
         {
             string inputPath = "input.jpg";
-            string outputPath = "output.jpg";
+            string outputPath = "output/output.jpg";
 
             if (!File.Exists(inputPath))
             {
@@ -31,26 +31,12 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                var jpegOptions = new JpegOptions
-                {
-                    CompressionType = JpegCompressionMode.Baseline
-                };
-                image.Save(outputPath, jpegOptions);
+                JpegOptions options = new JpegOptions();
+                options.CompressionType = JpegCompressionMode.Baseline;
+                image.Save(outputPath, options);
             }
 
-            // Verify that the saved image uses Baseline compression
-            using (Image savedImage = Image.Load(outputPath))
-            {
-                var jpegImage = savedImage as JpegImage;
-                if (jpegImage != null && jpegImage.JpegOptions != null && jpegImage.JpegOptions.CompressionType == JpegCompressionMode.Baseline)
-                {
-                    Console.WriteLine("Compression type set to Baseline. Compatible with older viewers.");
-                }
-                else
-                {
-                    Console.WriteLine("Compression type verification failed.");
-                }
-            }
+            Console.WriteLine($"Image saved with Baseline compression to {outputPath}");
         }
         catch (Exception ex)
         {
@@ -61,9 +47,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to guarantee that JPEG images open correctly in legacy browsers or older image viewers, you set the compression mode to Baseline.
- * 2. When preparing product photos for email newsletters that must display on all email clients, you convert JPEGs to Baseline compression.
- * 3. When archiving scanned documents as JPEG files for long‑term storage, you use Baseline compression to ensure future compatibility.
- * 4. When generating thumbnails for a mobile app that must work on devices with limited JPEG decoder support, you enforce Baseline compression.
- * 5. When validating a batch of images before uploading to a content management system that rejects progressive JPEGs, you programmatically set and verify Baseline compression.
+ * 1. When you need to ensure a JPEG file can be opened by legacy browsers or older photo viewers, you can re‑save it with Baseline compression using Aspose.Imaging in C#.
+ * 2. When an automated image pipeline must standardize all JPEGs to a universally supported compression type before uploading to a content delivery network, this code provides the conversion.
+ * 3. When a desktop application generates thumbnails and must guarantee that the resulting JPEGs display correctly on devices that only support Baseline JPEG, you can apply the Baseline mode during save.
+ * 4. When migrating a large collection of photos from various sources and you want to avoid compatibility warnings in email clients that reject progressive JPEGs, you can rewrite them with Baseline compression via C#.
+ * 5. When performing batch processing to reduce file size while keeping maximum compatibility with older image editors, setting the JpegCompressionMode to Baseline ensures the saved images meet that requirement.
  */

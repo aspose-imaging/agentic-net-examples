@@ -3,16 +3,17 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
+using Aspose.Imaging.FileFormats.Jpeg;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
@@ -24,10 +25,9 @@ class Program
                 return;
             }
 
-            using (Image image = Image.Load(inputPath))
+            using (JpegImage image = (JpegImage)Image.Load(inputPath))
             {
-                Console.WriteLine($"Width: {image.Width}");
-                Console.WriteLine($"Height: {image.Height}");
+                Console.WriteLine($"Width: {image.Width}, Height: {image.Height}");
             }
         }
         catch (Exception ex)
@@ -39,9 +39,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When building a batch processing tool that needs to verify the dimensions of uploaded JPEG photos before resizing them using Aspose.Imaging.
- * 2. When creating a server‑side validation routine in C# that checks if a user‑submitted JPEG meets minimum width and height requirements for a web gallery.
- * 3. When generating a console report that lists the pixel dimensions of JPEG image assets stored on disk for inventory or compliance purposes.
- * 4. When developing a debugging utility that logs image size information to help troubleshoot layout issues in a C# desktop application.
- * 5. When implementing a quick script to read JPEG width and height without fully loading the image, improving performance in image‑processing pipelines.
+ * 1. When building a photo gallery app that needs to display thumbnails, a developer can read the JPEG dimensions to calculate appropriate scaling ratios.
+ * 2. When validating user‑uploaded images on a web server, the code helps ensure the file meets required width and height constraints before processing.
+ * 3. When generating dynamic PDF reports that embed images, knowing the JPEG size allows precise placement and sizing of the picture on the page.
+ * 4. When performing batch image analysis, a developer can log each JPEG’s dimensions to create an inventory of image resolutions for quality control.
+ * 5. When creating a responsive UI layout, retrieving the image’s width and height enables the program to adjust container sizes programmatically.
  */

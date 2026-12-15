@@ -1,9 +1,9 @@
-// HOW-TO: Extract Low Resolution EPS Preview and Save as JPEG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Extract EPS Preview Image and Save as JPEG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -16,11 +16,11 @@ class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "Input/sample.eps";
+        string outputPath = "Output/preview.jpg";
+
         try
         {
-            string inputPath = "input.eps";
-            string outputPath = "output/preview.jpg";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -31,7 +31,7 @@ class Program
 
             using (EpsImage epsImage = (EpsImage)Image.Load(inputPath))
             {
-                using (Image preview = epsImage.GetPreviewImage((EpsPreviewFormat)0))
+                using (Image preview = epsImage.GetPreviewImage(default(EpsPreviewFormat)))
                 {
                     JpegOptions jpegOptions = new JpegOptions();
                     preview.Save(outputPath, jpegOptions);
@@ -47,9 +47,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a quick thumbnail of an EPS artwork for a web gallery, you can extract its low‑resolution preview and convert it to a JPEG using Aspose.Imaging in C#.
- * 2. When a document management system must display a preview of uploaded EPS files without rendering the full vector content, this code creates a lightweight JPEG preview for faster loading.
- * 3. When an email client wants to attach a small image representation of an EPS diagram to improve readability in the message body, the preview extraction and JPEG conversion provides the needed snapshot.
- * 4. When a batch processing job has to create preview images for thousands of EPS files for indexing in a search engine, the routine extracts the preview and saves it as JPEG efficiently.
- * 5. When a desktop application needs to show a quick visual cue of an EPS file before opening it in a full‑featured editor, generating a low‑resolution JPEG preview helps users identify the content instantly.
+ * 1. When you need to generate a quick thumbnail of an EPS vector file for a web gallery, you can extract its preview and convert it to a JPEG with C#.
+ * 2. When a document management system must display a low‑resolution representation of uploaded EPS files without rendering the full vector content, this code provides the preview image.
+ * 3. When creating email attachments that require a raster snapshot of an EPS logo, you can use the preview extraction to produce a JPEG that fits typical email size limits.
+ * 4. When building a batch process that indexes EPS files and stores a preview image for search results, the snippet shows how to obtain and save the preview in C#.
+ * 5. When a legacy application only supports JPEG thumbnails but receives EPS artwork, this approach converts the EPS preview to a compatible JPEG format programmatically.
  */

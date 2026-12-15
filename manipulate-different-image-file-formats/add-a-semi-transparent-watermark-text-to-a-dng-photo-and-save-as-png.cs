@@ -1,42 +1,43 @@
-// HOW-TO: Add Semi Transparent Watermark to DNG and Save as PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Add Semi Transparent Text Watermark to DNG and Save as PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Dng;
-using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.Brushes;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         string inputPath = "input.dng";
-        string outputPath = "output/output.png";
+        string outputPath = "output.png";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
 
         Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
         try
         {
-            if (!File.Exists(inputPath))
+            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+                Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)image;
 
-            using (var image = (DngImage)Image.Load(inputPath))
-            {
-                var graphics = new Graphics(image);
-                var font = new Font("Arial", 48);
-                var brush = new SolidBrush(Color.FromArgb(128, 255, 255, 255));
-                graphics.DrawString("Watermark", font, brush, new Point(50, 50));
+                Aspose.Imaging.Graphics graphics = new Aspose.Imaging.Graphics(raster);
+                var font = new Aspose.Imaging.Font("Arial", 48);
+                var color = Aspose.Imaging.Color.FromArgb(128, 255, 255, 255);
+                var brush = new SolidBrush(color);
+                var point = new Aspose.Imaging.PointF(10, 10);
+                graphics.DrawString("Watermark", font, brush, point);
 
                 var pngOptions = new PngOptions();
                 image.Save(outputPath, pngOptions);
@@ -51,9 +52,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a photographer wants to embed a semi‑transparent copyright notice into raw DNG files using Aspose.Imaging before converting them to PNG for web galleries.
- * 2. When an e‑commerce platform needs to protect product photos by adding a translucent watermark to high‑resolution DNG images and deliver the result as PNG thumbnails via C#.
- * 3. When a mobile app processes user‑uploaded raw images, applies branding text with adjustable opacity using Aspose.Imaging, and saves the output as lossless PNG files.
- * 4. When a digital archiving system converts raw camera DNG files to PNG while marking each image with a faint identifier to deter unauthorized reuse.
- * 5. When a batch script automates the addition of a semi‑transparent logo to DNG files and saves them as PNGs for publishing on social media.
+ * 1. When a photographer wants to embed a faint copyright notice onto raw DNG files before publishing them as web‑ready PNGs.
+ * 2. When an e‑commerce platform needs to protect product photos captured in DNG format by adding a semi‑transparent logo and converting them to PNG for display.
+ * 3. When a mobile app processes raw camera images, adds a translucent watermark for branding, and saves the result as a PNG thumbnail.
+ * 4. When a digital asset management system batch‑processes DNG files, applies a subtle text overlay for tracking, and stores the output in PNG format.
+ * 5. When a developer creates a workflow that adds a semi‑transparent watermark to raw images and converts them to PNG to reduce file size while preserving visual quality.
  */

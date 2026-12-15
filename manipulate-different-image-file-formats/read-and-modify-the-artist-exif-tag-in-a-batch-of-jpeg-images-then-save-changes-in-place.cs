@@ -1,24 +1,26 @@
-// HOW-TO: Update Artist EXIF Tag In Multiple JPEG Files Using C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Update Artist EXIF Tag in JPEG Files Using C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using System.Linq;
 using Aspose.Imaging;
+using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Jpeg;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputDirectory = "InputImages";
-
         try
         {
+            string inputDirectory = "Input";
+
             if (!Directory.Exists(inputDirectory))
             {
                 Directory.CreateDirectory(inputDirectory);
@@ -28,46 +30,26 @@ class Program
 
             string[] jpgFiles = Directory.GetFiles(inputDirectory, "*.jpg");
             string[] jpegFiles = Directory.GetFiles(inputDirectory, "*.jpeg");
+            var allFiles = jpgFiles.Concat(jpegFiles).ToArray();
 
-            foreach (string inputPath in jpgFiles)
+            foreach (var filePath in allFiles)
             {
-                if (!File.Exists(inputPath))
+                if (!File.Exists(filePath))
                 {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
+                    Console.Error.WriteLine($"File not found: {filePath}");
+                    continue;
                 }
 
-                using (JpegImage image = (JpegImage)Image.Load(inputPath))
+                using (JpegImage image = (JpegImage)Image.Load(filePath))
                 {
                     if (image.ExifData != null)
                     {
                         image.ExifData.Artist = "New Artist";
                     }
 
-                    string outputDir = Path.GetDirectoryName(inputPath);
-                    Directory.CreateDirectory(outputDir);
-                    image.Save(inputPath);
-                }
-            }
-
-            foreach (string inputPath in jpegFiles)
-            {
-                if (!File.Exists(inputPath))
-                {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
-                }
-
-                using (JpegImage image = (JpegImage)Image.Load(inputPath))
-                {
-                    if (image.ExifData != null)
-                    {
-                        image.ExifData.Artist = "New Artist";
-                    }
-
-                    string outputDir = Path.GetDirectoryName(inputPath);
-                    Directory.CreateDirectory(outputDir);
-                    image.Save(inputPath);
+                    string dir = Path.GetDirectoryName(filePath);
+                    Directory.CreateDirectory(dir);
+                    image.Save(filePath);
                 }
             }
         }
@@ -80,9 +62,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to assign or correct the photographer’s name across a large collection of JPEG photos before publishing them online.
- * 2. When a digital asset management system requires consistent Artist metadata in JPEG images for proper attribution and search indexing.
- * 3. When preparing a batch of product photos for an e‑commerce site and you must embed the brand’s artist information into each file’s EXIF data.
- * 4. When migrating legacy images to a new workflow and you need to update the EXIF Artist tag in place without creating duplicate files.
- * 5. When automating compliance with copyright standards by programmatically setting the Artist field in all JPEG files using C# and Aspose.Imaging.
+ * 1. When you need to correct or replace the photographer’s name across a large collection of JPEG photos before publishing them online.
+ * 2. When a digital asset management system requires consistent Artist metadata for all JPEG images imported in bulk.
+ * 3. When you are preparing a photo archive for copyright compliance and must embed the correct author information in each file’s EXIF data.
+ * 4. When a photo‑sharing application must rewrite the Artist tag of user‑uploaded JPEGs without creating new files.
+ * 5. When automating a workflow that standardizes EXIF metadata for marketing assets stored in a shared folder.
  */

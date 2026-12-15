@@ -1,14 +1,14 @@
-// HOW-TO: Convert DjVu Pages 1‑3 to PNG and Combine into Multipage TIFF C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert DjVu Pages 1‑3 To PNG And Combine Into Multipage TIFF In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Linq;
+using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Djvu;
@@ -16,78 +16,84 @@ using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.FileFormats.Tiff;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
 
-namespace ImagingNet
+class Program
 {
-    class Program
+    static void Main(string[] args)
     {
-        static void Main(string[] args)
+        try
         {
-            try
-            {
-                string inputDjvuPath = "input.djvu";
-                if (!File.Exists(inputDjvuPath))
-                {
-                    Console.Error.WriteLine($"File not found: {inputDjvuPath}");
-                    return;
-                }
+            string inputPath = "input.djvu";
+            string outputDir = "output";
 
-                string[] pngPaths = new string[3];
+            if (!File.Exists(inputPath))
+            {
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
+
+            Directory.CreateDirectory(outputDir);
+
+            // Export pages 1-3 to PNG
+            using (DjvuImage djvu = (DjvuImage)Image.Load(inputPath))
+            {
                 for (int i = 0; i < 3; i++)
                 {
-                    pngPaths[i] = $"page{i + 1}.png";
-                    string pngDir = Path.GetDirectoryName(pngPaths[i]) ?? ".";
-                    Directory.CreateDirectory(pngDir);
-
-                    using (DjvuImage djvu = (DjvuImage)Image.Load(inputDjvuPath))
+                    string pngPath = Path.Combine(outputDir, $"page{i + 1}.png");
+                    Directory.CreateDirectory(Path.GetDirectoryName(pngPath));
+                    var pngOptions = new PngOptions
                     {
-                        PngOptions pngOptions = new PngOptions();
-                        pngOptions.MultiPageOptions = new DjvuMultiPageOptions(i);
-                        djvu.Save(pngPaths[i], pngOptions);
-                    }
-                }
-
-                using (RasterImage firstPng = (RasterImage)Image.Load(pngPaths[0]))
-                {
-                    int width = firstPng.Width;
-                    int height = firstPng.Height;
-
-                    TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
-                    using (TiffImage tiffImage = (TiffImage)Image.Create(tiffOptions, width, height))
-                    {
-                        int[] pixels = firstPng.LoadArgb32Pixels(firstPng.Bounds);
-                        ((RasterImage)tiffImage).SaveArgb32Pixels(tiffImage.Bounds, pixels);
-
-                        for (int i = 1; i < pngPaths.Length; i++)
-                        {
-                            using (RasterImage png = (RasterImage)Image.Load(pngPaths[i]))
-                            {
-                                int[] framePixels = png.LoadArgb32Pixels(png.Bounds);
-                                tiffImage.AddFrame(new TiffFrame(tiffOptions, width, height));
-                                tiffImage.ActiveFrame = tiffImage.Frames[tiffImage.Frames.Count() - 1];
-                                ((RasterImage)tiffImage).SaveArgb32Pixels(tiffImage.Bounds, framePixels);
-                            }
-                        }
-
-                        string outputTiffPath = "output.tif";
-                        string outDir = Path.GetDirectoryName(outputTiffPath) ?? ".";
-                        Directory.CreateDirectory(outDir);
-                        tiffImage.Save(outputTiffPath);
-                    }
+                        MultiPageOptions = new DjvuMultiPageOptions(i)
+                    };
+                    djvu.Save(pngPath, pngOptions);
                 }
             }
-            catch (Exception ex)
+
+            // Load PNGs
+            var pngPaths = new[]
             {
-                Console.Error.WriteLine($"Error: {ex.Message}");
+                Path.Combine(outputDir, "page1.png"),
+                Path.Combine(outputDir, "page2.png"),
+                Path.Combine(outputDir, "page3.png")
+            };
+
+            var images = new List<Image>();
+            foreach (var pngPath in pngPaths)
+            {
+                if (!File.Exists(pngPath))
+                {
+                    Console.Error.WriteLine($"File not found: {pngPath}");
+                    return;
+                }
+                images.Add(Image.Load(pngPath));
             }
+
+            // Merge into multipage TIFF
+            string tiffPath = Path.Combine(outputDir, "merged.tif");
+            Directory.CreateDirectory(Path.GetDirectoryName(tiffPath));
+            using (Image result = Image.Create(images.ToArray(), true))
+            {
+                var tiffOptions = new TiffOptions(TiffExpectedFormat.TiffJpegRgb);
+                result.Save(tiffPath, tiffOptions);
+            }
+
+            // Dispose loaded PNG images
+            foreach (var img in images)
+            {
+                img.Dispose();
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to extract the first three pages of a DjVu document as high‑quality PNG images for web preview before creating a single multipage TIFF for archival storage.
- * 2. When a scanning workflow requires converting selected DjVu pages to PNG to apply image processing, then merging them into a TIFF file for compatibility with legacy document management systems.
- * 3. When generating printable PDFs from DjVu sources, you can first create PNGs of specific pages and then combine them into a TIFF that can be easily embedded into PDF generation tools.
- * 4. When building a batch job that processes large DjVu files, extracting only the initial pages as PNGs reduces memory usage before consolidating them into a compact multipage TIFF for distribution.
- * 5. When creating a digital catalog, you may convert key DjVu pages to PNG for thumbnail display and then merge those thumbnails into a single TIFF to simplify storage and retrieval.
+ * 1. When you need to extract specific pages from a DjVu document and save them as high‑quality PNG images for web preview or further editing.
+ * 2. When you must create a single multipage TIFF file from selected DjVu pages to archive them in a format supported by many document management systems.
+ * 3. When you are building a batch conversion tool that processes DjVu files, converts certain pages to PNG, and then bundles them into a TIFF for printing workflows.
+ * 4. When you want to automate the preparation of DjVu content for OCR pipelines that require PNG input and a final TIFF output for downstream processing.
+ * 5. When you need to programmatically generate a PDF‑compatible image sequence by first converting DjVu pages to PNG and then merging them into a multipage TIFF for inclusion in PDF documents.
  */

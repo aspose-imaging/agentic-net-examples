@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,7 +11,7 @@ using System.IO;
 using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Psd;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -37,32 +37,38 @@ class Program
 
                 int[] argbPixels = raster.LoadArgb32Pixels(new Rectangle(0, 0, width, height));
 
-                HashSet<int> uniqueColors = new HashSet<int>();
+                var distinctColors = new HashSet<int>();
+                var paletteColors = new List<Color>();
+
                 foreach (int argb in argbPixels)
                 {
-                    uniqueColors.Add(argb);
-                    if (uniqueColors.Count >= 64)
-                        break;
+                    if (distinctColors.Add(argb))
+                    {
+                        paletteColors.Add(Color.FromArgb(argb));
+                        if (paletteColors.Count == 64)
+                            break;
+                    }
                 }
 
-                Color[] paletteColors = new Color[64];
-                int index = 0;
-                foreach (int argb in uniqueColors)
+                while (paletteColors.Count < 64)
                 {
-                    paletteColors[index++] = Color.FromArgb(argb);
-                }
-                while (index < 64)
-                {
-                    paletteColors[index++] = Color.Black;
+                    paletteColors.Add(Color.Black);
                 }
 
-                PsdOptions psdOptions = new PsdOptions
+                ColorPalette palette = new ColorPalette(paletteColors.ToArray());
+
+                PsdOptions options = new PsdOptions
                 {
-                    ColorMode = ColorModes.Indexed,
-                    Palette = new ColorPalette(paletteColors)
+                    Palette = palette,
+                    Source = new FileCreateSource(outputPath, false)
                 };
 
-                raster.Save(outputPath, psdOptions);
+                using (var psd = Image.Create(options, width, height))
+                {
+                    Graphics graphics = new Graphics(psd);
+                    graphics.DrawImage(raster, new Rectangle(0, 0, width, height));
+                    psd.Save();
+                }
             }
         }
         catch (Exception ex)
@@ -74,9 +80,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to shrink a full‑color PNG into a smaller Photoshop file by converting it to an indexed PSD limited to 64 colors for faster web loading.
- * 2. When preparing graphics for a legacy game engine that only accepts indexed PSD files with a maximum palette of 64 colors.
- * 3. When generating design‑team preview thumbnails that must be PSD format but require a reduced color set to speed up rendering.
- * 4. When converting high‑resolution screenshots into compact PSD files to keep repository sizes low in version‑control systems.
- * 5. When building a batch process that enforces a consistent 64‑color palette across all user‑uploaded images by saving them as indexed PSDs.
+ * 1. When a developer needs to reduce the file size of a Photoshop document by converting a full‑color PNG into an indexed PSD limited to 64 colors.
+ * 2. When preparing game assets that must be stored as PSD files with a fixed 64‑color palette for faster loading in the engine.
+ * 3. When exporting images for legacy printing workflows that require PSD files using an indexed palette of exactly 64 colors.
+ * 4. When generating thumbnails or previews in a content management system that stores images as indexed PSDs to conserve storage space.
+ * 5. When building a batch conversion utility that standardizes diverse PNG assets into uniform PSD files with a 64‑color palette for consistent visual style.
  */

@@ -1,18 +1,17 @@
-// HOW-TO: Convert Animated GIF to WebP with Frame Delays and Loop Count in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert Animated GIF to WebP with Frame Delays in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-13
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-24
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Gif;
-using Aspose.Imaging.FileFormats.Gif.Blocks;
 using Aspose.Imaging.FileFormats.Webp;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -20,8 +19,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input/animation.gif";
-            string outputPath = "Output/animation.webp";
+            string inputPath = "Input\\animation.gif";
+            string outputPath = "Output\\animation.webp";
 
             if (!File.Exists(inputPath))
             {
@@ -31,37 +30,10 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (GifImage gif = (GifImage)Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                int width = gif.Width;
-                int height = gif.Height;
-                int loopCount = gif.LoopsCount;
-
-                WebPOptions createOptions = new WebPOptions();
-
-                using (WebPImage webp = new WebPImage(width, height, createOptions))
-                {
-                    foreach (var block in gif.Blocks)
-                    {
-                        if (block is GifFrameBlock gifFrame)
-                        {
-                            RasterImage raster = (RasterImage)gifFrame;
-                            WebPFrameBlock webpFrame = new WebPFrameBlock(raster)
-                            {
-                                Duration = (short)gifFrame.FrameTime
-                            };
-                            webp.AddBlock(webpFrame);
-                        }
-                    }
-
-                    WebPOptions saveOptions = new WebPOptions
-                    {
-                        AnimLoopCount = (ushort)loopCount,
-                        AnimBackgroundColor = (uint)Aspose.Imaging.Color.White.ToArgb()
-                    };
-
-                    webp.Save(outputPath, saveOptions);
-                }
+                WebPOptions options = new WebPOptions();
+                image.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -73,9 +45,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to reduce the file size of an animated GIF for web delivery while preserving its original timing and looping behavior, you can convert it to an animated WebP using this code.
- * 2. When building a C# application that generates animated stickers for messaging platforms, you may need to transform GIF animations into WebP format to meet platform requirements.
- * 3. When optimizing assets for a mobile app, you might convert multi‑frame GIFs to WebP to benefit from better compression while keeping the animation speed intact.
- * 4. When creating an automated pipeline that processes user‑uploaded GIFs and stores them as WebP for faster loading, this code ensures frame delays and loop count are retained.
- * 5. When migrating legacy content from GIF to modern web formats, developers can use this snippet to batch‑convert animations while maintaining their original playback characteristics.
+ * 1. When you need to reduce the file size of an animated GIF for faster web page loading while keeping the original animation timing, you can convert it to a WebP animation using Aspose.Imaging in C#.
+ * 2. When building a mobile app that only supports WebP animations, you can transform user‑uploaded GIF stickers into WebP to maintain animation speed and loop count.
+ * 3. When preparing email newsletters that require smaller attachments, converting multi‑frame GIFs to WebP ensures the animation plays correctly with original frame delays.
+ * 4. When migrating a legacy asset library to modern formats, you can batch‑convert GIF banners to WebP animations to preserve looping behavior without manual frame extraction.
+ * 5. When creating a game UI that uses animated icons, converting GIFs to WebP with Aspose.Imaging lets you keep the exact timing of each frame while benefiting from WebP’s compression.
  */

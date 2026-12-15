@@ -1,9 +1,9 @@
-// HOW-TO: Extract Each Frame from Multi‑Page TIFF and Save as BMP in C# (Aspose.Imaging for .NET)
+// HOW-TO: Extract Each Frame From Multi‑Page TIFF and Save As BMP in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -14,31 +14,32 @@ using Aspose.Imaging.FileFormats.Tiff;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            string inputPath = "input.tif";
+            string inputPath = "Input/sample.tif";
+            string outputDir = "Output";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            using (Image image = Image.Load(inputPath))
+            Directory.CreateDirectory(outputDir);
+
+            using (TiffImage tiff = (TiffImage)Image.Load(inputPath))
             {
-                TiffImage tiff = (TiffImage)image;
-                for (int i = 0; i < tiff.Frames.Length; i++)
+                int frameIndex = 0;
+                foreach (TiffFrame frame in tiff.Frames)
                 {
-                    TiffFrame frame = tiff.Frames[i];
-                    string outputPath = Path.Combine("output", $"frame_{i}.bmp");
+                    string outputPath = Path.Combine(outputDir, $"frame_{frameIndex}.bmp");
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                    BmpOptions bmpOptions = new BmpOptions
-                    {
-                        BitsPerPixel = 24
-                    };
+                    BmpOptions bmpOptions = new BmpOptions();
                     frame.Save(outputPath, bmpOptions);
+                    frameIndex++;
                 }
             }
         }
@@ -51,9 +52,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to extract individual pages from a multi‑page TIFF document to feed a legacy system that only accepts BMP files.
- * 2. When converting scanned medical images stored as TIFF frames into 24‑bit BMPs for compatibility with older diagnostic software.
- * 3. When preparing each page of a multi‑page TIFF for high‑resolution printing that requires BMP format.
- * 4. When archiving each frame of a TIFF as separate BMP files to simplify file‑level version control or backup.
- * 5. When processing TIFF animations frame‑by‑frame in C# and saving them as BMPs for further pixel‑level analysis.
+ * 1. When you need to convert every page of a scanned multi‑page TIFF document into separate BMP files for legacy Windows applications.
+ * 2. When a batch process must extract individual frames from a TIFF image to feed into a bitmap‑based OCR engine.
+ * 3. When you want to archive each TIFF frame as an uncompressed BMP to preserve pixel data for medical imaging analysis.
+ * 4. When a reporting tool requires BMP thumbnails of each page from a multi‑page TIFF for inclusion in PDF summaries.
+ * 5. When a migration script has to split a multi‑frame TIFF into separate BMP images before uploading them to a content‑management system that only accepts BMP format.
  */

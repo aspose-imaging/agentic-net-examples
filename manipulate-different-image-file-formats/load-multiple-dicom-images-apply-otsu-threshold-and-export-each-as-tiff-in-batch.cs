@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -13,6 +13,7 @@ using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Dicom;
 using Aspose.Imaging.FileFormats.Tiff;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -29,31 +30,29 @@ class Program
 
             string[] files = Directory.GetFiles(inputDirectory, "*.*");
 
-            foreach (var inputPath in files)
+            foreach (string file in files)
             {
+                string inputPath = file;
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
-                    continue;
+                    return;
                 }
 
                 using (DicomImage dicom = (DicomImage)Image.Load(inputPath))
                 {
-                    RasterCachedImage raster = (RasterCachedImage)dicom;
-                    if (!raster.IsCached)
-                        raster.CacheData();
+                    RasterCachedImage rci = (RasterCachedImage)dicom;
+                    if (!rci.IsCached)
+                    {
+                        rci.CacheData();
+                    }
+                    rci.BinarizeOtsu();
 
-                    raster.BinarizeOtsu();
+                    string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(file) + ".tiff");
+                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                     TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
-                    using (TiffImage tiff = (TiffImage)Image.Create(tiffOptions, raster.Width, raster.Height))
-                    {
-                        tiff.SavePixels(tiff.Bounds, raster.LoadPixels(raster.Bounds));
-
-                        string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".tif");
-                        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-                        tiff.Save(outputPath);
-                    }
+                    dicom.Save(outputPath, tiffOptions);
                 }
             }
         }
@@ -66,9 +65,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a radiology software needs to preprocess a folder of DICOM scans by binarizing them with Otsu’s method and saving the results as TIFF files for downstream analysis.
- * 2. When a research team wants to automate the conversion of large sets of medical images into a lossless format while applying consistent thresholding for image segmentation.
- * 3. When a health‑IT system must generate printable TIFF copies of DICOM images after applying Otsu threshold to highlight regions of interest.
- * 4. When a developer is building a batch pipeline that reads DICOM files from a directory, caches the pixel data, performs binary conversion, and stores each output as a separate TIFF file.
- * 5. When an AI training workflow requires fast creation of binary TIFF masks from raw DICOM datasets to feed into a machine‑learning model.
+ * 1. When a medical imaging application needs to preprocess a folder of DICOM scans by applying Otsu binarization and saving the results as TIFF files for downstream analysis.
+ * 2. When a radiology research project requires batch conversion of DICOM images to a lossless TIFF format while automatically thresholding the images to improve contrast.
+ * 3. When a healthcare IT system must generate printable TIFF copies of DICOM studies after performing binary segmentation for long‑term archiving.
+ * 4. When a developer builds a pipeline that reads DICOM files from a directory, applies Otsu’s threshold, and exports each image as TIFF for compatibility with third‑party viewers.
+ * 5. When a hospital’s PACS integration needs to export processed DICOM images as TIFFs to feed machine‑learning models that expect binary input.
  */

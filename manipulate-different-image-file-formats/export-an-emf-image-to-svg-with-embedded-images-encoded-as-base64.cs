@@ -1,13 +1,14 @@
-// HOW-TO: Convert EMF to SVG With Embedded Base64 Images In C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert EMF to SVG with Embedded Base64 Images in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
 class Program
@@ -16,8 +17,9 @@ class Program
     {
         try
         {
-            string inputPath = "Input/sample.emf";
-            string outputPath = "Output/sample.svg";
+            string baseDir = Directory.GetCurrentDirectory();
+            string inputPath = Path.Combine(baseDir, "Input", "image.emf");
+            string outputPath = Path.Combine(baseDir, "Output", "image.svg");
 
             if (!File.Exists(inputPath))
             {
@@ -27,10 +29,12 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                var svgOptions = new SvgOptions();
-                image.Save(outputPath, svgOptions);
+                using (SvgOptions options = new SvgOptions())
+                {
+                    image.Save(outputPath, options);
+                }
             }
         }
         catch (Exception ex)
@@ -42,9 +46,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a Windows application needs to display legacy EMF diagrams on a web page, converting them to SVG with Base64‑encoded raster images ensures the graphics render correctly without external files.
- * 2. When generating printable reports that combine vector shapes from EMF files with embedded photos, saving as SVG with Base64 images lets the entire document be packaged as a single file.
- * 3. When migrating a design asset library from Windows Metafile format to a cross‑platform vector format, developers can use this code to batch‑convert EMF files to self‑contained SVGs for use in browsers and mobile apps.
- * 4. When creating an SVG sprite sheet that includes icons originally stored as EMF, embedding the raster parts as Base64 avoids broken links and simplifies deployment.
- * 5. When automating a CI/CD pipeline that transforms EMF logos into SVG logos for branding assets, the code ensures the output SVG contains all image data inline, eliminating the need for separate image resources.
+ * 1. When you need to display a vector EMF diagram on a web page without external image files, you can convert it to an SVG that embeds any raster content as Base64.
+ * 2. When preparing documentation that requires scalable graphics, converting EMF charts to SVG ensures they scale cleanly while preserving embedded images.
+ * 3. When integrating legacy Windows Metafile assets into a cross‑platform .NET application, you can transform them into SVG format for consistent rendering on Linux or macOS.
+ * 4. When sending graphics through JSON or XML APIs, embedding the raster parts as Base64 inside an SVG avoids separate file handling.
+ * 5. When automating batch processing of design assets, this code lets you programmatically convert multiple EMF files to self‑contained SVGs for easier asset management.
  */

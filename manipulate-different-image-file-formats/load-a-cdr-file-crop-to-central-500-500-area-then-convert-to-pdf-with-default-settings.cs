@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -13,12 +13,12 @@ using Aspose.Imaging.ImageOptions;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            string inputPath = "input.cdr";
-            string outputPath = "output.pdf";
+            string inputPath = Path.Combine("Input", "sample.cdr");
+            string outputPath = Path.Combine("Output", "output.pdf");
 
             if (!File.Exists(inputPath))
             {
@@ -30,16 +30,13 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                int width = image.Width;
-                int height = image.Height;
                 int cropWidth = 500;
                 int cropHeight = 500;
-                int left = Math.Max(0, (width - cropWidth) / 2);
-                int top = Math.Max(0, (height - cropHeight) / 2);
-
-                image.Crop(new Rectangle(left, top, cropWidth, cropHeight));
-
-                var pdfOptions = new PdfOptions();
+                int x = (image.Width - cropWidth) / 2;
+                int y = (image.Height - cropHeight) / 2;
+                Rectangle cropRect = new Rectangle(x, y, cropWidth, cropHeight);
+                image.Crop(cropRect);
+                PdfOptions pdfOptions = new PdfOptions();
                 image.Save(outputPath, pdfOptions);
             }
         }
@@ -52,9 +49,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to extract a specific region from a CorelDRAW (.cdr) design and embed it in a PDF report.
- * 2. When generating thumbnails of a fixed size from large CDR files before archiving them as PDFs.
- * 3. When preparing a printable PDF that contains only the central portion of a CDR illustration for marketing materials.
- * 4. When automating a workflow that trims the center of vector drawings to meet a 500‑pixel requirement and converts them to PDF for downstream processing.
- * 5. When creating a batch process that crops the middle of each CDR file to a 500×500 pixel area and saves the result as a PDF for easy viewing on any device.
+ * 1. When you need to extract a specific region from a CorelDRAW file and embed it in a PDF report.
+ * 2. When generating thumbnails of a fixed size from CDR designs for preview galleries.
+ * 3. When preparing a printable PDF that contains only the central portion of a large CDR illustration.
+ * 4. When automating batch conversion of CDR files to PDFs while focusing on a consistent central crop.
+ * 5. When integrating CDR content into a document workflow that requires PDF output with a predefined crop area.
  */

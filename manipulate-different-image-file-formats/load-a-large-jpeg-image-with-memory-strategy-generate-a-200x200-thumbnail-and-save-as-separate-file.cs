@@ -3,35 +3,40 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
+using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Jpeg;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.jpg";
-        string outputPath = "output/thumbnail.jpg";
-
-        if (!File.Exists(inputPath))
-        {
-            Console.Error.WriteLine($"File not found: {inputPath}");
-            return;
-        }
-
-        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+        string inputPath = "Input/large.jpg";
+        string outputPath = "Output/thumbnail.jpg";
 
         try
         {
-            var loadOptions = new Aspose.Imaging.LoadOptions { BufferSizeHint = 10 * 1024 * 1024 };
-            using (JpegImage image = (JpegImage)Aspose.Imaging.Image.Load(inputPath, loadOptions))
+            if (!File.Exists(inputPath))
             {
-                image.Resize(200, 200, Aspose.Imaging.ResizeType.NearestNeighbourResample);
-                image.Save(outputPath);
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            var loadOptions = new LoadOptions { BufferSizeHint = 10 * 1024 * 1024 };
+
+            using (Image image = Image.Load(inputPath, loadOptions))
+            {
+                RasterImage raster = (RasterImage)image;
+                raster.Resize(200, 200, ResizeType.NearestNeighbourResample);
+                var jpegOptions = new JpegOptions { Quality = 90 };
+                raster.Save(outputPath, jpegOptions);
             }
         }
         catch (Exception ex)
@@ -43,9 +48,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate small preview images for a photo gallery from high‑resolution JPEG files without loading the entire image into memory.
- * 2. When a web application must create thumbnails on the fly for user‑uploaded large JPEG photos while controlling memory usage with a buffer hint.
- * 3. When an e‑commerce site wants to display product image thumbnails sized to 200×200 pixels and store them as separate JPEG files for faster page loads.
- * 4. When a digital asset management system processes massive JPEG scans and requires a quick, low‑memory way to produce standardized thumbnail versions.
- * 5. When a desktop utility converts large JPEG pictures into smaller thumbnail files for email attachments, using Aspose.Imaging’s Resize and Save methods in C#.
+ * 1. When you need to generate a small preview of a high‑resolution JPEG for a web gallery without loading the entire image into memory.
+ * 2. When an application must create consistent 200 × 200 thumbnails for user‑uploaded photos while controlling memory usage with a buffer hint.
+ * 3. When a batch‑processing service resizes large JPEG files to a fixed size before storing them in a content‑delivery network.
+ * 4. When you want to preserve JPEG quality (e.g., 90%) while producing a thumbnail for email attachments or mobile previews.
+ * 5. When a desktop tool must safely handle missing files and automatically create an output folder for the generated thumbnail.
  */

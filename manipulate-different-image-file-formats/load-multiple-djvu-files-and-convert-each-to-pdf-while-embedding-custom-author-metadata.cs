@@ -1,9 +1,9 @@
-// HOW-TO: Batch Convert DjVu Files to PDF with Author Metadata in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert Multiple DjVu Files to PDF with Custom Author Metadata in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -35,27 +35,28 @@ class Program
                 Directory.CreateDirectory(outputDirectory);
             }
 
-            string[] files = Directory.GetFiles(inputDirectory, "*.*");
+            string[] files = Directory.GetFiles(inputDirectory, "*.djvu");
 
-            foreach (string inputPath in files)
+            foreach (var inputPath in files)
             {
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
+                    continue;
                 }
 
-                if (Path.GetExtension(inputPath).Equals(".djvu", StringComparison.OrdinalIgnoreCase))
-                {
-                    string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".pdf");
-                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
+                string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".pdf");
 
-                    using (DjvuImage image = (DjvuImage)Image.Load(inputPath))
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                using (DjvuImage djvu = (DjvuImage)Image.Load(inputPath))
+                {
                     using (PdfOptions pdfOptions = new PdfOptions())
                     {
                         pdfOptions.PdfDocumentInfo = new PdfDocumentInfo();
                         pdfOptions.PdfDocumentInfo.Author = "Custom Author";
-                        image.Save(outputPath, pdfOptions);
+                        djvu.Save(outputPath, pdfOptions);
                     }
                 }
             }
@@ -69,9 +70,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to process a folder of scanned DjVu documents and generate PDF versions for distribution while adding a custom author name.
- * 2. When an archival system requires converting legacy DjVu files to PDF and embedding metadata for searchable catalogs.
- * 3. When a document workflow automates batch conversion of DjVu images to PDF and must include author information for compliance.
- * 4. When a desktop application lets users drop multiple DjVu files into an input folder and automatically creates PDF files with consistent author metadata.
- * 5. When a server‑side service processes incoming DjVu uploads, converts them to PDF, and records the author field for later reporting.
+ * 1. When you need to batch‑process scanned DjVu archives and produce searchable PDFs that include a specific author name for document management systems.
+ * 2. When a publishing workflow requires converting multiple DjVu chapters into PDF while automatically embedding the writer’s name for copyright tracking.
+ * 3. When an enterprise application must generate PDF reports from DjVu technical manuals and set a custom author field for compliance auditing.
+ * 4. When a document‑conversion service wants to automate the transformation of user‑uploaded DjVu files into PDFs with consistent author metadata for indexing.
+ * 5. When a legal‑tech tool needs to turn a collection of DjVu evidence files into PDFs and tag each file with the investigator’s name as the author.
  */

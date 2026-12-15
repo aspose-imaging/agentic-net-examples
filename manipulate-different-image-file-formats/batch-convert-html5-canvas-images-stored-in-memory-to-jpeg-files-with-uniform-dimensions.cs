@@ -1,84 +1,82 @@
-// HOW-TO: Batch Convert Images to JPEG with Fixed Size in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert In-Memory HTML5 Canvas Images to JPEG with Fixed Size in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Jpeg;
-using Aspose.Imaging.Sources;
+using Aspose.Imaging.FileFormats;
 
-class Program
+namespace Html5CanvasBatchConverter
 {
-    static void Main(string[] args)
+    class Program
     {
-        try
+        static void Main()
         {
-            string baseDir = Directory.GetCurrentDirectory();
-            string inputDirectory = Path.Combine(baseDir, "Input");
-            string outputDirectory = Path.Combine(baseDir, "Output");
-
-            if (!Directory.Exists(inputDirectory))
+            try
             {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
-                return;
-            }
+                // Hardcoded input and output directories
+                string inputFolder = "input";
+                string outputFolder = "output";
 
-            if (!Directory.Exists(outputDirectory))
-            {
-                Directory.CreateDirectory(outputDirectory);
-            }
+                // Desired uniform dimensions
+                int targetWidth = 800;
+                int targetHeight = 600;
 
-            string[] files = Directory.GetFiles(inputDirectory, "*.*");
+                // Ensure the output base directory exists
+                Directory.CreateDirectory(outputFolder);
 
-            const int targetWidth = 800;
-            const int targetHeight = 600;
+                // Get all files from the input folder
+                string[] inputFiles = Directory.GetFiles(inputFolder);
 
-            foreach (string inputPath in files)
-            {
-                if (!File.Exists(inputPath))
+                foreach (string inputPath in inputFiles)
                 {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    continue;
-                }
-
-                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
-                string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".jpg");
-
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                using (Image image = Image.Load(inputPath))
-                {
-                    image.Resize(targetWidth, targetHeight, ResizeType.NearestNeighbourResample);
-
-                    JpegOptions jpegOptions = new JpegOptions
+                    if (!File.Exists(inputPath))
                     {
-                        Quality = 90,
-                        Source = new FileCreateSource(outputPath, false)
-                    };
+                        Console.Error.WriteLine($"File not found: {inputPath}");
+                        return;
+                    }
 
-                    image.Save(outputPath, jpegOptions);
+                    string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
+                    string outputPath = Path.Combine(outputFolder, fileNameWithoutExt + ".jpg");
+
+                    // Ensure the directory for the output file exists
+                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                    using (Image image = Image.Load(inputPath))
+                    {
+                        // Resize to the uniform dimensions
+                        image.Resize(targetWidth, targetHeight, ResizeType.LanczosResample);
+
+                        // Set JPEG options (optional quality setting)
+                        JpegOptions jpegOptions = new JpegOptions
+                        {
+                            Quality = 90
+                        };
+
+                        // Save as JPEG
+                        image.Save(outputPath, jpegOptions);
+                    }
                 }
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Error: {ex.Message}");
+            }
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate web‑ready thumbnails from a folder of uploaded canvas screenshots by resizing them to 800×600 and saving as JPEGs using C#.
- * 2. When an e‑commerce platform must standardize product photos to a common resolution before storing them in a JPEG archive.
- * 3. When a reporting tool converts dynamically created HTML5 canvas charts saved as image files into compressed JPEG files with consistent dimensions for PDF embedding.
- * 4. When a migration script processes legacy image assets, resizes each to a fixed size, and outputs high‑quality JPEGs for a mobile app.
- * 5. When an automated build pipeline batches conversion of design mockups into JPEGs with uniform width and height to ensure consistent UI previews.
+ * 1. When you need to process a collection of canvas screenshots saved as files and output them as uniformly sized JPEGs for a web gallery.
+ * 2. When an application generates HTML5 canvas drawings on the server and you must batch resize and compress them before storing or sending to clients.
+ * 3. When migrating legacy image assets from various formats to a standard JPEG format with consistent dimensions for a mobile app.
+ * 4. When automating the preparation of product thumbnails from canvas exports to meet a fixed width and height requirement.
+ * 5. When integrating Aspose.Imaging into a CI pipeline to ensure all canvas‑derived images are resized and saved as JPEGs with a specific quality setting.
  */

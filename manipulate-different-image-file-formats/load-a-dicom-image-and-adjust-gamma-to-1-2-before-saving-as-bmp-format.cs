@@ -1,26 +1,27 @@
-// HOW-TO: Adjust Gamma of DICOM Image to 1.2 and Save as BMP in C# (Aspose.Imaging for .NET)
+// HOW-TO: Adjust Gamma of DICOM Image and Save as BMP in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
-using Aspose.Imaging.FileFormats.Dicom;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Dicom;
+using Aspose.Imaging.FileFormats.Bmp;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.dcm";
-        string outputPath = "output.bmp";
-
         try
         {
+            string inputPath = "input.dcm";
+            string outputPath = "output/output.bmp";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -32,8 +33,8 @@ class Program
             using (DicomImage image = (DicomImage)Image.Load(inputPath))
             {
                 image.AdjustGamma(1.2f);
-                BmpOptions options = new BmpOptions();
-                image.Save(outputPath, options);
+                BmpOptions bmpOptions = new BmpOptions();
+                image.Save(outputPath, bmpOptions);
             }
         }
         catch (Exception ex)
@@ -45,9 +46,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a medical imaging application needs to improve the brightness of a DICOM scan before converting it to a BMP for display in a Windows viewer.
- * 2. When a developer must batch‑process DICOM files, apply a consistent gamma correction, and store the results in a format compatible with legacy systems.
- * 3. When integrating radiology data into a reporting tool that only accepts BMP images, requiring gamma adjustment to match visual standards.
- * 4. When creating thumbnails of DICOM images for a web portal and need to fine‑tune contrast using gamma before saving as BMP.
- * 5. When converting DICOM scans to BMP for archival purposes while ensuring the images have a standardized gamma of 1.2 for consistent playback.
+ * 1. When a medical imaging application needs to convert DICOM scans to BMP for display on Windows devices while applying a gamma correction to improve brightness.
+ * 2. When developers are building a radiology workflow that requires exporting DICOM files to a standard bitmap format for integration with legacy software that only supports BMP.
+ * 3. When a research tool must preprocess DICOM images by adjusting gamma to a specific value before performing image analysis that expects BMP input.
+ * 4. When an automated batch process has to read DICOM files, enhance their contrast via gamma adjustment, and store the results as BMP files for archival or reporting purposes.
+ * 5. When a C# program needs to load a DICOM image, apply a 1.2 gamma correction to match monitor calibration, and save the result as a BMP to be used in documentation or presentations.
  */

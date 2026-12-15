@@ -3,13 +3,15 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Tiff;
 
 class Program
 {
@@ -17,53 +19,35 @@ class Program
     {
         try
         {
-            string baseDir = Directory.GetCurrentDirectory();
-            string inputDirectory = Path.Combine(baseDir, "Input");
-            string outputDirectory = Path.Combine(baseDir, "Output");
+            string inputDirectory = "Input";
+            string outputDirectory = "Output";
 
-            if (!Directory.Exists(inputDirectory))
+            Directory.CreateDirectory(inputDirectory);
+            Directory.CreateDirectory(outputDirectory);
+
+            var tiffFiles = Directory.GetFiles(inputDirectory, "*.tif")
+                .Concat(Directory.GetFiles(inputDirectory, "*.tiff"))
+                .ToList();
+
+            tiffFiles.AsParallel().ForAll(inputPath =>
             {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
-                return;
-            }
-
-            if (!Directory.Exists(outputDirectory))
-            {
-                Directory.CreateDirectory(outputDirectory);
-            }
-
-            string[] files = Directory.GetFiles(inputDirectory, "*.*");
-
-            System.Threading.Tasks.Parallel.ForEach(files, new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, file =>
-            {
-                string ext = Path.GetExtension(file).ToLowerInvariant();
-                if (ext != ".tif" && ext != ".tiff")
-                    return;
-
-                if (!File.Exists(file))
+                if (!File.Exists(inputPath))
                 {
-                    Console.Error.WriteLine($"File not found: {file}");
+                    Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
 
-                using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(file, new Aspose.Imaging.LoadOptions { BufferSizeHint = 10 }))
+                string fileName = Path.GetFileNameWithoutExtension(inputPath);
+                string outputPath = Path.Combine(outputDirectory, fileName + ".webp");
+
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                var loadOptions = new LoadOptions { BufferSizeHint = 50 };
+
+                using (Image image = Image.Load(inputPath, loadOptions))
                 {
-                    Aspose.Imaging.FileFormats.Tiff.TiffImage tiff = image as Aspose.Imaging.FileFormats.Tiff.TiffImage;
-                    if (tiff == null)
-                    {
-                        Console.Error.WriteLine($"Not a TIFF image: {file}");
-                        return;
-                    }
-
-                    string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(file) + ".webp");
-                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                    using (var options = new WebPOptions())
-                    {
-                        options.Quality = 90;
-                        tiff.Save(outputPath, options);
-                    }
+                    var webpOptions = new WebPOptions();
+                    image.Save(outputPath, webpOptions);
                 }
             });
         }
@@ -76,9 +60,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to quickly shrink a large collection of high‑resolution TIFF scans for web delivery, converting them to WebP in parallel reduces processing time while keeping memory usage low.
- * 2. When a server‑side image pipeline must handle user‑uploaded TIFF files and output optimized WebP thumbnails without exhausting RAM, this code provides a scalable solution.
- * 3. When migrating a digital archive from TIFF to a modern, lossy‑lossless format, batch conversion with Aspose.Imaging lets you automate the process across multiple CPU cores.
- * 4. When building a background service that processes nightly batches of medical or satellite TIFF imagery into WebP for faster downstream analytics, the parallel loop respects a buffer size hint to stay within memory limits.
- * 5. When integrating image conversion into a CI/CD workflow that validates and compresses TIFF assets before deployment, the code ensures fast, concurrent conversion while preventing out‑of‑memory errors.
+ * 1. When you need to quickly convert a large folder of high‑resolution TIFF scans to smaller WebP files for web delivery while keeping memory consumption low.
+ * 2. When an automated image pipeline must process multiple TIFF assets concurrently on a server using Aspose.Imaging to meet performance targets.
+ * 3. When you want to replace legacy TIFF images with modern WebP format in a desktop application without loading the entire image into memory.
+ * 4. When a batch job has to respect limited RAM on a cloud VM and still export thousands of TIFF files to WebP using parallel threads.
+ * 5. When you are building a migration tool that reads TIFF files from a directory, applies Aspose’s LoadOptions buffer hint, and saves them as WebP for faster loading in browsers.
  */

@@ -1,9 +1,9 @@
-// HOW-TO: Batch Convert and Rename EMF Files to Sequential PNGs in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch rename and convert EMF files to sequential PNGs in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,36 +11,41 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
-namespace EmfBatchConverter
+namespace BatchConvertEmfToPng
 {
     class Program
     {
-        static void Main(string[] args)
+        static void Main()
         {
             try
             {
-                string inputDir = @"C:\InputEmf";
-                string outputDir = @"C:\OutputPng";
+                string inputDirectory = @"C:\InputEmf";
+                string outputDirectory = @"C:\OutputPng";
 
-                // Ensure the base output directory exists
-                Directory.CreateDirectory(outputDir);
+                // Ensure the output directory exists
+                Directory.CreateDirectory(outputDirectory);
 
-                string[] emfFiles = Directory.GetFiles(inputDir, "*.emf");
+                string[] emfFiles = Directory.GetFiles(inputDirectory, "*.emf");
+
                 int counter = 1;
-
-                foreach (string emfPath in emfFiles)
+                foreach (string inputPath in emfFiles)
                 {
-                    if (!File.Exists(emfPath))
+                    if (!File.Exists(inputPath))
                     {
-                        Console.Error.WriteLine($"File not found: {emfPath}");
+                        Console.Error.WriteLine($"File not found: {inputPath}");
                         return;
                     }
 
-                    using (Image image = Image.Load(emfPath))
+                    string outputFileName = $"{counter}.png";
+                    string outputPath = Path.Combine(outputDirectory, outputFileName);
+
+                    // Ensure the directory for the output file exists
+                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                    using (Image image = Image.Load(inputPath))
                     {
-                        string outputPath = Path.Combine(outputDir, $"{counter:D3}.png");
-                        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-                        image.Save(outputPath, new PngOptions());
+                        var options = new PngOptions();
+                        image.Save(outputPath, options);
                     }
 
                     counter++;
@@ -56,9 +61,9 @@ namespace EmfBatchConverter
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automate the conversion of a large set of Windows Metafile (EMF) diagrams into web‑friendly PNG images with consistent sequential filenames.
- * 2. When a reporting system generates charts as EMF files and you must rename them to a numeric order before publishing them on a website.
- * 3. When migrating legacy design assets stored as EMF into a modern asset pipeline that requires PNG format and predictable naming for batch processing.
- * 4. When creating a build step that transforms EMF icons into PNG sprites and ensures the output files are numbered for easy indexing in a game engine.
- * 5. When a document conversion service must process incoming EMF files, rename them to avoid name collisions, and store them as PNGs for downstream OCR or thumbnail generation.
+ * 1. When you need to process a folder of vector EMF drawings and generate numbered PNG thumbnails for a web gallery.
+ * 2. When an automated build script must rename and convert legacy EMF assets to PNG for inclusion in a mobile app.
+ * 3. When migrating design files from a Windows reporting system to a cross‑platform format and require sequential filenames for batch processing.
+ * 4. When creating a PDF report that references images by index, you can first convert EMF charts to PNGs with incremental names.
+ * 5. When a CI pipeline must validate that all EMF files in a repository can be rendered as PNGs and stored with predictable numeric names.
  */
