@@ -3,13 +3,14 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Eps;
 using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
@@ -18,8 +19,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input/sample.eps";
-            string outputPath = "Output/output.pdf";
+            string inputPath = Path.Combine("Input", "sample.eps");
+            string outputPath = Path.Combine("Output", "output.pdf");
 
             if (!File.Exists(inputPath))
             {
@@ -29,23 +30,21 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image image = Image.Load(inputPath))
+            using (EpsImage epsImage = (EpsImage)Image.Load(inputPath))
             {
-                double scale = 2000.0 / image.Width;
-                int newHeight = (int)(image.Height * scale);
+                int newWidth = 2000;
+                int newHeight = (int)Math.Round((double)epsImage.Height * newWidth / epsImage.Width);
+                epsImage.Resize(newWidth, newHeight);
 
                 var pdfOptions = new PdfOptions
                 {
-                    PdfCoreOptions = new PdfCoreOptions { PdfCompliance = PdfComplianceVersion.PdfA1b },
-                    VectorRasterizationOptions = new VectorRasterizationOptions
+                    PdfCoreOptions = new PdfCoreOptions
                     {
-                        PageWidth = 2000,
-                        PageHeight = newHeight,
-                        BackgroundColor = Color.White
+                        PdfCompliance = PdfComplianceVersion.PdfA1b
                     }
                 };
 
-                image.Save(outputPath, pdfOptions);
+                epsImage.Save(outputPath, pdfOptions);
             }
         }
         catch (Exception ex)
@@ -57,9 +56,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert a high‑resolution EPS illustration to a PDF/A‑1b document that fits a fixed 2000‑pixel width for archival or printing purposes.
- * 2. When a publishing workflow requires rasterizing vector EPS artwork to a specific pixel width before embedding it in a PDF/A‑compliant PDF file.
- * 3. When generating PDF/A‑1b reports from EPS logos and ensuring the output meets ISO‑19005‑1 standards while controlling image dimensions.
- * 4. When automating batch processing of EPS files to create size‑restricted, PDF/A‑1b compliant PDFs for electronic document management systems.
- * 5. When a C# application must resize EPS graphics to a consistent width and export them as PDF/A‑1b to guarantee long‑term preservation and color fidelity.
+ * 1. When you need to reduce a large EPS illustration to a fixed 2000‑pixel width before embedding it in a PDF/A‑1b compliant document for archival.
+ * 2. When a printing workflow requires converting vector EPS artwork to a PDF/A‑1b file with a specific pixel width to meet size constraints of a publishing platform.
+ * 3. When generating PDF reports that must include resized EPS graphics while ensuring the output meets PDF/A‑1b compliance for legal or regulatory purposes.
+ * 4. When automating batch processing of EPS logos to a uniform width of 2000 pixels and saving them as PDF/A‑1b files for consistent branding across digital assets.
+ * 5. When a web service needs to accept EPS uploads, resize them to a standard width, and return PDF/A‑1b files for downstream document management systems.
  */
