@@ -1,26 +1,29 @@
-// HOW-TO: Apply Emboss Convolution Filter to JPEG Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Custom Convolution Kernel to PNG Image Using Aspose.Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-14
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
+using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.ImageFilters.FilterOptions;
+using Aspose.Imaging.ImageFilters.Convolution;
 
 public class ConvolutionFilterWrapper
 {
-    private double[,] _kernel;
-
-    public ConvolutionFilterWrapper(double[,] kernel)
+    public static void Apply(string inputPath, string outputPath, double[,] kernel)
     {
-        _kernel = kernel;
-    }
-
-    public void Apply(Aspose.Imaging.RasterImage image)
-    {
-        image.Filter(image.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(_kernel));
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+        using (Image image = Image.Load(inputPath))
+        {
+            RasterImage raster = (RasterImage)image;
+            raster.Filter(raster.Bounds, new ConvolutionFilterOptions(kernel));
+            raster.Save(outputPath, new PngOptions());
+        }
     }
 }
 
@@ -30,8 +33,8 @@ public class Program
     {
         try
         {
-            string inputPath = "input.jpg";
-            string outputPath = "output.jpg";
+            string inputPath = "input.png";
+            string outputPath = "output.png";
 
             if (!File.Exists(inputPath))
             {
@@ -39,29 +42,14 @@ public class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
-
-            double[,] embossKernel = new double[,]
+            double[,] kernel = new double[,]
             {
-                { -2, -1,  0 },
-                { -1,  1,  1 },
-                {  0,  1,  2 }
+                { -2, -1, 0 },
+                { -1, 1, 1 },
+                { 0, 1, 2 }
             };
 
-            var wrapper = new ConvolutionFilterWrapper(embossKernel);
-
-            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
-            {
-                if (image is Aspose.Imaging.RasterImage raster)
-                {
-                    wrapper.Apply(raster);
-                    raster.Save(outputPath);
-                }
-                else
-                {
-                    Console.Error.WriteLine("The loaded image is not a raster image.");
-                }
-            }
+            ConvolutionFilterWrapper.Apply(inputPath, outputPath, kernel);
         }
         catch (Exception ex)
         {
@@ -72,9 +60,9 @@ public class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to add an emboss effect to photos before publishing them on a website.
- * 2. When you want to encapsulate convolution filter logic in a reusable class for multiple image processing tasks.
- * 3. When you have to process large batches of raster images and need a simple API to apply custom kernels.
- * 4. When you need to ensure the input file exists and automatically create the output directory while applying a filter.
- * 5. When you are working with JPEG or PNG files in a C# application and want to use Aspose.Imaging to perform edge‑enhancement transformations.
+ * 1. When you need to sharpen or detect edges in a PNG by applying a custom 3x3 convolution matrix.
+ * 2. When you want to encapsulate Aspose.Imaging convolution logic in a reusable wrapper for multiple image processing tasks.
+ * 3. When you must process images in a batch script and ensure the output folder is created automatically.
+ * 4. When you need to apply a user‑defined filter to raster images without writing low‑level pixel loops.
+ * 5. When you are handling image files in a C# console application and want simple error handling for missing input files.
  */
