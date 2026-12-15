@@ -1,9 +1,9 @@
-// HOW-TO: Alpha Blend Images From a ZIP and Export to Another ZIP in C# (Aspose.Imaging for .NET)
+// HOW-TO: Alpha Blend Images From a ZIP and Export to New ZIP in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -38,74 +38,84 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputZipPath) ?? ".");
 
-            using (FileStream zipToOpen = new FileStream(inputZipPath, FileMode.Open, FileAccess.Read))
-            using (System.IO.Compression.ZipArchive inputArchive = new System.IO.Compression.ZipArchive(zipToOpen, System.IO.Compression.ZipArchiveMode.Read))
-            using (FileStream outZipStream = new FileStream(outputZipPath, FileMode.Create, FileAccess.ReadWrite))
-            using (System.IO.Compression.ZipArchive outputArchive = new System.IO.Compression.ZipArchive(outZipStream, System.IO.Compression.ZipArchiveMode.Update))
+            using (FileStream inputZipStream = new FileStream(inputZipPath, FileMode.Open, FileAccess.Read))
+            using (var inputArchive = new System.IO.Compression.ZipArchive(inputZipStream, System.IO.Compression.ZipArchiveMode.Read, true))
+            using (FileStream outputZipStream = new FileStream(outputZipPath, FileMode.Create, FileAccess.Write))
+            using (var outputArchive = new System.IO.Compression.ZipArchive(outputZipStream, System.IO.Compression.ZipArchiveMode.Create, true))
             {
                 foreach (var entry in inputArchive.Entries)
                 {
+                    if (string.IsNullOrEmpty(entry.Name))
+                        continue; // skip directories
+
                     string ext = Path.GetExtension(entry.Name).ToLowerInvariant();
                     if (ext != ".jpg" && ext != ".jpeg" && ext != ".png" && ext != ".bmp" && ext != ".gif" && ext != ".webp" && ext != ".tif" && ext != ".tiff")
-                        continue;
+                        continue; // skip non-image files
 
-                    using (Stream entryStream = entry.Open())
-                    using (RasterImage background = (RasterImage)Image.Load(entryStream))
+                    using (MemoryStream entryData = new MemoryStream())
                     {
-                        string overlayPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString() + ".bmp");
-                        Source overlaySource = new FileCreateSource(overlayPath, false);
-                        BmpOptions overlayOptions = new BmpOptions() { Source = overlaySource };
-                        using (RasterImage overlay = (RasterImage)Image.Create(overlayOptions, background.Width, background.Height))
+                        using (var entryStream = entry.Open())
                         {
-                            int pixelCount = overlay.Width * overlay.Height;
-                            Aspose.Imaging.Color fillColor = Aspose.Imaging.Color.FromArgb(255, 255, 0, 0);
-                            int argb = fillColor.ToArgb();
-                            int[] pixels = new int[pixelCount];
-                            for (int i = 0; i < pixelCount; i++) pixels[i] = argb;
-                            overlay.SaveArgb32Pixels(overlay.Bounds, pixels);
-
-                            int offsetX = (background.Width - overlay.Width) / 2;
-                            int offsetY = (background.Height - overlay.Height) / 2;
-                            background.Blend(new Point(offsetX, offsetY), overlay, 127);
+                            entryStream.CopyTo(entryData);
                         }
-                        File.Delete(overlayPath);
+                        entryData.Position = 0;
 
-                        ImageOptionsBase saveOptions;
-                        switch (ext)
+                        using (RasterImage background = (RasterImage)Image.Load(entryData))
                         {
-                            case ".jpg":
-                            case ".jpeg":
-                                saveOptions = new JpegOptions() { Quality = 90 };
-                                break;
-                            case ".png":
-                                saveOptions = new PngOptions();
-                                break;
-                            case ".bmp":
-                                saveOptions = new BmpOptions();
-                                break;
-                            case ".gif":
-                                saveOptions = new GifOptions();
-                                break;
-                            case ".webp":
-                                saveOptions = new WebPOptions();
-                                break;
-                            case ".tif":
-                            case ".tiff":
-                                saveOptions = new TiffOptions(TiffExpectedFormat.Default);
-                                break;
-                            default:
-                                saveOptions = new JpegOptions() { Quality = 90 };
-                                break;
-                        }
-
-                        using (MemoryStream ms = new MemoryStream())
-                        {
-                            background.Save(ms, saveOptions);
-                            ms.Position = 0;
-                            var outEntry = outputArchive.CreateEntry(entry.Name);
-                            using (Stream outEntryStream = outEntry.Open())
+                            // Create overlay of same size with semi-transparent red
+                            string tempOverlayPath = Path.GetTempFileName();
+                            Source overlaySource = new FileCreateSource(tempOverlayPath, false);
+                            BmpOptions overlayOptions = new BmpOptions() { Source = overlaySource };
+                            using (RasterImage overlay = (RasterImage)Image.Create(overlayOptions, background.Width, background.Height))
                             {
-                                ms.CopyTo(outEntryStream);
+                                int pixelCount = background.Width * background.Height;
+                                int[] overlayPixels = new int[pixelCount];
+                                int argb = Aspose.Imaging.Color.FromArgb(127, 255, 0, 0).ToArgb();
+                                for (int i = 0; i < pixelCount; i++)
+                                {
+                                    overlayPixels[i] = argb;
+                                }
+                                overlay.SaveArgb32Pixels(overlay.Bounds, overlayPixels);
+
+                                // Alpha blend overlay onto background
+                                background.Blend(new Aspose.Imaging.Point(0, 0), overlay, 127);
+                            }
+                            File.Delete(tempOverlayPath);
+
+                            // Prepare output entry
+                            var outEntry = outputArchive.CreateEntry(entry.FullName);
+                            using (var outStream = outEntry.Open())
+                            {
+                                if (ext == ".jpg" || ext == ".jpeg")
+                                {
+                                    JpegOptions opts = new JpegOptions() { Quality = 90 };
+                                    background.Save(outStream, opts);
+                                }
+                                else if (ext == ".png")
+                                {
+                                    PngOptions opts = new PngOptions();
+                                    background.Save(outStream, opts);
+                                }
+                                else if (ext == ".bmp")
+                                {
+                                    BmpOptions opts = new BmpOptions();
+                                    background.Save(outStream, opts);
+                                }
+                                else if (ext == ".gif")
+                                {
+                                    GifOptions opts = new GifOptions();
+                                    background.Save(outStream, opts);
+                                }
+                                else if (ext == ".webp")
+                                {
+                                    WebPOptions opts = new WebPOptions();
+                                    background.Save(outStream, opts);
+                                }
+                                else if (ext == ".tif" || ext == ".tiff")
+                                {
+                                    TiffOptions opts = new TiffOptions(TiffExpectedFormat.Default);
+                                    background.Save(outStream, opts);
+                                }
                             }
                         }
                     }
@@ -121,9 +131,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to batch‑process a collection of photos stored in a zip file and apply a uniform transparency effect before distributing them.
- * 2. When an e‑commerce platform wants to add a watermark‑like overlay to all product images packaged in a zip archive without extracting each file manually.
- * 3. When a game developer prepares sprite sheets that require alpha blending and wants to automate the conversion directly from a zip of source assets.
- * 4. When a digital archiving system must normalize image opacity for compliance and store the processed files back into a compressed archive.
- * 5. When a cloud service receives user‑uploaded zip bundles of images and must apply a fade‑out effect before saving the results to another zip for downstream processing.
+ * 1. When you need to process a batch of user‑uploaded photos stored in a ZIP, apply alpha‑blending transparency, and provide the modified images as a single downloadable archive.
+ * 2. When an e‑commerce platform wants to add semi‑transparent watermarks to product images that are archived for bulk export.
+ * 3. When a digital asset management system must adjust the opacity of legacy image collections and repackage them into a new ZIP file.
+ * 4. When a backend service receives compressed image packs, blends each image with a background layer, and returns the results bundled in a ZIP for the client application.
+ * 5. When an automated reporting tool generates chart images, applies a uniform overlay using alpha blending, and distributes the final visuals as a ZIP archive.
  */
