@@ -1,9 +1,9 @@
-// HOW-TO: Batch Convert Multiple DjVu Files To PDF Using Aspose.Imaging In C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert Multiple DjVu Files to PDF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,49 +18,35 @@ class Program
     {
         try
         {
-            string[] inputFiles = new string[]
-            {
-                "input1.djvu",
-                "input2.djvu",
-                "input3.djvu",
-                "input4.djvu",
-                "input5.djvu",
-                "input6.djvu",
-                "input7.djvu",
-                "input8.djvu",
-                "input9.djvu",
-                "input10.djvu",
-                "input11.djvu",
-                "input12.djvu",
-                "input13.djvu",
-                "input14.djvu",
-                "input15.djvu",
-                "input16.djvu",
-                "input17.djvu",
-                "input18.djvu",
-                "input19.djvu",
-                "input20.djvu"
-            };
+            // Hardcoded input and output folders
+            string inputFolder = "input";
+            string outputFolder = "output";
 
-            string outputDir = "output";
-            Directory.CreateDirectory(outputDir);
+            // Ensure output directory exists (will be called for each file)
+            Directory.CreateDirectory(outputFolder);
 
-            foreach (var inputPath in inputFiles)
+            for (int i = 1; i <= 20; i++)
             {
+                string inputPath = Path.Combine(inputFolder, $"file{i}.djvu");
+                string outputPath = Path.Combine(outputFolder, $"file{i}.pdf");
+
+                // Check input file existence
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
 
+                // Ensure output directory exists
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                // Load DjVu image
                 using (DjvuImage djvuImage = (DjvuImage)Image.Load(inputPath))
                 {
-                    string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
-                    string outputPath = Path.Combine(outputDir, fileNameWithoutExt + ".pdf");
-
-                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
+                    // Create PDF options with default settings
                     PdfOptions pdfOptions = new PdfOptions();
+
+                    // Save as PDF
                     djvuImage.Save(outputPath, pdfOptions);
                 }
             }
@@ -74,9 +60,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automate the conversion of a large collection of scanned DjVu documents into PDF files for archival or distribution.
- * 2. When a document management system must ingest DjVu files and store them as PDFs without manual intervention, using C# and Aspose.Imaging.
- * 3. When preparing e‑books or reports originally saved as DjVu, you want to programmatically generate PDF versions for compatibility with standard readers.
- * 4. When migrating legacy DjVu assets to a PDF‑based workflow, you require a batch process that creates PDFs with default settings to preserve the original layout.
- * 5. When building a server‑side service that receives DjVu uploads and returns PDF outputs, you need code that loads each file, converts it, and saves the result efficiently.
+ * 1. When you need to automate the conversion of a large set of DjVu documents to PDF for archival or distribution using C# and Aspose.Imaging.
+ * 2. When a document management system must process incoming DjVu scans in bulk and store them as searchable PDF files without custom compression settings.
+ * 3. When a desktop application requires a simple way to read DjVu images and export them to PDF while preserving the original layout using default options.
+ * 4. When a server‑side service has to validate the existence of each DjVu file before converting twenty files at a time to PDF for batch reporting.
+ * 5. When you want to ensure the output folder structure is created automatically during a mass conversion of DjVu files to PDF in a .NET environment.
  */
