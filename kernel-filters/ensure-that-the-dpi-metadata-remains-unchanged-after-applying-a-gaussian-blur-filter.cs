@@ -1,21 +1,20 @@
-// HOW-TO: Preserve DPI Metadata When Saving JPEG After Processing in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Gaussian Blur to JPEG While Preserving DPI Metadata in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.jpg";
-        string outputPath = "output.jpg";
+        string inputPath = "input\\image.jpg";
+        string outputPath = "output\\blurred.jpg";
 
         if (!File.Exists(inputPath))
         {
@@ -27,9 +26,20 @@ class Program
 
         try
         {
-            using (Image image = Image.Load(inputPath))
+            using (Aspose.Imaging.Image img = Aspose.Imaging.Image.Load(inputPath))
             {
-                image.Save(outputPath);
+                Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)img;
+
+                double originalHorizontalDpi = raster.HorizontalResolution;
+                double originalVerticalDpi = raster.VerticalResolution;
+
+                var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.0);
+                raster.Filter(raster.Bounds, blurOptions);
+
+                raster.HorizontalResolution = originalHorizontalDpi;
+                raster.VerticalResolution = originalVerticalDpi;
+
+                raster.Save(outputPath);
             }
         }
         catch (Exception ex)
@@ -41,9 +51,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a photo‑editing application must apply filters but keep the original DPI for accurate print sizing.
- * 2. When a document‑generation system converts scanned JPEGs to new files after enhancement while preserving resolution metadata.
- * 3. When a web service resizes or blurs user‑uploaded images but needs to retain DPI information for downstream CAD workflows.
- * 4. When a batch‑processing script updates image assets without altering their DPI, ensuring consistency across a product catalog.
- * 5. When a digital‑asset‑management tool re‑encodes images after applying effects and must maintain the original DPI for compliance reporting.
+ * 1. When you need to soften a high‑resolution JPEG for a web gallery but must keep the original DPI for printing later.
+ * 2. When generating blurred thumbnails from scanned documents while retaining the source image’s resolution metadata.
+ * 3. When applying a Gaussian blur to medical imaging files in DICOM‑converted JPEGs without altering the diagnostic DPI information.
+ * 4. When creating a privacy‑preserving background blur for user‑uploaded photos in a C# web app while ensuring the image’s DPI stays unchanged for downstream workflows.
+ * 5. When processing batch images for a marketing campaign, applying a blur effect with Aspose.Imaging in .NET and maintaining the original DPI for consistent print layout.
  */
