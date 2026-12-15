@@ -1,14 +1,13 @@
-// HOW-TO: Read WebP Image From Stream and Get Frame Count In C# (Aspose.Imaging for .NET)
+// HOW-TO: How to Load WebP Image from Stream and Get Frame Count in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.FileFormats.Webp;
 
 class Program
@@ -16,30 +15,30 @@ class Program
     static void Main(string[] args)
     {
         string inputPath = "input.webp";
-        string outputPath = "output.txt";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
 
         try
         {
-            if (!File.Exists(inputPath))
+            using (FileStream fs = new FileStream(inputPath, FileMode.Open, FileAccess.Read))
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (FileStream stream = new FileStream(inputPath, FileMode.Open, FileAccess.Read))
-            using (Image image = Image.Load(stream))
-            {
-                WebPImage webp = image as WebPImage;
-                if (webp == null)
+                using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(fs))
                 {
-                    Console.Error.WriteLine("Loaded image is not a WebP image.");
-                    return;
+                    WebPImage webp = image as WebPImage;
+                    if (webp != null)
+                    {
+                        int frameCount = webp.Pages?.Length ?? 0;
+                        Console.WriteLine($"Frame count: {frameCount}");
+                    }
+                    else
+                    {
+                        Console.Error.WriteLine("Loaded image is not a WebP image.");
+                    }
                 }
-
-                int frameCount = webp.Pages?.Length ?? 0;
-                Console.WriteLine($"Frame count: {frameCount}");
             }
         }
         catch (Exception ex)
@@ -51,9 +50,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to verify how many frames an animated WebP file contains before processing it in a C# application.
- * 2. When you want to read a WebP image from a file stream without loading the entire file into memory and log its page count.
- * 3. When building a server‑side image‑validation service that checks uploaded WebP files for animation length using Aspose.Imaging for .NET.
- * 4. When generating a report of WebP assets in a directory and need to record each file’s frame count programmatically.
- * 5. When debugging an image‑conversion pipeline and must ensure the source WebP image’s frame count matches expected values.
+ * 1. When you need to verify the number of frames in an animated WebP before processing or converting it.
+ * 2. When building a server‑side service that validates uploaded WebP files and logs their animation length.
+ * 3. When creating a batch tool that reads WebP images from disk streams to generate thumbnails only for multi‑frame files.
+ * 4. When debugging image pipelines and you must confirm that a WebP file was correctly loaded as a WebPImage object.
+ * 5. When implementing a content‑management workflow that rejects WebP assets with unexpected frame counts.
  */
