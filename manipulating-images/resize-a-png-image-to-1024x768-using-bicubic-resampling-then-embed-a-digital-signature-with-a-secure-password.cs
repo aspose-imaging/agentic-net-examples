@@ -1,15 +1,16 @@
-// HOW-TO: Resize PNG to 1024x768 With Aspose.Imaging In C# (Aspose.Imaging for .NET)
+// HOW-TO: Resize PNG to 1024x768 with Aspose Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.Sources;
 
 class Program
@@ -19,7 +20,7 @@ class Program
         try
         {
             string inputPath = "input.png";
-            string outputPath = "output/output.png";
+            string outputPath = "output\\signed.png";
 
             if (!File.Exists(inputPath))
             {
@@ -52,9 +53,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate thumbnail previews of user‑uploaded PNG files for a web gallery.
- * 2. When a batch process must standardize product images to 1024×768 before uploading to a CMS.
- * 3. When an automated report requires converting high‑resolution screenshots to a fixed size for PDF embedding.
- * 4. When a desktop application must resize scanned PNG documents while ensuring the image data is cached for performance.
- * 5. When a server‑side service prepares PNG assets for mobile devices by resizing them to a specific resolution.
+ * 1. When a web application must generate thumbnail previews of user‑uploaded PNG photos at a fixed 1024×768 resolution.
+ * 2. When an e‑learning platform needs to standardize course slide images to 1024×768 before embedding them in SCORM packages.
+ * 3. When a desktop utility converts high‑resolution PNG assets to a size suitable for email newsletters without losing image quality.
+ * 4. When a reporting service prepares PNG charts at 1024×768 to match the layout of PDF dashboards.
+ * 5. When a mobile backend resizes PNG icons to 1024×768 to ensure consistent display across different device screens.
  */
