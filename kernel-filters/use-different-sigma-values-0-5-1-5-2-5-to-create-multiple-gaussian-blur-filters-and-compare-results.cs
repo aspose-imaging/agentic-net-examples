@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -23,22 +23,26 @@ class Program
                 return;
             }
 
-            string outputDir = "output";
-            Directory.CreateDirectory(outputDir);
+            string outputDirectory = "output";
+            Directory.CreateDirectory(outputDirectory);
 
-            double[] sigmas = new double[] { 0.5, 1.5, 2.5 };
-            foreach (double sigma in sigmas)
+            double[] sigmaValues = { 0.5, 1.5, 2.5 };
+            int radius = 5;
+
+            foreach (double sigma in sigmaValues)
             {
-                string fileName = $"output_sigma_{sigma.ToString().Replace('.', '_')}.jpg";
-                string outputPath = Path.Combine(outputDir, fileName);
+                string sigmaString = sigma.ToString().Replace('.', '_');
+                string outputPath = Path.Combine(outputDirectory, $"blur_sigma_{sigmaString}.jpg");
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                using (Aspose.Imaging.RasterImage image = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(inputPath))
+                using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
                 {
-                    var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(3, sigma);
-                    image.Filter(image.Bounds, filterOptions);
-                    var jpegOptions = new JpegOptions();
-                    image.Save(outputPath, jpegOptions);
+                    Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)image;
+                    var options = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(radius, sigma);
+                    raster.Filter(raster.Bounds, options);
+
+                    JpegOptions jpegOptions = new JpegOptions();
+                    raster.Save(outputPath, jpegOptions);
                 }
             }
         }
@@ -51,9 +55,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate preview images with varying levels of softness for a photo gallery, you can apply Gaussian blur with sigma 0.5, 1.5, and 2.5 and save each result as a JPEG.
- * 2. When testing the visual impact of different blur intensities on a product image before choosing a final effect, this code lets you compare three sigma values side by side.
- * 3. When creating a set of blurred background layers for a UI design, you can automatically produce multiple JPEG files with different blur strengths using Aspose.Imaging in C#.
- * 4. When evaluating performance of the GaussianBlurFilterOptions in Aspose.Imaging, the loop over several sigma values provides a quick benchmark across small, medium, and strong blur.
- * 5. When preparing images for a machine‑learning dataset that requires varied blur levels to augment training data, the script generates the required JPEG samples with three sigma settings.
+ * 1. When you need to generate preview thumbnails with varying blur strengths to evaluate visual impact for a photo‑editing UI.
+ * 2. When you want to batch‑process a single image into several JPEG files, each using a different Gaussian sigma for quality‑control testing.
+ * 3. When you are comparing the effect of different blur radii on a JPEG image to choose the optimal setting for background defocus in a web app.
+ * 4. When you need to create side‑by‑side samples of low, medium, and high Gaussian blur for documentation or marketing materials.
+ * 5. When you are automating image preprocessing for a machine‑learning pipeline and must experiment with multiple sigma values to find the best noise‑reduction level.
  */
