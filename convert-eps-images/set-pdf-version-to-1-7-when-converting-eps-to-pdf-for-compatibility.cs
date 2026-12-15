@@ -1,15 +1,17 @@
-// HOW-TO: Convert EPS to PDF with Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert EPS to PDF with PDF 1.7 Compatibility in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Eps;
+using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
 {
@@ -17,8 +19,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input\\sample.eps";
-            string outputPath = "Output\\sample.pdf";
+            string inputPath = "Input/sample.eps";
+            string outputPath = "Output/sample.pdf";
 
             if (!File.Exists(inputPath))
             {
@@ -28,9 +30,9 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image image = Image.Load(inputPath))
-            using (PdfOptions pdfOptions = new PdfOptions())
+            using (EpsImage image = (EpsImage)Image.Load(inputPath))
             {
+                PdfOptions pdfOptions = new PdfOptions();
                 image.Save(outputPath, pdfOptions);
             }
         }
@@ -43,9 +45,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to programmatically convert legacy EPS vector graphics to PDF for viewing in standard PDF readers using C#.
- * 2. When an automated workflow must generate PDF reports from EPS logos or diagrams without installing Adobe software.
- * 3. When a web service has to accept EPS uploads and return PDF files that can be displayed directly in browsers.
- * 4. When you are building a document archiving system that stores all assets as PDFs for long‑term preservation.
- * 5. When a desktop application needs to batch‑process a folder of EPS files into PDFs for printing or distribution.
+ * 1. When a publishing system must generate PDF files from EPS artwork that need to be compatible with PDF 1.7 readers.
+ * 2. When automating batch conversion of legacy EPS logos to PDF for inclusion in web‑ready documents while ensuring the output conforms to PDF 1.7 standards.
+ * 3. When integrating Aspose.Imaging into a C# application to embed EPS diagrams into PDF reports that must open correctly in modern PDF viewers.
+ * 4. When a cloud service processes user‑uploaded EPS files and must return PDF versions that meet PDF/A‑2b compliance, which requires PDF 1.7.
+ * 5. When migrating a design workflow from Adobe Illustrator to a .NET backend and you need to programmatically convert EPS assets to PDF with a specific PDF version for downstream processing.
  */

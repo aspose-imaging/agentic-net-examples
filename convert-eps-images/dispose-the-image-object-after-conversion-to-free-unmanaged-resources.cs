@@ -1,23 +1,24 @@
-// HOW-TO: Convert PNG to JPEG with Aspose.Imaging in C# and Dispose Image (Aspose.Imaging for .NET)
+// HOW-TO: Convert PNG to JPEG in C# with Aspose.Imaging and Dispose (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
-public class Program
+class Program
 {
-    public static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string inputPath = Path.Combine("Input", "sample.png");
-            string outputPath = Path.Combine("Output", "sample_converted.jpg");
+            string inputPath = "input/input.png";
+            string outputPath = "output/output.jpg";
 
             if (!File.Exists(inputPath))
             {
@@ -27,9 +28,10 @@ public class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                image.Save(outputPath, new JpegOptions());
+                var options = new JpegOptions();
+                image.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -41,9 +43,9 @@ public class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to batch‑convert user‑uploaded PNG screenshots to JPEG for web‑friendly delivery while ensuring the image object is properly disposed.
- * 2. When an automated report generator must transform high‑resolution PNG charts into smaller JPEG files to reduce email attachment size.
- * 3. When a desktop application processes scanned PNG documents and saves them as JPEGs to save disk space without leaking unmanaged resources.
- * 4. When a cloud service ingests PNG assets and stores them as JPEG thumbnails, using Aspose.Imaging to manage memory efficiently.
- * 5. When migrating legacy PNG assets to JPEG format in a C# migration script, you must release the image handle after saving to avoid file‑lock issues.
+ * 1. When you need to convert user‑uploaded PNG images to JPEG for faster web page loading while ensuring the Image object is properly disposed.
+ * 2. When a desktop application must batch‑process PNG files into JPEG format and release unmanaged memory after each conversion.
+ * 3. When an automated service generates thumbnails by saving PNG source images as JPEG to reduce file size and avoid memory leaks.
+ * 4. When integrating Aspose.Imaging into a C# API that receives PNG data and returns JPEG output, requiring explicit disposal of the Image resource.
+ * 5. When migrating legacy PNG assets to JPEG for compatibility with older systems and you want to guarantee resource cleanup in .NET.
  */

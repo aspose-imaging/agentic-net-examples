@@ -1,9 +1,9 @@
-// HOW-TO: Batch Convert Multiple EPS Files to PSD Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: How to Batch Convert EPS Files to PSD Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,59 +11,65 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
-class Program
+namespace BatchEpsToPsdTest
 {
-    static void Main()
+    class Program
     {
-        try
+        static void Main()
         {
-            // Hardcoded input and output directories
-            string inputDirectory = @"C:\Test\EpsFiles";
-            string outputDirectory = @"C:\Test\PsdOutput";
-
-            // List of EPS file base names (without extension) to process
-            string[] fileNames = new string[] { "sample1", "sample2", "sample3" };
-
-            foreach (var name in fileNames)
+            try
             {
-                string inputPath = Path.Combine(inputDirectory, name + ".eps");
-                if (!File.Exists(inputPath))
-                {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
-                }
+                string inputDirectory = "TestData/Input";
+                string outputDirectory = "TestData/Output";
 
-                string outputPath = Path.Combine(outputDirectory, name + ".psd");
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                string[] epsFiles = new[]
+                {
+                    "sample1.eps",
+                    "sample2.eps",
+                    "sample3.eps"
+                };
 
-                using (Image image = Image.Load(inputPath))
+                foreach (var fileName in epsFiles)
                 {
-                    var options = new PsdOptions();
-                    image.Save(outputPath, options);
-                }
+                    string inputPath = Path.Combine(inputDirectory, fileName);
+                    if (!File.Exists(inputPath))
+                    {
+                        Console.Error.WriteLine($"File not found: {inputPath}");
+                        continue;
+                    }
 
-                if (File.Exists(outputPath))
-                {
-                    Console.WriteLine($"Successfully converted: {inputPath} -> {outputPath}");
-                }
-                else
-                {
-                    Console.Error.WriteLine($"Conversion failed for: {inputPath}");
+                    string outputPath = Path.Combine(outputDirectory, Path.ChangeExtension(fileName, ".psd"));
+                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                    using (Image image = Image.Load(inputPath))
+                    {
+                        var options = new PsdOptions();
+                        image.Save(outputPath, options);
+                    }
+
+                    if (File.Exists(outputPath))
+                    {
+                        Console.WriteLine($"Successfully converted: {inputPath} -> {outputPath}");
+                    }
+                    else
+                    {
+                        Console.Error.WriteLine($"Conversion failed for: {inputPath}");
+                    }
                 }
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Error: {ex.Message}");
+            }
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When a design studio needs to automate converting a set of EPS artwork files into layered PSD files for Photoshop editing.
- * 2. When a build pipeline must verify that EPS assets are correctly transformed into PSD format before publishing to a digital asset management system.
- * 3. When a developer wants to create an integration test that ensures batch EPS‑to‑PSD conversion works for multiple files using Aspose.Imaging.
- * 4. When a content management system imports vector EPS logos and stores them as PSD files for further raster manipulation.
- * 5. When a QA team needs to confirm that missing EPS files are reported and successful conversions generate the expected PSD output files.
+ * 1. When you need to automatically convert a collection of EPS illustrations to editable PSD layers in a C# build pipeline.
+ * 2. When you want to verify that multiple EPS assets are correctly transformed to Photoshop files during continuous integration testing.
+ * 3. When a graphics workflow requires generating PSD previews from EPS source files for downstream design tools.
+ * 4. When you must ensure that missing or corrupted EPS files are gracefully handled while processing a batch conversion.
+ * 5. When you are setting up a server‑side service that processes incoming EPS uploads and stores the resulting PSD files in a specified output folder.
  */

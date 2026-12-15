@@ -1,26 +1,25 @@
-// HOW-TO: Convert EPS with Embedded Images to High‑Resolution PDF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert EPS with Embedded Images to High Resolution PDF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Eps;
-using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "Input\\sample.eps";
-        string outputPath = "Output\\sample.pdf";
-
         try
         {
+            string inputPath = "Input\\sample.eps";
+            string outputPath = "Output\\result.pdf";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -29,10 +28,22 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (EpsImage epsImage = (EpsImage)Aspose.Imaging.Image.Load(inputPath))
+            using (Aspose.Imaging.Image loadedImage = Aspose.Imaging.Image.Load(inputPath))
             {
-                PdfOptions pdfOptions = new PdfOptions();
-                pdfOptions.ResolutionSettings = new Aspose.Imaging.ResolutionSetting(300, 300);
+                var epsImage = (Aspose.Imaging.FileFormats.Eps.EpsImage)loadedImage;
+
+                var rasterOptions = new VectorRasterizationOptions
+                {
+                    BackgroundColor = Aspose.Imaging.Color.White,
+                    PageWidth = epsImage.Width * 2,
+                    PageHeight = epsImage.Height * 2
+                };
+
+                var pdfOptions = new PdfOptions
+                {
+                    VectorRasterizationOptions = rasterOptions
+                };
+
                 epsImage.Save(outputPath, pdfOptions);
             }
         }
@@ -45,9 +56,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a design workflow requires converting EPS artwork that contains raster graphics into a 300 dpi PDF for high‑quality print production.
- * 2. When an automated batch process must generate print‑ready PDFs from EPS files while preserving embedded image detail.
- * 3. When a web service needs to accept user‑uploaded EPS files and return a PDF suitable for commercial printing.
- * 4. When a desktop application must export vector EPS drawings with photos to PDF without losing resolution.
- * 5. When a document management system has to archive EPS documents as PDFs that retain the original image fidelity for legal or archival purposes.
+ * 1. When you need to generate print‑ready PDFs from EPS artwork that contains raster graphics, preserving detail at double the original size.
+ * 2. When a publishing workflow requires converting vector EPS files to PDFs while ensuring a white background for consistent appearance.
+ * 3. When an e‑commerce platform must create high‑resolution PDF catalogs from designer EPS files that include embedded images.
+ * 4. When a document automation system needs to batch‑process EPS files into PDFs with increased pixel density for archival quality.
+ * 5. When a graphic‑design application wants to export EPS drawings to PDF for detailed proofs without losing embedded bitmap quality.
  */

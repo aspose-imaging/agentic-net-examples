@@ -1,9 +1,9 @@
-// HOW-TO: Convert EPS to PSD with RLE Compression to Reduce File Size in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert EPS to PSD with RLE Compression in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-18
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,6 +11,7 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Psd;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -18,8 +19,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input\\sample.eps";
-            string outputPath = "Output\\result.psd";
+            string inputPath = "Input/sample.eps";
+            string outputPath = "Output/sample.psd";
 
             if (!File.Exists(inputPath))
             {
@@ -29,14 +30,13 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image image = Image.Load(inputPath))
+            using (Image epsImage = Image.Load(inputPath))
             {
-                using (PsdOptions options = new PsdOptions())
+                using (PsdOptions psdOptions = new PsdOptions())
                 {
-                    // Set compression method to balance quality and file size
-                    options.CompressionMethod = CompressionMethod.RLE;
-
-                    image.Save(outputPath, options);
+                    psdOptions.CompressionMethod = CompressionMethod.RLE;
+                    psdOptions.Source = new FileCreateSource(outputPath, false);
+                    epsImage.Save(outputPath, psdOptions);
                 }
             }
         }
@@ -49,9 +49,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert vector EPS artwork to a layered PSD file while keeping the file size manageable for web uploads.
- * 2. When preparing print‑ready files, you want to preserve image quality but reduce PSD storage by applying RLE compression during the EPS to PSD conversion.
- * 3. When building an automated asset pipeline that ingests EPS logos and outputs PSDs for designers, using Aspose.Imaging to balance quality and disk usage.
- * 4. When archiving legacy EPS graphics in PSD format for backup, you require a compression method that maintains fidelity without creating huge files.
- * 5. When integrating a C# application with a content‑management system, you must convert incoming EPS files to PSDs with controlled compression to meet storage quotas.
+ * 1. When a designer needs to import vector EPS artwork into a Photoshop project and wants the PSD saved with RLE compression to keep file size low without losing quality.
+ * 2. When a printing pipeline requires converting EPS logos to PSD files while preserving transparency and using lossless compression for reliable color reproduction.
+ * 3. When a batch‑processing tool must convert a folder of EPS illustrations to PSD format in C# and apply RLE compression to reduce storage costs on a server.
+ * 4. When an archival system stores source EPS files as PSDs with RLE compression to ensure quick preview generation while maintaining the original image fidelity.
+ * 5. When a C# application integrates with Aspose.Imaging to transform EPS graphics into PSDs for further editing in Photoshop, using RLE compression to balance quality and file size.
  */

@@ -1,25 +1,25 @@
-// HOW-TO: Set Custom PDF Page Size While Converting EPS to PDF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert EPS to PDF with Custom Page Size Using Aspose.Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Pdf;
+using Aspose.Imaging.FileFormats.Eps;
 
-class Program
+public class Program
 {
-    static void Main(string[] args)
+    public static void Main(string[] args)
     {
         try
         {
-            string inputPath = "Input/sample.eps";
-            string outputPath = "Output/sample.pdf";
+            string inputPath = "Input\\sample.eps";
+            string outputPath = "Output\\sample.pdf";
 
             if (!File.Exists(inputPath))
             {
@@ -29,10 +29,13 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image image = Image.Load(inputPath))
+            using (EpsImage epsImage = (EpsImage)Image.Load(inputPath))
             {
-                var pdfOptions = new PdfOptions();
-                image.Save(outputPath, pdfOptions);
+                using (PdfOptions pdfOptions = new PdfOptions())
+                {
+                    pdfOptions.PageSize = new SizeF(epsImage.Width, epsImage.Height);
+                    epsImage.Save(outputPath, pdfOptions);
+                }
             }
         }
         catch (Exception ex)
@@ -44,9 +47,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to embed an EPS illustration into a PDF report with a specific page dimension.
- * 2. When generating printable PDFs from vector EPS logos that must match a predefined paper size.
- * 3. When automating batch conversion of EPS files to PDFs for a publishing workflow that requires uniform page layouts.
- * 4. When creating PDF invoices that include EPS graphics and must conform to standard A4 or Letter page sizes.
- * 5. When developing a web service that receives EPS uploads and returns PDFs sized for mobile device screens.
+ * 1. When you need to generate a PDF from an EPS logo while keeping the original width and height for precise layout in a printed brochure.
+ * 2. When a web application must convert user‑uploaded EPS artwork to PDF files with matching page dimensions for accurate preview.
+ * 3. When automating a document workflow that requires EPS diagrams to be embedded in PDFs without scaling distortion.
+ * 4. When creating a batch job that processes a folder of EPS files and saves each as a PDF with a page size equal to the image size.
+ * 5. When integrating Aspose.Imaging into a C# service that converts vector EPS files to PDF for archival while preserving the exact page size.
  */
