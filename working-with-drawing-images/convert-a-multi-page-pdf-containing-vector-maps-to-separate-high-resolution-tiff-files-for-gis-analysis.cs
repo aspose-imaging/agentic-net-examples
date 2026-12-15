@@ -1,9 +1,9 @@
-// HOW-TO: Convert Multi-Page PDF Maps to High-Resolution TIFF Files in C# (Aspose.Imaging for .NET)
+// HOW-TO: Extract Each PDF Page As High‑Resolution TIFF For GIS In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-12-14
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -16,55 +16,39 @@ class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "Input\\maps.pdf";
+        string outputDirectory = "Output";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(outputDirectory);
+
         try
         {
-            string inputPdfPath = "Input\\maps.pdf";
-            string outputDir = "Output";
-
-            if (!File.Exists(inputPdfPath))
-            {
-                Console.Error.WriteLine($"File not found: {inputPdfPath}");
-                return;
-            }
-
-            Directory.CreateDirectory(outputDir);
-
-            using (Image pdfImage = Image.Load(inputPdfPath))
+            using (Image pdfImage = Image.Load(inputPath))
             {
                 if (pdfImage is IMultipageImage multipage)
                 {
                     int pageCount = multipage.PageCount;
                     for (int i = 0; i < pageCount; i++)
                     {
-                        string outputPath = Path.Combine(outputDir, $"page_{i + 1}.tif");
-                        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                        TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
-                        tiffOptions.VectorRasterizationOptions = new VectorRasterizationOptions
+                        using (Image page = multipage.Pages[i])
                         {
-                            PageWidth = 3000,
-                            PageHeight = 4000,
-                            BackgroundColor = Color.White
-                        };
-                        tiffOptions.MultiPageOptions = new MultiPageOptions(new IntRange(i, 1));
+                            string outputPath = Path.Combine(outputDirectory, $"page_{i + 1}.tif");
+                            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                        pdfImage.Save(outputPath, tiffOptions);
+                            TiffOptions options = new TiffOptions(TiffExpectedFormat.TiffLzwRgb);
+                            page.Save(outputPath, options);
+                        }
                     }
                 }
                 else
                 {
-                    string outputPath = Path.Combine(outputDir, "page_1.tif");
-                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                    TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
-                    tiffOptions.VectorRasterizationOptions = new VectorRasterizationOptions
-                    {
-                        PageWidth = 3000,
-                        PageHeight = 4000,
-                        BackgroundColor = Color.White
-                    };
-
-                    pdfImage.Save(outputPath, tiffOptions);
+                    Console.Error.WriteLine("The loaded file does not support multiple pages.");
                 }
             }
         }
@@ -77,9 +61,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a GIS developer must split a multi‑page PDF containing vector maps into individual high‑resolution TIFF images for layer‑by‑layer spatial analysis.
- * 2. When an application needs to rasterize vector PDF maps at a specific pixel size (e.g., 3000 × 4000) to create TIFF files suitable for image‑processing algorithms.
- * 3. When an organization wants to archive each page of a PDF map collection as separate TIFF files with a white background for consistent viewing across platforms.
- * 4. When a data‑conversion pipeline requires converting PDF pages to single‑page TIFFs before feeding them into machine‑learning models that accept only TIFF input.
- * 5. When a printing workflow demands high‑resolution TIFF outputs from PDF maps, with each page saved as an individual file for precise print layout control.
+ * 1. When you need to feed individual map pages from a multi‑page PDF into a GIS system that only accepts high‑resolution TIFF images.
+ * 2. When a web service must convert uploaded vector map PDFs into separate TIFF files for offline analysis or printing.
+ * 3. When an automated batch job has to extract each page of a PDF atlas and store them as LZW‑compressed TIFFs for archival storage.
+ * 4. When a desktop application processes engineering drawings in PDF and requires each sheet as a raster TIFF for compatibility with legacy imaging tools.
+ * 5. When a data pipeline transforms PDF‑based cadastral maps into TIFF tiles to be used in spatial databases or map servers.
  */
