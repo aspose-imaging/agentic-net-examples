@@ -3,26 +3,26 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Gif;
-using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.FileFormats.Cdr;
+using Aspose.Imaging.FileFormats.Png;
+using Aspose.Imaging.FileFormats.Gif;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.cdr";
+        string outputPath = "output.gif";
+
         try
         {
-            string inputPath = "input.cdr";
-            string outputPath = "output/output.gif";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -35,24 +35,37 @@ class Program
             {
                 using (MemoryStream ms = new MemoryStream())
                 {
-                    cdr.Save(ms, new PngOptions
+                    PngOptions pngOptions = new PngOptions
                     {
                         VectorRasterizationOptions = new CdrRasterizationOptions
                         {
                             PageWidth = cdr.Width,
                             PageHeight = cdr.Height
                         }
-                    });
+                    };
+                    cdr.Save(ms, pngOptions);
                     ms.Position = 0;
 
                     using (RasterImage raster = (RasterImage)Image.Load(ms))
                     {
-                        raster.AdjustGamma(0.8f);
+                        raster.AdjustGamma(1.2f);
 
-                        bool hasAlpha = raster.HasAlpha;
+                        bool hasAlpha = false;
+                        for (int y = 0; y < raster.Height && !hasAlpha; y++)
+                        {
+                            for (int x = 0; x < raster.Width && !hasAlpha; x++)
+                            {
+                                Aspose.Imaging.Color color = raster.GetPixel(x, y);
+                                if (color.A != 255)
+                                {
+                                    hasAlpha = true;
+                                }
+                            }
+                        }
                         Console.WriteLine($"Alpha channel present: {hasAlpha}");
 
-                        raster.Save(outputPath, new GifOptions());
+                        GifOptions gifOptions = new GifOptions();
+                        raster.Save(outputPath, gifOptions);
                     }
                 }
             }
@@ -66,9 +79,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert a CorelDRAW (CDR) vector file to a GIF while applying gamma correction to improve brightness.
- * 2. When you must verify whether the rasterized image retains an alpha channel before further compositing or masking.
- * 3. When you want to rasterize a CDR page at its original dimensions using PNG options and then output a lightweight GIF for web use.
- * 4. When you are building a batch‑processing tool that adjusts gamma for multiple CDR files and saves the results as GIFs with Aspose.Imaging for .NET.
- * 5. When you need to handle missing input files gracefully and create the required output folder structure while performing the format conversion.
+ * 1. When converting a CorelDRAW (CDR) design to an animated GIF and need to brighten the image by adjusting its gamma before publishing it online.
+ * 2. When you must ensure a rasterized CDR file retains transparency information by checking for an alpha channel before saving it in a format that supports it.
+ * 3. When a batch process requires loading a CDR, applying a gamma correction, and exporting the result as a lightweight GIF for email attachments.
+ * 4. When integrating Aspose.Imaging into a C# application to validate that a converted CDR image contains semi‑transparent pixels before further processing.
+ * 5. When optimizing a CDR illustration for web use by rasterizing it, tweaking its gamma, confirming transparency, and outputting a GIF with reduced file size.
  */
