@@ -1,9 +1,9 @@
-// HOW-TO: Find Optimal Magic Wand Threshold for JPEG Masking in C# (Aspose.Imaging for .NET)
+// HOW-TO: Find Optimal Magic Wand Threshold for JPEG Background Masking in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -13,34 +13,35 @@ using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.MagicWand;
 
-public class Program
+class Program
 {
-    public static void Main(string[] args)
+    static void Main(string[] args)
     {
         try
         {
             string inputPath = "input.jpg";
-            string outputDir = "output";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
+            string outputDirectory = "output";
+            Directory.CreateDirectory(outputDirectory);
+
             int[] thresholds = new int[] { 10, 20, 30, 40, 50 };
 
-            foreach (int thresh in thresholds)
+            foreach (int threshold in thresholds)
             {
-                string outputPath = Path.Combine(outputDir, $"masked_thresh_{thresh}.png");
+                string outputPath = Path.Combine(outputDirectory, $"masked_{threshold}.png");
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                 using (RasterImage image = (RasterImage)Image.Load(inputPath))
                 {
-                    MagicWandTool.Select(image, new MagicWandSettings(image.Width / 2, image.Height / 2) { Threshold = thresh })
-                        .Apply();
+                    MagicWandTool.Select(image, new MagicWandSettings(0, 0) { Threshold = threshold })
+                                 .Apply();
 
-                    image.Save(outputPath, new PngOptions { ColorType = PngColorType.TruecolorWithAlpha });
+                    image.Save(outputPath, new PngOptions());
                 }
             }
         }
@@ -53,9 +54,9 @@ public class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically isolate a subject from a JPEG with a multicolored background by testing different Magic Wand thresholds to choose the best mask size.
- * 2. When you want to generate a series of PNG images with transparent backgrounds from a single JPEG to compare how varying threshold values affect edge detection.
- * 3. When you are fine‑tuning image preprocessing for computer‑vision pipelines and must determine the optimal threshold that preserves details while removing background noise.
- * 4. When you are building a batch tool that evaluates several threshold settings on one photo to select the most accurate alpha mask before further editing.
- * 5. When you need to experiment with Aspose.Imaging’s MagicWandTool in C# to find the threshold that yields the cleanest cut‑out for products photographed against colorful backdrops.
+ * 1. When you need to automatically isolate a multicolored background in a JPEG and generate transparent PNG masks using different Magic Wand threshold values.
+ * 2. When you want to compare how varying threshold settings affect mask quality for image segmentation or background removal tasks.
+ * 3. When you are building a preprocessing step that creates multiple mask images to select the best one for further editing or analysis.
+ * 4. When you need to batch process a single JPEG and export several PNG masks without manually adjusting the threshold each time.
+ * 5. When you are testing image‑processing parameters to achieve optimal background removal for graphic design or computer‑vision pipelines.
  */
