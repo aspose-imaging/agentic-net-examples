@@ -1,16 +1,15 @@
-// HOW-TO: Convert WMF to JPEG with Custom Font Directory in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert WMF to JPEG with Custom Font Folder in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using System.Collections.Generic;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -18,9 +17,9 @@ class Program
     {
         try
         {
-            string inputPath = "Input/sample.wmf";
-            string outputPath = "Output/sample.jpg";
-            string fontDirectory = "Fonts";
+            string inputPath = Path.Combine("Input", "sample.wmf");
+            string outputPath = Path.Combine("Output", "sample.jpg");
+            string fontFolderPath = Path.Combine("Fonts");
 
             if (!File.Exists(inputPath))
             {
@@ -33,31 +32,23 @@ class Program
             var loadOptions = new Aspose.Imaging.LoadOptions();
             loadOptions.AddCustomFontSource((object[] args) =>
             {
-                var fonts = new List<Aspose.Imaging.CustomFontHandler.CustomFontData>();
-                if (args.Length > 0 && args[0] is string path && !string.IsNullOrEmpty(path) && Directory.Exists(path))
+                string fontsPath = args.Length > 0 ? args[0]?.ToString() : string.Empty;
+                var result = new List<Aspose.Imaging.CustomFontHandler.CustomFontData>();
+                if (!string.IsNullOrEmpty(fontsPath) && Directory.Exists(fontsPath))
                 {
-                    foreach (var file in Directory.GetFiles(path))
+                    foreach (var fontFile in Directory.GetFiles(fontsPath))
                     {
-                        byte[] data = File.ReadAllBytes(file);
-                        string name = Path.GetFileNameWithoutExtension(file);
-                        fonts.Add(new Aspose.Imaging.CustomFontHandler.CustomFontData(name, data));
+                        byte[] fontBytes = File.ReadAllBytes(fontFile);
+                        string fontName = Path.GetFileNameWithoutExtension(fontFile);
+                        result.Add(new Aspose.Imaging.CustomFontHandler.CustomFontData(fontName, fontBytes));
                     }
                 }
-                return fonts.ToArray();
-            }, fontDirectory);
+                return result.ToArray();
+            }, fontFolderPath);
 
             using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath, loadOptions))
             {
-                var jpegOptions = new JpegOptions
-                {
-                    Source = new FileCreateSource(outputPath, false),
-                    VectorRasterizationOptions = new VectorRasterizationOptions
-                    {
-                        BackgroundColor = Aspose.Imaging.Color.White,
-                        PageWidth = image.Width,
-                        PageHeight = image.Height
-                    }
-                };
+                var jpegOptions = new JpegOptions();
                 image.Save(outputPath, jpegOptions);
             }
         }
@@ -70,9 +61,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to render legacy WMF vector graphics as high‑quality JPEG images while ensuring the correct fonts are loaded from a specific folder.
- * 2. When generating thumbnails for WMF files in a web application and the required fonts are stored outside the system fonts directory.
- * 3. When batch‑converting a collection of WMF diagrams to JPEG for printing, with corporate custom fonts located in a dedicated Fonts folder.
- * 4. When creating PDF reports that embed JPEG versions of WMF charts and you must load custom TrueType fonts that are not installed on the server.
- * 5. When automating image processing in a CI pipeline that converts WMF assets to JPEG while providing a custom font path to avoid missing‑glyph errors.
+ * 1. When you need to render legacy WMF diagrams that use specific fonts on a server that doesn't have those fonts installed.
+ * 2. When generating JPEG thumbnails of vector drawings for web preview while ensuring text appears with corporate brand fonts.
+ * 3. When batch‑processing a collection of WMF files into JPEGs in an automated pipeline that relies on a custom font directory.
+ * 4. When converting WMF reports to JPEG for email attachments, and the report uses custom typefaces stored separately from the OS.
+ * 5. When building a C# application that must display WMF graphics on devices with limited font support by embedding the required fonts at runtime.
  */
