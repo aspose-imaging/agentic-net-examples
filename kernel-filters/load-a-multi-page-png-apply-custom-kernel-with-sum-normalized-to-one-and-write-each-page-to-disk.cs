@@ -1,16 +1,16 @@
-// HOW-TO: Apply Custom Convolution Filter to Each Page of a Multi‑Page PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Custom Blur Kernel to Each Page of a Multi‑Page PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-14
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Png;
-using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -29,42 +29,37 @@ class Program
 
             Directory.CreateDirectory(outputDir);
 
-            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                if (image is Aspose.Imaging.IMultipageImage multipage)
+                if (image is IMultipageImage multipage)
                 {
-                    int pageCount = multipage.PageCount;
-                    for (int i = 0; i < pageCount; i++)
+                    double[,] blurKernel = new double[,]
                     {
-                        using (Aspose.Imaging.Image page = multipage.Pages[i])
+                        { 0.04, 0.04, 0.04, 0.04, 0.04 },
+                        { 0.04, 0.04, 0.04, 0.04, 0.04 },
+                        { 0.04, 0.04, 0.04, 0.04, 0.04 },
+                        { 0.04, 0.04, 0.04, 0.04, 0.04 },
+                        { 0.04, 0.04, 0.04, 0.04, 0.04 }
+                    };
+
+                    int pageIndex = 0;
+                    foreach (Image page in multipage.Pages)
+                    {
+                        using (RasterImage raster = (RasterImage)page)
                         {
-                            using (Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)page)
-                            {
-                                double[,] kernel = new double[,]
-                                {
-                                    {0.04, 0.04, 0.04, 0.04, 0.04},
-                                    {0.04, 0.04, 0.04, 0.04, 0.04},
-                                    {0.04, 0.04, 0.04, 0.04, 0.04},
-                                    {0.04, 0.04, 0.04, 0.04, 0.04},
-                                    {0.04, 0.04, 0.04, 0.04, 0.04}
-                                };
+                            raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(blurKernel));
 
-                                raster.Filter(raster.Bounds,
-                                    new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(kernel));
-
-                                string outputPath = Path.Combine(outputDir, $"page_{i + 1}.png");
-                                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                                var options = new PngOptions();
-                                options.Source = new FileCreateSource(outputPath, false);
-                                raster.Save(outputPath, options);
-                            }
+                            string outputPath = Path.Combine(outputDir, $"page_{pageIndex}.png");
+                            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                            PngOptions options = new PngOptions();
+                            raster.Save(outputPath, options);
                         }
+                        pageIndex++;
                     }
                 }
                 else
                 {
-                    Console.Error.WriteLine("The input image is not a multi-page image.");
+                    Console.Error.WriteLine("Input image is not a multi-page image.");
                 }
             }
         }
@@ -77,9 +72,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to preprocess every frame of a multi‑page PNG (such as an animated PNG) with a blur or smoothing effect before further analysis.
- * 2. When you want to extract each page of a multi‑page PNG and save them as separate files after applying a custom kernel for noise reduction.
- * 3. When building a C# batch‑processing tool that applies a uniform convolution filter to all layers of a scanned document stored as a multi‑page PNG.
- * 4. When preparing image data for machine‑learning models by normalizing each page with a sum‑to‑one kernel using Aspose.Imaging in .NET.
- * 5. When creating a server‑side service that receives a multi‑page PNG, applies a custom filter, and returns individual filtered pages for downstream rendering.
+ * 1. When you need to batch‑process a multi‑page PNG (such as a scanned document saved as PNG) and apply a uniform blur to every page before saving them individually.
+ * 2. When you want to extract each frame of an animated PNG, apply a custom convolution filter, and store the filtered frames as separate PNG files.
+ * 3. When a document‑management system requires pre‑processing of each page of a multi‑page image with a normalized kernel to reduce noise before archival.
+ * 4. When generating thumbnails for each page of a large PNG sprite sheet by applying a blur filter and exporting the results as individual images.
+ * 5. When performing server‑side image preprocessing for a web service that receives multi‑page PNG uploads and must apply a custom filter to each page for consistent visual styling.
  */
