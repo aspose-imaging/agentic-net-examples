@@ -1,9 +1,9 @@
-// HOW-TO: Convert DjVu Pages 4 To 6 Into Multi‑Page GIF Using C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert DjVu Pages 4‑6 to GIF with 100ms Frame Delay in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,6 +12,7 @@ using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Djvu;
 using Aspose.Imaging.FileFormats.Gif;
+using Aspose.Imaging.FileFormats.Gif.Blocks;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
 
 class Program
@@ -20,8 +21,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input\\document.djvu";
-            string outputPath = "Output\\pages4to6.gif";
+            string inputPath = "Input\\sample.djvu";
+            string outputPath = "Output\\pages_4_6.gif";
 
             if (!File.Exists(inputPath))
             {
@@ -33,12 +34,19 @@ class Program
 
             using (DjvuImage djvu = (DjvuImage)Image.Load(inputPath))
             {
-                GifOptions gifOptions = new GifOptions
-                {
-                    MultiPageOptions = new MultiPageOptions(new IntRange(4, 6))
-                };
-
+                GifOptions gifOptions = new GifOptions();
+                gifOptions.MultiPageOptions = new MultiPageOptions(new IntRange(3, 5));
                 djvu.Save(outputPath, gifOptions);
+            }
+
+            using (GifImage gif = (GifImage)Image.Load(outputPath))
+            {
+                for (int i = 0; i < gif.PageCount; i++)
+                {
+                    gif.ActiveFrame = (GifFrameBlock)gif.Pages[i];
+                    gif.ActiveFrame.FrameTime = 100;
+                }
+                gif.Save(outputPath, new GifOptions());
             }
         }
         catch (Exception ex)
@@ -50,9 +58,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to extract a subset of pages from a DjVu document and share them as a single animated GIF for web preview.
- * 2. When you want to generate a lightweight GIF slideshow of selected DjVu pages for inclusion in an email newsletter.
- * 3. When you are building a document‑conversion service that must convert specific DjVu pages to GIF to meet client‑specified page ranges.
- * 4. When you need to create an animated preview of particular DjVu pages for a mobile app without loading the entire file.
- * 5. When you are automating batch processing to convert multiple DjVu files’ middle pages into GIFs for archival or indexing purposes.
+ * 1. When you need to extract pages 4 to 6 from a DjVu document and create an animated GIF for quick web preview.
+ * 2. When you want to generate a lightweight GIF animation from scanned DjVu pages while controlling the playback speed with a 100 ms frame delay.
+ * 3. When building a document conversion service that converts specific DjVu pages into a GIF and sets a uniform frame interval programmatically in C#.
+ * 4. When automating the creation of short GIF loops from DjVu slides for inclusion in presentations or tutorials, ensuring each frame displays for exactly 100 ms.
+ * 5. When you must programmatically set a custom frame delay on each frame of a GIF after extracting selected pages from a DjVu file.
  */
