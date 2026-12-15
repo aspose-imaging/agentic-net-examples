@@ -1,16 +1,14 @@
-// HOW-TO: Apply Custom Convolution Filter with Fallback to Emboss on PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Load PNG Image and Save It Unchanged Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.Sources;
 
 class Program
@@ -19,8 +17,8 @@ class Program
     {
         try
         {
-            string inputPath = "input/input.png";
-            string outputPath = "output/output.png";
+            string inputPath = "input.png";
+            string outputPath = "output.png";
 
             if (!File.Exists(inputPath))
             {
@@ -30,31 +28,13 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (RasterImage raster = (RasterImage)Image.Load(inputPath))
+            using (Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(inputPath))
             {
-                try
-                {
-                    double[,] customKernel = new double[,]
-                    {
-                        { -2, -1, 0 },
-                        { -1, 1, 1 },
-                        { 0, 1, 2 }
-                    };
-                    var customOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(customKernel);
-                    raster.Filter(raster.Bounds, customOptions);
-                }
-                catch (Exception)
-                {
-                    var fallbackOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(
-                        Aspose.Imaging.ImageFilters.Convolution.ConvolutionFilter.Emboss3x3);
-                    raster.Filter(raster.Bounds, fallbackOptions);
-                }
-
-                var saveOptions = new PngOptions
+                PngOptions options = new PngOptions
                 {
                     Source = new FileCreateSource(outputPath, false)
                 };
-                raster.Save(outputPath, saveOptions);
+                raster.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -66,9 +46,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to enhance a PNG image with a custom edge‑detect kernel but must ensure the operation succeeds even if the kernel is invalid, using Aspose.Imaging’s fallback to an emboss filter.
- * 2. When processing user‑uploaded PNG files in a C# web service and you want to apply a proprietary convolution effect while automatically reverting to a safe default filter if validation fails.
- * 3. When building a batch image‑processing tool that applies artistic filters to PNGs and requires a reliable fallback to prevent runtime errors from malformed kernel matrices.
- * 4. When integrating custom image‑analysis algorithms in a .NET application and you need to guarantee that every PNG is saved after applying either the custom filter or the built‑in Emboss3x3 filter.
- * 5. When creating a photo‑editing feature that lets developers experiment with custom convolution kernels on PNGs, with Aspose.Imaging automatically handling invalid kernels by switching to a standard emboss effect.
+ * 1. When you need to read a PNG file, apply no modifications, and write it to a new location while ensuring the file is created with Aspose.Imaging's PNG options in a .NET application.
+ * 2. When a batch processing job must validate the existence of source PNG files and generate corresponding output files in a specific folder structure using C#.
+ * 3. When you want to guarantee that the output PNG is written using a FileCreateSource to avoid overwriting existing files unintentionally.
+ * 4. When handling image conversion errors gracefully by catching exceptions and logging error messages during PNG load and save operations.
+ * 5. When integrating Aspose.Imaging into a server‑side service that processes user‑uploaded PNGs and stores the processed copies on disk.
  */
