@@ -1,16 +1,15 @@
-// HOW-TO: Create PNG Image with Light Gray Background Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Create BMP Image With Light Gray Background Using Aspose.Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.Sources;
 
 class Program
@@ -19,19 +18,23 @@ class Program
     {
         try
         {
-            string outputPath = "output\\cleared_image.png";
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            string inputPath = "input.bmp";
+            string outputPath = "output.bmp";
 
-            PngOptions options = new PngOptions();
+            if (!File.Exists(inputPath))
+            {
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+
+            BmpOptions options = new BmpOptions();
             options.Source = new FileCreateSource(outputPath, false);
-
-            int width = 200;
-            int height = 200;
-
-            using (Image image = Image.Create(options, width, height))
+            using (Image image = Image.Create(options, 200, 200))
             {
                 Graphics graphics = new Graphics(image);
-                graphics.Clear(Color.FromArgb(255, 211, 211, 211));
+                graphics.Clear(Aspose.Imaging.Color.LightGray);
                 image.Save();
             }
         }
@@ -44,9 +47,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When generating placeholder images for a web application, you can create a 200×200 PNG with a light gray background to indicate loading or missing content.
- * 2. When preparing report PDFs that embed charts, you may need a solid‑color PNG canvas as a background layer before drawing the chart graphics.
- * 3. When building a thumbnail generator, you can start with a light gray canvas to ensure consistent background color for images that have transparent areas.
- * 4. When automating UI testing, you might create a blank PNG with a known background color to compare against screenshots for visual regression.
- * 5. When designing email templates, a light gray PNG can serve as a background element for icons or logos that require a uniform backdrop.
+ * 1. When you need to generate a blank BMP canvas with a light gray fill for a report thumbnail.
+ * 2. When you want to programmatically create a placeholder image for UI elements that requires a specific background color.
+ * 3. When you need to initialize a bitmap before drawing custom graphics, ensuring a consistent light gray base.
+ * 4. When you are building a batch process that creates uniformly colored BMP files for testing image pipelines.
+ * 5. When you must produce a light‑gray background BMP for printing templates or document watermarks.
  */
