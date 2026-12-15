@@ -1,9 +1,9 @@
-// HOW-TO: Save PNG Image With Transparent Background Set To White In C# (Aspose.Imaging for .NET)
+// HOW-TO: Save PNG Image with Alpha Channel Using Aspose Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = "input.png";
-            string outputPath = "output\\processed.png";
+            string inputPath = @"C:\Images\input.png";
+            string outputPath = @"C:\Images\output\processed.png";
 
             if (!File.Exists(inputPath))
             {
@@ -31,13 +31,11 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                if (image is PngImage pngImage)
+                var pngOptions = new PngOptions
                 {
-                    pngImage.TransparentColor = Aspose.Imaging.Color.White;
-                }
-
-                PngOptions options = new PngOptions();
-                image.Save(outputPath, options);
+                    ColorType = PngColorType.TruecolorWithAlpha
+                };
+                image.Save(outputPath, pngOptions);
             }
         }
         catch (Exception ex)
@@ -49,9 +47,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to replace the transparent pixels of a PNG with white before uploading it to a web service that does not support alpha channels.
- * 2. When generating thumbnails for a PDF report and you must ensure the background appears white in all viewers.
- * 3. When processing user‑uploaded PNG logos to guarantee a solid white background for consistent branding on printed materials.
- * 4. When converting PNG assets for a mobile app that requires opaque images to improve rendering performance on older devices.
- * 5. When batch‑processing a folder of PNG files to standardize their transparency to white before archiving them in a document management system.
+ * 1. When you need to preserve transparency while saving a processed PNG file to a specific output directory in a C# application.
+ * 2. When you want to convert an existing PNG to a truecolor with alpha format before storing it on a server.
+ * 3. When an automated batch job must ensure the destination folder exists and then write the image with Aspose.Imaging PNG options.
+ * 4. When you are building a .NET service that loads a user‑uploaded PNG, applies modifications, and saves it with the correct color type for web use.
+ * 5. When you need to handle missing input files gracefully while saving a PNG with Aspose’s PngOptions in a Windows environment.
  */
