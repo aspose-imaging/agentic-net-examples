@@ -3,33 +3,31 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Png;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string baseDir = Directory.GetCurrentDirectory();
-        string inputPath = Path.Combine(baseDir, "Input", "input.tif");
-        string outputPath = Path.Combine(baseDir, "Output", "output.png");
-
-        if (!File.Exists(inputPath))
-        {
-            Console.Error.WriteLine($"File not found: {inputPath}");
-            return;
-        }
-
-        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
         try
         {
+            string inputPath = @"Input\sample.tif";
+            string outputPath = @"Output\adjusted.png";
+
+            if (!File.Exists(inputPath))
+            {
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
             using (Image image = Image.Load(inputPath))
             {
                 RasterImage raster = (RasterImage)image;
@@ -55,9 +53,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to brighten a scanned TIFF document for web display by adjusting its gamma and converting it to a lightweight PNG format.
- * 2. When a medical imaging application must correct the luminance of a TIFF X‑ray image before storing it as PNG for integration with a viewer.
- * 3. When an e‑commerce platform wants to improve the visual consistency of product photos originally in TIFF by applying gamma correction and delivering them as PNG thumbnails.
- * 4. When a batch processing script has to prepare archival TIFF graphics for mobile apps, adjusting gamma to enhance contrast and saving them as PNG to reduce file size.
- * 5. When a digital publishing workflow requires converting high‑resolution TIFF artwork to PNG while fine‑tuning brightness through gamma adjustment using C# and Aspose.Imaging.
+ * 1. When you need to brighten a scanned TIFF document by applying a 1.2 gamma curve before converting it to a web‑friendly PNG.
+ * 2. When a medical imaging system outputs TIFF files that require gamma adjustment for accurate display on monitors and must be saved as PNG for integration with a reporting tool.
+ * 3. When an archival workflow converts high‑resolution TIFF photographs to PNG thumbnails and wants to improve contrast with gamma correction.
+ * 4. When a batch process must normalize the brightness of TIFF assets from a legacy system and store the results as lossless PNG files for a mobile app.
+ * 5. When a document management application needs to apply gamma correction to user‑uploaded TIFF images to enhance readability before exporting them as PNG for preview.
  */
