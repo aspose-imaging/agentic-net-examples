@@ -1,15 +1,16 @@
-// HOW-TO: Merge Multiple JPEGs Horizontally While Preserving EXIF Metadata in C# (Aspose.Imaging for .NET)
+// HOW-TO: Merge Multiple JPEG Images Horizontally While Preserving EXIF Metadata in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-12-11
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using System.Collections.Generic;
 using System.Linq;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Jpeg;
 using Aspose.Imaging.Sources;
@@ -21,10 +22,12 @@ class Program
         try
         {
             string inputDirectory = "Input";
-            string outputPath = "Output/merged.jpg";
+            string outputPath = "Output\\merged.jpg";
 
+            // Ensure output directory exists
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
+            // Get JPEG files
             string[] imageFiles = Directory.GetFiles(inputDirectory, "*.jpg");
             if (imageFiles.Length == 0)
             {
@@ -32,52 +35,61 @@ class Program
                 return;
             }
 
-            foreach (string path in imageFiles)
+            // Validate input files
+            foreach (string file in imageFiles)
             {
-                if (!File.Exists(path))
+                if (!File.Exists(file))
                 {
-                    Console.Error.WriteLine($"File not found: {path}");
+                    Console.Error.WriteLine($"File not found: {file}");
                     return;
                 }
             }
 
-            List<Aspose.Imaging.Size> sizes = new List<Aspose.Imaging.Size>();
-            foreach (string path in imageFiles)
+            // Collect sizes and load first image's EXIF
+            List<Size> sizes = new List<Size>();
+            Aspose.Imaging.Exif.JpegExifData firstExif = null;
+
+            using (RasterImage firstImage = (RasterImage)Image.Load(imageFiles[0]))
             {
-                using (Aspose.Imaging.Image img = Aspose.Imaging.Image.Load(path))
+                sizes.Add(firstImage.Size);
+                firstExif = ((JpegImage)firstImage).ExifData;
+            }
+
+            for (int i = 1; i < imageFiles.Length; i++)
+            {
+                using (RasterImage img = (RasterImage)Image.Load(imageFiles[i]))
                 {
-                    sizes.Add(new Aspose.Imaging.Size(img.Width, img.Height));
+                    sizes.Add(img.Size);
                 }
             }
 
-            int totalWidth = sizes.Sum(s => s.Width);
-            int maxHeight = sizes.Max(s => s.Height);
+            // Calculate canvas size (horizontal merge)
+            int canvasWidth = sizes.Sum(s => s.Width);
+            int canvasHeight = sizes.Max(s => s.Height);
 
-            var source = new FileCreateSource(outputPath, false);
-            JpegOptions jpegOptions = new JpegOptions() { Source = source, Quality = 100 };
-
-            using (JpegImage canvas = (JpegImage)Aspose.Imaging.Image.Create(jpegOptions, totalWidth, maxHeight))
+            // Create output JPEG canvas
+            Source outputSource = new FileCreateSource(outputPath, false);
+            JpegOptions jpegOptions = new JpegOptions() { Source = outputSource, Quality = 100 };
+            using (JpegImage canvas = (JpegImage)Image.Create(jpegOptions, canvasWidth, canvasHeight))
             {
-                using (JpegImage firstJpeg = (JpegImage)Aspose.Imaging.Image.Load(imageFiles[0]))
-                {
-                    var exif = firstJpeg.ExifData;
-                    if (exif != null)
-                    {
-                        canvas.ExifData = exif;
-                    }
-                }
-
                 int offsetX = 0;
-                foreach (string path in imageFiles)
+                foreach (string file in imageFiles)
                 {
-                    using (Aspose.Imaging.RasterImage img = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(path))
+                    using (RasterImage img = (RasterImage)Image.Load(file))
                     {
-                        var rect = new Aspose.Imaging.Rectangle(offsetX, 0, img.Width, img.Height);
-                        canvas.SaveArgb32Pixels(rect, img.LoadArgb32Pixels(img.Bounds));
+                        Rectangle bounds = new Rectangle(offsetX, 0, img.Width, img.Height);
+                        canvas.SaveArgb32Pixels(bounds, img.LoadArgb32Pixels(img.Bounds));
                         offsetX += img.Width;
                     }
                 }
 
+                // Preserve EXIF from first image
+                if (firstExif != null)
+                {
+                    canvas.ExifData = firstExif;
+                }
+
+                // Save the bound image
                 canvas.Save();
             }
         }
@@ -90,9 +102,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to combine several product photos into a single wide image for a catalog while keeping the original camera information.
- * 2. When creating a panoramic view from sequential JPEG shots and you want the resulting file to retain the first image’s EXIF data for geotagging.
- * 3. When generating a side‑by‑side comparison image for a web page and you must preserve the original image’s orientation and date metadata.
- * 4. When automating batch processing of scanned documents that must be merged into one JPEG while keeping the first page’s EXIF tags for archival compliance.
- * 5. When building a photo‑sharing app that stitches user‑uploaded JPEGs into a collage and needs to retain the original EXIF for copyright or licensing records.
+ * 1. When you need to create a side‑by‑side photo strip for a wedding album while keeping the original camera information intact.
+ * 2. When an e‑commerce site wants to combine product photos into a single horizontal image for a catalog but must retain the first image’s EXIF for SEO and provenance.
+ * 3. When generating before‑and‑after comparison images for a medical or cosmetic application and you want the merged JPEG to carry the original EXIF data for audit trails.
+ * 4. When building a social‑media collage from multiple JPEGs and you need the output file to preserve the first photo’s orientation, date, and GPS tags.
+ * 5. When archiving scanned documents as one merged JPEG while ensuring the first page’s EXIF metadata (scan date, device model) remains available for future reference.
  */
