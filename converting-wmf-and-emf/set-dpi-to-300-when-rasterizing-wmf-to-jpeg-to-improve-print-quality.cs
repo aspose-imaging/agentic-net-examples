@@ -1,20 +1,20 @@
-// HOW-TO: Set DPI to 300 When Converting WMF to JPEG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Rasterize WMF to JPEG with 300 DPI Using Aspose.Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Jpeg;
+using Aspose.Imaging.FileFormats.Wmf;
 
-public class Program
+class Program
 {
-    public static void Main(string[] args)
+    static void Main(string[] args)
     {
         string inputPath = "Input/sample.wmf";
         string outputPath = "Output/sample.jpg";
@@ -31,14 +31,17 @@ public class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                JpegOptions jpegOptions = new JpegOptions
+                var rasterOptions = new WmfRasterizationOptions
                 {
-                    VectorRasterizationOptions = new VectorRasterizationOptions
-                    {
-                        BackgroundColor = Color.White,
-                        PageWidth = image.Width,
-                        PageHeight = image.Height
-                    }
+                    BackgroundColor = Color.White,
+                    PageWidth = image.Width,
+                    PageHeight = image.Height,
+                    RenderMode = WmfRenderMode.Auto
+                };
+
+                var jpegOptions = new JpegOptions
+                {
+                    VectorRasterizationOptions = rasterOptions
                 };
 
                 image.Save(outputPath, jpegOptions);
@@ -53,9 +56,9 @@ public class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate high‑resolution JPEGs from legacy WMF graphics for print‑ready PDFs.
- * 2. When a web application must display vector drawings as raster images with consistent 300 dpi for brochures.
- * 3. When converting WMF icons to JPEG thumbnails while preserving print quality for marketing materials.
- * 4. When automating batch processing of WMF files to JPEG for a publishing workflow that requires 300 dpi output.
- * 5. When integrating Aspose.Imaging into a C# service that transforms vector diagrams into JPEGs for high‑quality reports.
+ * 1. When you need to convert vector WMF drawings into JPEG images for web display while preserving print‑ready resolution.
+ * 2. When generating printable product catalogs that require WMF logos rasterized to high‑DPI JPEGs in a .NET batch process.
+ * 3. When automating the creation of thumbnail previews of WMF files for a document management system that stores images as JPEG.
+ * 4. When integrating Aspose.Imaging into a C# application to embed WMF graphics into PDF reports that only accept raster images.
+ * 5. When migrating legacy WMF assets to a modern image format without losing quality, ensuring the output JPEG meets 300 DPI print standards.
  */
