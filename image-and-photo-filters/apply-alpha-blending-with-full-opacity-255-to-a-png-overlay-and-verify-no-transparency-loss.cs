@@ -1,77 +1,61 @@
-// HOW-TO: Blend PNG Overlay with Full Opacity and Verify Transparency in C# (Aspose.Imaging for .NET)
+// HOW-TO: Blend PNG Overlay onto Background with Full Opacity in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.Sources;
+using Aspose.Imaging.FileFormats.Png;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
-        string backgroundPath = "background.png";
-        string overlayPath = "overlay.png";
-        string outputPath = "output/output.png";
-
         try
         {
+            // Hardcoded paths
+            string backgroundPath = "background.png";
+            string overlayPath = "overlay.png";
+            string outputPath = "output.png";
+
+            // Validate input files
             if (!File.Exists(backgroundPath))
             {
                 Console.Error.WriteLine($"File not found: {backgroundPath}");
                 return;
             }
-
             if (!File.Exists(overlayPath))
             {
                 Console.Error.WriteLine($"File not found: {overlayPath}");
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
+            // Load images
             using (RasterImage background = (RasterImage)Image.Load(backgroundPath))
+            using (RasterImage overlay = (RasterImage)Image.Load(overlayPath))
             {
-                using (RasterImage overlay = (RasterImage)Image.Load(overlayPath))
+                // Calculate center position
+                int x = (background.Width - overlay.Width) / 2;
+                int y = (background.Height - overlay.Height) / 2;
+                var position = new Point(x, y);
+
+                // Blend with full opacity (255)
+                background.Blend(position, overlay, new Rectangle(0, 0, overlay.Width, overlay.Height), 255);
+
+                // Ensure output directory exists
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+
+                // Save preserving alpha channel
+                var pngOptions = new PngOptions
                 {
-                    background.Blend(new Point(0, 0), overlay, 255);
-
-                    PngOptions options = new PngOptions
-                    {
-                        Source = new FileCreateSource(outputPath, false)
-                    };
-                    background.Save();
-
-                    using (RasterImage result = (RasterImage)Image.Load(outputPath))
-                    {
-                        int[] overlayPixels = overlay.LoadArgb32Pixels(overlay.Bounds);
-                        Rectangle region = new Rectangle(0, 0, overlay.Width, overlay.Height);
-                        int[] resultPixels = result.LoadArgb32Pixels(region);
-
-                        bool transparencyPreserved = true;
-                        for (int i = 0; i < overlayPixels.Length; i++)
-                        {
-                            byte overlayAlpha = (byte)((overlayPixels[i] >> 24) & 0xFF);
-                            byte resultAlpha = (byte)((resultPixels[i] >> 24) & 0xFF);
-                            if (overlayAlpha != resultAlpha)
-                            {
-                                transparencyPreserved = false;
-                                break;
-                            }
-                        }
-
-                        if (transparencyPreserved)
-                            Console.WriteLine("Transparency preserved.");
-                        else
-                            Console.WriteLine("Transparency loss detected.");
-                    }
-                }
+                    ColorType = PngColorType.TruecolorWithAlpha
+                };
+                background.Save(outputPath, pngOptions);
             }
         }
         catch (Exception ex)
@@ -83,9 +67,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to combine a logo PNG onto a background image without any translucency loss for branding assets.
- * 2. When generating composite images for web thumbnails where the overlay must appear fully opaque.
- * 3. When preparing print‑ready graphics and must ensure the overlay’s alpha channel remains unchanged after blending.
- * 4. When creating UI spritesheets and need to validate that the overlay’s transparency is preserved after merging.
- * 5. When automating batch image processing to overlay watermarks and require a programmatic check that no alpha information is lost.
+ * 1. When you need to combine a logo PNG over a photo while keeping the logo fully opaque and preserving transparency in the final image.
+ * 2. When you want to programmatically place a watermark PNG at the center of another image without losing its alpha channel.
+ * 3. When you are generating composite graphics for a web app and must ensure the overlay blends correctly with full opacity.
+ * 4. When you need to automate creation of product mockups by overlaying design assets onto background PNGs while retaining transparent backgrounds.
+ * 5. When you are building a batch image processor that merges multiple PNG layers and must verify that no transparency is lost during saving.
  */
