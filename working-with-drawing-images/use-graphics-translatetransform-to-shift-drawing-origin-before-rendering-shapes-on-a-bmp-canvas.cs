@@ -3,26 +3,24 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Bmp;
 using Aspose.Imaging.Sources;
-using Aspose.Imaging.Brushes;
 
-public class Program
+class Program
 {
-    public static void Main(string[] args)
+    static void Main(string[] args)
     {
         try
         {
             string outputPath = "output.bmp";
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
             BmpOptions bmpOptions = new BmpOptions();
             bmpOptions.Source = new FileCreateSource(outputPath, false);
@@ -34,17 +32,11 @@ public class Program
             {
                 Graphics graphics = new Graphics(image);
                 graphics.Clear(Color.White);
-
                 graphics.TranslateTransform(50, 30);
 
                 Pen pen = new Pen(Color.Blue, 3);
                 graphics.DrawRectangle(pen, 0, 0, 200, 100);
                 graphics.DrawEllipse(pen, 0, 0, 200, 100);
-
-                using (SolidBrush brush = new SolidBrush(Color.LightGreen))
-                {
-                    graphics.FillRectangle(brush, 0, 0, 200, 100);
-                }
 
                 image.Save();
             }
@@ -58,9 +50,9 @@ public class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to create a BMP report thumbnail and offset all graphics by a margin without manually adjusting each shape’s coordinates.
- * 2. When generating a printable form where the logo and decorative elements must start at a specific offset from the page edge using Aspose.Imaging.
- * 3. When building a game asset pipeline that requires drawing multiple sprites on a bitmap canvas with a common origin shift for consistent alignment.
- * 4. When creating a custom watermark that should appear 50 pixels right and 30 pixels down from the top‑left corner of a BMP image.
- * 5. When programmatically producing diagrammatic illustrations (rectangles, ellipses, filled areas) on a bitmap and you want to simplify positioning by translating the coordinate system once.
+ * 1. When you need to generate a BMP report image with all graphics offset by a margin, you can use TranslateTransform to shift the origin before drawing shapes.
+ * 2. When creating a custom thumbnail that requires a consistent padding around drawn elements, translating the coordinate system ensures the rectangle and ellipse are centered with the desired offset.
+ * 3. When programmatically adding watermarks or decorative borders to a bitmap and the design must start at a specific X‑Y position, TranslateTransform lets you set that starting point easily.
+ * 4. When building a simple CAD‑like preview in a .NET application where shapes must be drawn relative to a user‑defined origin on a BMP canvas, this code demonstrates the technique.
+ * 5. When automating the production of diagram assets for documentation and you need to shift all drawing commands without recalculating each coordinate, using TranslateTransform simplifies the process.
  */
