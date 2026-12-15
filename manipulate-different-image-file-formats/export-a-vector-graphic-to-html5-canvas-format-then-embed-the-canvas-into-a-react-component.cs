@@ -1,9 +1,9 @@
-// HOW-TO: Convert SVG to HTML5 Canvas and Generate React Component in C# (Aspose.Imaging for .NET)
+// HOW-TO: Export SVG to HTML5 Canvas and Generate React Component in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -13,44 +13,52 @@ using Aspose.Imaging.ImageOptions;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
+            // Hardcoded paths
             string inputPath = "input.svg";
-            string htmlOutputPath = "output.html";
-            string reactComponentPath = "CanvasComponent.jsx";
+            string outputHtmlPath = "output/output.html";
+            string reactComponentPath = "output/CanvasComponent.jsx";
 
+            // Validate input file
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            string htmlDir = Path.GetDirectoryName(htmlOutputPath) ?? ".";
-            Directory.CreateDirectory(htmlDir);
+            // Ensure output directories exist
+            Directory.CreateDirectory(Path.GetDirectoryName(outputHtmlPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(reactComponentPath));
 
+            // Load vector image and export to HTML5 Canvas
             using (Image image = Image.Load(inputPath))
             {
-                Html5CanvasOptions options = new Html5CanvasOptions();
-                image.Save(htmlOutputPath, options);
+                var options = new Html5CanvasOptions();
+                image.Save(outputHtmlPath, options);
             }
 
-            string htmlContent = File.ReadAllText(htmlOutputPath);
+            // Read generated HTML content
+            string htmlContent = File.ReadAllText(outputHtmlPath);
+
+            // Escape backticks and backslashes for JavaScript template literal
             string escapedHtml = htmlContent
                 .Replace("\\", "\\\\")
-                .Replace("`", "\\`")
-                .Replace("{", "{{")
-                .Replace("}", "}}");
+                .Replace("`", "\\`");
 
-            string componentCode = "import React from 'react';\n\n" +
-                                   "const CanvasComponent = () => (\n" +
-                                   "  <div dangerouslySetInnerHTML={{ __html: `" + escapedHtml + "` }} />\n" +
-                                   ");\n\n" +
-                                   "export default CanvasComponent;";
+            // Create React component source
+            string componentCode = $@"import React from 'react';
 
-            string componentDir = Path.GetDirectoryName(reactComponentPath) ?? ".";
-            Directory.CreateDirectory(componentDir);
+const CanvasComponent = () => (
+  <div dangerouslySetInnerHTML={{{{ __html: `{escapedHtml}` }}}} />
+);
+
+export default CanvasComponent;
+";
+
+            // Write React component file
             File.WriteAllText(reactComponentPath, componentCode);
         }
         catch (Exception ex)
@@ -62,9 +70,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display a scalable vector graphic on a web page using an HTML5 canvas inside a React application, this code converts the SVG to canvas markup and creates a ready‑to‑use React component.
- * 2. When a design team provides logos or icons in SVG format and the front‑end team works with React, you can automate the conversion to canvas and embed it without manually rewriting the markup.
- * 3. When building a cross‑platform .NET service that prepares interactive graphics for a React front‑end, the code lets you generate the HTML5 canvas HTML and package it as a JSX component in one step.
- * 4. When you want to avoid loading external SVG files at runtime for performance or security reasons, you can pre‑render the SVG to a canvas string and embed it directly in the React component’s dangerouslySetInnerHTML.
- * 5. When integrating Aspose.Imaging into a CI/CD pipeline to produce static React components from vector assets, this script automates the export, escaping, and file creation process.
+ * 1. When you need to convert server‑side SVG assets into an HTML5 canvas script that can be rendered directly in a React front‑end.
+ * 2. When a web application must embed vector illustrations into a React component without loading external image files.
+ * 3. When you want to automate the generation of reusable React components from SVG logos for a branding portal.
+ * 4. When a .NET backend has to produce HTML5 canvas markup for interactive diagrams that will be displayed in a React UI.
+ * 5. When you are building a build pipeline that transforms design‑team SVG files into ready‑to‑use React components for a single‑page application.
  */
