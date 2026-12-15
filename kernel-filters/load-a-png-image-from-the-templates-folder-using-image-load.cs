@@ -1,17 +1,16 @@
-// HOW-TO: Load PNG From Templates Folder And Save With Aspose Imaging In C# (Aspose.Imaging for .NET)
+// HOW-TO: Load PNG from Templates Folder and Save with Aspose Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
-using Aspose.Imaging.ImageOptions;
 
-namespace ImageSignatureExample
+namespace ImageLoaderApp
 {
     class Program
     {
@@ -20,20 +19,19 @@ namespace ImageSignatureExample
             try
             {
                 string inputPath = "templates/input.png";
+                string outputPath = "output/result.png";
+
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
 
-                string outputPath = "output/result.png";
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                 using (Image image = Image.Load(inputPath))
                 {
-                    // Example operation: simply save the loaded image as PNG to the output path
-                    var options = new PngOptions();
-                    image.Save(outputPath, options);
+                    image.Save(outputPath);
                 }
             }
             catch (Exception ex)
@@ -46,9 +44,9 @@ namespace ImageSignatureExample
 
 /*
  * Real-World Use Cases:
- * 1. When you need to read a template PNG, apply processing, and store the result in a specific output directory using Aspose.Imaging in a C# application.
- * 2. When an automated report generator must load a base PNG logo from a shared templates folder and save a copy to a generated reports folder.
- * 3. When a web service processes user‑uploaded images by first loading a predefined PNG watermark from a templates path before further manipulation.
- * 4. When a batch job copies a source PNG to a new location while ensuring the image is correctly parsed and saved with Aspose’s PNG options.
- * 5. When a desktop utility validates the existence of a template image and creates an output folder structure before saving the image for later editing.
+ * 1. When you need to read a template PNG, modify it, and store the result in a specific output directory in a C# application.
+ * 2. When an automated report generator must verify that a source image exists before processing it to avoid runtime errors.
+ * 3. When you want to ensure the output folder is created automatically before saving a processed PNG file.
+ * 4. When integrating Aspose.Imaging into a batch job that copies template images to a results folder without altering them.
+ * 5. When building a web service that loads a PNG from a predefined location, performs minimal processing, and returns the saved file path.
  */
