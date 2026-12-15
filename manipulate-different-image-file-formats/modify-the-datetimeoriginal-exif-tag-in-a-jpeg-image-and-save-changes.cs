@@ -1,25 +1,26 @@
-// HOW-TO: Update DateTimeOriginal EXIF Tag in JPEG Using Aspose.Imaging C# (Aspose.Imaging for .NET)
+// HOW-TO: Update JPEG DateTimeOriginal EXIF Tag in C# with Aspose.Imaging (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
+using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Jpeg;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.jpg";
-        string outputPath = "output/output.jpg";
-
         try
         {
+            string inputPath = "input.jpg";
+            string outputPath = "output.jpg";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -48,9 +49,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to correct the capture timestamp of a JPEG photo after it was imported or edited, you can modify the DateTimeOriginal EXIF tag with Aspose.Imaging in C#.
- * 2. When building a photo‑organizing tool that sorts images by the original shooting date, you may need to update the DateTimeOriginal field to reflect the correct time before indexing.
- * 3. When a digital forensics application requires setting a consistent timestamp across multiple JPEG files, you can programmatically write the current date‑time to the EXIF DateTimeOriginal tag using C#.
- * 4. When generating thumbnails for a web gallery and want the displayed metadata to show the upload time instead of the original capture time, you can replace the EXIF DateTimeOriginal value with Aspose.Imaging.
- * 5. When automating a batch process that renames or archives JPEG images based on their metadata, updating the DateTimeOriginal tag ensures the file’s metadata matches the new naming convention.
+ * 1. When you need to correct the capture timestamp of photos uploaded to a web gallery, you can programmatically set the DateTimeOriginal EXIF tag of JPEG files using C# and Aspose.Imaging.
+ * 2. When a photo‑management application must synchronize image metadata with a database, updating the DateTimeOriginal field ensures the stored date matches the actual shoot time.
+ * 3. When generating reports that rely on EXIF timestamps, you can adjust the DateTimeOriginal tag of batch‑processed JPEGs to reflect the current processing date.
+ * 4. When compliance regulations require that image files contain accurate creation dates, you can automatically rewrite the DateTimeOriginal EXIF property before archiving the JPEGs.
+ * 5. When integrating a digital asset workflow that renames files based on capture time, updating the DateTimeOriginal tag guarantees the naming logic uses the correct timestamp.
  */
