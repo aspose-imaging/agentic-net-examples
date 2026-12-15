@@ -1,9 +1,9 @@
-// HOW-TO: Get Page Count from DjVu Document in C# with Aspose.Imaging (Aspose.Imaging for .NET)
+// HOW-TO: Get Page Count From DjVu Document Using Aspose.Imaging In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -15,11 +15,11 @@ class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.djvu";
-        string outputPath = "output/output.tif";
-
         try
         {
+            string inputPath = "input.djvu";
+            string outputPath = "output/output.tiff";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -43,9 +43,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to verify the number of pages in a DjVu file before batch converting it to another image format.
- * 2. When you want to display the page count of a DjVu document in a UI or generate a report.
- * 3. When you must conditionally process DjVu files only if they contain a specific number of pages.
- * 4. When building a document management system that indexes DjVu files and stores their page count in a database.
- * 5. When you want to log the page count of incoming DjVu uploads for auditing or troubleshooting purposes.
+ * 1. When you need to verify the number of pages in a DjVu file before processing or converting it.
+ * 2. When you want to display the DjVu page count to users in a document management system built with C#.
+ * 3. When you must decide whether to split or merge DjVu pages based on their total count using Aspose.Imaging.
+ * 4. When you are logging metadata for an audit trail, such as recording how many pages a DjVu document contains before conversion.
+ * 5. When you are creating a batch conversion pipeline and need to skip DjVu files that exceed a predefined page limit.
  */
