@@ -3,16 +3,14 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.FileFormats.Djvu;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -21,23 +19,20 @@ class Program
         try
         {
             // Hardcoded input DjVu files
-            var inputFiles = new List<string>
+            string[] inputPaths = new string[]
             {
-                @"C:\Input\sample1.djvu",
-                @"C:\Input\sample2.djvu"
+                @"C:\Images\Input1.djvu",
+                @"C:\Images\Input2.djvu"
             };
 
             // Hardcoded output directory
-            var outputDirectory = @"C:\Output";
-
-            // Ensure output directory exists
-            Directory.CreateDirectory(outputDirectory);
+            string outputDirectory = @"C:\Images\Output";
 
             // Define the page range to convert (inclusive)
-            int startPage = 1; // 1-based index
-            int endPage = 3;
+            int startPageIndex = 0; // first page (zero‑based)
+            int endPageIndex = 2;   // last page to include
 
-            foreach (var inputPath in inputFiles)
+            foreach (string inputPath in inputPaths)
             {
                 if (!File.Exists(inputPath))
                 {
@@ -45,27 +40,19 @@ class Program
                     return;
                 }
 
-                // Load DjVu image
                 using (DjvuImage djvuImage = (DjvuImage)Image.Load(inputPath))
                 {
-                    // Determine actual page count
-                    int pageCount = djvuImage.PageCount;
-                    int actualStart = Math.Max(startPage, 1);
-                    int actualEnd = Math.Min(endPage, pageCount);
-
-                    for (int pageIndex = actualStart; pageIndex <= actualEnd; pageIndex++)
+                    for (int pageIndex = startPageIndex; pageIndex <= endPageIndex; pageIndex++)
                     {
-                        // Prepare BMP options with page selection
-                        var bmpOptions = new BmpOptions
-                        {
-                            MultiPageOptions = new DjvuMultiPageOptions(pageIndex - 1) // zero‑based index
-                        };
+                        // Prepare BMP options with DjvuMultiPageOptions for the specific page
+                        BmpOptions bmpOptions = new BmpOptions();
+                        bmpOptions.MultiPageOptions = new DjvuMultiPageOptions(pageIndex);
 
-                        // Build output file path
-                        string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
-                        string outputPath = Path.Combine(outputDirectory, $"{fileNameWithoutExt}_page{pageIndex}.bmp");
+                        // Build output path
+                        string outputFileName = $"{Path.GetFileNameWithoutExtension(inputPath)}_page{pageIndex}.bmp";
+                        string outputPath = Path.Combine(outputDirectory, outputFileName);
 
-                        // Ensure directory for output path exists
+                        // Ensure output directory exists
                         Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                         // Save the selected page as BMP
@@ -83,9 +70,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to extract the first three pages from several DjVu documents and save them as BMP images for further processing or archival.
- * 2. When an application must batch‑convert specific page ranges of scanned DjVu files into bitmap format for compatibility with legacy imaging tools.
- * 3. When a workflow requires generating BMP thumbnails of particular pages from multiple DjVu reports to display in a web portal.
- * 4. When a document management system has to extract and store selected DjVu pages as BMP files for OCR preprocessing.
- * 5. When a developer wants to automate the conversion of chosen DjVu pages to BMP in order to feed them into a machine‑learning model that only accepts bitmap inputs.
+ * 1. When you need to extract the first three pages from several DjVu documents and save them as BMP images for legacy Windows applications.
+ * 2. When a batch process must convert specific page ranges of scanned DjVu manuals into BMP files for OCR preprocessing.
+ * 3. When generating thumbnail previews of particular pages from multiple DjVu e‑books for a digital library catalog.
+ * 4. When automating the creation of high‑resolution BMP assets from selected DjVu pages for printing or archival purposes.
+ * 5. When integrating DjVu page extraction into a C# workflow that stores each page as an individual BMP file in a structured output folder.
  */
