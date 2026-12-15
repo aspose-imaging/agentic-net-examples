@@ -3,34 +3,31 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Pdf;
 using Aspose.Imaging.FileFormats.Psd;
-using Aspose.Imaging;
+using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            // Hardcoded input and output directories
-            string inputFolder = "input";
-            string outputFolder = "output";
+            string inputDirectory = Path.Combine(Directory.GetCurrentDirectory(), "Input");
+            string outputDirectory = Path.Combine(Directory.GetCurrentDirectory(), "Output");
 
-            // Ensure output directory exists
-            Directory.CreateDirectory(outputFolder);
+            Directory.CreateDirectory(inputDirectory);
+            Directory.CreateDirectory(outputDirectory);
 
-            // Get all PSD files in the input folder
-            string[] inputPaths = Directory.GetFiles(inputFolder, "*.psd");
+            string[] files = Directory.GetFiles(inputDirectory, "*.psd");
 
-            foreach (string inputPath in inputPaths)
+            foreach (string inputPath in files)
             {
                 if (!File.Exists(inputPath))
                 {
@@ -38,26 +35,20 @@ class Program
                     return;
                 }
 
-                // Load the PSD image
+                string fileName = Path.GetFileNameWithoutExtension(inputPath);
+                string outputPath = Path.Combine(outputDirectory, fileName + ".pdf");
+
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
                 using (Image image = Image.Load(inputPath))
                 {
-                    // Cast to RasterImage for dithering
-                    if (image is RasterImage rasterImage)
+                    RasterImage raster = (RasterImage)image;
+                    raster.Dither(DitheringMethod.FloydSteinbergDithering, 1);
+
+                    using (PdfOptions pdfOptions = new PdfOptions())
                     {
-                        // Apply Floyd‑Steinberg dithering with 256 colors (BitCount = 8)
-                        rasterImage.Dither(DitheringMethod.FloydSteinbergDithering, 8);
+                        image.Save(outputPath, pdfOptions);
                     }
-
-                    // Prepare output PDF path
-                    string outputFileName = Path.GetFileNameWithoutExtension(inputPath) + ".pdf";
-                    string outputPath = Path.Combine(outputFolder, outputFileName);
-
-                    // Ensure the directory for the output file exists
-                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                    // Save as PDF
-                    var pdfOptions = new PdfOptions();
-                    image.Save(outputPath, pdfOptions);
                 }
             }
         }
@@ -70,9 +61,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to prepare a set of Photoshop PSD designs for printing by applying Floyd‑Steinberg dithering and exporting each as a PDF file using C#.
- * 2. When an automated workflow must reduce the color depth of many PSD assets to 256 colors before archiving them as PDFs for size‑constrained distribution.
- * 3. When a web service processes user‑uploaded PSD files, applies dithering to improve visual quality on low‑color displays, and returns the result as PDF documents.
- * 4. When a desktop application has to convert a folder of layered PSD images into PDF reports while ensuring consistent dithering across all pages.
- * 5. When a batch script needs to guarantee that every PSD in a directory is saved as a PDF with the same dithering settings for compliance with a publishing pipeline.
+ * 1. When a design team needs to reduce the color depth of many Photoshop PSD assets and deliver them as lightweight PDF proofs for client review.
+ * 2. When an automated build pipeline must process a folder of PSD files, apply Floyd‑Steinberg dithering, and generate PDF versions for archival in a document management system.
+ * 3. When a web service converts uploaded PSD artwork into PDF brochures while preserving visual fidelity through dithering to avoid banding on low‑resolution displays.
+ * 4. When a desktop utility batch‑converts layered PSD files to PDF for printing, using Aspose.Imaging to ensure consistent dithering across all images.
+ * 5. When a migration script prepares legacy PSD graphics for a PDF‑based workflow by applying dithering and saving each file as a separate PDF document.
  */
