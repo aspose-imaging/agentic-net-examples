@@ -1,9 +1,9 @@
-// HOW-TO: Adjust Brightness and Contrast of a BMP Image in C# (Aspose.Imaging for .NET)
+// HOW-TO: Adjust Brightness and Contrast of BMP Image in C# with Aspose.Imaging (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -14,11 +14,11 @@ class Program
 {
     static void Main()
     {
-        string inputPath = "input.bmp";
-        string outputPath = "output\\modified.bmp";
-
         try
         {
+            string inputPath = "input.bmp";
+            string outputPath = "output.bmp";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -27,13 +27,10 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            int brightness = 50; // custom brightness value between -255 and 255
-            int contrast = 30;   // custom contrast value between -100 and 100
-
             using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                image.AdjustBrightness(brightness);
-                image.AdjustContrast(contrast);
+                image.AdjustBrightness(50); // range -255 to 255
+                image.AdjustContrast(30);   // range -100 to 100
                 image.Save(outputPath);
             }
         }
@@ -46,9 +43,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to enhance the visual clarity of scanned BMP documents before OCR by programmatically increasing brightness and contrast in a C# application.
- * 2. When a game developer wants to dynamically adjust the lighting of BMP texture assets at runtime using Aspose.Imaging to match different in‑game environments.
- * 3. When an automated batch‑processing service must normalize the exposure of user‑uploaded BMP photos for a web gallery, applying custom brightness and contrast settings before saving them.
- * 4. When a medical imaging system requires preprocessing of BMP X‑ray images to improve detail visibility by tweaking brightness and contrast via C# code.
- * 5. When a desktop utility needs to create a brighter, higher‑contrast copy of a BMP screenshot for presentation slides, preserving the original file unchanged.
+ * 1. When a developer needs to improve the visibility of scanned BMP documents by programmatically increasing brightness and contrast before archiving them.
+ * 2. When an application must batch‑process BMP photos from a camera sensor, applying custom brightness and contrast settings to match a brand’s visual style.
+ * 3. When a C# service generates thumbnails of BMP graphics and requires consistent contrast adjustments to ensure they look sharp on web pages.
+ * 4. When a legacy system stores medical imaging data as BMP files and the developer must enhance the images for better diagnostic review using Aspose.Imaging.
+ * 5. When a game engine loads BMP textures and the developer wants to fine‑tune brightness and contrast at runtime without manually editing each file.
  */
