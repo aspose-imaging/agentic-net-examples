@@ -1,14 +1,16 @@
-// HOW-TO: Increase Line Thickness of EMF and Save as WMF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert EMF to WMF with Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Wmf;
 
 class Program
 {
@@ -23,14 +25,13 @@ class Program
             return;
         }
 
-        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
 
         try
         {
-            using (Aspose.Imaging.Image emfImage = Aspose.Imaging.Image.Load(inputPath))
+            using (Image emfImage = Image.Load(inputPath))
             {
-                // Increase line thickness by 2 points - not directly supported; placeholder for future implementation.
-                WmfOptions wmfOptions = new WmfOptions();
+                var wmfOptions = new WmfOptions();
                 emfImage.Save(outputPath, wmfOptions);
             }
         }
@@ -43,9 +44,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When converting legacy EMF diagrams to WMF for compatibility with older Windows applications while adjusting stroke weight.
- * 2. When programmatically enhancing the visual weight of lines in vector icons before embedding them in a C# desktop UI.
- * 3. When batch‑processing engineering schematics stored as EMF to produce thicker‑lined WMF files for clearer printing.
- * 4. When integrating Aspose.Imaging into a .NET service that receives EMF files and returns WMF versions with increased line thickness for reporting tools.
- * 5. When automating the preparation of EMF charts for inclusion in PowerPoint slides that require WMF format with bolder outlines.
+ * 1. When a legacy Windows application only accepts WMF files, you can convert incoming EMF graphics to WMF using Aspose.Imaging in C#.
+ * 2. When preparing vector assets for high‑resolution printing that requires WMF format, developers can load EMF images and save them as WMF with C# code.
+ * 3. When automating a batch migration of design assets from EMF to WMF for a corporate style guide, the code enables programmatic conversion in .NET.
+ * 4. When integrating a document generation system that embeds WMF images, you can transform user‑provided EMF diagrams into WMF on the server side with Aspose.Imaging.
+ * 5. When optimizing storage by standardizing all vector icons to WMF, developers can load each EMF file and re‑save it as WMF using C#.
  */

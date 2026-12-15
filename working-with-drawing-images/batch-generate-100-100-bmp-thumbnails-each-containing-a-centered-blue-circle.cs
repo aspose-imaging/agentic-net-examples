@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,24 +18,12 @@ class Program
     {
         try
         {
-            string baseDir = Directory.GetCurrentDirectory();
-            string inputDirectory = Path.Combine(baseDir, "Input");
-            string outputDirectory = Path.Combine(baseDir, "Output");
+            string inputFolder = "input";
+            string outputFolder = "output";
 
-            if (!Directory.Exists(inputDirectory))
-            {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
-                return;
-            }
+            Directory.CreateDirectory(outputFolder);
 
-            if (!Directory.Exists(outputDirectory))
-            {
-                Directory.CreateDirectory(outputDirectory);
-            }
-
-            string[] files = Directory.GetFiles(inputDirectory, "*.*");
-
+            string[] files = Directory.GetFiles(inputFolder);
             foreach (string inputPath in files)
             {
                 if (!File.Exists(inputPath))
@@ -44,20 +32,28 @@ class Program
                     return;
                 }
 
-                using (RasterImage image = (RasterImage)Image.Load(inputPath))
+                using (RasterImage srcImage = (RasterImage)Image.Load(inputPath))
                 {
-                    image.Resize(100, 100, ResizeType.NearestNeighbourResample);
+                    srcImage.Resize(100, 100, ResizeType.NearestNeighbourResample);
 
-                    Graphics graphics = new Graphics(image);
-                    Pen bluePen = new Pen(Color.Blue);
-                    graphics.DrawEllipse(bluePen, new Rectangle(0, 0, 100, 100));
-
-                    string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".bmp");
+                    string outputPath = Path.Combine(outputFolder, Path.GetFileNameWithoutExtension(inputPath) + "_thumb.bmp");
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                    using (BmpOptions bmpOptions = new BmpOptions() { Source = new FileCreateSource(outputPath, false) })
+                    Source canvasSource = new FileCreateSource(outputPath, false);
+                    BmpOptions bmpOptions = new BmpOptions() { Source = canvasSource };
+                    using (RasterImage canvas = (RasterImage)Image.Create(bmpOptions, 100, 100))
                     {
-                        image.Save(outputPath, bmpOptions);
+                        Graphics graphics = new Graphics(canvas);
+                        graphics.Clear(Aspose.Imaging.Color.White);
+
+                        int[] srcPixels = srcImage.LoadArgb32Pixels(srcImage.Bounds);
+                        canvas.SaveArgb32Pixels(new Rectangle(0, 0, 100, 100), srcPixels);
+
+                        Pen bluePen = new Pen(Aspose.Imaging.Color.Blue);
+                        Rectangle circleRect = new Rectangle(10, 10, 80, 80);
+                        graphics.DrawEllipse(bluePen, circleRect);
+
+                        canvas.Save();
                     }
                 }
             }
@@ -71,9 +67,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate small BMP preview images for a gallery of user‑uploaded photos, adding a blue circle watermark to each thumbnail.
- * 2. When a desktop application must create uniform 100 × 100 icons from various source formats and mark them with a centered blue circle for visual identification.
- * 3. When an automated pipeline processes a folder of images and outputs BMP thumbnails that include a simple graphic element for testing rendering pipelines.
- * 4. When you want to batch‑convert a collection of pictures into BMP files of exact size while drawing a blue ellipse to verify drawing APIs in Aspose.Imaging.
- * 5. When a reporting tool requires fixed‑size BMP thumbnails with a blue circle overlay to represent status symbols across multiple input images.
+ * 1. When you need to generate small 100×100 BMP preview images for a gallery of user‑uploaded pictures and highlight each with a blue circle marker.
+ * 2. When you want to batch‑process a folder of images to produce uniform BMP thumbnails for legacy Windows applications that only accept BMP format.
+ * 3. When you have to add a visual cue, such as a blue circle, to each thumbnail for a medical imaging system that uses color‑coded markers.
+ * 4. When you are preparing assets for an embedded device that requires fixed‑size BMP files with a simple graphic overlay.
+ * 5. When you need to automate creation of thumbnail sprites for a game UI, resizing originals and drawing a blue circle to indicate selectable items.
  */

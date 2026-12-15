@@ -1,9 +1,9 @@
-// HOW-TO: Convert BMP to 24‑Bit PNG in C# with Aspose.Imaging (Aspose.Imaging for .NET)
+// HOW-TO: Save PNG as 24‑Bit Truecolor PNG in C# with Aspose.Imaging (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -14,12 +14,12 @@ using Aspose.Imaging.FileFormats.Png;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            string inputPath = "input.bmp";
-            string outputPath = "output/result.png";
+            string inputPath = "Input\\source.png";
+            string outputPath = "Output\\result.png";
 
             if (!File.Exists(inputPath))
             {
@@ -27,16 +27,16 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? string.Empty);
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
             using (Image image = Image.Load(inputPath))
             {
-                var pngOptions = new PngOptions
+                using (PngOptions options = new PngOptions())
                 {
-                    ColorType = PngColorType.Truecolor
-                };
-
-                image.Save(outputPath, pngOptions);
+                    options.ColorType = PngColorType.Truecolor;
+                    options.BitDepth = 8;
+                    image.Save(outputPath, options);
+                }
             }
         }
         catch (Exception ex)
@@ -48,9 +48,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to archive high‑resolution BMP scans as lossless 24‑bit PNG files for web delivery.
- * 2. When an application must convert user‑uploaded BMP images to PNG to reduce file size while preserving truecolor quality.
- * 3. When a batch‑processing tool has to generate PNG assets from legacy BMP resources for a game engine.
- * 4. When a reporting system requires PNG output with truecolor depth for accurate color reproduction in printed PDFs.
- * 5. When a migration script moves image assets from a Windows‑only BMP format to a cross‑platform PNG format without losing color fidelity.
+ * 1. When you need to preserve the original image quality while re‑saving PNG files for archival storage.
+ * 2. When generating web assets that require lossless 24‑bit PNG images to ensure accurate colors across browsers.
+ * 3. When processing scanned documents or screenshots and must output them as true‑color PNGs for further analysis or OCR.
+ * 4. When creating a batch job that normalizes various PNG files to a consistent 24‑bit color depth before feeding them into a graphics pipeline.
+ * 5. When integrating Aspose.Imaging into a C# service that receives user‑uploaded PNGs and needs to store them in a lossless format with a known bit depth.
  */

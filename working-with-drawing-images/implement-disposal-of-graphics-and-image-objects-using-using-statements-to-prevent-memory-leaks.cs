@@ -1,17 +1,17 @@
-// HOW-TO: How to Create and Save a BMP with Rectangle Using Aspose.Imaging C# (Aspose.Imaging for .NET)
+// HOW-TO: How To Properly Dispose Graphics And Image Objects In C# With Aspose.Imaging (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Bmp;
 using Aspose.Imaging.Sources;
+using Aspose.Imaging.Brushes;
 
 class Program
 {
@@ -19,24 +19,35 @@ class Program
     {
         try
         {
-            string outputPath = "output.bmp";
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+            string inputPath = "input.png";
+            string outputPath = "output.png";
 
-            BmpOptions options = new BmpOptions();
-            options.Source = new FileCreateSource(outputPath, false);
-
-            int width = 200;
-            int height = 100;
-
-            using (Image image = Image.Create(options, width, height))
+            if (!File.Exists(inputPath))
             {
-                Graphics graphics = new Graphics(image);
-                graphics.Clear(Color.White);
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
 
-                Pen pen = new Pen(Color.Blue, 3);
-                graphics.DrawRectangle(pen, new Rectangle(20, 20, 160, 60));
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                image.Save();
+            using (RasterImage inputImage = (RasterImage)Image.Load(inputPath))
+            {
+                int width = inputImage.Width;
+                int height = inputImage.Height;
+
+                BmpOptions createOptions = new BmpOptions();
+                createOptions.Source = new FileCreateSource(outputPath, false);
+
+                using (RasterImage canvas = (RasterImage)Image.Create(createOptions, width, height))
+                {
+                    Graphics graphics = new Graphics(canvas);
+                    using (SolidBrush brush = new SolidBrush(Color.Red))
+                    {
+                        graphics.FillRectangle(brush, 0, 0, width / 2, height / 2);
+                    }
+
+                    canvas.Save();
+                }
             }
         }
         catch (Exception ex)
@@ -48,9 +59,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a simple BMP file with a blue rectangle for a report or UI preview without leaving unmanaged resources hanging.
- * 2. When you want to programmatically draw shapes on an image in C# and ensure the Graphics and Image objects are properly disposed to avoid memory leaks.
- * 3. When you are building a batch process that creates BMP assets for a game or application and must manage file streams efficiently.
- * 4. When you need to produce a white‑background BMP with custom dimensions and a bordered rectangle for automated testing of image processing pipelines.
- * 5. When you are integrating Aspose.Imaging into a .NET service that creates temporary images and must guarantee cleanup of graphics resources after saving.
+ * 1. When you need to load a PNG, draw shapes on a new canvas, and save the result without leaking memory in a .NET application.
+ * 2. When generating dynamic images such as thumbnails or watermarks and must ensure graphics and image resources are released promptly.
+ * 3. When processing large raster images in a server‑side service and want to avoid out‑of‑memory exceptions by using using statements for disposal.
+ * 4. When integrating Aspose.Imaging into a batch image conversion tool that creates new canvases, fills them with colors, and requires proper cleanup.
+ * 5. When building a Windows service that repeatedly creates and saves images, proper disposal of Graphics and Image objects prevents resource exhaustion.
  */

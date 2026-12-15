@@ -1,9 +1,9 @@
-// HOW-TO: Create BMP Image and Draw 90 Degree Arc in C# (Aspose.Imaging for .NET)
+// HOW-TO: Create BMP Image With 90 Degree Arc Using Aspose.Imaging In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -19,22 +19,22 @@ class Program
     {
         try
         {
-            string outputPath = "output.bmp";
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+            string outputPath = "output/output.bmp";
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            BmpOptions options = new BmpOptions();
-            options.Source = new FileCreateSource(outputPath, false);
+            BmpOptions bmpOptions = new BmpOptions();
+            bmpOptions.Source = new FileCreateSource(outputPath, false);
 
             int width = 300;
-            int height = 200;
+            int height = 300;
 
-            using (Image image = Image.Create(options, width, height))
+            using (var image = Image.Create(bmpOptions, width, height))
             {
                 Graphics graphics = new Graphics(image);
-                graphics.Clear(Aspose.Imaging.Color.White);
+                graphics.Clear(Color.White);
 
-                Aspose.Imaging.Pen pen = new Aspose.Imaging.Pen(Aspose.Imaging.Color.Blue, 3);
-                Aspose.Imaging.Rectangle rect = new Aspose.Imaging.Rectangle(50, 50, 200, 100);
+                Pen pen = new Pen(Color.Blue, 2);
+                Rectangle rect = new Rectangle(50, 50, 200, 200);
                 graphics.DrawArc(pen, rect, 0, 90);
 
                 image.Save();
@@ -49,9 +49,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a BMP diagram with a quarter‑circle highlight for a Windows desktop UI mockup.
- * 2. When you want to programmatically add a blue 90‑degree arc to a bitmap for a custom chart or gauge indicator.
- * 3. When an automated report requires a simple BMP image containing a curved segment inside a defined rectangle.
- * 4. When you are building a game asset pipeline that creates BMP sprites with precise arc shapes for collision boundaries.
- * 5. When you must produce a BMP file with a drawn arc for testing image‑processing algorithms that detect curved edges.
+ * 1. When you need to generate a BMP file that contains a quarter‑circle graphic for a Windows desktop icon.
+ * 2. When you want to programmatically draw a 90‑degree arc inside a defined rectangle for a custom chart or gauge in a .NET application.
+ * 3. When you must create a simple vector‑based illustration in BMP format for legacy systems that only support bitmap images.
+ * 4. When you are automating the production of test images that include precise arc geometry to validate image‑processing algorithms.
+ * 5. When you need to embed a blue arc into a white background BMP as part of a report or documentation image generated on the server.
  */

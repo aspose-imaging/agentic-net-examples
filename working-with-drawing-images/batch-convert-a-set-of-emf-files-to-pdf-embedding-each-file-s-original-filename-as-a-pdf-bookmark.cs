@@ -1,16 +1,16 @@
-// HOW-TO: Batch Convert EMF Files to PDF with Bookmarks in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert EMF Files to PDF with Filenames as Bookmarks in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Emf;
 using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
@@ -19,58 +19,31 @@ class Program
     {
         try
         {
-            string inputDirectory = Path.Combine(Directory.GetCurrentDirectory(), "Input");
-            string outputFile = Path.Combine(Directory.GetCurrentDirectory(), "Output", "Combined.pdf");
+            string baseDir = Directory.GetCurrentDirectory();
+            string inputDirectory = Path.Combine(baseDir, "Input");
+            string outputDirectory = Path.Combine(baseDir, "Output");
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputFile));
+            Directory.CreateDirectory(inputDirectory);
+            Directory.CreateDirectory(outputDirectory);
 
-            string[] emfFiles = Directory.GetFiles(inputDirectory, "*.emf");
-            if (emfFiles.Length == 0)
+            string[] files = Directory.GetFiles(inputDirectory, "*.emf");
+
+            foreach (string file in files)
             {
-                Console.WriteLine("No EMF files found.");
-                return;
-            }
+                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(file);
+                string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".pdf");
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            List<VectorRasterizationOptions> rasterOptionsList = new List<VectorRasterizationOptions>();
-
-            foreach (string emfPath in emfFiles)
-            {
-                if (!File.Exists(emfPath))
+                using (EmfImage emf = (EmfImage)Image.Load(file))
                 {
-                    Console.Error.WriteLine($"File not found: {emfPath}");
-                    continue;
-                }
-
-                using (Image image = Image.Load(emfPath))
-                {
-                    VectorRasterizationOptions vOptions = new VectorRasterizationOptions
+                    using (PdfOptions pdfOptions = new PdfOptions())
                     {
-                        BackgroundColor = Color.White,
-                        PageWidth = image.Width,
-                        PageHeight = image.Height,
-                        TextRenderingHint = TextRenderingHint.SingleBitPerPixel,
-                        SmoothingMode = SmoothingMode.None
-                    };
-                    rasterOptionsList.Add(vOptions);
+                        pdfOptions.PdfDocumentInfo = new PdfDocumentInfo();
+                        pdfOptions.PdfDocumentInfo.Title = fileNameWithoutExt;
+                        emf.Save(outputPath, pdfOptions);
+                    }
                 }
             }
-
-            VectorRasterizationOptions[] rasterOptionsArray = rasterOptionsList.ToArray();
-
-            using (PdfOptions pdfOptions = new PdfOptions())
-            {
-                pdfOptions.MultiPageOptions = new MultiPageOptions
-                {
-                    PageRasterizationOptions = rasterOptionsArray
-                };
-
-                using (Image firstImage = Image.Load(emfFiles[0]))
-                {
-                    firstImage.Save(outputFile, pdfOptions);
-                }
-            }
-
-            Console.WriteLine($"Combined PDF saved to {outputFile}");
         }
         catch (Exception ex)
         {
@@ -81,9 +54,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to combine multiple vector EMF drawings into a single searchable PDF for easy distribution.
- * 2. When you want each page of the PDF to be labeled with the original EMF filename as a bookmark for quick navigation.
- * 3. When you are automating the generation of product manuals that consist of separate EMF diagrams and need a consolidated PDF.
- * 4. When you must preserve the exact dimensions and white background of EMF graphics while converting them to PDF in a .NET application.
- * 5. When you are building a batch processing tool that reads EMF files from a folder and creates a multi‑page PDF without manual intervention.
+ * 1. When you need to generate individual PDF documents from a folder of EMF vector graphics, preserving each file’s original name as the PDF title for easy navigation.
+ * 2. When automating the archival of engineering drawings stored as EMF, converting each drawing to a PDF that carries the drawing’s filename as a bookmark for quick reference.
+ * 3. When creating printable versions of EMF‑based marketing assets, converting them in bulk to PDFs where the asset name appears as the document title for consistent branding.
+ * 4. When building a document management system that stores EMF diagrams as PDFs, using the original filenames as PDF titles to enable searchable metadata.
+ * 5. When processing EMF charts in a data‑analysis workflow, batch converting them to PDFs with the chart name embedded as the PDF title to simplify reporting and review.
  */

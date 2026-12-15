@@ -1,9 +1,9 @@
-// HOW-TO: Apply Custom Emboss Filter to SVG and Save as High-Resolution TIFF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Custom Emboss Filter to SVG and Export High-Resolution TIFF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-13
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,59 +12,51 @@ using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Svg;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
+using Aspose.Imaging.ImageFilters.FilterOptions;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.svg";
+        string outputPath = "output.tiff";
+
+        if (!File.Exists(inputPath))
+        {
+            Console.Error.WriteLine($"File not found: {inputPath}");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
         try
         {
-            string inputPath = "input.svg";
-            string outputPath = "output.tif";
-
-            if (!File.Exists(inputPath))
+            using (SvgImage vector = (SvgImage)Image.Load(inputPath))
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
-                return;
-            }
+                int scaleFactor = 2;
+                int width = vector.Width * scaleFactor;
+                int height = vector.Height * scaleFactor;
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
+                tiffOptions.ResolutionSettings = new ResolutionSetting(300, 300);
 
-            using (Image svgImage = Image.Load(inputPath))
-            {
-                var rasterOptions = new SvgRasterizationOptions
+                using (RasterImage raster = (RasterImage)Image.Create(tiffOptions, width, height))
                 {
-                    PageWidth = 2000,
-                    PageHeight = 2000,
-                    BackgroundColor = Color.White
-                };
+                    Graphics graphics = new Graphics(raster);
+                    graphics.Clear(Aspose.Imaging.Color.White);
+                    graphics.DrawImage(vector, new Rectangle(0, 0, width, height));
 
-                using (MemoryStream ms = new MemoryStream())
-                {
-                    var pngOptions = new PngOptions
+                    double[,] customKernel = new double[,]
                     {
-                        VectorRasterizationOptions = rasterOptions
+                        { -2, -1, 0 },
+                        { -1, 1, 1 },
+                        { 0, 1, 2 }
                     };
-                    svgImage.Save(ms, pngOptions);
-                    ms.Position = 0;
 
-                    using (RasterImage raster = (RasterImage)Image.Load(ms))
-                    {
-                        double[,] customKernel = new double[,]
-                        {
-                            { -2, -1, 0 },
-                            { -1, 1, 1 },
-                            { 0, 1, 2 }
-                        };
-                        var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(customKernel);
-                        raster.Filter(raster.Bounds, filterOptions);
+                    var filterOptions = new ConvolutionFilterOptions(customKernel);
+                    raster.Filter(raster.Bounds, filterOptions);
 
-                        var tiffOptions = new TiffOptions(TiffExpectedFormat.Default)
-                        {
-                            ResolutionSettings = new ResolutionSetting(300, 300)
-                        };
-                        raster.Save(outputPath, tiffOptions);
-                    }
+                    raster.Save(outputPath, tiffOptions);
                 }
             }
         }
@@ -77,9 +69,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert a scalable vector graphic into a printable TIFF with an embossed effect for marketing brochures.
- * 2. When you must generate high‑resolution raster images from SVG files for inclusion in CAD documentation while applying a custom convolution filter.
- * 3. When a web service creates thumbnail previews of vector logos with a 3‑D emboss look before storing them as TIFF for archival.
- * 4. When an automated batch process adds depth to engineering diagrams and outputs them at 300 dpi TIFF for quality‑controlled printing.
- * 5. When a desktop application lets users import SVG icons, apply a stylized emboss filter, and export them as TIFF for use in publishing software.
+ * 1. When you need to convert scalable vector graphics into a print‑ready TIFF with 300 dpi while adding an emboss effect for a tactile look.
+ * 2. When a publishing workflow requires rasterizing SVG logos at double size and embedding them in high‑resolution TIFF files for magazine layouts.
+ * 3. When you want to generate embossed thumbnails from vector icons for use in UI mockups or design systems.
+ * 4. When an e‑commerce platform must create detailed product images from SVG drawings, applying a custom convolution filter to enhance depth before saving as TIFF.
+ * 5. When a document‑archiving solution needs to store vector drawings as lossless TIFFs with a specific DPI and visual emboss styling for archival quality.
  */

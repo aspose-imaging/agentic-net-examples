@@ -1,17 +1,16 @@
-// HOW-TO: Convert PDF Map Pages to Separate SVG Files in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert Multi‑Page PDF Maps to Separate SVG Files in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-13
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Pdf;
-using Aspose.Imaging.FileFormats.Svg;
+using Aspose.Imaging.FileFormats.Tiff.Enums;
 
 class Program
 {
@@ -19,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input\\map.pdf";
-            string outputDirectory = "Output";
+            string inputPath = "input.pdf";
+            string outputDir = "output";
 
             if (!File.Exists(inputPath))
             {
@@ -28,37 +27,25 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(outputDirectory);
-
             using (Image pdfImage = Image.Load(inputPath))
             {
-                IMultipageImage multipage = pdfImage as IMultipageImage;
-                int pageCount = multipage != null ? multipage.PageCount : 1;
-
-                for (int i = 0; i < pageCount; i++)
+                if (pdfImage is IMultipageImage multipageImage)
                 {
-                    Image pageImage;
-                    if (multipage != null)
+                    int pageCount = multipageImage.PageCount;
+                    for (int i = 0; i < pageCount; i++)
                     {
-                        pageImage = multipage.Pages[i];
-                    }
-                    else
-                    {
-                        pageImage = pdfImage;
-                    }
+                        string outputPath = Path.Combine(outputDir, $"page_{i + 1}.svg");
+                        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                    string outputPath = Path.Combine(outputDirectory, $"page_{i + 1}.svg");
-                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                        SvgOptions options = new SvgOptions();
+                        options.MultiPageOptions = new MultiPageOptions(new IntRange(i, i + 1));
 
-                    using (SvgOptions svgOptions = new SvgOptions())
-                    {
-                        pageImage.Save(outputPath, svgOptions);
+                        pdfImage.Save(outputPath, options);
                     }
-
-                    if (multipage != null && pageImage != null && !ReferenceEquals(pageImage, pdfImage))
-                    {
-                        pageImage.Dispose();
-                    }
+                }
+                else
+                {
+                    Console.Error.WriteLine("The loaded file does not contain multiple pages.");
                 }
             }
         }
@@ -71,9 +58,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to extract each page of a vector map PDF as an independent SVG for web‑based GIS visualization.
- * 2. When a GIS application requires individual SVG layers per map sheet to preserve geographic metadata while editing.
- * 3. When automating batch conversion of multi‑page PDF atlases into scalable SVG assets for responsive design.
- * 4. When integrating Aspose.Imaging in a C# service that delivers per‑page SVG files to downstream mapping tools.
- * 5. When converting printed map PDFs into editable vector graphics without losing coordinate information for further analysis.
+ * 1. When you need to extract each page of a PDF map document as an individual SVG for web‑based interactive mapping.
+ * 2. When you want to convert a multi‑page PDF containing vector graphics into scalable SVG files for responsive UI design.
+ * 3. When you must preserve geographic vector data while splitting a PDF into separate files for GIS processing.
+ * 4. When an application requires batch conversion of PDF pages to SVG to integrate with vector‑based charting libraries.
+ * 5. When you need to automate the creation of SVG assets from PDF map sheets for printing or mobile apps.
  */

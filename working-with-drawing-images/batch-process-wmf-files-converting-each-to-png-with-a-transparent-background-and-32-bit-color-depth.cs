@@ -1,14 +1,13 @@
-// HOW-TO: Convert Multiple WMF Files To Transparent 32‑Bit PNG In C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert WMF to Transparent 32‑Bit PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.Sources;
@@ -19,8 +18,9 @@ class Program
     {
         try
         {
-            string inputDirectory = "Input";
-            string outputDirectory = "Output";
+            string baseDir = Directory.GetCurrentDirectory();
+            string inputDirectory = Path.Combine(baseDir, "Input");
+            string outputDirectory = Path.Combine(baseDir, "Output");
 
             if (!Directory.Exists(inputDirectory))
             {
@@ -36,35 +36,34 @@ class Program
 
             string[] files = Directory.GetFiles(inputDirectory, "*.wmf");
 
-            foreach (string inputPath in files)
+            foreach (var inputPath in files)
             {
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
+                    continue;
                 }
 
                 string fileName = Path.GetFileNameWithoutExtension(inputPath);
                 string outputPath = Path.Combine(outputDirectory, fileName + ".png");
+
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                using (Image image = Image.Load(inputPath))
+                using (var image = Aspose.Imaging.Image.Load(inputPath))
                 {
-                    var rasterOptions = new WmfRasterizationOptions
-                    {
-                        BackgroundColor = Color.Transparent,
-                        PageWidth = image.Width,
-                        PageHeight = image.Height
-                    };
-
-                    var pngOptions = new PngOptions
+                    var options = new PngOptions
                     {
                         ColorType = PngColorType.TruecolorWithAlpha,
-                        VectorRasterizationOptions = rasterOptions,
-                        Source = new FileCreateSource(outputPath, false)
+                        Source = new FileCreateSource(outputPath, false),
+                        VectorRasterizationOptions = new VectorRasterizationOptions
+                        {
+                            BackgroundColor = Aspose.Imaging.Color.Transparent,
+                            PageWidth = image.Width,
+                            PageHeight = image.Height
+                        }
                     };
 
-                    image.Save(outputPath, pngOptions);
+                    image.Save(outputPath, options);
                 }
             }
         }
@@ -77,9 +76,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate web‑ready PNG icons from legacy WMF vector graphics while preserving transparency.
- * 2. When a batch conversion of corporate WMF logos to 32‑bit PNGs is required for a mobile app’s asset pipeline.
- * 3. When automating the preparation of WMF diagrams for inclusion in PDF reports that expect PNG images with alpha channels.
- * 4. When migrating a Windows‑based documentation system that stores illustrations as WMF to a cross‑platform format that supports transparent backgrounds.
- * 5. When creating a thumbnail gallery where each WMF drawing must be rasterized to a high‑quality PNG with full color depth and no background.
+ * 1. When you need to generate web‑ready PNG icons from a collection of legacy WMF drawings while preserving transparency.
+ * 2. When an automated build process must convert multiple WMF assets into 32‑bit PNG files for use in a mobile app.
+ * 3. When a reporting tool requires WMF charts to be rasterized as high‑quality PNG images with an alpha channel for overlay.
+ * 4. When migrating a design library from Windows Metafile format to PNG to support modern browsers that need transparent backgrounds.
+ * 5. When creating a batch script that processes user‑uploaded WMF files and stores them as PNGs with full color depth for further image analysis.
  */

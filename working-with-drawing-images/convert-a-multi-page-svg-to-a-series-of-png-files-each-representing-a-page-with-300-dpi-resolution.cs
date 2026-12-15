@@ -1,16 +1,14 @@
-// HOW-TO: Convert Multi-Page SVG to High-Resolution PNG Pages in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert Multi-Page SVG to High-Resolution PNG Images in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Tiff.Enums;
 
 class Program
 {
@@ -19,41 +17,43 @@ class Program
         try
         {
             string inputPath = "input.svg";
-            string outputDirectory = "output";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            Directory.CreateDirectory(outputDirectory);
+            string outputDir = "output";
+            Directory.CreateDirectory(outputDir);
 
-            using (Image image = Image.Load(inputPath))
+            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
             {
-                int pageCount = 1;
-                if (image is IMultipageImage multipage)
+                if (image is Aspose.Imaging.IMultipageImage multipage)
                 {
-                    pageCount = multipage.PageCount;
-                }
+                    for (int i = 0; i < multipage.PageCount; i++)
+                    {
+                        Aspose.Imaging.Image page = multipage.Pages[i];
+                        string outputPath = Path.Combine(outputDir, $"page_{i + 1}.png");
+                        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                for (int i = 0; i < pageCount; i++)
+                        var pngOptions = new PngOptions
+                        {
+                            ResolutionSettings = new Aspose.Imaging.ResolutionSetting(300, 300)
+                        };
+                        page.Save(outputPath, pngOptions);
+                        page.Dispose();
+                    }
+                }
+                else
                 {
-                    string outputPath = Path.Combine(outputDirectory, $"page_{i + 1}.png");
+                    string outputPath = Path.Combine(outputDir, "page_1.png");
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                    PngOptions options = new PngOptions
+                    var pngOptions = new PngOptions
                     {
-                        VectorRasterizationOptions = new SvgRasterizationOptions
-                        {
-                            PageWidth = image.Width,
-                            PageHeight = image.Height
-                        },
-                        MultiPageOptions = new MultiPageOptions(new IntRange(i, 1)),
-                        ResolutionSettings = new ResolutionSetting(300, 300)
+                        ResolutionSettings = new Aspose.Imaging.ResolutionSetting(300, 300)
                     };
-
-                    image.Save(outputPath, options);
+                    image.Save(outputPath, pngOptions);
                 }
             }
         }
@@ -66,9 +66,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate printable 300 DPI PNG images from each page of a multi‑page SVG diagram for a reporting system.
- * 2. When an e‑learning platform requires separate high‑resolution PNG slides extracted from a vector‑based SVG presentation.
- * 3. When a web service must convert user‑uploaded multi‑page SVG files into individual PNG assets for thumbnail galleries.
- * 4. When a desktop application has to rasterize SVG artwork at 300 DPI for inclusion in PDF documents that only accept bitmap images.
- * 5. When an automated build pipeline needs to split a multi‑page SVG logo file into page‑specific PNG files for branding assets.
+ * 1. When you need to generate print‑ready PNG pages from a multi‑page SVG diagram for a reporting system.
+ * 2. When an application must export each layer of a vector illustration as separate high‑resolution PNG files for a mobile app.
+ * 3. When a server‑side service has to batch‑process SVG assets into 300 DPI PNGs for PDF generation.
+ * 4. When you want to convert SVG icons into PNG thumbnails at a specific DPI for a UI asset pipeline.
+ * 5. When a document workflow requires splitting a multi‑page SVG brochure into individual PNG pages for archival storage.
  */

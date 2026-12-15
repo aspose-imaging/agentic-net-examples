@@ -1,9 +1,9 @@
-// HOW-TO: Crop EPS Canvas To Rectangle And Save As PNG In C# (Aspose.Imaging for .NET)
+// HOW-TO: Crop EPS Canvas to Rectangle and Save as PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -15,38 +15,25 @@ class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.eps";
-        string outputPath = "output.png";
-
-        if (!File.Exists(inputPath))
-        {
-            Console.Error.WriteLine($"File not found: {inputPath}");
-            return;
-        }
-
-        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
         try
         {
-            using (Aspose.Imaging.FileFormats.Eps.EpsImage eps = (Aspose.Imaging.FileFormats.Eps.EpsImage)Image.Load(inputPath))
+            string inputPath = "input.eps";
+            string outputPath = "output\\cropped.png";
+
+            if (!File.Exists(inputPath))
             {
-                PngOptions pngOptions = new PngOptions
-                {
-                    VectorRasterizationOptions = new VectorRasterizationOptions()
-                };
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
 
-                using (MemoryStream ms = new MemoryStream())
-                {
-                    eps.Save(ms, pngOptions);
-                    ms.Position = 0;
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                    using (RasterImage raster = (RasterImage)Image.Load(ms))
-                    {
-                        Rectangle cropRect = new Rectangle(100, 100, 200, 200);
-                        raster.Crop(cropRect);
-                        raster.Save(outputPath);
-                    }
-                }
+            using (var epsImage = (Aspose.Imaging.FileFormats.Eps.EpsImage)Image.Load(inputPath))
+            {
+                var cropRect = new Rectangle(50, 50, 200, 200);
+                epsImage.Crop(cropRect);
+                var pngOptions = new PngOptions();
+                epsImage.Save(outputPath, pngOptions);
             }
         }
         catch (Exception ex)
@@ -58,9 +45,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to extract a specific region from a vector EPS logo and deliver it as a high‑quality PNG for web display.
- * 2. When an automated pipeline must convert EPS artwork to PNG thumbnails while trimming unwanted margins.
- * 3. When a desktop application has to rasterize an EPS diagram, crop to a defined area, and save the result for inclusion in a PDF report.
- * 4. When a batch process must prepare EPS‑based product labels by cutting out a 200×200 pixel section and exporting it as PNG for printing.
- * 5. When a content management system requires on‑the‑fly conversion of uploaded EPS files into cropped PNG previews for user galleries.
+ * 1. When you need to extract a specific portion of a vector EPS logo for use on a website and deliver it as a PNG thumbnail.
+ * 2. When preparing print‑ready artwork where only a defined area of an EPS illustration should be exported to a raster format for preview.
+ * 3. When automating batch processing to trim whitespace around EPS diagrams before embedding them in a PDF report as PNG images.
+ * 4. When converting EPS floor plans to PNG snapshots focused on a particular room section for a real‑estate mobile app.
+ * 5. When generating cropped PNG assets from EPS icons to match UI layout constraints in a C# desktop application.
  */

@@ -3,32 +3,32 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Png;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string outputPath = "output/arc.png";
-        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
         try
         {
-            PngOptions pngOptions = new PngOptions();
+            string outputPath = "output/arc.png";
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (RasterImage image = (RasterImage)Image.Create(pngOptions, 400, 200))
+            var pngOptions = new PngOptions();
+
+            using (var image = Image.Create(pngOptions, 400, 200))
             {
-                Graphics graphics = new Graphics(image);
-                Pen pen = new Pen(Color.Blue, 2);
-                Rectangle rect = new Rectangle(0, 0, 400, 200);
-                graphics.DrawArc(pen, rect, 45f, 180f);
+                var graphics = new Graphics(image);
+                graphics.Clear(Color.White);
+                var pen = new Pen(Color.Black, 2);
+                var rect = new Rectangle(0, 0, 400, 200);
+                graphics.DrawArc(pen, rect, 45, 180);
                 image.Save(outputPath, pngOptions);
             }
         }
@@ -41,9 +41,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a PNG badge that includes a semi‑circular progress indicator for a web dashboard.
- * 2. When creating custom chart annotations, such as a curved highlight over a specific data range in a 400 × 200 image.
- * 3. When producing printable graphics that require a precise arc, like a decorative border for a PDF flyer generated from C#.
- * 4. When building a game UI element that displays a rotating compass arc inside a fixed‑size texture.
- * 5. When automating the creation of thumbnail overlays that show a 180° arc to indicate direction or coverage on a map image.
+ * 1. When you need to generate a 400 × 200 PNG badge that includes a 180‑degree arc as a visual progress indicator using Aspose.Imaging in C#.
+ * 2. When creating custom chart annotations, such as a half‑circle highlight around a data point, by drawing an arc on a PNG image with the Aspose.Imaging Graphics API.
+ * 3. When programmatically producing a simple logo that contains an arc shape without relying on external design software, using C# and Aspose.Imaging.
+ * 4. When adding a decorative arc to dynamically generated email thumbnail images to improve visual appeal, saving the result as a PNG file.
+ * 5. When building a test image to verify that arcs are rendered correctly in a graphics pipeline, using Aspose.Imaging for .NET to draw and save the PNG.
  */

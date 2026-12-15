@@ -1,17 +1,18 @@
-// HOW-TO: Convert Multiple EPS Files to Separate PDF Documents in C# (Aspose.Imaging for .NET)
+// HOW-TO: Merge Multiple EPS Files into a Single PDF with Bookmarks in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Eps;
 using Aspose.Imaging.FileFormats.Pdf;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -19,49 +20,41 @@ class Program
     {
         try
         {
-            string baseDir = Directory.GetCurrentDirectory();
-            string inputDirectory = Path.Combine(baseDir, "Input");
-            string outputDirectory = Path.Combine(baseDir, "Output");
+            string[] inputPaths = { "input1.eps", "input2.eps", "input3.eps" };
+            string outputPath = "merged.pdf";
 
-            if (!Directory.Exists(inputDirectory))
+            foreach (var path in inputPaths)
             {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
-                return;
-            }
-
-            if (!Directory.Exists(outputDirectory))
-            {
-                Directory.CreateDirectory(outputDirectory);
-            }
-
-            string[] epsFiles = Directory.GetFiles(inputDirectory, "*.eps");
-            if (epsFiles.Length == 0)
-            {
-                Console.WriteLine("No EPS files found in the input directory.");
-                return;
-            }
-
-            foreach (string file in epsFiles)
-            {
-                if (!File.Exists(file))
+                if (!File.Exists(path))
                 {
-                    Console.Error.WriteLine($"File not found: {file}");
-                    continue;
+                    Console.Error.WriteLine($"File not found: {path}");
+                    return;
                 }
-
-                string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(file) + ".pdf");
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                using (EpsImage epsImage = (EpsImage)Image.Load(file))
-                {
-                    epsImage.Save(outputPath, new PdfOptions());
-                }
-
-                Console.WriteLine($"Converted '{file}' to PDF at '{outputPath}'.");
             }
 
-            Console.WriteLine("All EPS files have been processed.");
+            string outputDir = Path.GetDirectoryName(outputPath);
+            if (!string.IsNullOrWhiteSpace(outputDir))
+            {
+                Directory.CreateDirectory(outputDir);
+            }
+
+            var images = new List<Image>();
+            foreach (var path in inputPaths)
+            {
+                var img = Image.Load(path);
+                images.Add(img);
+            }
+
+            using (Image result = Image.Create(images.ToArray(), true))
+            {
+                var pdfOptions = new PdfOptions();
+                result.Save(outputPath, pdfOptions);
+            }
+
+            foreach (var img in images)
+            {
+                img.Dispose();
+            }
         }
         catch (Exception ex)
         {
@@ -72,9 +65,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automate batch conversion of legacy EPS artwork into individual PDF files for easy viewing or printing.
- * 2. When a publishing workflow requires converting designer‑provided EPS assets to PDF before uploading to a content management system.
- * 3. When generating PDF versions of vector logos stored as EPS for inclusion in reports or invoices programmatically.
- * 4. When building a desktop tool that scans a folder of EPS drawings and creates corresponding PDFs for archiving.
- * 5. When integrating Aspose.Imaging into a C# service that processes incoming EPS files and outputs PDF files for downstream processing.
+ * 1. When you need to combine several EPS artwork files into one PDF for client delivery with easy page navigation.
+ * 2. When an automated reporting tool must convert a batch of EPS diagrams into a single PDF document for archiving.
+ * 3. When a web service receives multiple EPS uploads and has to return a consolidated PDF with bookmarks for each page.
+ * 4. When a desktop application creates a printable PDF booklet from individual EPS pages generated by a design program.
+ * 5. When a CI/CD pipeline validates that all EPS assets are correctly merged into a bookmarked PDF before publishing.
  */

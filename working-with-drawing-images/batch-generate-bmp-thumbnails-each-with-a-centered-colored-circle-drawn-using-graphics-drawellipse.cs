@@ -1,17 +1,15 @@
-// HOW-TO: Create BMP Thumbnails with Centered Circle Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Create BMP Thumbnails With Centered Red Circle Using Aspose.Imaging In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Linq;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Bmp;
 
 class Program
 {
@@ -19,27 +17,25 @@ class Program
     {
         try
         {
-            string inputFolder = "Input";
-            string outputFolder = "Output";
+            string baseDir = Directory.GetCurrentDirectory();
+            string inputDirectory = Path.Combine(baseDir, "Input");
+            string outputDirectory = Path.Combine(baseDir, "Output");
 
-            if (!Directory.Exists(inputFolder))
+            if (!Directory.Exists(inputDirectory))
             {
-                Directory.CreateDirectory(inputFolder);
-                Console.WriteLine($"Input directory created at: {inputFolder}. Add files and rerun.");
+                Directory.CreateDirectory(inputDirectory);
+                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
                 return;
             }
 
-            if (!Directory.Exists(outputFolder))
+            if (!Directory.Exists(outputDirectory))
             {
-                Directory.CreateDirectory(outputFolder);
+                Directory.CreateDirectory(outputDirectory);
             }
 
-            var imageFiles = Directory.GetFiles(inputFolder)
-                .Where(f => new[] { ".jpg", ".jpeg", ".png", ".bmp", ".gif", ".tif", ".tiff", ".webp" }
-                .Contains(Path.GetExtension(f).ToLowerInvariant()))
-                .ToArray();
+            string[] files = Directory.GetFiles(inputDirectory, "*.*");
 
-            foreach (var inputPath in imageFiles)
+            foreach (string inputPath in files)
             {
                 if (!File.Exists(inputPath))
                 {
@@ -47,31 +43,25 @@ class Program
                     return;
                 }
 
-                string fileName = Path.GetFileNameWithoutExtension(inputPath);
-                string outputPath = Path.Combine(outputFolder, fileName + ".bmp");
+                string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + "_thumb.bmp");
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                using (RasterImage image = (RasterImage)Image.Load(inputPath))
+                using (Image image = Image.Load(inputPath))
                 {
-                    if (!image.IsCached) image.CacheData();
-
-                    const int maxWidth = 150;
-                    const int maxHeight = 150;
-                    float scale = Math.Min((float)maxWidth / image.Width, (float)maxHeight / image.Height);
-                    int thumbWidth = (int)(image.Width * scale);
-                    int thumbHeight = (int)(image.Height * scale);
-
-                    image.Resize(thumbWidth, thumbHeight, ResizeType.NearestNeighbourResample);
+                    const int thumbWidth = 150;
+                    const int thumbHeight = 150;
+                    image.Resize(thumbWidth, thumbHeight);
 
                     Graphics graphics = new Graphics(image);
-                    int radius = Math.Min(thumbWidth, thumbHeight) / 4;
-                    int ellipseX = (thumbWidth - radius * 2) / 2;
-                    int ellipseY = (thumbHeight - radius * 2) / 2;
-                    Pen pen = new Pen(Color.Red, 3);
-                    graphics.DrawEllipse(pen, ellipseX, ellipseY, radius * 2, radius * 2);
+                    int diameter = Math.Min(image.Width, image.Height) / 2;
+                    int x = (image.Width - diameter) / 2;
+                    int y = (image.Height - diameter) / 2;
 
-                    BmpOptions bmpOptions = new BmpOptions();
-                    image.Save(outputPath, bmpOptions);
+                    Pen pen = new Pen(Color.Red, 5);
+                    graphics.DrawEllipse(pen, x, y, diameter, diameter);
+
+                    BmpOptions options = new BmpOptions();
+                    image.Save(outputPath, options);
                 }
             }
         }
@@ -84,9 +74,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a set of small BMP preview images from a mixed collection of JPEG, PNG, GIF, or TIFF files for a gallery view, this code resizes each file to a 150 × 150 thumbnail.
- * 2. When an application must add a visual marker, such as a colored circle, to every thumbnail for branding or status indication, the Graphics.DrawEllipse call draws the circle at the center of each image.
- * 3. When processing large batches of images on a server, the code caches image data and uses Aspose.Imaging’s raster handling to avoid memory leaks while creating BMP outputs.
- * 4. When you want to automate conversion of user‑uploaded images to a uniform BMP format for legacy systems that only accept BMP files, the routine handles all common input formats automatically.
- * 5. When a desktop or web tool requires consistent thumbnail dimensions and a decorative overlay for each picture, this solution provides a single C# method to resize, draw, and save the results in one pass.
+ * 1. When you need to generate small preview images (150 × 150 BMP) of a batch of photos and overlay a red circular highlight to indicate a focal point.
+ * 2. When an e‑commerce platform wants to create product thumbnail icons with a colored circle marker for featured items.
+ * 3. When a desktop application must automatically produce BMP thumbnails for a folder of images and add a visual cue for quality‑control reviewers.
+ * 4. When a reporting tool requires consistent‑sized BMP snapshots of charts with a centered circle to emphasize a data point.
+ * 5. When a digital asset management system needs to batch process images, resize them, and embed a red ellipse as a watermark before storing them as BMP files.
  */

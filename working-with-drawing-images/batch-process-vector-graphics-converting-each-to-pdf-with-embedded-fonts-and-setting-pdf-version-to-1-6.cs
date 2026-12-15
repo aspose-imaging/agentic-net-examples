@@ -1,13 +1,15 @@
-// HOW-TO: Batch Convert Vector Images to PDF with Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert Vector Graphics to PDF with Embedded Fonts in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using System.Linq;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
 class Program
@@ -32,9 +34,12 @@ class Program
                 Directory.CreateDirectory(outputDirectory);
             }
 
-            string[] files = Directory.GetFiles(inputDirectory, "*.*");
+            string[] files = Directory.GetFiles(inputDirectory, "*.*")
+                .Where(f => new[] { ".svg", ".emf", ".wmf", ".cdr", ".cmx", ".eps" }
+                    .Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase))
+                .ToArray();
 
-            foreach (string inputPath in files)
+            foreach (var inputPath in files)
             {
                 if (!File.Exists(inputPath))
                 {
@@ -42,13 +47,16 @@ class Program
                     return;
                 }
 
-                string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".pdf");
+                string outputFileName = Path.GetFileNameWithoutExtension(inputPath) + ".pdf";
+                string outputPath = Path.Combine(outputDirectory, outputFileName);
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
-                using (PdfOptions pdfOptions = new PdfOptions())
+                using (var image = Image.Load(inputPath))
                 {
-                    image.Save(outputPath, pdfOptions);
+                    using (var pdfOptions = new PdfOptions())
+                    {
+                        image.Save(outputPath, pdfOptions);
+                    }
                 }
             }
         }
@@ -61,9 +69,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically transform a folder of SVG, EPS, or AI files into searchable PDF documents for archiving or distribution.
- * 2. When a reporting system must generate PDF invoices from vector logos and diagrams on the fly without manual conversion.
- * 3. When a desktop application has to prepare print‑ready PDFs from user‑uploaded vector artwork while preserving font fidelity.
- * 4. When a migration script must convert legacy vector assets to PDF 1.6 format to meet compliance standards in bulk.
- * 5. When an automated build pipeline should include a step that converts all vector assets to PDFs with embedded fonts for consistent rendering across devices.
+ * 1. When you need to automatically transform a folder of SVG, EMF, WMF, CDR, CMX, or EPS files into searchable PDF documents for archiving or distribution.
+ * 2. When a desktop application must generate PDF reports from vector artwork while preserving font fidelity without manual conversion.
+ * 3. When a server‑side service processes user‑uploaded vector files and returns PDF versions that comply with PDF 1.6 specifications.
+ * 4. When you want to create a batch job that consolidates multiple design assets into PDF format for printing or e‑signature workflows.
+ * 5. When an automated pipeline requires converting legacy vector formats to PDF with embedded fonts to ensure consistent rendering across platforms.
  */

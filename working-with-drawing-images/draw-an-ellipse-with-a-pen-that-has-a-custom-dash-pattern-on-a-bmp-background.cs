@@ -1,9 +1,9 @@
-// HOW-TO: Draw Dashed Ellipse on BMP Image Using Aspose.Imaging C# (Aspose.Imaging for .NET)
+// HOW-TO: Create BMP Image With Dashed Ellipse Using Aspose.Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,25 +17,20 @@ class Program
 {
     static void Main(string[] args)
     {
+        string outputPath = "output.bmp";
         try
         {
-            string outputPath = "output/output.bmp";
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            BmpOptions bmpOptions = new BmpOptions();
+            var bmpOptions = new BmpOptions();
             bmpOptions.Source = new FileCreateSource(outputPath, false);
-
-            using (Image image = Image.Create(bmpOptions, 400, 300))
+            using (var image = Image.Create(bmpOptions, 400, 300))
             {
-                Graphics graphics = new Graphics(image);
-                graphics.Clear(Aspose.Imaging.Color.LightGray);
-
-                Pen pen = new Pen(Aspose.Imaging.Color.Blue, 3);
+                var graphics = new Graphics(image);
+                graphics.Clear(Aspose.Imaging.Color.Yellow);
+                var pen = new Pen(Aspose.Imaging.Color.Blue, 3);
                 pen.DashPattern = new float[] { 5, 2 };
-
-                Rectangle rect = new Rectangle(50, 50, 300, 200);
+                var rect = new Rectangle(50, 50, 300, 200);
                 graphics.DrawEllipse(pen, rect);
-
                 image.Save();
             }
         }
@@ -48,9 +43,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a BMP diagram that highlights a region with a dashed‑style ellipse for a technical report.
- * 2. When creating a custom UI thumbnail where a blue, dashed outline indicates a selectable area on a light‑gray background.
- * 3. When programmatically adding a stylized annotation to scanned BMP documents, such as marking defects with a patterned ellipse.
- * 4. When exporting chart graphics from a C# application and requiring a non‑solid ellipse border to differentiate data series.
- * 5. When automating the production of printable assets that need a specific dash pattern on vector shapes within a BMP file.
+ * 1. When you need to generate a BMP file with a custom‑styled dashed ellipse for reports or UI thumbnails in a C# application.
+ * 2. When you want to programmatically create a yellow background image and overlay a blue, 3‑pixel wide, dash‑pattern ellipse for branding or watermarking purposes.
+ * 3. When you are building a graphics tool that requires drawing vector shapes with specific dash patterns on bitmap canvases using Aspose.Imaging.
+ * 4. When you must export diagram elements such as ellipses with precise dash spacing to BMP format for compatibility with legacy systems.
+ * 5. When you need to automate the creation of annotated images, like highlighting regions with a dashed ellipse, without relying on GDI+ in a .NET environment.
  */

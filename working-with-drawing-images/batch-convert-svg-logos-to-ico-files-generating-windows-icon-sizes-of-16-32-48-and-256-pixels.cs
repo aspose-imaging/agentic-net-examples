@@ -1,14 +1,13 @@
-// HOW-TO: Batch Convert SVG Files to JPEG Images in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert SVG Logos To Multi‑Size ICO Files In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Svg;
 
@@ -34,7 +33,8 @@ class Program
                 Directory.CreateDirectory(outputDirectory);
             }
 
-            string[] files = Directory.GetFiles(inputDirectory, "*.svg");
+            string[] files = Directory.GetFiles(inputDirectory, "*.*");
+            int[] sizes = new int[] { 16, 32, 48, 256 };
 
             foreach (string inputPath in files)
             {
@@ -44,15 +44,27 @@ class Program
                     continue;
                 }
 
-                string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".jpg");
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                if (!inputPath.EndsWith(".svg", StringComparison.OrdinalIgnoreCase))
+                    continue;
 
-                using (Image image = Image.Load(inputPath))
+                using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
                 {
-                    // Fallback to JPEG since ICO conversion is not supported in this example
-                    using (JpegOptions jpegOptions = new JpegOptions())
+                    foreach (int sz in sizes)
                     {
-                        image.Save(outputPath, jpegOptions);
+                        string outputPath = Path.Combine(outputDirectory, $"{Path.GetFileNameWithoutExtension(inputPath)}_{sz}.ico");
+                        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                        var icoOptions = new IcoOptions
+                        {
+                            VectorRasterizationOptions = new SvgRasterizationOptions
+                            {
+                                PageWidth = sz,
+                                PageHeight = sz,
+                                BackgroundColor = Aspose.Imaging.Color.White
+                            }
+                        };
+
+                        image.Save(outputPath, icoOptions);
                     }
                 }
             }
@@ -66,9 +78,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to automatically generate web‑ready JPEG thumbnails from a collection of SVG logos stored in a folder.
- * 2. When a build script must convert design assets from scalable vector format to raster JPEG for inclusion in email templates.
- * 3. When an application processes user‑uploaded SVG icons and saves them as JPEG files for compatibility with legacy systems.
- * 4. When a CI/CD pipeline has to batch‑convert SVG graphics to JPEG to reduce file size before publishing to a CDN.
- * 5. When a desktop utility must read SVG files from a directory and export them as JPEG images using Aspose.Imaging in C#.
+ * 1. When a developer needs to generate Windows application icons from vector SVG logos for different display resolutions.
+ * 2. When an automated build process must create .ico files of 16, 32, 48, and 256 pixels for each SVG asset in a folder.
+ * 3. When a branding team requires batch conversion of brand SVG symbols into standard Windows icon formats for software installers.
+ * 4. When a C# utility must rasterize scalable graphics into multiple icon sizes without manually editing each file.
+ * 5. When a deployment script needs to ensure all SVG resources are available as .ico files for legacy Windows UI compatibility.
  */

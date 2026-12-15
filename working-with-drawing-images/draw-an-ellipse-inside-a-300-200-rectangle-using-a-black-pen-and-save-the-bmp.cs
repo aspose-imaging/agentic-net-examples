@@ -1,16 +1,15 @@
-// HOW-TO: Create BMP Image With Black Ellipse Inside 300x200 Rectangle In C# (Aspose.Imaging for .NET)
+// HOW-TO: Create BMP with Black Ellipse Inside 300x200 Rectangle in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Bmp;
 using Aspose.Imaging.Sources;
 
 class Program
@@ -19,20 +18,19 @@ class Program
     {
         try
         {
-            string outputPath = "output/ellipse.bmp";
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            string outputPath = "ellipse.bmp";
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? string.Empty);
 
-            BmpOptions options = new BmpOptions();
-            options.Source = new FileCreateSource(outputPath, false);
+            var bmpOptions = new BmpOptions();
+            bmpOptions.Source = new FileCreateSource(outputPath, false);
 
-            using (Image image = Image.Create(options, 300, 200))
+            using (var image = Image.Create(bmpOptions, 300, 200) as RasterImage)
             {
-                Graphics graphics = new Graphics(image);
-                graphics.Clear(Color.White);
+                var graphics = new Graphics(image);
+                graphics.Clear(Aspose.Imaging.Color.White);
 
-                Pen pen = new Pen(Color.Black);
-                Rectangle rect = new Rectangle(0, 0, 300, 200);
-                graphics.DrawEllipse(pen, rect);
+                var pen = new Pen(Aspose.Imaging.Color.Black);
+                graphics.DrawEllipse(pen, new Rectangle(0, 0, 300, 200));
 
                 image.Save();
             }
@@ -46,9 +44,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a simple BMP graphic containing a centered ellipse for a report or UI element.
- * 2. When automating the creation of placeholder images with a specific size and shape for testing image pipelines.
- * 3. When producing black‑on‑white vector shapes in BMP format for legacy systems that only accept bitmap files.
- * 4. When dynamically drawing geometric shapes like ellipses in a server‑side C# application without using GDI+.
- * 5. When creating custom icons or stamps that require a fixed 300 × 200 pixel canvas with an ellipse outline.
+ * 1. When you need to generate a BMP placeholder image with a centered black ellipse using Aspose.Imaging’s Graphics.DrawEllipse in C#.
+ * 2. When an automated report must include a 300 × 200 bitmap that contains a black ellipse drawn on a white background.
+ * 3. When a batch job creates signature thumbnails by drawing ellipses onto RasterImage objects and saving them as BMP files.
+ * 4. When you want to programmatically produce a 300 × 200 BMP for testing a graphics rendering pipeline in .NET.
+ * 5. When a legacy application requires a BMP file with a specific ellipse shape to be supplied by a C# service.
  */

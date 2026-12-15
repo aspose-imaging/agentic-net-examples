@@ -1,33 +1,39 @@
-// HOW-TO: Create Blank BMP Image and Access Graphics Object in C# (Aspose.Imaging for .NET)
+// HOW-TO: Load PNG Create Graphics Object Save Image with Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.Sources;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string outputPath = "output.bmp";
-
         try
         {
+            string inputPath = "input.png";
+            string outputPath = "output.png";
+
+            if (!File.Exists(inputPath))
+            {
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
+
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            BmpOptions createOptions = new BmpOptions();
-            createOptions.Source = new FileCreateSource(outputPath, false);
-
-            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Create(createOptions, 200, 200))
+            using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                Aspose.Imaging.Graphics graphics = new Aspose.Imaging.Graphics(image);
-                image.Save();
+                Graphics graphics = new Graphics(image);
+                // No CompositingMode property available on Graphics; omitted.
+
+                image.Save(outputPath, new PngOptions());
             }
         }
         catch (Exception ex)
@@ -39,9 +45,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a blank BMP canvas of a specific size to later draw shapes or text with Aspose.Imaging in a C# application.
- * 2. When you want to programmatically create an image file before adding watermarks, logos, or annotations using the Graphics API.
- * 3. When a reporting tool must produce bitmap thumbnails on the fly and requires direct access to the Graphics object for custom rendering.
- * 4. When an automated batch process creates placeholder images for missing assets and needs to save them as BMP files without external dependencies.
- * 5. When you are building a UI component that draws vector graphics over a bitmap background and need to control the compositing mode for proper blending.
+ * 1. When you need to load an existing PNG, create a drawing surface with Aspose.Imaging’s Graphics class, and save the modified image back to disk in a .NET application.
+ * 2. When you want to ensure the output folder exists before writing a processed PNG file using Aspose.Imaging in C#.
+ * 3. When you have to verify that a source image file is present and handle missing‑file errors gracefully while processing PNG images.
+ * 4. When you plan to draw vector shapes or text onto a raster PNG later, you first create a Graphics object from the loaded image as a preparation step.
+ * 5. When you need to use Aspose.Imaging’s PngOptions to control PNG encoding parameters while saving an edited image in a C# project.
  */

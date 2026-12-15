@@ -1,17 +1,17 @@
-// HOW-TO: Create BMP Image and Draw Colored Rectangle with Pen in C# (Aspose.Imaging for .NET)
+// HOW-TO: Create BMP Image With Custom Colored Rectangle Using Aspose.Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.Brushes;
 using Aspose.Imaging.Sources;
+using Aspose.Imaging.Brushes;
 
 class Program
 {
@@ -19,26 +19,25 @@ class Program
     {
         try
         {
-            string outputPath = "output.bmp";
+            string outputPath = "output/output.bmp";
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? string.Empty);
-
-            BmpOptions bmpOptions = new BmpOptions();
-            bmpOptions.Source = new FileCreateSource(outputPath, false);
-
-            int width = 200;
+            BmpOptions options = new BmpOptions();
+            options.Source = new FileCreateSource(outputPath, false);
+            int width = 300;
             int height = 200;
 
-            using (Image image = Image.Create(bmpOptions, width, height))
+            using (Image image = Image.Create(options, width, height))
             {
-                Graphics graphics = new Graphics(image);
-                graphics.Clear(Color.White);
+                // Create a custom color
+                Color customColor = Color.FromArgb(255, 0, 128, 255); // Opaque custom color
 
-                using (SolidBrush brush = new SolidBrush(Color.FromArgb(255, 255, 0, 0)))
+                using (SolidBrush brush = new SolidBrush(customColor))
                 {
                     Pen pen = new Pen(brush, 5);
-                    Rectangle rect = new Rectangle(20, 20, 160, 160);
-                    graphics.DrawRectangle(pen, rect);
+                    Graphics graphics = new Graphics(image);
+                    graphics.Clear(Color.White);
+                    graphics.DrawRectangle(pen, new Rectangle(20, 20, 260, 160));
                 }
 
                 image.Save();
@@ -53,9 +52,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a BMP file with a solid‑color rectangle border for a UI thumbnail.
- * 2. When you want to add a custom‑colored frame around a scanned document before saving it as a BMP image.
- * 3. When creating test images for computer‑vision models that require a known rectangle shape drawn with a Pen and SolidBrush.
- * 4. When producing graphics for a Windows Forms application that loads BMP resources with a specific size and colored rectangle overlay.
- * 5. When automating batch processing to overlay a red rectangle on multiple images for watermarking or annotation using Aspose.Imaging in C#.
+ * 1. Generate a BMP file for a technical report and highlight a specific area with a custom‑colored rectangle.
+ * 2. Create placeholder graphics for UI prototypes by programmatically drawing a rectangle with a custom ARGB color onto a BMP.
+ * 3. Add a colored frame around scanned documents before saving them as BMP files for archival purposes.
+ * 4. Batch‑process product images to stamp a custom‑colored rectangle border onto each BMP for branding consistency.
+ * 5. Draw simple shapes with precise ARGB colors in a BMP for a Windows desktop application using Aspose.Imaging in C#.
  */

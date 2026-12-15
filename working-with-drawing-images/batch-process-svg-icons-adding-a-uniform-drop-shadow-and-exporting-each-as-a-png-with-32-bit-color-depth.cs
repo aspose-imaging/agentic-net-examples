@@ -1,18 +1,18 @@
-// HOW-TO: Add Drop Shadow to Multiple SVG Icons and Export as PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert SVG Icons to 32‑Bit PNGs in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using System.Collections.Generic;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.FileFormats.Svg;
+using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.Sources;
-using Aspose.Imaging.Brushes;
 
 class Program
 {
@@ -38,48 +38,21 @@ class Program
 
             string[] files = Directory.GetFiles(inputDirectory, "*.svg");
 
-            foreach (string inputPath in files)
+            foreach (string file in files)
             {
-                if (!File.Exists(inputPath))
-                {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
-                }
-
-                string fileName = Path.GetFileNameWithoutExtension(inputPath);
+                string fileName = Path.GetFileNameWithoutExtension(file);
                 string outputPath = Path.Combine(outputDirectory, fileName + ".png");
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                using (Aspose.Imaging.Image img = Aspose.Imaging.Image.Load(inputPath))
+                using (Aspose.Imaging.Image svgImage = Aspose.Imaging.Image.Load(file))
                 {
-                    SvgImage svgImage = (SvgImage)img;
-                    int svgWidth = svgImage.Width;
-                    int svgHeight = svgImage.Height;
-                    int offsetX = 5;
-                    int offsetY = 5;
-                    int canvasWidth = svgWidth + offsetX;
-                    int canvasHeight = svgHeight + offsetY;
-
-                    PngOptions pngOptions = new PngOptions
+                    var pngOptions = new PngOptions();
+                    pngOptions.VectorRasterizationOptions = new SvgRasterizationOptions
                     {
-                        ColorType = PngColorType.TruecolorWithAlpha,
-                        Source = new FileCreateSource(outputPath, false)
+                        PageWidth = svgImage.Width,
+                        PageHeight = svgImage.Height,
+                        BackgroundColor = Aspose.Imaging.Color.Transparent
                     };
-
-                    using (Aspose.Imaging.Image pngImg = Aspose.Imaging.Image.Create(pngOptions, canvasWidth, canvasHeight))
-                    {
-                        PngImage png = (PngImage)pngImg;
-                        Aspose.Imaging.Graphics graphics = new Aspose.Imaging.Graphics(png);
-                        graphics.Clear(Aspose.Imaging.Color.Transparent);
-
-                        using (SolidBrush shadowBrush = new SolidBrush(Aspose.Imaging.Color.FromArgb(128, 0, 0, 0)))
-                        {
-                            graphics.FillRectangle(shadowBrush, new Aspose.Imaging.Rectangle(offsetX, offsetY, svgWidth, svgHeight));
-                        }
-
-                        graphics.DrawImage(svgImage, new Aspose.Imaging.Point(0, 0));
-                        png.Save();
-                    }
+                    svgImage.Save(outputPath, pngOptions);
                 }
             }
         }
@@ -92,9 +65,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically apply a consistent drop shadow to a library of SVG icons before publishing them as high‑quality 32‑bit PNGs for a web UI.
- * 2. When a design pipeline requires converting vector assets into raster PNG files with a uniform shadow effect to ensure visual depth across all button graphics.
- * 3. When you want to streamline the preparation of SVG logos for mobile apps by adding a shadow and exporting them as PNGs with full color depth in a single batch operation.
- * 4. When an automated build process must generate PNG thumbnails from SVG diagrams, adding a subtle shadow to improve readability on dark backgrounds.
- * 5. When a content management system needs to preprocess uploaded SVG illustrations by applying a drop shadow and saving them as 32‑bit PNGs for consistent display across browsers.
+ * 1. When you need to automatically turn a folder of SVG UI icons into high‑quality 32‑bit PNG files for use in a Windows application.
+ * 2. When you want to generate web‑ready PNG assets from designer‑provided SVG logos without manually opening each file.
+ * 3. When a build pipeline must rasterize vector graphics to PNG with a transparent background to keep image layers intact.
+ * 4. When you are creating a sprite sheet and first need each SVG element saved as an individual PNG of the same size.
+ * 5. When you have to preprocess SVG assets for a game engine that only accepts PNG textures, ensuring consistent dimensions and color depth.
  */

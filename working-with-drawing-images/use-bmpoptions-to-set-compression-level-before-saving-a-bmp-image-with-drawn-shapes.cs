@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-12-11
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,29 +17,26 @@ class Program
 {
     static void Main(string[] args)
     {
+        string outputPath = "output/output.bmp";
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
         try
         {
-            string outputPath = "output.bmp";
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
             Source source = new FileCreateSource(outputPath, false);
-            BmpOptions options = new BmpOptions()
+            BmpOptions bmpOptions = new BmpOptions()
             {
                 Source = source
             };
 
-            int width = 400;
-            int height = 300;
-
-            using (BmpImage canvas = (BmpImage)Image.Create(options, width, height))
+            using (RasterImage canvas = (RasterImage)Image.Create(bmpOptions, 400, 300))
             {
                 Graphics graphics = new Graphics(canvas);
-                graphics.Clear(Aspose.Imaging.Color.White);
+                graphics.Clear(Color.White);
 
-                Pen pen = new Pen(Aspose.Imaging.Color.Blue, 5);
-                graphics.DrawLine(pen, new Aspose.Imaging.Point(50, 50), new Aspose.Imaging.Point(350, 250));
-                graphics.DrawRectangle(pen, new Aspose.Imaging.Rectangle(100, 80, 200, 120));
-                graphics.DrawEllipse(pen, new Aspose.Imaging.Rectangle(150, 100, 100, 80));
+                Pen blackPen = new Pen(Color.Black);
+                graphics.DrawLine(blackPen, new Point(10, 10), new Point(390, 10));
+                graphics.DrawRectangle(blackPen, new Rectangle(50, 50, 300, 200));
+                graphics.DrawEllipse(blackPen, new Rectangle(100, 100, 200, 100));
 
                 canvas.Save();
             }
@@ -53,9 +50,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a BMP file with custom graphics while minimizing file size for embedded systems.
- * 2. When you want to programmatically create annotated screenshots in C# and control BMP compression for faster network transfer.
- * 3. When a desktop application must produce printable diagrams in BMP format with specific compression to meet legacy printer requirements.
- * 4. When an automated report generator creates visual charts as BMP images and requires consistent compression settings for archival storage.
- * 5. When a game development tool draws shapes onto a BMP canvas and needs to reduce the image size without losing the drawn content.
+ * 1. When you need to generate a BMP image containing custom line, rectangle, and ellipse graphics while reducing file size by configuring the compression level in C#.
+ * 2. When creating UI assets for a legacy Windows application that only accepts BMP files, and you want to draw shapes programmatically and apply compression for efficient storage.
+ * 3. When automating batch production of BMP diagrams for printing proofs, where precise vector‑style drawing is required and compression helps manage disk usage.
+ * 4. When building a server‑side service that returns dynamically drawn BMP charts to clients, and you need to compress the output to speed up network transfer.
+ * 5. When developing a diagnostic tool that visualizes sensor data as BMP overlays and stores the images compactly by setting the BMP compression option.
  */

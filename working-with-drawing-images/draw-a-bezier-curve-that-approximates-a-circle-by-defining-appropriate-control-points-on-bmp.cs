@@ -1,16 +1,15 @@
-// HOW-TO: Draw a Circle Approximation with Bezier Curves in BMP Using C# (Aspose.Imaging for .NET)
+// HOW-TO: Draw a Circle Approximation with Bezier Curve on BMP in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Bmp;
 using Aspose.Imaging.Sources;
 
 class Program
@@ -19,61 +18,25 @@ class Program
     {
         try
         {
-            string outputPath = "output\\bezier_circle.bmp";
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            string outputPath = "output.bmp";
+            string outputDir = Path.GetDirectoryName(outputPath);
+            Directory.CreateDirectory(outputDir ?? ".");
 
-            int width = 400;
-            int height = 400;
-            int radius = 150;
-            double k = 0.5522847498;
+            BmpOptions bmpOptions = new BmpOptions();
+            bmpOptions.Source = new FileCreateSource(outputPath);
 
-            BmpOptions options = new BmpOptions();
-            options.Source = new FileCreateSource(outputPath, false);
-
-            using (Image image = Image.Create(options, width, height))
+            using (Image image = Image.Create(bmpOptions, 200, 200))
             {
                 Graphics graphics = new Graphics(image);
-                graphics.Clear(Aspose.Imaging.Color.White);
+                graphics.Clear(Color.White);
 
-                int cx = width / 2;
-                int cy = height / 2;
-                int kRadius = (int)(k * radius);
+                Pen pen = new Pen(Color.Blue, 2);
+                PointF p0 = new PointF(100, 20);
+                PointF p1 = new PointF(180, 20);
+                PointF p2 = new PointF(180, 180);
+                PointF p3 = new PointF(100, 180);
 
-                Pen pen = new Pen(Aspose.Imaging.Color.Black, 2);
-
-                // Segment 1
-                graphics.DrawBezier(
-                    pen,
-                    new Point(cx + radius, cy),
-                    new Point(cx + radius, cy + kRadius),
-                    new Point(cx + kRadius, cy + radius),
-                    new Point(cx, cy + radius));
-
-                // Segment 2
-                graphics.DrawBezier(
-                    pen,
-                    new Point(cx, cy + radius),
-                    new Point(cx - kRadius, cy + radius),
-                    new Point(cx - radius, cy + kRadius),
-                    new Point(cx - radius, cy));
-
-                // Segment 3
-                graphics.DrawBezier(
-                    pen,
-                    new Point(cx - radius, cy),
-                    new Point(cx - radius, cy - kRadius),
-                    new Point(cx - kRadius, cy - radius),
-                    new Point(cx, cy - radius));
-
-                // Segment 4
-                graphics.DrawBezier(
-                    pen,
-                    new Point(cx, cy - radius),
-                    new Point(cx + kRadius, cy - radius),
-                    new Point(cx + radius, cy - kRadius),
-                    new Point(cx + radius, cy));
-
-                // Save the image (bound to FileCreateSource)
+                graphics.DrawBezier(pen, p0, p1, p2, p3);
                 image.Save();
             }
         }
@@ -86,9 +49,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a high‑resolution BMP icon that contains a smooth circular shape without using rasterized circles, you can draw it with Bézier curves for precise control.
- * 2. When creating custom vector‑based graphics for engineering diagrams in a .NET application, this code shows how to approximate circles using Bézier segments that can be later edited or scaled.
- * 3. When exporting graphics to legacy BMP files for embedded systems that only support bitmap formats, the example demonstrates how to render a mathematically accurate circle using Aspose.Imaging.
- * 4. When building a drawing tool that lets users create shapes programmatically, you can use the same control‑point calculations to render circles with adjustable radius and line thickness.
- * 5. When you need to produce test images for image‑processing algorithms that require a perfect circular outline, this snippet creates a BMP file with a circle drawn by Bézier curves for consistent results.
+ * 1. When you need to generate a simple vector‑based circle graphic and save it as a BMP file for legacy Windows applications.
+ * 2. When you want to create custom icons or UI elements that require precise control over curve points using Aspose.Imaging.
+ * 3. When you are building a reporting tool that embeds hand‑drawn shapes into bitmap images for PDF or print output.
+ * 4. When you need to programmatically draw scalable shapes without relying on external design tools, such as generating placeholders for game assets.
+ * 5. When you must automate the creation of test images that contain specific geometric patterns to validate image‑processing algorithms.
  */

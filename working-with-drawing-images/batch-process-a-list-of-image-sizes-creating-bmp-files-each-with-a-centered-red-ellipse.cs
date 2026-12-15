@@ -1,9 +1,9 @@
-// HOW-TO: Generate Multiple BMP Images with Centered Red Ellipse in C# (Aspose.Imaging for .NET)
+// HOW-TO: Generate BMP Images with Centered Red Ellipse for Multiple Sizes in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -13,7 +13,6 @@ using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Bmp;
 using Aspose.Imaging.Sources;
-using Aspose.Imaging.Brushes;
 
 class Program
 {
@@ -21,9 +20,6 @@ class Program
     {
         try
         {
-            string outputDir = "OutputImages";
-            Directory.CreateDirectory(outputDir);
-
             var sizes = new List<(int width, int height)>
             {
                 (200, 200),
@@ -31,25 +27,29 @@ class Program
                 (400, 300)
             };
 
+            string outputFolder = "output";
+            Directory.CreateDirectory(outputFolder);
+
             foreach (var (width, height) in sizes)
             {
-                string outputPath = Path.Combine(outputDir, $"ellipse_{width}x{height}.bmp");
+                string outputPath = Path.Combine(outputFolder, $"ellipse_{width}x{height}.bmp");
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                var bmpOptions = new BmpOptions
-                {
-                    Source = new FileCreateSource(outputPath, false)
-                };
+                var bmpOptions = new BmpOptions();
+                bmpOptions.Source = new FileCreateSource(outputPath, false);
 
-                using (var image = Image.Create(bmpOptions, width, height))
+                using (Image image = Image.Create(bmpOptions, width, height))
                 {
                     var graphics = new Graphics(image);
                     graphics.Clear(Color.White);
 
-                    using (var brush = new SolidBrush(Color.Red))
-                    {
-                        graphics.FillEllipse(brush, new RectangleF(0, 0, width, height));
-                    }
+                    float size = Math.Min(width, height);
+                    float x = (width - size) / 2f;
+                    float y = (height - size) / 2f;
+                    var rect = new RectangleF(x, y, size, size);
+
+                    Pen pen = new Pen(Color.Red, 5);
+                    graphics.DrawEllipse(pen, rect);
 
                     image.Save();
                 }
@@ -64,9 +64,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically generate placeholder BMP files of various dimensions for UI mockups, each showing a centered red ellipse as a visual marker.
- * 2. When a reporting tool requires a set of uniformly formatted BMP charts with a red ellipse overlay to indicate data points across different image resolutions.
- * 3. When preparing test assets for a graphics pipeline, you can batch‑create BMP images of specific sizes with a red ellipse to validate scaling and rendering behavior.
- * 4. When exporting thumbnail previews for a catalog, you can use this code to produce BMP thumbnails of custom dimensions with a red ellipse highlighting the focal area.
- * 5. When automating the creation of watermark‑style graphics for a batch of product images, the script generates BMP files of required sizes with a centered red ellipse as the watermark.
+ * 1. When you need to create a set of placeholder BMP files of different dimensions with a red ellipse for UI mock‑ups or testing image‑loading logic.
+ * 2. When an automated build process must produce sample graphics for documentation, showing how a red ellipse scales across various image resolutions.
+ * 3. When a reporting tool requires dynamically generated BMP charts that include a centered red circle as a visual marker for each chart size.
+ * 4. When a game‑development pipeline needs batch‑generated texture assets in BMP format with a consistent red ellipse to verify sprite alignment.
+ * 5. When a web service creates thumbnail previews in BMP format and you want to embed a centered red ellipse to indicate a watermark or focus area for each size.
  */

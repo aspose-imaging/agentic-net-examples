@@ -1,15 +1,16 @@
-// HOW-TO: Create a Semi Circular Gauge BMP Image with Arcs in C# (Aspose.Imaging for .NET)
+// HOW-TO: Create a BMP Semi‑Circular Gauge With Colored Arcs In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Bmp;
 using Aspose.Imaging.Sources;
 
 class Program
@@ -19,42 +20,34 @@ class Program
         try
         {
             string outputPath = "gauge.bmp";
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
 
-            BmpOptions options = new BmpOptions();
-            options.Source = new FileCreateSource(outputPath, false);
+            Source source = new FileCreateSource(outputPath, false);
+            BmpOptions bmpOptions = new BmpOptions() { Source = source };
 
             int width = 400;
             int height = 200;
 
-            using (Image image = Image.Create(options, width, height))
+            using (RasterImage canvas = (RasterImage)Image.Create(bmpOptions, width, height))
             {
-                Graphics graphics = new Graphics(image);
+                Graphics graphics = new Graphics(canvas);
                 graphics.Clear(Color.White);
 
-                Pen pen = new Pen(Color.Black, 5);
-                graphics.DrawArc(pen, new RectangleF(50, 0, 300, 300), 180, 180);
+                Rectangle outerRect = new Rectangle(10, 10, width - 20, (height - 10) * 2);
 
-                Pen innerPen = new Pen(Color.Gray, 3);
-                graphics.DrawArc(innerPen, new RectangleF(80, 30, 240, 240), 180, 180);
+                Pen backgroundPen = new Pen(Color.LightGray, 20);
+                graphics.DrawArc(backgroundPen, outerRect, 180, 180);
 
-                for (int angle = 180; angle >= 0; angle -= 20)
-                {
-                    double rad = angle * Math.PI / 180.0;
-                    double outerR = 150;
-                    double innerR = 130;
-                    float cx = 200f;
-                    float cy = 150f;
+                Pen redPen = new Pen(Color.Red, 20);
+                graphics.DrawArc(redPen, outerRect, 180, 60);
 
-                    float x1 = (float)(cx + outerR * Math.Cos(rad));
-                    float y1 = (float)(cy + outerR * Math.Sin(rad));
-                    float x2 = (float)(cx + innerR * Math.Cos(rad));
-                    float y2 = (float)(cy + innerR * Math.Sin(rad));
+                Pen greenPen = new Pen(Color.Green, 20);
+                graphics.DrawArc(greenPen, outerRect, 240, 60);
 
-                    graphics.DrawLine(pen, x1, y1, x2, y2);
-                }
+                Pen bluePen = new Pen(Color.Blue, 20);
+                graphics.DrawArc(bluePen, outerRect, 300, 60);
 
-                image.Save();
+                canvas.Save();
             }
         }
         catch (Exception ex)
@@ -66,9 +59,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a BMP gauge chart for a dashboard without using external graphics tools.
- * 2. When you want to programmatically draw a semi‑circular speedometer‑style indicator for an embedded device UI.
- * 3. When you must create tick marks around a half‑circle arc to represent measurement scales in a C# application.
- * 4. When you require a lightweight image file (BMP) that can be saved directly to disk for later printing or reporting.
- * 5. When you are building a custom gauge component and need to render the background arcs and markers using Aspose.Imaging in .NET.
+ * 1. When you need to generate a lightweight BMP image that visualizes a speedometer‑style gauge for an embedded dashboard.
+ * 2. When you want to programmatically draw colored arc segments to represent different value ranges (e.g., low, medium, high) in a monitoring UI.
+ * 3. When you require a server‑side solution to create semi‑circular gauge indicators without relying on external graphics libraries.
+ * 4. When you need to export a custom gauge as a BMP file for legacy systems that only support the BMP format.
+ * 5. When you are building a reporting tool that includes semi‑circular progress indicators rendered directly in C#.
  */

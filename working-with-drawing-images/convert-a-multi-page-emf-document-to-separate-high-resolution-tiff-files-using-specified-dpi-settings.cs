@@ -1,16 +1,15 @@
-// HOW-TO: Convert Multi-Page EMF to High-Resolution TIFF Files in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert Multi-Page EMF To High-Resolution TIFF Files In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Emf;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
 
 class Program
@@ -20,8 +19,7 @@ class Program
         try
         {
             string inputPath = "input.emf";
-            string outputDir = "output";
-            int dpi = 300;
+            string outputDirectory = "output";
 
             if (!File.Exists(inputPath))
             {
@@ -29,24 +27,33 @@ class Program
                 return;
             }
 
-            using (Image emfImage = Image.Load(inputPath))
-            {
-                int pageCount = 1;
-                if (emfImage is IMultipageImage multipage)
-                {
-                    pageCount = multipage.PageCount;
-                }
+            Directory.CreateDirectory(outputDirectory);
 
-                for (int i = 0; i < pageCount; i++)
+            using (Image image = Image.Load(inputPath))
+            {
+                if (image is IMultipageImage multipage)
                 {
-                    string outputPath = Path.Combine(outputDir, $"page_{i + 1}.tif");
+                    for (int i = 0; i < multipage.PageCount; i++)
+                    {
+                        string outputPath = Path.Combine(outputDirectory, $"page_{i + 1}.tif");
+                        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                        TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
+                        tiffOptions.ResolutionSettings = new ResolutionSetting(300, 300);
+                        tiffOptions.MultiPageOptions = new MultiPageOptions(new IntRange(i, 1));
+
+                        image.Save(outputPath, tiffOptions);
+                    }
+                }
+                else
+                {
+                    string outputPath = Path.Combine(outputDirectory, "output.tif");
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                     TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
-                    tiffOptions.ResolutionSettings = new ResolutionSetting(dpi, dpi);
-                    tiffOptions.MultiPageOptions = new MultiPageOptions(new IntRange(i, 1));
+                    tiffOptions.ResolutionSettings = new ResolutionSetting(300, 300);
 
-                    emfImage.Save(outputPath, tiffOptions);
+                    image.Save(outputPath, tiffOptions);
                 }
             }
         }
@@ -59,9 +66,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to extract each page of a vector EMF report and save them as printable TIFF images at 300 dpi for archiving.
- * 2. When a document workflow requires converting multi-page engineering diagrams from EMF to separate high-resolution TIFF files for inclusion in PDF portfolios.
- * 3. When an application must generate rasterized TIFF pages from a multi-page EMF to support downstream image processing or OCR at a specific DPI.
- * 4. When a batch process has to split a multi-page EMF file into individual TIFF files for use in a content management system that only accepts TIFF format.
- * 5. When you need to preserve the original page layout while converting EMF graphics to TIFF with custom resolution settings for high-quality printing.
+ * 1. When you need to split a multi‑page vector EMF report into individual high‑resolution TIFF images for printing or archival.
+ * 2. When a document‑management system requires each page of an EMF diagram to be saved as a 300 dpi TIFF for compatibility with legacy scanners.
+ * 3. When generating raster previews of each EMF page at a specific DPI for a web gallery or e‑learning platform.
+ * 4. When converting EMF drawings exported from CAD software into separate TIFF files to meet regulatory submission standards that demand raster images.
+ * 5. When automating batch processing of EMF files to create page‑by‑page TIFFs with consistent resolution for OCR or image‑analysis pipelines.
  */

@@ -3,14 +3,13 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Svg;
 
 class Program
 {
@@ -18,9 +17,8 @@ class Program
     {
         try
         {
-            string baseDir = Directory.GetCurrentDirectory();
-            string inputPath = Path.Combine(baseDir, "Input", "input.svg");
-            string outputPath = Path.Combine(baseDir, "Output", "output.pdf");
+            string inputPath = Path.Combine("Input", "sample.svg");
+            string outputPath = Path.Combine("Output", "sample.pdf");
 
             if (!File.Exists(inputPath))
             {
@@ -32,18 +30,14 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                SvgImage svgImage = (SvgImage)image;
-
-                var rasterOptions = new VectorRasterizationOptions
-                {
-                    BackgroundColor = Color.White,
-                    PageWidth = svgImage.Width,
-                    PageHeight = svgImage.Height
-                };
-
                 var pdfOptions = new PdfOptions
                 {
-                    VectorRasterizationOptions = rasterOptions
+                    VectorRasterizationOptions = new SvgRasterizationOptions
+                    {
+                        BackgroundColor = Color.White,
+                        PageWidth = image.Width,
+                        PageHeight = image.Height
+                    }
                 };
 
                 image.Save(outputPath, pdfOptions);
@@ -58,9 +52,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a web application needs to generate printable PDF documents from user‑uploaded SVG graphics while preserving font appearance.
- * 2. When an automated reporting tool must batch‑convert SVG charts into PDF files that are compatible with PDF‑1.7 viewers.
- * 3. When a desktop utility has to create PDF invoices from vector logos stored as SVG, ensuring the fonts are embedded for reliable rendering.
- * 4. When a CI/CD pipeline needs to validate that SVG assets render correctly in PDF format for compliance documentation.
- * 5. When a mobile backend service converts SVG icons to PDFs for inclusion in downloadable e‑books that require embedded fonts.
+ * 1. When you need to generate a print‑ready PDF from an SVG logo while preserving vector quality and embedding fonts for consistent rendering across devices.
+ * 2. When a web application must convert user‑uploaded SVG diagrams to PDF files that comply with PDF 1.7 standards for archival or legal purposes.
+ * 3. When automating batch processing of SVG assets to create PDF catalogs, ensuring each page matches the original SVG dimensions and background color.
+ * 4. When integrating Aspose.Imaging into a C# service that transforms scalable graphics into PDFs for downstream workflows such as e‑signature or document management systems.
+ * 5. When you want to programmatically create PDFs from SVG icons in a desktop tool, guaranteeing that the output files are compatible with PDF viewers that require version 1.7 compliance.
  */

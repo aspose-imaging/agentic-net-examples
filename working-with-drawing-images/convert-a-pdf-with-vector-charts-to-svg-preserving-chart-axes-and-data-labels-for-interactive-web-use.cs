@@ -1,9 +1,9 @@
-// HOW-TO: Convert PDF Chart to SVG with Vector Preservation in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert PDF With Vector Charts To SVG In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-13
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,8 +17,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input\\chart.pdf";
-            string outputPath = "Output\\chart.svg";
+            string inputPath = Path.Combine("Input", "input.pdf");
+            string outputPath = Path.Combine("Output", "output.svg");
 
             if (!File.Exists(inputPath))
             {
@@ -29,8 +29,9 @@ class Program
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
             using (Image image = Image.Load(inputPath))
+            using (SvgOptions options = new SvgOptions())
             {
-                image.Save(outputPath, new SvgOptions());
+                image.Save(outputPath, options);
             }
         }
         catch (Exception ex)
@@ -42,9 +43,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to embed a PDF‑generated chart into a responsive web page without losing vector quality, you can convert the PDF to SVG using C# and Aspose.Imaging.
- * 2. When an analytics dashboard requires scalable chart graphics that retain axis lines and data labels for zooming and panning, this code transforms the source PDF into an interactive SVG.
- * 3. When you must automate the migration of legacy PDF reports to modern HTML5 visualizations, the snippet extracts the vector chart and saves it as SVG for seamless integration.
- * 4. When a mobile app needs lightweight, resolution‑independent chart assets, converting the PDF chart to SVG via C# reduces file size while preserving all vector elements.
- * 5. When a content management system stores charts as PDFs but the front‑end expects SVG for CSS styling and scripting, this code programmatically performs the format conversion.
+ * 1. When you need to display PDF‑generated charts on a web page without losing vector quality, you can convert the PDF to SVG using C# and Aspose.Imaging.
+ * 2. When an analytics dashboard requires scalable chart graphics that can be styled with CSS, converting PDF charts to SVG enables interactive manipulation in the browser.
+ * 3. When you want to embed PDF chart images in responsive emails or mobile apps while preserving axes and data labels, converting them to SVG ensures crisp rendering at any size.
+ * 4. When automating a reporting pipeline that outputs PDFs, you can transform the chart pages to SVG for faster client‑side rendering and zooming.
+ * 5. When migrating legacy PDF reports to a modern web portal, converting the vector charts to SVG allows you to reuse the same data labels and axis information in HTML5 visualizations.
  */

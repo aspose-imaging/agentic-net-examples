@@ -1,9 +1,9 @@
-// HOW-TO: Draw an Off‑Center Oval on a BMP Image Using Aspose.Imaging C# (Aspose.Imaging for .NET)
+// HOW-TO: Draw an Off‑Center Oval on a BMP Image Using C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,22 +17,25 @@ class Program
 {
     static void Main(string[] args)
     {
+        string outputPath = "output/output.bmp";
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
         try
         {
-            string outputPath = "output.bmp";
-
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
-
             BmpOptions options = new BmpOptions();
             options.Source = new FileCreateSource(outputPath, false);
 
-            using (Image image = Image.Create(options, 400, 300))
+            int width = 400;
+            int height = 300;
+
+            using (Image image = Image.Create(options, width, height))
             {
                 Graphics graphics = new Graphics(image);
-                graphics.Clear(Aspose.Imaging.Color.White);
+                graphics.Clear(Color.White);
 
-                Pen pen = new Pen(Aspose.Imaging.Color.Blue, 5);
-                graphics.DrawEllipse(pen, 100, 50, 200, 100);
+                Pen pen = new Pen(Color.Blue, 3);
+                graphics.DrawEllipse(pen, 50, 30, 200, 100);
 
                 image.Save();
             }
@@ -46,9 +49,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to programmatically generate a BMP diagram that highlights a specific region with an off‑center oval using Aspose.Imaging in C#.
- * 2. When creating custom graphics for a Windows desktop application that requires drawing shapes with precise coordinates on a bitmap canvas via the Graphics.DrawEllipse overload.
- * 3. When exporting annotated screenshots to BMP format for legacy systems that only accept uncompressed bitmap files, and you need to draw an ellipse to mark areas.
- * 4. When automating the production of printable assets where a blue oval must be placed at a specific offset to align with pre‑cut templates in a BMP file.
- * 5. When building a server‑side image service that draws dynamic shapes, such as an off‑center ellipse, onto BMP images for on‑the‑fly charting.
+ * 1. When you need to programmatically generate a BMP diagram that highlights a specific region with an off‑center blue oval, such as marking a sensor area in an industrial report.
+ * 2. When creating custom thumbnails for a document management system and you want to overlay an ellipse to indicate a focus area without centering it.
+ * 3. When building a Windows desktop application that draws diagnostic graphics on a bitmap canvas, using Aspose.Imaging to render an ellipse at precise coordinates.
+ * 4. When automating the production of printable assets where a non‑central oval must be placed on a white background for branding or watermark purposes.
+ * 5. When testing image‑processing pipelines and you require a simple BMP file containing a known off‑center shape to verify shape detection algorithms.
  */

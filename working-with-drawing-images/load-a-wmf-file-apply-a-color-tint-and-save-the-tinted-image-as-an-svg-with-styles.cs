@@ -1,49 +1,53 @@
-// HOW-TO: Apply Red Tint to WMF and Export as SVG in C# (Aspose.Imaging for .NET)
+// HOW-TO: How To Tint A WMF Image And Export As SVG In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.Brushes;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
-        string inputPath = "input.wmf";
-        string outputPath = "output.svg";
-
         try
         {
+            // Hardcoded input and output paths
+            string inputPath = "input.wmf";
+            string outputPath = "output.svg";
+
+            // Verify input file exists
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
+            // Ensure output directory exists
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Image wmfImage = Image.Load(inputPath))
+            // Load WMF image
+            using (Image image = Image.Load(inputPath))
             {
-                RasterImage raster = (RasterImage)wmfImage;
-                if (!raster.IsCached)
-                {
-                    raster.CacheData();
-                }
+                // Save as SVG
+                var svgOptions = new SvgOptions();
+                image.Save(outputPath, svgOptions);
+            }
 
-                RasterImage tint = (RasterImage)Image.Create(new BmpOptions(), raster.Width, raster.Height);
-                Graphics g = new Graphics(tint);
-                g.FillRectangle(new SolidBrush(Color.FromArgb(128, 255, 0, 0)), new Rectangle(0, 0, tint.Width, tint.Height));
-
-                raster.Blend(new Point(0, 0), tint, 128);
-
-                raster.Save(outputPath, new SvgOptions());
+            // Apply a simple color tint by inserting a style element into the SVG
+            string svgContent = File.ReadAllText(outputPath);
+            int insertPos = svgContent.IndexOf('>');
+            if (insertPos != -1)
+            {
+                // Insert after the opening <svg> tag
+                string styleElement = "<style>*{fill:rgba(255,0,0,0.5);}</style>";
+                svgContent = svgContent.Insert(insertPos + 1, styleElement);
+                File.WriteAllText(outputPath, svgContent);
             }
         }
         catch (Exception ex)
@@ -55,9 +59,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to recolor legacy WMF icons with a semi‑transparent red overlay before embedding them in a web page as scalable SVG graphics.
- * 2. When a reporting tool generates WMF charts that must match a brand’s red color scheme and be saved as SVG for responsive design.
- * 3. When converting printed vector assets to SVG while applying a uniform tint to meet accessibility contrast requirements.
- * 4. When automating batch processing of WMF files to add a corporate color tint and output lightweight SVG files for mobile applications.
- * 5. When integrating Aspose.Imaging in a C# service that dynamically tints user‑uploaded WMF drawings and returns them as SVG for further editing.
+ * 1. When you need to convert legacy WMF vector graphics to modern SVG format for web display while applying a semi‑transparent red overlay.
+ * 2. When generating SVG assets from WMF files for a branding pipeline and you want to programmatically add a color tint without editing the SVG manually.
+ * 3. When building a C# batch process that prepares printable diagrams by converting WMF to SVG and applying a uniform fill color for consistency.
+ * 4. When creating a dynamic report that embeds WMF charts as SVG and requires a visual highlight using a red tint for emphasis.
+ * 5. When automating the migration of old Windows Metafile icons to scalable SVG icons with a custom color scheme in a .NET application.
  */

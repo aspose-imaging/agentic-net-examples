@@ -1,9 +1,9 @@
-// HOW-TO: Create a BMP Traffic Light Icon with Stacked Circles in C# (Aspose.Imaging for .NET)
+// HOW-TO: Create a Traffic Light BMP Image with Stacked Colored Circles in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,8 +11,8 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Bmp;
-using Aspose.Imaging.Sources;
 using Aspose.Imaging.Brushes;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -21,64 +21,42 @@ class Program
         try
         {
             string outputPath = "output/traffic_light.bmp";
-
-            // Ensure output directory exists
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            // Define image dimensions
             int circleRadius = 30;
             int circleDiameter = circleRadius * 2;
             int spacing = 10;
-            int width = 80;
-            int height = (circleDiameter * 3) + (spacing * 2) + 20; // extra padding
+            int width = circleDiameter + 20;
+            int height = circleDiameter * 3 + spacing * 2 + 20;
 
-            // Create BMP image bound to output file
             BmpOptions bmpOptions = new BmpOptions();
             bmpOptions.Source = new FileCreateSource(outputPath, false);
             using (Image image = Image.Create(bmpOptions, width, height))
             {
-                // Initialize graphics
                 Graphics graphics = new Graphics(image);
-                graphics.Clear(Color.Black);
+                graphics.Clear(Aspose.Imaging.Color.Black);
 
-                // Draw traffic light housing
-                using (SolidBrush housingBrush = new SolidBrush(Color.DarkGray))
+                Pen pen = new Pen(Aspose.Imaging.Color.White, 2);
+                int centerX = width / 2;
+                int startY = 10 + circleRadius;
+
+                Aspose.Imaging.Color[] colors = new Aspose.Imaging.Color[]
                 {
-                    graphics.FillRectangle(housingBrush, new Rectangle(10, 10, width - 20, height - 20));
+                    Aspose.Imaging.Color.Red,
+                    Aspose.Imaging.Color.Yellow,
+                    Aspose.Imaging.Color.Lime
+                };
+
+                for (int i = 0; i < 3; i++)
+                {
+                    int centerY = startY + i * (circleDiameter + spacing);
+                    using (SolidBrush brush = new SolidBrush(colors[i]))
+                    {
+                        graphics.FillEllipse(brush, centerX - circleRadius, centerY - circleRadius, circleDiameter, circleDiameter);
+                    }
+                    graphics.DrawEllipse(pen, centerX - circleRadius, centerY - circleRadius, circleDiameter, circleDiameter);
                 }
 
-                // Pen for circle outlines
-                Pen outlinePen = new Pen(Color.Black, 2);
-
-                // Positions for circles
-                int startX = (width / 2) - circleRadius;
-                int startY = 20;
-
-                // Red light
-                using (SolidBrush redBrush = new SolidBrush(Color.Red))
-                {
-                    Rectangle redRect = new Rectangle(startX, startY, circleDiameter, circleDiameter);
-                    graphics.FillEllipse(redBrush, redRect);
-                    graphics.DrawEllipse(outlinePen, redRect);
-                }
-
-                // Yellow light
-                using (SolidBrush yellowBrush = new SolidBrush(Color.Yellow))
-                {
-                    Rectangle yellowRect = new Rectangle(startX, startY + circleDiameter + spacing, circleDiameter, circleDiameter);
-                    graphics.FillEllipse(yellowBrush, yellowRect);
-                    graphics.DrawEllipse(outlinePen, yellowRect);
-                }
-
-                // Green light
-                using (SolidBrush greenBrush = new SolidBrush(Color.Lime))
-                {
-                    Rectangle greenRect = new Rectangle(startX, startY + (circleDiameter + spacing) * 2, circleDiameter, circleDiameter);
-                    graphics.FillEllipse(greenBrush, greenRect);
-                    graphics.DrawEllipse(outlinePen, greenRect);
-                }
-
-                // Save the image (output already bound)
                 image.Save();
             }
         }
@@ -91,9 +69,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to programmatically generate a simple traffic‑light BMP image for a dashboard or simulation without relying on pre‑made assets.
- * 2. When you want to create a custom icon that can be saved as a BMP file and used in legacy Windows applications or shortcuts.
- * 3. When you require a lightweight, three‑circle traffic signal graphic for printing or low‑resolution displays in a .NET project.
- * 4. When you are teaching or learning how to draw shapes, fill brushes, and use pens with Aspose.Imaging in C#.
- * 5. When you must produce a traffic‑light symbol on the fly for automated reports, status monitors, or IoT device visualizations.
+ * 1. When you need to generate a simple traffic‑light icon as a BMP file for a Windows desktop application’s status indicator.
+ * 2. When you want to programmatically draw colored circles on a bitmap to create custom UI symbols without using external image editors.
+ * 3. When you are building a simulation or game that requires dynamically generated traffic‑light graphics at runtime in C#.
+ * 4. When you need to produce a low‑size BMP asset for embedded systems that only support basic bitmap formats.
+ * 5. When you are automating the creation of batch‑processed traffic‑light icons for documentation or testing visual‑recognition algorithms.
  */

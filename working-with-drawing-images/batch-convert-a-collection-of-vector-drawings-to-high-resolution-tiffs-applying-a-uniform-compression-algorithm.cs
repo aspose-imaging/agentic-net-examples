@@ -1,18 +1,15 @@
-// HOW-TO: Batch Convert Vector Drawings to High‑Resolution Compressed TIFF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert Vector Drawings to High-Resolution LZW TIFF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Linq;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
-using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -38,7 +35,7 @@ class Program
 
             string[] files = Directory.GetFiles(inputDirectory, "*.*");
 
-            foreach (var inputPath in files)
+            foreach (string inputPath in files)
             {
                 if (!File.Exists(inputPath))
                 {
@@ -46,22 +43,14 @@ class Program
                     return;
                 }
 
-                string outputFileName = Path.GetFileNameWithoutExtension(inputPath) + ".tif";
-                string outputPath = Path.Combine(outputDirectory, outputFileName);
+                string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".tiff");
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                using (Image image = Image.Load(inputPath))
+                using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
                 {
-                    TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.TiffLzwRgb);
-                    tiffOptions.Compression = TiffCompressions.Lzw;
-                    tiffOptions.VectorRasterizationOptions = new VectorRasterizationOptions
-                    {
-                        BackgroundColor = Color.White,
-                        PageWidth = image.Width,
-                        PageHeight = image.Height
-                    };
-                    tiffOptions.Source = new FileCreateSource(outputPath, false);
-                    image.Save(outputPath, tiffOptions);
+                    var options = new TiffOptions(TiffExpectedFormat.TiffLzwRgb);
+                    options.ResolutionSettings = new Aspose.Imaging.ResolutionSetting(300, 300);
+                    image.Save(outputPath, options);
                 }
             }
         }
@@ -74,9 +63,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a CAD system needs to archive thousands of SVG or DWG files as lossless, high‑resolution TIFFs with LZW compression for long‑term storage.
- * 2. When an e‑learning platform must generate printable TIFF images from vector lesson diagrams to ensure consistent page layout and reduced file size.
- * 3. When a medical imaging workflow converts vector‑based anatomical illustrations into high‑resolution TIFFs for inclusion in patient reports while minimizing storage space.
- * 4. When a publishing house batch‑processes Illustrator files into TIFFs with uniform compression to meet printer specifications and streamline file management.
- * 5. When a GIS application exports map vector layers to compressed TIFFs for fast loading in legacy systems that only support raster formats.
+ * 1. When an engineering team needs to archive dozens of CAD or SVG schematics as lossless, searchable TIFFs for long‑term storage.
+ * 2. When a publishing workflow requires converting vector illustrations to 300 dpi TIFFs with LZW compression before sending them to a print shop.
+ * 3. When a medical imaging system must transform vector‑based anatomical diagrams into high‑resolution TIFF files for integration with PACS archives.
+ * 4. When a document management solution needs to batch‑process incoming vector files and store them as compressed TIFFs to reduce disk usage.
+ * 5. When an OCR pipeline needs uniform 300 dpi TIFF inputs generated from various vector formats to improve text recognition accuracy.
  */
