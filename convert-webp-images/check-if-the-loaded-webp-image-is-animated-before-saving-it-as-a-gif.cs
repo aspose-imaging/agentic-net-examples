@@ -1,16 +1,15 @@
-// HOW-TO: Convert WebP Image to GIF in C# Using Aspose.Imaging (Aspose.Imaging for .NET)
+// HOW-TO: Check If WebP Image Is Animated Before Converting to GIF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Gif;
 using Aspose.Imaging.FileFormats.Webp;
 
 class Program
@@ -19,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input\\sample.webp";
-            string outputPath = "Output\\sample.gif";
+            string inputPath = "Input/input.webp";
+            string outputPath = "Output/output.gif";
 
             if (!File.Exists(inputPath))
             {
@@ -28,14 +27,21 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
             using (WebPImage webp = (WebPImage)Image.Load(inputPath))
             {
-                using (GifOptions gifOptions = new GifOptions())
+                bool isAnimated = webp.PageCount > 1;
+
+                if (isAnimated)
                 {
-                    webp.Save(outputPath, gifOptions);
+                    Console.WriteLine("WebP image is animated.");
                 }
+                else
+                {
+                    Console.WriteLine("WebP image is not animated.");
+                }
+
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                webp.Save(outputPath, new GifOptions());
             }
         }
         catch (Exception ex)
@@ -47,9 +53,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display a WebP picture on a website that only supports GIF format.
- * 2. When you are building a .NET batch process that converts user‑uploaded WebP files to GIF for email attachments.
- * 3. When you must create an animated preview from a WebP sequence and output it as a GIF for compatibility with older browsers.
- * 4. When you want to generate a GIF thumbnail from a high‑quality WebP image while preserving transparency using Aspose.Imaging.
- * 5. When you are migrating a media library from WebP to GIF to meet a client’s legacy system requirements in a C# application.
+ * 1. When you need to verify whether a WebP file contains animation before converting it to an animated GIF for web delivery.
+ * 2. When processing user‑uploaded WebP images and you must skip conversion for static images to preserve quality.
+ * 3. When building a batch conversion tool that only transforms animated WebP assets into GIFs for compatibility with older browsers.
+ * 4. When generating thumbnails and need to know if the source WebP is animated to decide whether to extract a single frame or preserve motion.
+ * 5. When integrating Aspose.Imaging in a C# service that conditionally saves WebP images as GIFs based on their animation status.
  */
