@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,8 +11,6 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Png;
-using Aspose.Imaging.FileFormats.Tiff;
-using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -20,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = "input.tif";
-            string outputPath = "output.png";
+            string inputPath = "Input\\sample.tif";
+            string outputPath = "Output\\result.png";
 
             if (!File.Exists(inputPath))
             {
@@ -34,14 +32,15 @@ class Program
             using (Image image = Image.Load(inputPath))
             {
                 RasterImage raster = (RasterImage)image;
-                raster.AdjustContrast(0.5f);
-                raster.Dither(DitheringMethod.FloydSteinbergDithering, 8);
-
-                PngOptions pngOptions = new PngOptions
+                if (!raster.IsCached)
                 {
-                    Source = new FileCreateSource(outputPath, false)
-                };
+                    raster.CacheData();
+                }
 
+                raster.AdjustContrast(0.5f);
+                raster.Dither(DitheringMethod.FloydSteinbergDithering, 1);
+
+                PngOptions pngOptions = new PngOptions();
                 image.Save(outputPath, pngOptions);
             }
         }
@@ -54,9 +53,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to improve the visual clarity of a scanned TIFF document before converting it to a web‑friendly PNG.
- * 2. When you want to reduce the file size of a high‑resolution TIFF by applying contrast adjustment and Floyd‑Steinberg dithering for efficient PNG output.
- * 3. When preparing archival images for display on low‑color‑depth devices, you can adjust contrast and dither the TIFF to an 8‑bit PNG.
- * 4. When automating a batch process that converts medical imaging TIFFs to PNGs with consistent contrast and dithering for better diagnostic viewing.
- * 5. When integrating image preprocessing into a C# application that requires TIFF to PNG conversion with enhanced contrast and ordered dithering for print‑ready graphics.
+ * 1. When you need to improve the visual clarity of a scanned TIFF document and convert it to a smaller PNG for web display, you can adjust its contrast and apply Floyd‑Steinberg dithering with Aspose.Imaging in C#.
+ * 2. When preparing legacy medical imaging files in TIFF format for inclusion in a mobile app, you may want to boost contrast and reduce color depth using dithering before saving them as PNGs.
+ * 3. When automating a batch workflow that converts high‑resolution TIFF graphics to PNG thumbnails with enhanced contrast and ordered dithering to preserve detail, this code provides a simple solution.
+ * 4. When integrating image preprocessing into a document‑management system that requires TIFF files to be normalized and compressed as PNGs with consistent visual quality, adjusting contrast and applying Floyd‑Steinberg dithering is essential.
+ * 5. When creating printable assets from TIFF source images where you need to increase contrast and simulate a limited‑color palette before exporting to PNG for downstream design tools, this approach works well.
  */
