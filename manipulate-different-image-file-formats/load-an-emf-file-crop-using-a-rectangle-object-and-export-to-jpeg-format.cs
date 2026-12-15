@@ -1,45 +1,48 @@
-// HOW-TO: Crop EMF Image to JPEG with Specific Rectangle in C# (Aspose.Imaging for .NET)
+// HOW-TO: Crop A Specific Area Of An EMF File And Export To JPEG Using C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging;
 using Aspose.Imaging.FileFormats.Emf;
-using Aspose.Imaging.Sources;
+using Aspose.Imaging.ImageOptions;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
-        string inputPath = "input.emf";
-        string outputPath = "output.jpg";
-
-        if (!File.Exists(inputPath))
-        {
-            Console.Error.WriteLine($"File not found: {inputPath}");
-            return;
-        }
-
-        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
         try
         {
-            using (EmfImage emf = (EmfImage)Aspose.Imaging.Image.Load(inputPath))
+            string inputPath = "input.emf";
+            string outputPath = "output\\cropped.jpg";
+
+            if (!File.Exists(inputPath))
             {
-                Aspose.Imaging.Rectangle rect = new Aspose.Imaging.Rectangle(10, 10, 200, 150);
-                emf.Crop(rect);
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
 
-                JpegOptions jpegOptions = new JpegOptions
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            using (Image img = Image.Load(inputPath))
+            {
+                EmfImage emfImage = img as EmfImage;
+                if (emfImage == null)
                 {
-                    Source = new FileCreateSource(outputPath, false)
-                };
+                    Console.Error.WriteLine("Loaded image is not an EMF file.");
+                    return;
+                }
 
-                emf.Save(outputPath, jpegOptions);
+                var rect = new Rectangle(10, 10, 200, 200);
+                emfImage.Crop(rect);
+
+                var jpegOptions = new JpegOptions();
+                emfImage.Save(outputPath, jpegOptions);
             }
         }
         catch (Exception ex)
@@ -51,9 +54,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to extract a portion of a vector EMF diagram and deliver it as a lightweight JPEG for web preview.
- * 2. When a reporting tool generates charts as EMF files and you must crop the chart area before embedding it in an email as a JPEG image.
- * 3. When an automated batch process has to convert legacy EMF assets to JPEG thumbnails of a defined size for a mobile app.
- * 4. When a document conversion service must remove margins from EMF drawings and save the result in JPEG format for PDF generation.
- * 5. When a GIS application stores map symbols in EMF and you need to clip a specific region and export it as a JPEG for use in a dashboard.
+ * 1. When you need to extract a portion of a vector‑based EMF diagram and deliver it as a lightweight JPEG for web preview.
+ * 2. When generating thumbnails of selected regions from EMF reports to embed in email summaries.
+ * 3. When converting cropped sections of legacy Windows Metafile graphics into JPEG for inclusion in PDF documents.
+ * 4. When automating batch processing of EMF assets to create region‑specific JPEG assets for mobile applications.
+ * 5. When isolating a logo or symbol from an EMF file and saving it as a JPEG for use in marketing materials.
  */
