@@ -1,9 +1,9 @@
-// HOW-TO: Rotate CorelDRAW CDR File 90 Degrees And Save As PDF In C# (Aspose.Imaging for .NET)
+// HOW-TO: Rotate CorelDRAW CDR 90 Degrees Clockwise and Save as PDF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -20,7 +20,7 @@ namespace CorelDrawRotateToPdf
             try
             {
                 string inputPath = "input.cdr";
-                string outputPath = "output/output.pdf";
+                string outputPath = "output.pdf";
 
                 if (!File.Exists(inputPath))
                 {
@@ -28,10 +28,11 @@ namespace CorelDrawRotateToPdf
                     return;
                 }
 
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? string.Empty);
+
                 using (Image image = Image.Load(inputPath))
                 {
                     image.RotateFlip(RotateFlipType.Rotate90FlipNone);
-                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
                     image.Save(outputPath, new PdfOptions());
                 }
             }
@@ -45,9 +46,9 @@ namespace CorelDrawRotateToPdf
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to automatically re‑orient a CorelDRAW design before generating a printable PDF for a marketing brochure.
- * 2. When a batch process must convert legacy .cdr artwork into PDF while ensuring the page is rotated to match portrait layout requirements.
- * 3. When an application integrates with a document management system and must store rotated CorelDRAW drawings as searchable PDF files.
- * 4. When a web service receives user‑uploaded CDR files and must rotate them clockwise to correct orientation before delivering PDF previews.
- * 5. When a CI/CD pipeline validates design assets by rotating them and exporting to PDF to verify visual consistency across platforms.
+ * 1. When an automated workflow must convert rotated CorelDRAW designs into printable PDF documents.
+ * 2. When a batch process needs to correct the orientation of CDR files before archiving them as PDFs.
+ * 3. When a web service receives CDR uploads and must present them as landscape‑oriented PDFs to end users.
+ * 4. When a desktop application has to generate PDF reports from CorelDRAW assets that were created in portrait mode.
+ * 5. When a migration script has to standardize the layout of legacy CDR drawings by rotating them and storing them in PDF format.
  */
