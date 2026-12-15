@@ -1,14 +1,13 @@
-// HOW-TO: Convert DjVu Pages To 32‑Bit BMP Images In C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert DjVu Document Pages To 32‑Bit BMP Images In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Djvu;
 
@@ -18,8 +17,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input\\sample.djvu";
-            string outputDir = "Output";
+            string inputPath = "input.djvu";
+            string outputDir = "output";
 
             if (!File.Exists(inputPath))
             {
@@ -29,15 +28,16 @@ class Program
 
             Directory.CreateDirectory(outputDir);
 
-            using (DjvuImage djvu = (DjvuImage)Image.Load(inputPath))
+            using (DjvuImage djvu = (DjvuImage)Aspose.Imaging.Image.Load(inputPath))
             {
-                int pageCount = djvu.PageCount;
+                int pageCount = djvu.Pages.Length;
                 for (int i = 0; i < pageCount; i++)
                 {
                     string outputPath = Path.Combine(outputDir, $"page_{i + 1}.bmp");
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                     BmpOptions bmpOptions = new BmpOptions();
+                    bmpOptions.BitsPerPixel = 32;
                     bmpOptions.MultiPageOptions = new DjvuMultiPageOptions(i);
 
                     djvu.Save(outputPath, bmpOptions);
@@ -53,9 +53,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to extract each page of a multi‑page DjVu file and save them as high‑color‑depth BMP files for further processing in Windows applications.
- * 2. When a document archiving system requires converting scanned DjVu documents into BMP format to preserve image quality before printing.
- * 3. When a graphics pipeline must batch‑convert DjVu pages to 32‑bit BMPs to feed into a legacy image analysis tool that only accepts BMP input.
- * 4. When you are building a .NET service that generates thumbnail previews by first converting DjVu pages to BMP and then resizing them.
- * 5. When you need to programmatically split a DjVu ebook into individual BMP images for use in a custom e‑learning platform.
+ * 1. When you need to extract each page of a multi‑page DjVu file as high‑color BMP files for legacy Windows applications.
+ * 2. When a workflow requires converting scanned DjVu documents to 32‑bit BMPs to preserve transparency and color depth before further image processing.
+ * 3. When integrating Aspose.Imaging into a C# service that archives DjVu pages as BMPs for compatibility with software that only reads BMP format.
+ * 4. When preparing DjVu pages for printing on devices that accept only BMP files with a specific bits‑per‑pixel setting.
+ * 5. When automating batch conversion of DjVu archives to BMP images to enable pixel‑accurate analysis in .NET image‑analysis tools.
  */
