@@ -1,9 +1,9 @@
-// HOW-TO: Convert WebP Image to BMP with Original Color Profile in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert WebP Image To BMP While Preserving Color Profile In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -13,12 +13,12 @@ using Aspose.Imaging.ImageOptions;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string inputPath = Path.Combine("Input", "image.webp");
-            string outputPath = Path.Combine("Output", "image.bmp");
+            string inputPath = "input.webp";
+            string outputPath = "output.bmp";
 
             if (!File.Exists(inputPath))
             {
@@ -43,9 +43,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display a WebP graphic in a legacy Windows application that only supports BMP files.
- * 2. When you must preserve the original color profile and resolution while converting images for printing workflows.
- * 3. When an automated batch process converts user‑uploaded WebP photos to BMP for compatibility with third‑party image analysis tools.
- * 4. When you are preparing assets for a game engine that requires BMP textures but receives source images in WebP format.
- * 5. When you need to generate BMP thumbnails from WebP files for a file‑explorer preview that cannot render WebP.
+ * 1. When you need to transform a WebP graphic into a BMP file for legacy Windows applications that only accept BMP.
+ * 2. When you must retain the original image’s color profile and resolution while converting formats for printing workflows.
+ * 3. When an automated batch process has to convert user‑uploaded WebP images to BMP for compatibility with a third‑party SDK.
+ * 4. When you are preparing assets for a game engine that requires BMP textures but receives source images in WebP.
+ * 5. When you need to verify that a WebP image can be opened and saved as BMP without data loss in a C# unit test.
  */
