@@ -1,14 +1,13 @@
-// HOW-TO: Apply Median Filter to JPEG Images in C# Blazor WebAssembly (Aspose.Imaging for .NET)
+// HOW-TO: Apply Median Filter to JPEG Image in C# with Aspose.Imaging (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Linq;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.ImageFilters.FilterOptions;
@@ -18,30 +17,30 @@ class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.jpg";
+        string outputPath = "output.jpg";
+
         try
         {
-            string inputPath = "input.jpg";
-            string outputPath = "output.jpg";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            string outputDir = Path.GetDirectoryName(outputPath);
-            if (!string.IsNullOrEmpty(outputDir))
-            {
-                Directory.CreateDirectory(outputDir);
-            }
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
             using (RasterImage image = (RasterImage)Image.Load(inputPath))
             {
-                // Apply median filter with kernel size 3
                 image.Filter(image.Bounds, new MedianFilterOptions(3));
 
                 Source src = new FileCreateSource(outputPath, false);
-                JpegOptions options = new JpegOptions() { Source = src, Quality = 90 };
+                JpegOptions options = new JpegOptions()
+                {
+                    Source = src,
+                    Quality = 90
+                };
+
                 image.Save(outputPath, options);
             }
         }
@@ -54,9 +53,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to reduce salt‑and‑pepper noise in user‑uploaded JPEG photos directly in a Blazor WebAssembly app before saving them to the server.
- * 2. When you want to apply a lightweight client‑side median filter to improve image quality for preview thumbnails in a C# web application.
- * 3. When you must ensure consistent JPEG compression quality (e.g., 90) after noise reduction without round‑tripping through a backend service.
- * 4. When you are building an offline image editing tool in Blazor that lets users clean up scanned documents by smoothing pixel artifacts.
- * 5. When you require a simple C# solution to process and re‑encode uploaded pictures with a 3×3 kernel filter to meet UI performance constraints.
+ * 1. When a web app needs to reduce salt‑and‑pepper noise in user‑uploaded JPEG photos before displaying them in a Blazor WebAssembly UI.
+ * 2. When developers want to perform client‑side image smoothing with a median filter to improve visual quality without sending large files to the server.
+ * 3. When an e‑commerce site must automatically clean product images uploaded by sellers, preserving JPEG compression and setting a specific quality level.
+ * 4. When a photo‑editing tool built with C# and Aspose.Imaging requires fast, in‑browser noise reduction for images captured on mobile devices.
+ * 5. When a document management system needs to preprocess scanned JPEG pages in the browser to enhance readability before saving them to storage.
  */
