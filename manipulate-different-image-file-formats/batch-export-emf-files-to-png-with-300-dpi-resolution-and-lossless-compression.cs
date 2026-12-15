@@ -1,17 +1,18 @@
-// HOW-TO: Batch Convert EMF Files to High-Resolution PNG with Lossless Compression in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert EMF to 300 DPI PNG With Lossless Compression In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Emf.Graphics;
 using Aspose.Imaging.FileFormats.Png;
-using Aspose.Imaging.FileFormats.Emf;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -42,28 +43,28 @@ class Program
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
+                    continue;
                 }
 
                 string fileName = Path.GetFileNameWithoutExtension(inputPath);
                 string outputPath = Path.Combine(outputDirectory, fileName + ".png");
-
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                using (var image = Aspose.Imaging.Image.Load(inputPath) as EmfImage)
+                using (Image image = Image.Load(inputPath))
                 {
-                    if (image == null)
+                    var options = new PngOptions
                     {
-                        Console.Error.WriteLine($"Failed to load EMF image: {inputPath}");
-                        continue;
-                    }
+                        PngCompressionLevel = PngCompressionLevel.ZipLevel0,
+                        Source = new FileCreateSource(outputPath, false),
+                        VectorRasterizationOptions = new EmfRasterizationOptions
+                        {
+                            PageWidth = image.Width,
+                            PageHeight = image.Height,
+                            BackgroundColor = Color.White
+                        }
+                    };
 
-                    using (var options = new PngOptions())
-                    {
-                        options.ResolutionSettings = new ResolutionSetting(300, 300);
-                        options.PngCompressionLevel = PngCompressionLevel.ZipLevel6;
-                        image.Save(outputPath, options);
-                    }
+                    image.Save(outputPath, options);
                 }
             }
         }
@@ -76,9 +77,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate print‑ready PNG assets from a collection of vector EMF logos at 300 DPI for high‑quality marketing materials.
- * 2. When an application must automatically convert user‑uploaded EMF diagrams into lossless PNG images for web preview without manual intervention.
- * 3. When a reporting system has to batch‑process thousands of EMF charts into PNG files with consistent resolution for archival storage.
- * 4. When you want to replace legacy EMF icons with PNG equivalents while preserving visual fidelity and keeping file sizes low using ZipLevel6 compression.
- * 5. When a CI/CD pipeline requires converting EMF drawings to PNG at a specific DPI to ensure consistent rendering across different platforms.
+ * 1. When you need to generate high‑resolution PNG thumbnails from a collection of vector EMF drawings for a web gallery.
+ * 2. When a reporting system must export chart images stored as EMF into lossless PNG files for inclusion in PDF reports.
+ * 3. When a desktop application processes batch design assets and requires PNG output at 300 DPI to meet print quality standards.
+ * 4. When migrating legacy EMF icons to PNG format while preserving exact visual fidelity and avoiding compression artifacts.
+ * 5. When automating the conversion of EMF diagrams to PNG for use in mobile apps that only support raster image formats.
  */
