@@ -1,9 +1,9 @@
-// HOW-TO: Extract JPEG EXIF Thumbnail and Compare Its Size to Original in C# (Aspose.Imaging for .NET)
+// HOW-TO: Extract JPEG EXIF Thumbnail and Compare Size with Original in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,15 +12,15 @@ using Aspose.Imaging;
 using Aspose.Imaging.FileFormats.Jpeg;
 using Aspose.Imaging.Exif;
 
-class Program
+namespace ExifThumbnailComparer
 {
-    static void Main()
+    class Program
     {
-        string inputPath = "input.jpg";
-        string outputPath = "thumbnail.jpg";
-
-        try
+        static void Main()
         {
+            string inputPath = "input.jpg";
+            string outputPath = "thumbnail.jpg";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -29,41 +29,61 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (JpegImage image = (JpegImage)Image.Load(inputPath))
+            try
             {
-                int originalWidth = image.Width;
-                int originalHeight = image.Height;
-                Console.WriteLine($"Original image dimensions: {originalWidth}x{originalHeight}");
-
-                ExifData exif = image.ExifData;
-                if (exif == null || exif.Thumbnail == null)
+                using (Image image = Image.Load(inputPath))
                 {
-                    Console.WriteLine("No EXIF thumbnail found.");
-                    return;
-                }
+                    JpegImage jpegImage = image as JpegImage;
+                    if (jpegImage == null)
+                    {
+                        Console.Error.WriteLine("The provided file is not a JPEG image.");
+                        return;
+                    }
 
-                using (Image thumbnail = exif.Thumbnail)
-                {
-                    int thumbWidth = thumbnail.Width;
-                    int thumbHeight = thumbnail.Height;
-                    Console.WriteLine($"EXIF thumbnail dimensions: {thumbWidth}x{thumbHeight}");
+                    int originalWidth = jpegImage.Width;
+                    int originalHeight = jpegImage.Height;
 
-                    thumbnail.Save(outputPath);
+                    ExifData exif = jpegImage.ExifData;
+                    if (exif == null || exif.Thumbnail == null)
+                    {
+                        Console.WriteLine("No EXIF thumbnail found in the image.");
+                        return;
+                    }
+
+                    using (Image thumbImage = exif.Thumbnail)
+                    {
+                        int thumbWidth = thumbImage.Width;
+                        int thumbHeight = thumbImage.Height;
+
+                        Console.WriteLine($"Original dimensions: {originalWidth}x{originalHeight}");
+                        Console.WriteLine($"Thumbnail dimensions: {thumbWidth}x{thumbHeight}");
+
+                        if (thumbWidth < originalWidth && thumbHeight < originalHeight)
+                        {
+                            Console.WriteLine("Thumbnail is smaller than the original image.");
+                        }
+                        else
+                        {
+                            Console.WriteLine("Thumbnail is not smaller than the original image.");
+                        }
+
+                        thumbImage.Save(outputPath);
+                    }
                 }
             }
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Error: {ex.Message}");
+            }
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to retrieve the embedded thumbnail from a JPEG photo to display a quick preview without loading the full‑size image.
- * 2. When you want to verify that the EXIF thumbnail dimensions match or differ from the original image for quality‑control or metadata validation.
- * 3. When you are building a photo‑gallery application that stores or serves the thumbnail separately to reduce bandwidth.
- * 4. When you need to save the EXIF thumbnail as a standalone file for archival or further processing in C#.
- * 5. When you are debugging or auditing image metadata and need to log both the original and thumbnail resolutions.
+ * 1. When you need to verify that the embedded EXIF thumbnail is smaller than the full‑size JPEG before generating preview images.
+ * 2. When building a photo‑management tool that must detect missing or oversized thumbnails in user‑uploaded JPEGs.
+ * 3. When creating a batch‑processing script to log original and thumbnail dimensions for quality‑control of digital assets.
+ * 4. When developing a web service that extracts EXIF thumbnails to display quick image previews while ensuring they are not larger than the source image.
+ * 5. When troubleshooting camera metadata issues by comparing the stored thumbnail size to the actual image dimensions in C#.
  */
