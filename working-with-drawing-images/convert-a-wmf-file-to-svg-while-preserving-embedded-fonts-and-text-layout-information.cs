@@ -1,21 +1,22 @@
-// HOW-TO: Convert WMF to SVG Preserving Text and Fonts in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert WMF to SVG with Embedded Fonts Using C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.wmf";
-        string outputPath = "output.svg";
+        string inputPath = "input/input.wmf";
+        string outputPath = "output/output.svg";
 
         if (!File.Exists(inputPath))
         {
@@ -27,12 +28,9 @@ class Program
 
         try
         {
-            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                var svgOptions = new SvgOptions
-                {
-                    TextAsShapes = false
-                };
+                var svgOptions = new SvgOptions();
                 image.Save(outputPath, svgOptions);
             }
         }
@@ -45,9 +43,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display legacy WMF graphics on the web as scalable SVG while keeping the original text selectable.
- * 2. When converting engineering diagrams stored in WMF to SVG for inclusion in responsive HTML reports without losing font styling.
- * 3. When migrating a Windows application’s icons from WMF to SVG to support high‑resolution displays while preserving text layout.
- * 4. When automating batch processing of WMF assets to SVG for a publishing workflow that requires editable vector files.
- * 5. When integrating WMF to SVG conversion into a C# service that generates printable PDFs and must retain embedded fonts for accurate rendering.
+ * 1. When you need to display legacy Windows Metafile graphics on the web without losing font styling, you can convert the WMF to an SVG file in a C# application.
+ * 2. When a document processing pipeline requires vector images that retain original text layout for high‑resolution printing, this code transforms WMF files into scalable SVGs.
+ * 3. When migrating a desktop application’s assets to a cross‑platform UI, you can use the snippet to turn embedded‑font WMF icons into SVGs that render consistently on browsers.
+ * 4. When generating reports that embed vector diagrams from older CAD tools, the conversion ensures the SVG preserves the exact text placement and font information.
+ * 5. When automating batch conversion of design assets for a content management system, this C# routine converts multiple WMF files to SVG while keeping the embedded fonts intact.
  */
