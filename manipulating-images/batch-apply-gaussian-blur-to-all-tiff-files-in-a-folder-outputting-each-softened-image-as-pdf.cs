@@ -1,16 +1,15 @@
-// HOW-TO: How to Batch Blur TIFF Images and Save as PDF Using C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Apply Gaussian Blur to TIFF Images and Save as PDF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.ImageFilters.FilterOptions;
 
 class Program
 {
@@ -22,48 +21,35 @@ class Program
             string inputDirectory = Path.Combine(baseDir, "Input");
             string outputDirectory = Path.Combine(baseDir, "Output");
 
-            if (!Directory.Exists(inputDirectory))
-            {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
-                return;
-            }
+            Directory.CreateDirectory(outputDirectory);
 
-            if (!Directory.Exists(outputDirectory))
-            {
-                Directory.CreateDirectory(outputDirectory);
-            }
+            string[] files = Directory.GetFiles(inputDirectory, "*.tif*");
 
-            string[] files = Directory.GetFiles(inputDirectory, "*.*");
-
-            foreach (string filePath in files)
+            foreach (string inputPath in files)
             {
-                string ext = Path.GetExtension(filePath);
-                if (!string.Equals(ext, ".tif", StringComparison.OrdinalIgnoreCase) &&
-                    !string.Equals(ext, ".tiff", StringComparison.OrdinalIgnoreCase))
+                if (!File.Exists(inputPath))
                 {
-                    continue;
-                }
-
-                if (!File.Exists(filePath))
-                {
-                    Console.Error.WriteLine($"File not found: {filePath}");
+                    Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
 
-                using (Image image = Image.Load(filePath))
-                using (RasterImage raster = (RasterImage)image)
+                string outputPath = Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(inputPath) + ".pdf");
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                using (Image image = Image.Load(inputPath))
                 {
-                    raster.Filter(raster.Bounds, new GaussianBlurFilterOptions());
-
-                    string fileNameWithoutExt = Path.GetFileNameWithoutExtension(filePath);
-                    string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".pdf");
-
-                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                    RasterImage raster = image as RasterImage;
+                    if (raster != null)
+                    {
+                        var blurOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions();
+                        blurOptions.Radius = 5;
+                        blurOptions.Sigma = 1.0;
+                        raster.Filter(raster.Bounds, blurOptions);
+                    }
 
                     using (PdfOptions pdfOptions = new PdfOptions())
                     {
-                        raster.Save(outputPath, pdfOptions);
+                        image.Save(outputPath, pdfOptions);
                     }
                 }
             }
@@ -77,9 +63,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically soften scanned TIFF documents before converting them into searchable PDF reports in a .NET batch process.
- * 2. When a medical imaging system must apply a Gaussian blur to a folder of DICOM‑exported TIFF files and archive the results as PDFs for patient records.
- * 3. When a publishing workflow requires mass‑processing of high‑resolution TIFF artwork, adding a blur effect and delivering the final pages as PDF files.
- * 4. When an archival tool has to clean up noisy TIFF scans by blurring them and then store the cleaned images in PDF format for easier distribution.
- * 5. When a C# application must iterate over a directory of TIFF files, apply a Gaussian filter, and generate PDF versions for integration with document management systems.
+ * 1. When you need to soften scanned documents (TIFF) before converting them into searchable PDF reports.
+ * 2. When automating a workflow that processes a folder of medical imaging TIFF files with a blur filter for privacy and then archives them as PDFs.
+ * 3. When preparing high‑resolution TIFF photographs for web distribution by applying a Gaussian blur and packaging each as a PDF preview.
+ * 4. When creating batch‑processed PDF portfolios from a collection of scanned contracts, applying a consistent blur radius to mask sensitive details.
+ * 5. When integrating Aspose.Imaging into a C# service that regularly converts and blurs incoming TIFF scans for compliance before storing them as PDFs.
  */
