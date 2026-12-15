@@ -1,62 +1,67 @@
-// HOW-TO: Batch Resize PNG Images to 640x480 and Convert to BMP in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert PNG Images to BMP with Resize to 640x480 in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
+using Aspose.Imaging.FileFormats.Png;
+using Aspose.Imaging.FileFormats.Bmp;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.Sources;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string inputDirectory = "Input";
-            string outputDirectory = "Output";
+            // Hardcoded input and output folders
+            string inputFolder = @"C:\InputImages";
+            string outputFolder = @"C:\OutputImages";
 
-            if (!Directory.Exists(inputDirectory))
+            // Ensure output folder exists
+            Directory.CreateDirectory(outputFolder);
+
+            // Get all PNG files in the input folder
+            string[] pngFiles = Directory.GetFiles(inputFolder, "*.png");
+
+            foreach (string inputPath in pngFiles)
             {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
-                return;
-            }
-
-            if (!Directory.Exists(outputDirectory))
-            {
-                Directory.CreateDirectory(outputDirectory);
-            }
-
-            string[] files = Directory.GetFiles(inputDirectory, "*.png");
-
-            foreach (string inputPath in files)
-            {
+                // Verify input file exists
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
 
+                // Prepare output path with .bmp extension
                 string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
-                string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".bmp");
+                string outputPath = Path.Combine(outputFolder, fileNameWithoutExt + ".bmp");
 
+                // Ensure the directory for the output file exists
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
+                // Load the PNG image
                 using (Image image = Image.Load(inputPath))
                 {
-                    if (image is RasterImage raster && !raster.IsCached)
+                    // Convert to RasterImage if possible
+                    if (image is RasterImage rasterImage)
                     {
-                        raster.CacheData();
-                    }
+                        // Resize to 640x480 using Lanczos resample
+                        rasterImage.Resize(640, 480, ResizeType.LanczosResample);
 
-                    image.Resize(640, 480);
-                    BmpOptions options = new BmpOptions();
-                    image.Save(outputPath, options);
+                        // Save as BMP
+                        rasterImage.Save(outputPath);
+                    }
+                    else
+                    {
+                        Console.Error.WriteLine($"Unsupported image type: {inputPath}");
+                    }
                 }
             }
         }
@@ -69,9 +74,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically shrink a collection of PNG screenshots to a standard 640x480 resolution and store them as BMP files for legacy Windows applications.
- * 2. When a photo‑processing service must convert user‑uploaded PNG assets into BMP format with uniform dimensions before archiving them.
- * 3. When a game development pipeline requires batch resizing of texture PNGs to 640x480 and saving them as BMPs for compatibility with an older engine.
- * 4. When an automated reporting tool generates charts as PNGs and you must batch convert them to BMPs at a fixed size for inclusion in a PDF that only supports BMP images.
- * 5. When a desktop utility needs to process all PNG files in a folder, resize each to 640x480, and output BMPs for use in a printing system that expects BMP format.
+ * 1. When you need to process a folder of PNG screenshots and generate BMP files sized for a legacy Windows application.
+ * 2. When you want to automate resizing of product photos to a standard 640x480 resolution before converting them to BMP for printing.
+ * 3. When a game engine only accepts BMP textures, and you must batch‑convert PNG assets while ensuring they fit a specific screen size.
+ * 4. When preparing images for a medical imaging system that requires BMP format at a fixed resolution, and you need to handle many files at once.
+ * 5. When migrating a website’s icons from PNG to BMP for compatibility with an older browser, and you must uniformly resize them to 640x480.
  */
