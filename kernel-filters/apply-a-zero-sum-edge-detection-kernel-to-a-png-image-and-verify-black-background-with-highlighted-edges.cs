@@ -1,9 +1,9 @@
-// HOW-TO: Apply Zero Sum Edge Detection To PNG Using Aspose.Imaging In C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Zero Sum Edge Detection to PNG Using Aspose.Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-14
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,17 +11,18 @@ using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.ImageFilters.FilterOptions;
+using Aspose.Imaging.ImageFilters.Convolution;
 using Aspose.Imaging.Sources;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.png";
+        string outputPath = "output/output.png";
+
         try
         {
-            string inputPath = "input.png";
-            string outputPath = "Output/output.png";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -30,23 +31,23 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            double[,] customKernel = new double[,]
-            {
-                { -1, -1, -1 },
-                { -1, 8, -1 },
-                { -1, -1, -1 }
-            };
-
             using (RasterImage raster = (RasterImage)Image.Load(inputPath))
             {
+                double[,] customKernel = new double[,]
+                {
+                    { -1, -1, -1 },
+                    { -1, 8, -1 },
+                    { -1, -1, -1 }
+                };
+
                 var filterOptions = new ConvolutionFilterOptions(customKernel);
                 raster.Filter(raster.Bounds, filterOptions);
 
-                var saveOptions = new PngOptions
+                var pngOptions = new PngOptions
                 {
                     Source = new FileCreateSource(outputPath, false)
                 };
-                raster.Save(outputPath, saveOptions);
+                raster.Save(outputPath, pngOptions);
             }
         }
         catch (Exception ex)
@@ -58,9 +59,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to highlight the outlines of objects in a PNG for a computer‑vision preprocessing step, you can apply a zero‑sum convolution kernel with Aspose.Imaging in C#.
- * 2. When preparing product photos for an e‑commerce site, you might use this code to turn the background black and emphasize product edges before adding watermarks.
- * 3. When creating technical documentation that requires clear edge diagrams from screenshots, the filter can generate high‑contrast edge images automatically.
- * 4. When building a diagnostic tool that checks image quality, you can run the edge detection filter and verify that the resulting image shows black background with bright edges.
- * 5. When integrating image analysis into a .NET application, this snippet demonstrates how to load a PNG, apply a custom convolution filter, and save the processed result without external libraries.
+ * 1. When you need to highlight the edges of a PNG photograph for a visual inspection tool, you can apply a zero‑sum convolution kernel with Aspose.Imaging in C#.
+ * 2. When preprocessing scanned documents to improve OCR accuracy, extracting edge outlines helps isolate text regions using this edge detection code.
+ * 3. When creating stylized graphics that require a black background with white edge outlines, the example shows how to generate the effect programmatically.
+ * 4. When validating an image‑processing pipeline, you can compare the output PNG against expected edge‑detected results to ensure the convolution filter works correctly.
+ * 5. When building a computer‑vision application that needs quick edge maps for feature detection, this code demonstrates how to produce them directly from raster images.
  */
