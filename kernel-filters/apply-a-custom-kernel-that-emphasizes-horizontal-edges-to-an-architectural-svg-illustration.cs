@@ -1,15 +1,16 @@
-// HOW-TO: Apply Horizontal Edge Detection Kernel to SVG and Save as PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Horizontal Edge Detection to SVG and Save as PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.ImageFilters.FilterOptions;
+using Aspose.Imaging.FileFormats.Png;
 
 class Program
 {
@@ -19,7 +20,6 @@ class Program
         {
             string inputPath = "input.svg";
             string outputPath = "output.png";
-            string tempPath = "temp.png";
 
             if (!File.Exists(inputPath))
             {
@@ -28,38 +28,31 @@ class Program
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-            Directory.CreateDirectory(Path.GetDirectoryName(tempPath));
 
-            // Rasterize SVG to PNG
-            using (Aspose.Imaging.Image svgImage = Aspose.Imaging.Image.Load(inputPath))
+            using (Image svgImage = Image.Load(inputPath))
             {
-                var rasterOptions = new SvgRasterizationOptions
+                using (var memoryStream = new MemoryStream())
                 {
-                    PageWidth = svgImage.Width,
-                    PageHeight = svgImage.Height
-                };
-                var pngOptions = new PngOptions
-                {
-                    VectorRasterizationOptions = rasterOptions
-                };
-                svgImage.Save(tempPath, pngOptions);
-            }
+                    var pngOptions = new PngOptions();
+                    svgImage.Save(memoryStream, pngOptions);
+                    memoryStream.Position = 0;
 
-            // Apply custom horizontal edge detection kernel
-            using (Aspose.Imaging.Image rasterImg = Aspose.Imaging.Image.Load(tempPath))
-            {
-                Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)rasterImg;
+                    using (RasterImage raster = (RasterImage)Image.Load(memoryStream))
+                    {
+                        double[,] kernel = new double[,]
+                        {
+                            { -1, -2, -1 },
+                            {  0,  0,  0 },
+                            {  1,  2,  1 }
+                        };
 
-                double[,] kernel = new double[,]
-                {
-                    { -1, -2, -1 },
-                    {  0,  0,  0 },
-                    {  1,  2,  1 }
-                };
+                        var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(kernel);
+                        raster.Filter(raster.Bounds, filterOptions);
 
-                var filterOptions = new ConvolutionFilterOptions(kernel);
-                raster.Filter(raster.Bounds, filterOptions);
-                raster.Save(outputPath);
+                        var outOptions = new PngOptions();
+                        raster.Save(outputPath, outOptions);
+                    }
+                }
             }
         }
         catch (Exception ex)
@@ -71,9 +64,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to highlight horizontal lines in an architectural SVG diagram before exporting it as a PNG for presentation slides.
- * 2. When converting vector floor plans to raster images while emphasizing structural edges for better visual contrast in web galleries.
- * 3. When preprocessing SVG assets with a custom convolution filter to improve edge detection for downstream computer‑vision analysis in a .NET application.
- * 4. When automating batch processing of SVG drawings to produce edge‑enhanced PNG thumbnails for a real‑estate listing website.
- * 5. When integrating Aspose.Imaging in a C# service to rasterize SVG logos and apply a horizontal Sobel‑like filter for print‑ready artwork.
+ * 1. When you need to highlight horizontal lines in an architectural SVG diagram before publishing it as a high‑resolution PNG on a website.
+ * 2. When converting vector floor‑plans to raster images while emphasizing structural edges for better visual contrast in documentation.
+ * 3. When preprocessing SVG icons for a UI theme by applying an edge‑detect filter to create a stylized PNG asset.
+ * 4. When generating print‑ready PNGs from SVG blueprints where horizontal edge emphasis improves readability for engineers.
+ * 5. When automating batch processing of SVG drawings to produce PNG thumbnails that accentuate horizontal features for a portfolio gallery.
  */
