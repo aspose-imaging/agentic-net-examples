@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,9 +11,6 @@ using System.IO;
 using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Wmf;
-using Aspose.Imaging.FileFormats.Jpeg;
-using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -44,7 +41,6 @@ class Program
             }
 
             string[] files = Directory.GetFiles(inputDirectory, "*.wmf");
-
             foreach (string inputPath in files)
             {
                 if (!File.Exists(inputPath))
@@ -53,14 +49,16 @@ class Program
                     continue;
                 }
 
-                string outputPath = Path.Combine(outputDirectory, Path.ChangeExtension(Path.GetFileName(inputPath), ".jpg"));
+                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
+                string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".jpg");
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                 var loadOptions = new LoadOptions();
                 loadOptions.AddCustomFontSource(args =>
                 {
+                    string fontsPath = args.Length > 0 ? args[0]?.ToString() : string.Empty;
                     var result = new List<Aspose.Imaging.CustomFontHandler.CustomFontData>();
-                    if (args != null && args.Length > 0 && args[0] is string fontsPath && Directory.Exists(fontsPath))
+                    if (!string.IsNullOrEmpty(fontsPath) && Directory.Exists(fontsPath))
                     {
                         foreach (var fontFile in Directory.GetFiles(fontsPath))
                         {
@@ -88,9 +86,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically convert a large collection of legacy WMF vector drawings into JPEG images for web display while ensuring the correct fonts are used.
- * 2. When your application must process WMF files stored in a specific input folder and output JPEGs to another folder without manual intervention.
- * 3. When the WMF files reference custom TrueType fonts that are not installed on the system, and you need to point Aspose.Imaging to a custom font directory.
- * 4. When you want to integrate a batch image conversion step into a build or deployment pipeline that prepares assets for mobile or desktop applications.
- * 5. When you are building a document‑to‑image service that receives WMF uploads, applies corporate fonts, and returns JPEG thumbnails for preview.
+ * 1. When you need to automatically convert a large collection of WMF vector drawings into JPEG thumbnails while ensuring the correct fonts are applied from a specific directory.
+ * 2. When a reporting system stores charts as WMF files and you must generate JPEG images for web preview, using a custom font folder to preserve corporate typography.
+ * 3. When migrating legacy WMF assets to a modern image format for a mobile app, and the fonts used in the files are not installed on the server, requiring a custom font source.
+ * 4. When creating a batch image processing pipeline that reads all WMF files from an input folder, applies custom fonts, and saves the results as JPEGs to an output directory.
+ * 5. When automating document conversion in a CI/CD workflow, converting WMF icons to JPEGs with a predefined font path to avoid missing‑font errors during build.
  */
