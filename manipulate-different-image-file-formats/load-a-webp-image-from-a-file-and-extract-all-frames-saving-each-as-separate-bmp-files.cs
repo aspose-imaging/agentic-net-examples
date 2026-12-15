@@ -1,17 +1,17 @@
-// HOW-TO: Extract All Frames from a WebP Image and Save as BMP in C# (Aspose.Imaging for .NET)
+// HOW-TO: Extract All Frames From WebP Animation And Save As BMP In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
+using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Webp;
 using Aspose.Imaging.FileFormats.Bmp;
-using Aspose.Imaging.ImageOptions;
 
 class Program
 {
@@ -20,7 +20,7 @@ class Program
         try
         {
             string inputPath = "input.webp";
-            string outputDir = "output";
+            string outputDir = "output_frames";
 
             if (!File.Exists(inputPath))
             {
@@ -32,23 +32,19 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                WebPImage webpImage = image as WebPImage;
-                if (webpImage == null)
+                WebPImage webp = image as WebPImage;
+                if (webp == null)
                 {
-                    Console.Error.WriteLine("The loaded file is not a WebP image.");
+                    Console.Error.WriteLine("The loaded image is not a WebP image.");
                     return;
                 }
 
-                for (int i = 0; i < webpImage.Pages.Length; i++)
+                for (int i = 0; i < webp.Pages.Length; i++)
                 {
-                    var page = webpImage.Pages[i];
-                    using (RasterImage frame = (RasterImage)page)
-                    {
-                        string outputPath = Path.Combine(outputDir, $"frame{i}.bmp");
-                        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-                        BmpOptions bmpOptions = new BmpOptions();
-                        frame.Save(outputPath, bmpOptions);
-                    }
+                    Image frame = webp.Pages[i];
+                    string outputPath = Path.Combine(outputDir, $"frame_{i}.bmp");
+                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                    frame.Save(outputPath, new BmpOptions());
                 }
             }
         }
@@ -61,9 +57,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert each frame of an animated WebP file into separate BMP files for legacy Windows applications.
- * 2. When extracting individual frames from a WebP sprite sheet to process them separately in a C# image‑processing pipeline.
- * 3. When preparing frame‑by‑frame assets from a WebP animation for use in a game engine that only supports BMP textures.
- * 4. When generating high‑resolution BMP thumbnails from each page of a multi‑page WebP document for printing workflows.
- * 5. When debugging or analyzing the content of a WebP animation by saving each frame as an editable BMP image.
+ * 1. When you need to convert animated WebP stickers into individual BMP frames for further editing in Windows applications.
+ * 2. When processing a WebP sprite sheet to extract each frame for use in a game engine that only supports BMP textures.
+ * 3. When generating thumbnails from each frame of a WebP animation to store in a legacy database that requires BMP format.
+ * 4. When performing pixel‑level analysis on each frame of a WebP animation by first converting them to BMP for compatibility with analysis libraries.
+ * 5. When preparing frame‑by‑frame documentation of an animated WebP file by exporting each frame as a separate BMP image.
  */
