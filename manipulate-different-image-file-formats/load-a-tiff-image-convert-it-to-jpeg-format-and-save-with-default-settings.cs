@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,8 +17,8 @@ class Program
     {
         try
         {
-            string inputPath = "input.tif";
-            string outputPath = "output.jpg";
+            string inputPath = "input.tiff";
+            string outputPath = "output/output.jpg";
 
             if (!File.Exists(inputPath))
             {
@@ -26,8 +26,7 @@ class Program
                 return;
             }
 
-            string? outputDir = Path.GetDirectoryName(outputPath);
-            Directory.CreateDirectory(outputDir ?? ".");
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
             using (Image image = Image.Load(inputPath))
             {
@@ -44,9 +43,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert scanned TIFF documents to smaller JPEG files for web display using C# and Aspose.Imaging.
- * 2. When a legacy system outputs TIFF images and you must generate JPEG thumbnails for a mobile app without custom compression settings.
- * 3. When integrating an image upload feature that accepts TIFF files but stores them as JPEG to save storage space in a .NET application.
- * 4. When automating a workflow that reads TIFF photos from a folder and saves them as JPEGs for compatibility with standard image viewers.
- * 5. When creating a simple conversion utility in C# that loads a TIFF and saves it as JPEG with default options for quick prototyping.
+ * 1. When a developer needs to reduce the file size of high‑resolution TIFF scans for web display by converting them to JPEG.
+ * 2. When integrating a document management system that receives TIFF uploads and must store them as JPEG thumbnails.
+ * 3. When preparing medical imaging data in TIFF format for a mobile app that only supports JPEG images.
+ * 4. When automating a migration script that converts legacy TIFF assets to JPEG for compatibility with a new CMS.
+ * 5. When building a C# service that processes user‑uploaded TIFF photos and saves them as JPEGs with default compression settings.
  */
