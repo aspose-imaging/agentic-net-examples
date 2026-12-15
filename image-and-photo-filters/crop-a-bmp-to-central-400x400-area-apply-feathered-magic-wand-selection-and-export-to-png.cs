@@ -3,14 +3,13 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.Sources;
 using Aspose.Imaging.MagicWand;
 using Aspose.Imaging.MagicWand.ImageMasks;
 
@@ -21,7 +20,7 @@ class Program
         try
         {
             string inputPath = "input.bmp";
-            string outputPath = "output.png";
+            string outputPath = "output/output.png";
 
             if (!File.Exists(inputPath))
             {
@@ -43,7 +42,8 @@ class Program
                 if (left < 0) left = 0;
                 if (top < 0) top = 0;
 
-                image.Crop(new Rectangle(left, top, cropWidth, cropHeight));
+                Rectangle cropRect = new Rectangle(left, top, cropWidth, cropHeight);
+                image.Crop(cropRect);
 
                 int centerX = cropWidth / 2;
                 int centerY = cropHeight / 2;
@@ -51,10 +51,7 @@ class Program
                     .GetFeathered(new FeatheringSettings() { Size = 10 })
                     .Apply();
 
-                PngOptions options = new PngOptions
-                {
-                    Source = new FileCreateSource(outputPath, false)
-                };
+                PngOptions options = new PngOptions();
                 image.Save(outputPath, options);
             }
         }
@@ -68,8 +65,8 @@ class Program
 /*
  * Real-World Use Cases:
  * 1. When you need to extract a 400 × 400 pixel region from the middle of a large BMP file and export it as a PNG for web thumbnails.
- * 2. When you want to isolate a central object in a BMP using a feathered Magic Wand selection before saving the result as a high‑quality PNG.
- * 3. When an application must automatically crop scanned BMP images to a fixed size and apply soft‑edge masking for seamless compositing.
- * 4. When you are preprocessing BMP assets for a game, trimming them to a consistent square and smoothing the selection edges prior to conversion to PNG.
- * 5. When a batch process must convert legacy BMP graphics to PNG while preserving only the central area with a gentle feathered outline.
+ * 2. When you want to isolate a subject in a BMP image using a magic wand selection centered on the crop and apply a soft edge with feathering before saving.
+ * 3. When an automated batch process must crop BMP scans to a fixed size, refine the selection with a feathered mask, and store the results in loss‑less PNG format.
+ * 4. When creating a printable asset that requires a centered square area from a BMP source with a smooth transition to the background, using Aspose.Imaging’s MagicWandTool in C#.
+ * 5. When developing a photo‑editing feature that programmatically crops, selects, and feather‑edges a region of a BMP image before converting it to PNG for further processing.
  */
