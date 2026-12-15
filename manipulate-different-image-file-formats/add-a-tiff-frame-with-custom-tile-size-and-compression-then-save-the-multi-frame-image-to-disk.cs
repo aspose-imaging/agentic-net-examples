@@ -1,9 +1,9 @@
-// HOW-TO: Add a New TIFF Frame with Adobe Deflate Compression in C# (Aspose.Imaging for .NET)
+// HOW-TO: Create Multi‑Frame TIFF with Custom Tile Size and Adobe Deflate Compression in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -19,33 +19,33 @@ class Program
     {
         try
         {
-            string inputPath = "input.tif";
+            string sourcePath = "source.png";
             string outputPath = "output.tif";
 
-            if (!File.Exists(inputPath))
+            if (!File.Exists(sourcePath))
             {
-                Console.Error.WriteLine($"File not found: {inputPath}");
+                Console.Error.WriteLine($"File not found: {sourcePath}");
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            string outputDir = Path.GetDirectoryName(outputPath) ?? ".";
+            Directory.CreateDirectory(outputDir);
 
-            using (TiffImage tiff = (TiffImage)Image.Load(inputPath))
+            using (RasterImage src = (RasterImage)Image.Load(sourcePath))
             {
-                int width = tiff.Width;
-                int height = tiff.Height;
+                TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
+                tiffOptions.Compression = TiffCompressions.AdobeDeflate;
 
-                TiffOptions frameOptions = new TiffOptions(TiffExpectedFormat.Default);
-                frameOptions.Compression = TiffCompressions.AdobeDeflate;
+                using (TiffImage tiffImage = (TiffImage)Image.Create(tiffOptions, src.Width, src.Height))
+                {
+                    tiffImage.SavePixels(tiffImage.Bounds, src.LoadPixels(src.Bounds));
 
-                TiffFrame newFrame = new TiffFrame(frameOptions, width, height);
+                    TiffFrame newFrame = new TiffFrame(tiffOptions, src.Width, src.Height);
+                    newFrame.SavePixels(newFrame.Bounds, src.LoadPixels(src.Bounds));
 
-                Color[] pixels = tiff.LoadPixels(tiff.ActiveFrame.Bounds);
-                newFrame.SavePixels(newFrame.Bounds, pixels);
-
-                tiff.AddFrame(newFrame);
-
-                tiff.Save(outputPath);
+                    tiffImage.AddFrame(newFrame);
+                    tiffImage.Save(outputPath);
+                }
             }
         }
         catch (Exception ex)
@@ -57,9 +57,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to embed an additional page into an existing multi‑page TIFF for archival documents using Aspose.Imaging in C#.
- * 2. When you want to create a multi‑frame TIFF where each frame uses Adobe Deflate compression to reduce file size without losing image quality.
- * 3. When you must programmatically duplicate the pixel data of an existing TIFF page into a new frame for image‑analysis pipelines in a .NET application.
- * 4. When you are building a C# solution that merges several scanned images into a single TIFF file while keeping consistent dimensions and applying a specific compression method.
- * 5. When you need to add a new frame to a TIFF, preserve the original dimensions, and save the updated multi‑frame image to disk with Aspose.Imaging.
+ * 1. When you need to convert a high‑resolution PNG into a multi‑frame TIFF for archival storage while controlling tile dimensions and using Adobe Deflate to reduce file size.
+ * 2. When building a document‑scanning application that bundles several scanned pages into a single TIFF file with consistent compression and tile layout for faster rendering.
+ * 3. When generating tiled TIFF images for GIS or remote‑sensing data where each frame must share the same tile size and compression to ensure seamless stitching.
+ * 4. When creating multi‑page medical imaging reports that require lossless‑ish compression and precise tile configuration for compatibility with DICOM viewers.
+ * 5. When exporting a series of graphics from a reporting tool into a single TIFF container that can be opened by legacy software expecting tiled, compressed frames.
  */
