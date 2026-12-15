@@ -1,15 +1,16 @@
-// HOW-TO: Extract Each Frame From Animated WebP to PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Extract WebP Animation Frames to PNG One at a Time in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.FileFormats.Webp;
+using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.ImageOptions;
 
 class Program
@@ -19,7 +20,7 @@ class Program
         try
         {
             string inputPath = "input.webp";
-            string outputDir = "output_frames";
+            string outputDirectory = "frames";
 
             if (!File.Exists(inputPath))
             {
@@ -27,18 +28,25 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(outputDir);
+            Directory.CreateDirectory(outputDirectory);
 
             using (WebPImage webp = (WebPImage)Image.Load(inputPath))
             {
-                int frameIndex = 0;
-                foreach (RasterImage raster in webp.Pages)
+                if (webp.Pages == null || webp.Pages.Length == 0)
                 {
-                    string outputPath = Path.Combine(outputDir, $"frame_{frameIndex}.png");
-                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-                    PngOptions options = new PngOptions();
-                    raster.Save(outputPath, options);
-                    frameIndex++;
+                    Console.Error.WriteLine("No frames found in the WebP image.");
+                    return;
+                }
+
+                for (int i = 0; i < webp.Pages.Length; i++)
+                {
+                    using (RasterImage frame = (RasterImage)webp.Pages[i])
+                    {
+                        string outputPath = Path.Combine(outputDirectory, $"frame_{i}.png");
+                        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                        PngOptions options = new PngOptions();
+                        frame.Save(outputPath, options);
+                    }
                 }
             }
         }
@@ -51,9 +59,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to split an animated WebP into individual PNG images for further editing or analysis without loading the entire animation into memory.
- * 2. When a server‑side C# application must generate thumbnails for each frame of a WebP animation while keeping memory usage low.
- * 3. When converting WebP frames to PNG for compatibility with tools that only support static images, such as legacy reporting systems.
- * 4. When processing large animated WebP files in a batch job and you want to release resources after each frame to avoid out‑of‑memory errors.
- * 5. When building a media pipeline that extracts and stores each WebP frame as a separate PNG file for use in video or slide‑show creation.
+ * 1. When you need to split an animated WebP file into separate PNG images without loading the entire animation into memory.
+ * 2. When processing large WebP animations on a server with limited RAM, extracting each frame individually to avoid out‑of‑memory errors.
+ * 3. When you want to generate thumbnail previews for each frame of a WebP animation for a gallery or UI.
+ * 4. When converting WebP frames to a lossless format for further editing in tools that only support PNG.
+ * 5. When automating batch conversion of multiple WebP animations into frame‑by‑frame PNG sequences for video or machine‑learning pipelines.
  */
