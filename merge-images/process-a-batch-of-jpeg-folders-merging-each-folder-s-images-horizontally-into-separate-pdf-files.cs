@@ -1,9 +1,9 @@
-// HOW-TO: Merge JPEG Images Horizontally Into PDFs For Each Folder In C# (Aspose.Imaging for .NET)
+// HOW-TO: Create Horizontal JPEG Image Strips and Save as PDFs in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-24
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -21,45 +21,50 @@ class Program
     {
         try
         {
-            string baseDir = Directory.GetCurrentDirectory();
-            string inputDirectory = Path.Combine(baseDir, "Input");
-            string outputDirectory = Path.Combine(baseDir, "Output");
+            string inputRoot = "Input";
+            string outputRoot = "Output";
 
-            if (!Directory.Exists(inputDirectory))
+            if (!Directory.Exists(inputRoot))
             {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
+                Directory.CreateDirectory(inputRoot);
+                Console.WriteLine($"Input directory created at: {inputRoot}. Add folders with JPEG images and rerun.");
                 return;
             }
 
-            if (!Directory.Exists(outputDirectory))
+            if (!Directory.Exists(outputRoot))
             {
-                Directory.CreateDirectory(outputDirectory);
+                Directory.CreateDirectory(outputRoot);
             }
 
-            string[] folders = Directory.GetDirectories(inputDirectory);
-            foreach (string folder in folders)
+            string[] subfolders = Directory.GetDirectories(inputRoot);
+            foreach (string folderPath in subfolders)
             {
-                string[] jpgFiles = Directory.GetFiles(folder, "*.jpg");
-                string[] jpegFiles = Directory.GetFiles(folder, "*.jpeg");
-                string[] imageFiles = jpgFiles.Concat(jpegFiles).ToArray();
+                string folderName = Path.GetFileName(folderPath);
+                string outputPdfPath = Path.Combine(outputRoot, folderName + ".pdf");
+                Directory.CreateDirectory(Path.GetDirectoryName(outputPdfPath));
 
-                if (imageFiles.Length == 0)
+                string[] jpgFiles = Directory.GetFiles(folderPath, "*.jpg")
+                    .Concat(Directory.GetFiles(folderPath, "*.jpeg"))
+                    .ToArray();
+
+                if (jpgFiles.Length == 0)
                 {
+                    Console.WriteLine($"No JPEG files found in folder: {folderPath}");
                     continue;
                 }
 
-                List<(int Width, int Height)> sizes = new List<(int, int)>();
-                foreach (string imgPath in imageFiles)
+                List<Size> sizes = new List<Size>();
+                foreach (string imgPath in jpgFiles)
                 {
                     if (!File.Exists(imgPath))
                     {
                         Console.Error.WriteLine($"File not found: {imgPath}");
                         return;
                     }
+
                     using (RasterImage img = (RasterImage)Image.Load(imgPath))
                     {
-                        sizes.Add((img.Width, img.Height));
+                        sizes.Add(new Size(img.Width, img.Height));
                     }
                 }
 
@@ -70,13 +75,14 @@ class Program
                 using (JpegImage canvas = (JpegImage)Image.Create(canvasOptions, totalWidth, maxHeight))
                 {
                     int offsetX = 0;
-                    foreach (string imgPath in imageFiles)
+                    foreach (string imgPath in jpgFiles)
                     {
                         if (!File.Exists(imgPath))
                         {
                             Console.Error.WriteLine($"File not found: {imgPath}");
                             return;
                         }
+
                         using (RasterImage img = (RasterImage)Image.Load(imgPath))
                         {
                             Rectangle bounds = new Rectangle(offsetX, 0, img.Width, img.Height);
@@ -85,12 +91,11 @@ class Program
                         }
                     }
 
-                    string folderName = Path.GetFileName(folder);
-                    string outputPath = Path.Combine(outputDirectory, folderName + ".pdf");
-                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
                     PdfOptions pdfOptions = new PdfOptions();
-                    canvas.Save(outputPath, pdfOptions);
+                    canvas.Save(outputPdfPath, pdfOptions);
                 }
+
+                Console.WriteLine($"Created PDF: {outputPdfPath}");
             }
         }
         catch (Exception ex)
@@ -102,9 +107,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to create a single PDF page that shows all photos from a product shoot side‑by‑side for quick review.
- * 2. When an e‑commerce platform must generate printable catalogs by stitching together all JPEGs in each category folder into one PDF per category.
- * 3. When a legal firm wants to combine scanned JPEG evidence files from separate case folders into horizontal PDFs for easier courtroom presentation.
- * 4. When a marketing team automates the creation of banner‑style PDFs from daily photo batches stored in different project directories.
- * 5. When a photo‑archiving script must batch‑process multiple event folders, merging their images into a single PDF per event for archival storage.
+ * 1. When you need to automatically combine all JPEG photos in each client‑specific folder into a single side‑by‑side PDF catalog for easy distribution.
+ * 2. When a photo‑archiving system must generate printable PDF spreads from daily batches of scanned JPEG receipts stored in separate directories.
+ * 3. When an e‑commerce platform wants to produce a PDF brochure that shows product images placed horizontally for each category folder.
+ * 4. When a legal firm requires a script to merge scanned JPEG pages of contracts, stored per case folder, into a single PDF document for each case.
+ * 5. When a marketing team wants to create horizontal image roll‑outs from campaign JPEG assets, outputting one PDF per campaign folder for quick review.
  */
