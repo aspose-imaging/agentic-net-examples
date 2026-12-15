@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -20,7 +20,7 @@ namespace EmfToSvgConverter
             try
             {
                 string inputPath = "input.emf";
-                string outputPath = "output.svg";
+                string outputPath = "output/output.svg";
 
                 if (!File.Exists(inputPath))
                 {
@@ -32,7 +32,7 @@ namespace EmfToSvgConverter
 
                 using (Image image = Image.Load(inputPath))
                 {
-                    SvgOptions options = new SvgOptions();
+                    var options = new SvgOptions();
                     image.Save(outputPath, options);
                 }
             }
@@ -46,9 +46,9 @@ namespace EmfToSvgConverter
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display Windows Metafile (EMF) graphics on web pages that require scalable SVG format.
- * 2. When a reporting tool generates charts as EMF files and you must embed them in HTML emails as SVG.
- * 3. When migrating a legacy desktop application’s icons from EMF to SVG for high‑resolution displays.
- * 4. When converting batch‑processed engineering diagrams from EMF to SVG while keeping all vector shapes intact.
- * 5. When automating a build pipeline to transform EMF assets into SVG for cross‑platform mobile apps.
+ * 1. When a developer needs to embed Windows Metafile (EMF) graphics into a web page that only supports scalable SVG images.
+ * 2. When converting legacy vector assets from a desktop application to a modern, resolution‑independent format for responsive UI design.
+ * 3. When generating SVG files from EMF diagrams for use in documentation or reporting tools that require XML‑based graphics.
+ * 4. When automating batch processing of EMF icons to SVG for inclusion in a cross‑platform mobile app.
+ * 5. When preserving exact shape definitions while migrating vector artwork from a Windows‑only format to an open standard for further editing in vector editors.
  */
