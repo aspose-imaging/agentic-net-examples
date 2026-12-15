@@ -1,15 +1,16 @@
-// HOW-TO: Merge multiple JPEGs horizontally with 5 pixel border in C# (Aspose.Imaging for .NET)
+// HOW-TO: Add 5 Pixel White Border to Horizontally Merged JPEG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-12-11
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Collections.Generic;
 using System.Linq;
+using System.Collections.Generic;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Jpeg;
 using Aspose.Imaging.Sources;
@@ -20,13 +21,14 @@ class Program
     {
         try
         {
-            // Hardcoded input image paths
+            // Hardcoded input and output paths
             string[] inputPaths = new string[]
             {
-                "Input/image1.jpg",
-                "Input/image2.jpg",
-                "Input/image3.jpg"
+                "image1.jpg",
+                "image2.jpg",
+                "image3.jpg"
             };
+            string outputPath = "merged_with_border.jpg";
 
             // Validate input files
             foreach (string path in inputPaths)
@@ -38,54 +40,47 @@ class Program
                 }
             }
 
-            // Hardcoded output path
-            string outputPath = "Output/merged_with_border.jpg";
-
             // Ensure output directory exists
-            string outputDir = Path.GetDirectoryName(outputPath);
-            if (!string.IsNullOrEmpty(outputDir))
-            {
-                Directory.CreateDirectory(outputDir);
-            }
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            // Collect sizes of all images
-            List<Aspose.Imaging.Size> sizes = new List<Aspose.Imaging.Size>();
+            // Collect image sizes
+            List<Size> sizes = new List<Size>();
             foreach (string path in inputPaths)
             {
-                using (Aspose.Imaging.RasterImage img = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(path))
+                using (RasterImage img = (RasterImage)Image.Load(path))
                 {
                     sizes.Add(img.Size);
                 }
             }
 
-            // Calculate canvas size for horizontal merge
-            int mergedWidth = sizes.Sum(s => s.Width);
-            int mergedHeight = sizes.Max(s => s.Height);
+            // Calculate canvas size with 5-pixel border on each side
+            int canvasWidth = sizes.Sum(s => s.Width) + 10;
+            int canvasHeight = sizes.Max(s => s.Height) + 10;
 
-            // Add border of 5 pixels on each side
-            int border = 5;
-            int canvasWidth = mergedWidth + border * 2;
-            int canvasHeight = mergedHeight + border * 2;
-
-            // Create output source and options
-            var source = new FileCreateSource(outputPath, false);
+            // Create output JPEG canvas
+            Source source = new FileCreateSource(outputPath, false);
             JpegOptions jpegOptions = new JpegOptions() { Source = source, Quality = 100 };
-
-            // Create canvas
-            using (JpegImage canvas = (JpegImage)Aspose.Imaging.Image.Create(jpegOptions, canvasWidth, canvasHeight))
+            using (JpegImage canvas = (JpegImage)Image.Create(jpegOptions, canvasWidth, canvasHeight))
             {
-                int offsetX = border;
+                // Fill background with white (border color)
+                int totalPixels = canvasWidth * canvasHeight;
+                int[] whitePixels = Enumerable.Repeat(Color.White.ToArgb(), totalPixels).ToArray();
+                canvas.SaveArgb32Pixels(new Rectangle(0, 0, canvasWidth, canvasHeight), whitePixels);
+
+                // Merge images horizontally with offset starting at 5
+                int offsetX = 5;
                 foreach (string path in inputPaths)
                 {
-                    using (Aspose.Imaging.RasterImage img = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(path))
+                    using (RasterImage img = (RasterImage)Image.Load(path))
                     {
-                        Aspose.Imaging.Rectangle destRect = new Aspose.Imaging.Rectangle(offsetX, border, img.Width, img.Height);
-                        canvas.SaveArgb32Pixels(destRect, img.LoadArgb32Pixels(img.Bounds));
+                        Rectangle bounds = new Rectangle(offsetX, 5, img.Width, img.Height);
+                        int[] pixels = img.LoadArgb32Pixels(img.Bounds);
+                        canvas.SaveArgb32Pixels(bounds, pixels);
                         offsetX += img.Width;
                     }
                 }
 
-                // Save the bound image
+                // Save the final image
                 canvas.Save();
             }
         }
@@ -98,9 +93,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to create a single panoramic view from several JPEG photos and want a consistent 5‑pixel frame around the combined image.
- * 2. When generating product catalogs where each product image is placed side‑by‑side and a uniform border is required for visual separation.
- * 3. When preparing social‑media graphics that stitch multiple screenshots together and need a thin border to match branding guidelines.
- * 4. When automating the creation of printable banners that combine several JPEG panels and must include a margin for trimming.
- * 5. When building a web service that receives multiple JPEG uploads, merges them horizontally, and returns the result with a fixed border for consistent UI layout.
+ * 1. When you need to combine several product photos side‑by‑side and add a consistent white frame for a catalog layout.
+ * 2. When generating a composite banner from multiple JPEG ads and require a thin border to separate it from surrounding webpage elements.
+ * 3. When creating a printable collage of event images and want a uniform margin to ensure the printer’s bleed area is respected.
+ * 4. When building a thumbnail strip of screenshots and need a fixed‑size border to keep the strip visually aligned with other UI components.
+ * 5. When automating the preparation of image assets for a slideshow and need to add a 5‑pixel border after stitching them horizontally.
  */

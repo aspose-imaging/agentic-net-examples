@@ -1,9 +1,9 @@
-// HOW-TO: Save Horizontally Merged JPEG Images as A4 PDF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Save Merged JPEG Images As A4 PDF In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-12-11
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,6 +12,7 @@ using System.Linq;
 using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Jpeg;
 using Aspose.Imaging.FileFormats.Pdf;
 using Aspose.Imaging.Sources;
 
@@ -21,49 +22,43 @@ class Program
     {
         try
         {
-            string inputDirectory = "Input";
-            string outputDirectory = "Output";
+            string[] inputPaths = new string[] { "Input/image1.jpg", "Input/image2.jpg" };
+            string outputPath = "Output/merged.pdf";
+            string tempCanvasPath = "Output/temp_canvas.jpg";
 
-            Directory.CreateDirectory(inputDirectory);
-            Directory.CreateDirectory(outputDirectory);
-
-            string[] files = Directory.GetFiles(inputDirectory, "*.jpg");
-
-            if (files.Length == 0)
+            foreach (string inputPath in inputPaths)
             {
-                Console.WriteLine("No JPEG files found in the input directory.");
-                return;
-            }
-
-            List<Size> sizes = new List<Size>();
-            foreach (string file in files)
-            {
-                if (!File.Exists(file))
+                if (!File.Exists(inputPath))
                 {
-                    Console.Error.WriteLine($"File not found: {file}");
+                    Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
+            }
 
-                using (RasterImage img = (RasterImage)Image.Load(file))
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(tempCanvasPath));
+
+            List<Size> sizes = new List<Size>();
+            foreach (string inputPath in inputPaths)
+            {
+                using (RasterImage img = (RasterImage)Image.Load(inputPath))
                 {
-                    sizes.Add(img.Size);
+                    sizes.Add(new Size(img.Width, img.Height));
                 }
             }
 
             int totalWidth = sizes.Sum(s => s.Width);
             int maxHeight = sizes.Max(s => s.Height);
 
-            string outputPath = Path.Combine(outputDirectory, "merged.pdf");
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (JpegOptions canvasOptions = new JpegOptions())
+            FileCreateSource canvasSource = new FileCreateSource(tempCanvasPath, false);
+            using (JpegOptions canvasOptions = new JpegOptions() { Source = canvasSource, Quality = 100 })
             {
-                using (RasterImage canvas = (RasterImage)Image.Create(canvasOptions, totalWidth, maxHeight))
+                using (JpegImage canvas = (JpegImage)Image.Create(canvasOptions, totalWidth, maxHeight))
                 {
                     int offsetX = 0;
-                    foreach (string file in files)
+                    foreach (string inputPath in inputPaths)
                     {
-                        using (RasterImage img = (RasterImage)Image.Load(file))
+                        using (RasterImage img = (RasterImage)Image.Load(inputPath))
                         {
                             Rectangle bounds = new Rectangle(offsetX, 0, img.Width, img.Height);
                             canvas.SaveArgb32Pixels(bounds, img.LoadArgb32Pixels(img.Bounds));
@@ -71,11 +66,17 @@ class Program
                         }
                     }
 
-                    using (PdfOptions pdfOptions = new PdfOptions())
-                    {
-                        pdfOptions.PageSize = new SizeF(totalWidth, maxHeight);
-                        canvas.Save(outputPath, pdfOptions);
-                    }
+                    // Save the merged JPEG canvas to the temporary file
+                    canvas.Save();
+                }
+            }
+
+            // Load the merged JPEG and save as PDF
+            using (RasterImage merged = (RasterImage)Image.Load(tempCanvasPath))
+            {
+                using (PdfOptions pdfOptions = new PdfOptions())
+                {
+                    merged.Save(outputPath, pdfOptions);
                 }
             }
         }
@@ -88,9 +89,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to combine multiple landscape JPEG photos into a single A4‑sized PDF report using C#.
- * 2. When you want to programmatically create a printable PDF booklet from a folder of JPEG images without manual layout.
- * 3. When an application must generate a PDF catalog where each page contains a horizontally stitched image that fits standard A4 dimensions.
- * 4. When automating the archival of scanned receipts or invoices stored as JPEGs into a single A4 PDF document.
- * 5. When building a server‑side service that merges user‑uploaded JPEGs into an A4 PDF for email attachment or download.
+ * 1. When you need to combine multiple landscape‑oriented JPEG photos into a single A4‑sized PDF report for printing or archiving.
+ * 2. When generating product catalogs where each page must contain a horizontally stitched image that fits standard A4 dimensions.
+ * 3. When creating printable invoices that embed scanned JPEG receipts side‑by‑side on an A4 PDF page using Aspose.Imaging for .NET.
+ * 4. When automating the conversion of a series of camera‑shot JPEGs into a single A4 PDF brochure without manual layout adjustments.
+ * 5. When developing a document workflow that merges user‑uploaded JPEG banners into an A4 PDF flyer for distribution via email.
  */

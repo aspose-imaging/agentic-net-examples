@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-12-11
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -21,17 +21,10 @@ class Program
     {
         try
         {
-            // Hardcoded input and output paths
-            string[] inputPaths = new string[]
-            {
-                "input1.jpg",
-                "input2.jpg",
-                "input3.jpg"
-            };
-            string outputPath = "output/merged.jpg";
+            string[] inputPaths = new string[] { "input/image1.jpg", "input/image2.jpg", "input/image3.jpg" };
+            string outputPath = "output/merged_output.jpg";
 
-            // Validate input files
-            foreach (string path in inputPaths)
+            foreach (var path in inputPaths)
             {
                 if (!File.Exists(path))
                 {
@@ -40,12 +33,10 @@ class Program
                 }
             }
 
-            // Ensure output directory exists
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            // Collect sizes
             List<Size> sizes = new List<Size>();
-            foreach (string path in inputPaths)
+            foreach (var path in inputPaths)
             {
                 using (RasterImage img = (RasterImage)Image.Load(path))
                 {
@@ -53,27 +44,19 @@ class Program
                 }
             }
 
-            int totalHeight = sizes.Sum(s => s.Height);
-            int maxWidth = sizes.Max(s => s.Width);
-
-            // Add padding to create a larger canvas
             int padding = 50;
+            int maxWidth = sizes.Max(s => s.Width);
+            int totalHeight = sizes.Sum(s => s.Height);
             int canvasWidth = maxWidth + padding * 2;
             int canvasHeight = totalHeight + padding * 2;
 
-            // Create output source and options
-            Source outputSource = new FileCreateSource(outputPath, false);
-            JpegOptions jpegOptions = new JpegOptions() { Source = outputSource, Quality = 100 };
+            Source src = new FileCreateSource(outputPath, false);
+            JpegOptions jpegOptions = new JpegOptions() { Source = src, Quality = 100 };
 
-            // Create canvas
             using (JpegImage canvas = (JpegImage)Image.Create(jpegOptions, canvasWidth, canvasHeight))
             {
-                // Fill canvas with white background
-                Graphics graphics = new Graphics(canvas);
-                graphics.Clear(Color.White);
-
                 int offsetY = padding;
-                foreach (string path in inputPaths)
+                foreach (var path in inputPaths)
                 {
                     using (RasterImage img = (RasterImage)Image.Load(path))
                     {
@@ -84,7 +67,6 @@ class Program
                     }
                 }
 
-                // Save the final image
                 canvas.Save();
             }
         }
@@ -97,9 +79,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a single photo collage that stacks multiple JPEGs vertically with equal white borders around the combined image.
- * 2. When preparing product catalog pages where each product photo must be centered on a uniform background before being merged into one tall image.
- * 3. When creating printable banners that require all source JPEGs aligned in the center of a larger canvas with consistent padding.
- * 4. When automating the generation of email newsletters that embed several JPEGs in a single vertically merged image with a white margin.
- * 5. When developing a reporting tool that combines scanned JPEG documents into one continuous image while maintaining a centered layout and extra whitespace.
+ * 1. When you need to generate a printable photo collage that stacks multiple JPEGs vertically with equal padding and centers each image on a larger canvas.
+ * 2. When building a product catalog page where several product photos must be combined into a single high‑quality JPEG with uniform margins for consistent layout.
+ * 3. When preparing images for a web banner that requires all pictures to be centered on a fixed‑size canvas before uploading to maintain visual balance.
+ * 4. When automating the creation of a PDF cover page that merges several JPEGs into one centered composition while preserving 100 % quality.
+ * 5. When developing digital signage content that merges vertical images into a single JPEG file with added borders and centered alignment using Aspose.Imaging for .NET.
  */

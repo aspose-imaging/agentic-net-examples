@@ -1,9 +1,9 @@
-// HOW-TO: Crop JPEG Images to Central Square and Merge Vertically into PDF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Crop JPEGs to Center Square and Merge Vertically into PDF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-24
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -14,7 +14,6 @@ using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Jpeg;
 using Aspose.Imaging.FileFormats.Pdf;
-using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -22,80 +21,83 @@ class Program
     {
         try
         {
-            string baseDir = Directory.GetCurrentDirectory();
-            string inputDirectory = Path.Combine(baseDir, "Input");
-            string outputDirectory = Path.Combine(baseDir, "Output");
+            string inputDirectory = Path.Combine(Directory.GetCurrentDirectory(), "Input");
+            string outputDirectory = Path.Combine(Directory.GetCurrentDirectory(), "Output");
+            Directory.CreateDirectory(inputDirectory);
+            Directory.CreateDirectory(outputDirectory);
+            string outputPdfPath = Path.Combine(outputDirectory, "merged.pdf");
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPdfPath));
 
-            if (!Directory.Exists(inputDirectory))
+            string[] allFiles = Directory.GetFiles(inputDirectory);
+            List<string> jpegFiles = new List<string>();
+            foreach (string file in allFiles)
             {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
-                return;
+                string ext = Path.GetExtension(file).ToLowerInvariant();
+                if (ext == ".jpg" || ext == ".jpeg")
+                {
+                    jpegFiles.Add(file);
+                }
             }
-
-            if (!Directory.Exists(outputDirectory))
-            {
-                Directory.CreateDirectory(outputDirectory);
-            }
-
-            string[] files = Directory.GetFiles(inputDirectory, "*.*");
-            List<string> jpegFiles = files.Where(f => f.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase)).ToList();
 
             if (jpegFiles.Count == 0)
             {
-                Console.WriteLine("No JPEG files found in the input directory.");
+                Console.WriteLine("No JPEG files found.");
                 return;
             }
 
-            List<int[]> croppedPixels = new List<int[]>();
-            List<int> squareSizes = new List<int>();
+            List<int[]> pixelDataList = new List<int[]>();
+            List<int> widths = new List<int>();
+            List<int> heights = new List<int>();
 
-            foreach (string filePath in jpegFiles)
+            foreach (string inputPath in jpegFiles)
             {
-                if (!File.Exists(filePath))
+                if (!File.Exists(inputPath))
                 {
-                    Console.Error.WriteLine($"File not found: {filePath}");
+                    Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
 
-                using (RasterImage img = (RasterImage)Image.Load(filePath))
+                using (RasterImage img = (RasterImage)Image.Load(inputPath))
                 {
-                    if (!img.IsCached) img.CacheData();
+                    if (!img.IsCached)
+                        img.CacheData();
 
-                    int squareSize = Math.Min(img.Width, img.Height);
-                    int offsetX = (img.Width - squareSize) / 2;
-                    int offsetY = (img.Height - squareSize) / 2;
-                    Rectangle cropRect = new Rectangle(offsetX, offsetY, squareSize, squareSize);
+                    int size = Math.Min(img.Width, img.Height);
+                    int offsetX = (img.Width - size) / 2;
+                    int offsetY = (img.Height - size) / 2;
+                    Rectangle cropRect = new Rectangle(offsetX, offsetY, size, size);
                     img.Crop(cropRect);
 
                     int[] pixels = img.LoadArgb32Pixels(img.Bounds);
-                    croppedPixels.Add(pixels);
-                    squareSizes.Add(squareSize);
+                    pixelDataList.Add(pixels);
+                    widths.Add(img.Width);
+                    heights.Add(img.Height);
                 }
             }
 
-            int canvasWidth = squareSizes.Max();
-            int canvasHeight = squareSizes.Sum();
+            int canvasWidth = widths.Max();
+            int canvasHeight = heights.Sum();
 
-            using (RasterImage canvas = (RasterImage)Image.Create(new JpegOptions(), canvasWidth, canvasHeight))
+            using (JpegOptions jpegOptions = new JpegOptions())
             {
-                // Fill background with white
-                int totalPixels = canvasWidth * canvasHeight;
-                int[] whitePixels = Enumerable.Repeat(Color.White.ToArgb(), totalPixels).ToArray();
-                canvas.SaveArgb32Pixels(new Rectangle(0, 0, canvasWidth, canvasHeight), whitePixels);
-
-                int offsetY = 0;
-                for (int i = 0; i < croppedPixels.Count; i++)
+                using (JpegImage canvas = (JpegImage)Image.Create(jpegOptions, canvasWidth, canvasHeight))
                 {
-                    int size = squareSizes[i];
-                    Rectangle destRect = new Rectangle(0, offsetY, size, size);
-                    canvas.SaveArgb32Pixels(destRect, croppedPixels[i]);
-                    offsetY += size;
-                }
+                    int offsetY = 0;
+                    for (int i = 0; i < pixelDataList.Count; i++)
+                    {
+                        int w = widths[i];
+                        int h = heights[i];
+                        int[] pixels = pixelDataList[i];
+                        Rectangle destRect = new Rectangle(0, offsetY, w, h);
+                        canvas.SaveArgb32Pixels(destRect, pixels);
+                        offsetY += h;
+                    }
 
-                string outputPath = Path.Combine(outputDirectory, "Merged.pdf");
-                PdfOptions pdfOptions = new PdfOptions();
-                canvas.Save(outputPath, pdfOptions);
+                    using (PdfOptions pdfOptions = new PdfOptions())
+                    {
+                        canvas.Save(outputPdfPath, pdfOptions);
+                    }
+                }
             }
         }
         catch (Exception ex)
@@ -107,9 +109,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to create a printable PDF portfolio that shows a series of portrait‑style JPEG photos stacked vertically, each centered and cropped to a square.
- * 2. When an e‑commerce site must generate a single PDF catalog page from product photos that are originally rectangular JPEGs, ensuring uniform square thumbnails.
- * 3. When a mobile app wants to combine user‑uploaded JPEG selfies into a vertical PDF collage without distortion by cropping to the central square region first.
- * 4. When a reporting tool requires merging scanned JPEG receipts into a single PDF document while standardizing each receipt to a square layout for consistent appearance.
- * 5. When an automated workflow must batch‑process JPEG images, crop them to a central square, and archive them as a vertically merged PDF for easy sharing or printing.
+ * 1. When you need to create a printable PDF portfolio by cropping each photo to a centered square and stacking them vertically.
+ * 2. When generating a PDF report that shows a series of product images uniformly sized without distortion.
+ * 3. When preparing thumbnail sheets for a marketing campaign where all JPEGs must be centered and combined into a single PDF.
+ * 4. When automating the conversion of a folder of user‑uploaded photos into a single PDF for archival or email attachment.
+ * 5. When building a C# application that extracts the central region of each JPEG, aligns them in a vertical strip, and saves the result as a PDF using Aspose.Imaging.
  */

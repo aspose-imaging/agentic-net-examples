@@ -3,13 +3,13 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-12-11
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using System.Collections.Generic;
-using System.Linq;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Jpeg;
 using Aspose.Imaging.Sources;
@@ -21,67 +21,58 @@ class Program
     {
         try
         {
-            // Hardcoded input and output paths
-            string[] inputPaths = new string[] { "input1.jpg", "input2.jpg", "input3.jpg" };
-            string outputPath = "merged_output.jpg";
+            string[] inputPaths = { "input1.jpg", "input2.jpg", "input3.jpg" };
+            string outputPath = "output/merged_watermarked.jpg";
 
-            // Validate input files
-            foreach (string inputPath in inputPaths)
+            foreach (string path in inputPaths)
             {
-                if (!File.Exists(inputPath))
+                if (!File.Exists(path))
                 {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    Console.Error.WriteLine($"File not found: {path}");
                     return;
                 }
             }
 
-            // Ensure output directory exists
-            string outputDir = Path.GetDirectoryName(outputPath);
-            if (!string.IsNullOrEmpty(outputDir))
-            {
-                Directory.CreateDirectory(outputDir);
-            }
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            // Collect sizes of all images
             List<Aspose.Imaging.Size> sizes = new List<Aspose.Imaging.Size>();
-            foreach (string inputPath in inputPaths)
+            foreach (string path in inputPaths)
             {
-                using (Aspose.Imaging.RasterImage img = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(inputPath))
+                using (RasterImage img = (RasterImage)Image.Load(path))
                 {
                     sizes.Add(new Aspose.Imaging.Size(img.Width, img.Height));
                 }
             }
 
-            // Calculate canvas dimensions for horizontal merge
-            int totalWidth = sizes.Sum(s => s.Width);
-            int maxHeight = sizes.Max(s => s.Height);
-
-            // Create JPEG canvas with bound source
-            Aspose.Imaging.Source source = new FileCreateSource(outputPath, false);
-            JpegOptions jpegOptions = new JpegOptions() { Source = source, Quality = 90 };
-            using (JpegImage canvas = (JpegImage)Aspose.Imaging.Image.Create(jpegOptions, totalWidth, maxHeight))
+            int totalWidth = 0;
+            int maxHeight = 0;
+            foreach (var sz in sizes)
             {
-                // Merge images horizontally
+                totalWidth += sz.Width;
+                if (sz.Height > maxHeight) maxHeight = sz.Height;
+            }
+
+            Source source = new FileCreateSource(outputPath, false);
+            JpegOptions jpegOptions = new JpegOptions() { Source = source, Quality = 90 };
+
+            using (JpegImage canvas = (JpegImage)Image.Create(jpegOptions, totalWidth, maxHeight))
+            {
                 int offsetX = 0;
-                foreach (string inputPath in inputPaths)
+                foreach (string path in inputPaths)
                 {
-                    using (Aspose.Imaging.RasterImage img = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(inputPath))
+                    using (RasterImage img = (RasterImage)Image.Load(path))
                     {
-                        Aspose.Imaging.Rectangle bounds = new Aspose.Imaging.Rectangle(offsetX, 0, img.Width, img.Height);
+                        Rectangle bounds = new Rectangle(offsetX, 0, img.Width, img.Height);
                         canvas.SaveArgb32Pixels(bounds, img.LoadArgb32Pixels(img.Bounds));
                         offsetX += img.Width;
                     }
                 }
 
-                // Add semi‑transparent watermark text
-                Aspose.Imaging.Graphics graphics = new Aspose.Imaging.Graphics(canvas);
-                string watermarkText = "Sample Watermark";
-                Aspose.Imaging.Font font = new Aspose.Imaging.Font("Arial", 36);
-                SolidBrush brush = new SolidBrush(Aspose.Imaging.Color.FromArgb(128, 255, 255, 255));
-                Aspose.Imaging.PointF position = new Aspose.Imaging.PointF(10, maxHeight - 50);
-                graphics.DrawString(watermarkText, font, brush, position);
+                var graphics = new Graphics(canvas);
+                var font = new Font("Arial", 36);
+                var brush = new SolidBrush(Color.FromArgb(128, 255, 255, 255));
+                graphics.DrawString("Sample Watermark", font, brush, new PointF(canvas.Width - 200, canvas.Height - 50));
 
-                // Save the merged image (source is already bound)
                 canvas.Save();
             }
         }
@@ -94,9 +85,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to combine product photos side‑by‑side and brand the final image with a faint logo for an online catalog.
- * 2. When generating a single panoramic view from multiple camera shots and want to overlay a copyright notice without obscuring details.
- * 3. When creating a composite advertisement banner from several JPEG assets and require a semi‑transparent promotional text across the merged result.
- * 4. When automating batch processing of scanned documents, merging pages horizontally and adding a discreet “Confidential” watermark for internal distribution.
- * 5. When preparing social‑media collages of event images and need to embed a subtle watermark to protect the content while keeping the layout intact.
+ * 1. When you need to combine product photos side‑by‑side and brand them with a faint logo for an online catalog.
+ * 2. When generating a single panoramic JPEG from multiple camera shots and want to embed a copyright notice without obscuring the image.
+ * 3. When creating a batch process that stitches scanned documents horizontally and adds a semi‑transparent disclaimer for legal compliance.
+ * 4. When preparing marketing banners by merging several JPEG ads and applying a translucent promotional text overlay.
+ * 5. When automating the production of composite screenshots with a light watermark to protect intellectual property.
  */

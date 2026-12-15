@@ -1,15 +1,14 @@
-// HOW-TO: Merge Multiple JPEG Images Horizontally and Save via Temporary Folder in C# (Aspose.Imaging for .NET)
+// HOW-TO: Merge Multiple JPEG Images into One File Using Temp Folder in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-12-11
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using System.Collections.Generic;
-using System.Linq;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Jpeg;
@@ -23,35 +22,31 @@ class Program
         {
             string inputFolder = "Input";
             string tempFolder = "Temp";
-            string outputFolder = "Output";
-            string outputFileName = "merged.jpg";
+            string finalFolder = "Output";
 
             Directory.CreateDirectory(inputFolder);
             Directory.CreateDirectory(tempFolder);
-            Directory.CreateDirectory(outputFolder);
+            Directory.CreateDirectory(finalFolder);
 
-            List<string> imagePaths = Directory.GetFiles(inputFolder, "*.jpg")
-                .Concat(Directory.GetFiles(inputFolder, "*.jpeg"))
-                .ToList();
-
-            if (imagePaths.Count == 0)
+            string[] imageFiles = Directory.GetFiles(inputFolder, "*.jpg");
+            if (imageFiles.Length == 0)
             {
-                Console.Error.WriteLine("No JPEG images found in input folder.");
+                Console.Error.WriteLine("No JPEG files found in input folder.");
                 return;
             }
 
             int totalWidth = 0;
             int maxHeight = 0;
 
-            foreach (string path in imagePaths)
+            foreach (string filePath in imageFiles)
             {
-                if (!File.Exists(path))
+                if (!File.Exists(filePath))
                 {
-                    Console.Error.WriteLine($"File not found: {path}");
+                    Console.Error.WriteLine($"File not found: {filePath}");
                     return;
                 }
 
-                using (JpegImage img = (JpegImage)Image.Load(path))
+                using (RasterImage img = (RasterImage)Image.Load(filePath))
                 {
                     totalWidth += img.Width;
                     if (img.Height > maxHeight)
@@ -59,18 +54,24 @@ class Program
                 }
             }
 
-            string tempPath = Path.Combine(tempFolder, outputFileName);
-            Directory.CreateDirectory(Path.GetDirectoryName(tempPath));
+            string tempOutputPath = Path.Combine(tempFolder, "merged.jpg");
+            Directory.CreateDirectory(Path.GetDirectoryName(tempOutputPath));
 
-            Source source = new FileCreateSource(tempPath, false);
-            JpegOptions jpegOptions = new JpegOptions() { Source = source, Quality = 90 };
+            Source fileSource = new FileCreateSource(tempOutputPath, false);
+            JpegOptions jpegOptions = new JpegOptions() { Source = fileSource, Quality = 90 };
 
             using (JpegImage canvas = (JpegImage)Image.Create(jpegOptions, totalWidth, maxHeight))
             {
                 int offsetX = 0;
-                foreach (string path in imagePaths)
+                foreach (string filePath in imageFiles)
                 {
-                    using (JpegImage img = (JpegImage)Image.Load(path))
+                    if (!File.Exists(filePath))
+                    {
+                        Console.Error.WriteLine($"File not found: {filePath}");
+                        return;
+                    }
+
+                    using (RasterImage img = (RasterImage)Image.Load(filePath))
                     {
                         Rectangle bounds = new Rectangle(offsetX, 0, img.Width, img.Height);
                         canvas.SaveArgb32Pixels(bounds, img.LoadArgb32Pixels(img.Bounds));
@@ -80,17 +81,19 @@ class Program
                 canvas.Save();
             }
 
-            if (!File.Exists(tempPath))
+            if (File.Exists(tempOutputPath))
             {
-                Console.Error.WriteLine("Merged image was not created.");
-                return;
+                string finalOutputPath = Path.Combine(finalFolder, "merged.jpg");
+                Directory.CreateDirectory(Path.GetDirectoryName(finalOutputPath));
+                if (File.Exists(finalOutputPath))
+                    File.Delete(finalOutputPath);
+                File.Move(tempOutputPath, finalOutputPath);
+                Console.WriteLine($"Merged image saved to {finalOutputPath}");
             }
-
-            string finalPath = Path.Combine(outputFolder, outputFileName);
-            Directory.CreateDirectory(Path.GetDirectoryName(finalPath));
-            if (File.Exists(finalPath))
-                File.Delete(finalPath);
-            File.Move(tempPath, finalPath);
+            else
+            {
+                Console.Error.WriteLine("Failed to create merged image.");
+            }
         }
         catch (Exception ex)
         {
@@ -101,9 +104,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to combine a series of product photos into a single panoramic JPEG for an e‑commerce catalog while ensuring the file is written to a safe temporary location before publishing.
- * 2. When a web service must stitch user‑uploaded JPEG screenshots side‑by‑side and store the intermediate result in a temp folder to validate size or content before moving it to the final output directory.
- * 3. When an automated report generator creates a composite image of chart snapshots and wants to use Aspose.Imaging to merge them horizontally, saving first to a temporary path to allow rollback on failure.
- * 4. When a batch image processing job processes thousands of JPEG files, merges them into a single wide image, and uses a temporary folder to avoid partial files appearing in the production folder during processing.
- * 5. When a desktop application needs to verify that all source JPEG files exist and are readable before creating a merged image, writing the result to a temp directory to perform integrity checks before moving it to the user‑specified output folder.
+ * 1. When you need to combine several JPEG photos into a single panoramic image while ensuring the output is first written to a safe temporary location before final deployment.
+ * 2. When an automated batch process must create a composite JPEG from scanned documents and store it temporarily to allow validation before moving it to the production folder.
+ * 3. When a web service generates a merged JPEG thumbnail from user‑uploaded images and wants to avoid partial files by writing to a temp directory first.
+ * 4. When a desktop application assembles product screenshots into one JPEG banner and uses a temporary folder to guarantee the file is complete before replacing the existing banner.
+ * 5. When a scheduled job consolidates security camera JPEG frames into a single image and moves it to the archive folder only after confirming the merge succeeded.
  */

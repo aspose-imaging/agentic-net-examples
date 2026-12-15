@@ -3,13 +3,12 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-12-11
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using System.Collections.Generic;
-using System.Linq;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Jpeg;
@@ -22,59 +21,79 @@ class Program
     {
         try
         {
-            string inputDirectory = "Input";
-            string outputPath = "Output/merged.pdf";
+            string baseDir = Directory.GetCurrentDirectory();
+            string inputDirectory = Path.Combine(baseDir, "Input");
+            string outputDirectory = Path.Combine(baseDir, "Output");
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            string[] files = Directory.GetFiles(inputDirectory, "*.jpg");
-
-            List<RasterImage> images = new List<RasterImage>();
-            List<Size> sizes = new List<Size>();
-
-            foreach (string file in files)
+            if (!Directory.Exists(inputDirectory))
             {
-                if (!File.Exists(file))
-                {
-                    Console.Error.WriteLine($"File not found: {file}");
-                    return;
-                }
-
-                RasterImage img = (RasterImage)Image.Load(file);
-                img.Grayscale();
-                images.Add(img);
-                sizes.Add(new Size(img.Width, img.Height));
-            }
-
-            if (images.Count == 0)
-            {
-                Console.Error.WriteLine("No images to process.");
+                Directory.CreateDirectory(inputDirectory);
+                Console.WriteLine($"Input directory created at: {inputDirectory}. Add JPEG files and rerun.");
                 return;
             }
 
-            int totalWidth = sizes.Sum(s => s.Width);
-            int maxHeight = sizes.Max(s => s.Height);
+            if (!Directory.Exists(outputDirectory))
+            {
+                Directory.CreateDirectory(outputDirectory);
+            }
 
-            Source source = new FileCreateSource(outputPath, false);
-            JpegOptions jpegOptions = new JpegOptions() { Source = source, Quality = 100 };
+            List<string> imagePaths = new List<string>();
+            imagePaths.AddRange(Directory.GetFiles(inputDirectory, "*.jpg"));
+            imagePaths.AddRange(Directory.GetFiles(inputDirectory, "*.jpeg"));
 
-            using (JpegImage canvas = (JpegImage)Image.Create(jpegOptions, totalWidth, maxHeight))
+            if (imagePaths.Count == 0)
+            {
+                Console.WriteLine("No JPEG files found in the input directory.");
+                return;
+            }
+
+            List<Aspose.Imaging.Size> sizes = new List<Aspose.Imaging.Size>();
+
+            foreach (string path in imagePaths)
+            {
+                if (!File.Exists(path))
+                {
+                    Console.Error.WriteLine($"File not found: {path}");
+                    return;
+                }
+
+                using (RasterImage img = (RasterImage)Image.Load(path))
+                {
+                    img.Grayscale();
+                    sizes.Add(img.Size);
+                }
+            }
+
+            int canvasWidth = 0;
+            int canvasHeight = 0;
+            foreach (var sz in sizes)
+            {
+                canvasWidth += sz.Width;
+                if (sz.Height > canvasHeight) canvasHeight = sz.Height;
+            }
+
+            string outputPdfPath = Path.Combine(outputDirectory, "merged.pdf");
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPdfPath));
+
+            Source canvasSource = new FileCreateSource(Path.Combine(outputDirectory, "temp.jpg"), false);
+            JpegOptions canvasOptions = new JpegOptions() { Source = canvasSource, Quality = 100 };
+
+            using (JpegImage canvas = (JpegImage)Image.Create(canvasOptions, canvasWidth, canvasHeight))
             {
                 int offsetX = 0;
-                foreach (RasterImage img in images)
+                foreach (string path in imagePaths)
                 {
-                    Rectangle bounds = new Rectangle(offsetX, 0, img.Width, img.Height);
-                    canvas.SaveArgb32Pixels(bounds, img.LoadArgb32Pixels(img.Bounds));
-                    offsetX += img.Width;
+                    using (RasterImage img = (RasterImage)Image.Load(path))
+                    {
+                        img.Grayscale();
+                        Rectangle bounds = new Rectangle(offsetX, 0, img.Width, img.Height);
+                        canvas.SaveArgb32Pixels(bounds, img.LoadArgb32Pixels(img.Bounds));
+                        offsetX += img.Width;
+                    }
                 }
 
                 PdfOptions pdfOptions = new PdfOptions();
-                canvas.Save(outputPath, pdfOptions);
-            }
-
-            foreach (RasterImage img in images)
-            {
-                img.Dispose();
+                canvas.Save(outputPdfPath, pdfOptions);
             }
         }
         catch (Exception ex)
@@ -86,9 +105,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a printable PDF catalog from a collection of color JPEG photos by converting each image to grayscale and stitching them side‑by‑side to reduce printing costs.
- * 2. When an e‑commerce platform must create a single PDF invoice that contains multiple product JPEGs merged horizontally in black‑and‑white to keep the file size low.
- * 3. When a document management system has to archive scanned JPEG receipts as one grayscale PDF page for compliance and easier text extraction.
- * 4. When a reporting tool requires combining several camera snapshots into a horizontal PDF page with uniform grayscale tone for consistent visual analysis.
- * 5. When a batch‑processing script automatically converts color JPEGs to grayscale, merges them horizontally, and outputs a PDF for archival or distribution without manual editing.
+ * 1. When you need to create a printable PDF catalog from a series of color JPEG photos by first converting them to black‑and‑white and placing them side‑by‑side.
+ * 2. When generating a PDF report that combines scanned JPEG documents in grayscale to reduce file size while preserving layout.
+ * 3. When building an automated workflow that normalizes incoming JPEG images to grayscale before stitching them horizontally for archival PDF storage.
+ * 4. When developing a web service that receives user‑uploaded JPEGs, applies a grayscale filter, and returns a single PDF with the images aligned in a single row.
+ * 5. When preparing legal evidence PDFs where each JPEG must be converted to grayscale for consistency and merged horizontally to maintain chronological order.
  */

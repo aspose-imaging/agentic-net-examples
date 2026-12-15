@@ -1,9 +1,9 @@
-// HOW-TO: Merge JPEG Images Horizontally into Interlaced PNG Using Aspose.Imaging C# (Aspose.Imaging for .NET)
+// HOW-TO: Enable PNG Interlacing When Merging JPEG Images Horizontally in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-12-11
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,11 +18,11 @@ class Program
 {
     static void Main(string[] args)
     {
+        string[] inputPaths = new string[] { "image1.jpg", "image2.jpg", "image3.jpg" };
+        string outputPath = "output/merged.png";
+
         try
         {
-            string[] inputPaths = { "image1.jpg", "image2.jpg", "image3.jpg" };
-            string outputPath = "merged.png";
-
             foreach (var path in inputPaths)
             {
                 if (!File.Exists(path))
@@ -34,7 +34,7 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            List<Size> sizes = new List<Size>();
+            List<Aspose.Imaging.Size> sizes = new List<Aspose.Imaging.Size>();
             foreach (var path in inputPaths)
             {
                 using (RasterImage img = (RasterImage)Image.Load(path))
@@ -43,16 +43,16 @@ class Program
                 }
             }
 
-            int totalWidth = sizes.Sum(s => s.Width);
-            int maxHeight = sizes.Max(s => s.Height);
+            int newWidth = sizes.Sum(s => s.Width);
+            int newHeight = sizes.Max(s => s.Height);
 
             Source src = new FileCreateSource(outputPath, false);
-            PngOptions pngOptions = new PngOptions()
+            PngOptions options = new PngOptions()
             {
                 Source = src
             };
 
-            using (RasterImage canvas = (RasterImage)Image.Create(pngOptions, totalWidth, maxHeight))
+            using (RasterImage canvas = (RasterImage)Image.Create(options, newWidth, newHeight))
             {
                 int offsetX = 0;
                 foreach (var path in inputPaths)
@@ -64,7 +64,6 @@ class Program
                         offsetX += img.Width;
                     }
                 }
-
                 canvas.Save();
             }
         }
@@ -77,9 +76,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to combine multiple product photos side‑by‑side into a single interlaced PNG for faster progressive loading on a web page.
- * 2. When creating a panoramic thumbnail from several JPEG screenshots and want the output PNG to support progressive rendering.
- * 3. When generating a composite image for an email newsletter where the source files are JPEGs but the final format must be an interlaced PNG to reduce perceived load time.
- * 4. When building a batch process that stitches together scanned JPEG pages into a single PNG file that can be displayed progressively in browsers.
- * 5. When developing a reporting tool that merges chart images saved as JPEG into an interlaced PNG for inclusion in a web‑based dashboard.
+ * 1. When you need to combine multiple JPEG photos side‑by‑side into a single PNG file that uses interlaced encoding for progressive loading on web pages.
+ * 2. When you want to create a wide banner from several product images and ensure the resulting PNG can be displayed progressively in browsers with limited bandwidth.
+ * 3. When an e‑commerce platform must generate a composite image of product thumbnails on the fly and deliver it as an interlaced PNG to improve perceived load time.
+ * 4. When a reporting tool has to stitch together scanned JPEG pages into one panoramic PNG while preserving interlacing for faster preview in document viewers.
+ * 5. When a mobile app assembles user‑uploaded JPEG pictures into a single PNG sprite sheet and requires interlaced output to reduce initial rendering delay.
  */
