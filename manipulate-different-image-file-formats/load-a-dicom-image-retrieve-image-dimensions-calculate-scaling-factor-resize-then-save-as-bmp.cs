@@ -1,46 +1,51 @@
-// HOW-TO: Resize DICOM Image to BMP with Scaling Factor in C# (Aspose.Imaging for .NET)
+// HOW-TO: Resize DICOM Image to Half Size and Save as BMP in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
+using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Dicom;
 
 class Program
 {
     static void Main()
     {
-        string inputPath = "input.dcm";
-        string outputPath = "output\\resized.bmp";
-
         try
         {
+            string inputPath = "input.dcm";
+            string outputPath = "output\\output.bmp";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            using (DicomImage image = (DicomImage)Image.Load(inputPath))
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            using (DicomImage dicomImage = (DicomImage)Image.Load(inputPath))
             {
-                int width = image.Width;
-                int height = image.Height;
+                int originalWidth = dicomImage.Width;
+                int originalHeight = dicomImage.Height;
 
-                // Example scaling factor: reduce size by 50%
-                double scale = 0.5;
-                int newWidth = (int)(width * scale);
-                int newHeight = (int)(height * scale);
+                double scalingFactor = 0.5;
+                int newWidth = (int)(originalWidth * scalingFactor);
+                int newHeight = (int)(originalHeight * scalingFactor);
+                newWidth = Math.Max(newWidth, 1);
+                newHeight = Math.Max(newHeight, 1);
 
-                image.Resize(newWidth, newHeight);
+                dicomImage.Resize(newWidth, newHeight);
 
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                BmpOptions bmpOptions = new BmpOptions();
+                bmpOptions.BitsPerPixel = 24;
 
-                image.Save(outputPath);
+                dicomImage.Save(outputPath, bmpOptions);
             }
         }
         catch (Exception ex)
@@ -52,9 +57,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a medical imaging application needs to convert high‑resolution DICOM scans to smaller BMP files for faster display on a web portal.
- * 2. When a radiology workflow requires extracting the dimensions of a DICOM image to calculate a custom scaling factor before archiving.
- * 3. When a C# service must batch‑process DICOM files, resize them by a percentage, and store the results as BMP for compatibility with legacy Windows software.
- * 4. When a developer wants to create thumbnail previews of DICOM studies by reducing the image size and saving them in a widely supported bitmap format.
- * 5. When integrating Aspose.Imaging into a diagnostic tool that needs to read DICOM metadata, resize the image, and output a BMP for further image‑analysis algorithms.
+ * 1. When a medical imaging application needs to display a smaller preview of a DICOM scan on a web page, developers can load the DICOM file, shrink it by 50 %, and save it as a BMP for fast rendering.
+ * 2. When integrating legacy radiology software that only accepts BMP files, developers can convert high‑resolution DICOM images to BMP after resizing them to reduce storage and transmission costs.
+ * 3. When building a batch‑processing pipeline that extracts thumbnail images from DICOM studies for a PACS viewer, the code can read each DICOM, compute a scaling factor, resize, and output BMP thumbnails.
+ * 4. When performing automated quality‑control checks that require uniform image dimensions, developers can programmatically resize DICOM images to a standard size before saving them in a common bitmap format.
+ * 5. When creating documentation or reports that embed medical images, developers can convert DICOM files to 24‑bit BMPs at a reduced size to ensure compatibility with word processors and PDF generators.
  */
