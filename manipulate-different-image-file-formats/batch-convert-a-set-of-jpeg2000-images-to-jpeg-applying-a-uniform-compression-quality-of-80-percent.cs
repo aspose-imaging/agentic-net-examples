@@ -1,9 +1,9 @@
-// HOW-TO: Batch Convert JPEG2000 Images to JPEG with 80 Percent Quality in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert JPEG2000 Images to JPEG with 80% Quality in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -19,33 +19,38 @@ namespace BatchConvertJpeg2000ToJpeg
         {
             try
             {
-                string inputDir = @"C:\InputJpeg2000";
-                string outputDir = @"C:\OutputJpeg";
+                // Hardcoded input and output directories
+                string inputDirectory = "input";
+                string outputDirectory = "output";
 
-                string[] files = Directory.GetFiles(inputDir, "*.jp2", SearchOption.TopDirectoryOnly);
-                foreach (string inputPath in files)
+                // Get all JPEG2000 files in the input directory
+                string[] inputFiles = Directory.GetFiles(inputDirectory, "*.jp2");
+
+                foreach (string inputPath in inputFiles)
                 {
+                    // Verify input file exists
                     if (!File.Exists(inputPath))
                     {
                         Console.Error.WriteLine($"File not found: {inputPath}");
-                        continue;
+                        return;
                     }
 
-                    string fileName = Path.GetFileNameWithoutExtension(inputPath);
-                    string outputPath = Path.Combine(outputDir, fileName + ".jpg");
+                    // Prepare output path
+                    string outputFileName = Path.GetFileNameWithoutExtension(inputPath) + ".jpg";
+                    string outputPath = Path.Combine(outputDirectory, outputFileName);
 
+                    // Ensure output directory exists
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
+                    // Load JPEG2000 image and save as JPEG with quality 80
                     using (Image image = Image.Load(inputPath))
                     {
-                        JpegOptions options = new JpegOptions
+                        JpegOptions jpegOptions = new JpegOptions
                         {
                             Quality = 80
                         };
-                        image.Save(outputPath, options);
+                        image.Save(outputPath, jpegOptions);
                     }
-
-                    Console.WriteLine($"Converted: {inputPath} -> {outputPath}");
                 }
             }
             catch (Exception ex)
@@ -58,9 +63,9 @@ namespace BatchConvertJpeg2000ToJpeg
 
 /*
  * Real-World Use Cases:
- * 1. When you need to migrate a legacy archive of JPEG2000 files to standard JPEG format for compatibility with web browsers.
- * 2. When you want to reduce file size of high‑resolution JPEG2000 photos by saving them as JPEG with a specific 80 % compression quality.
- * 3. When you have to process a folder of medical or satellite images in JP2 format and generate JPEG copies for quick preview in a desktop application.
- * 4. When an automated build pipeline must convert incoming JP2 assets to JPEG before they are uploaded to a content‑delivery network.
- * 5. When a Windows service needs to batch‑convert user‑uploaded JP2 images to JPEG while preserving the original filenames.
+ * 1. When a developer needs to migrate a legacy archive of JPEG2000 files to standard JPEG format for web delivery while maintaining a consistent compression level.
+ * 2. When an application must generate thumbnails or previews from high‑resolution JPEG2000 assets and store them as smaller JPEG files with a fixed quality setting.
+ * 3. When a digital asset management system imports client‑supplied JPEG2000 photos and must re‑encode them to JPEG to ensure compatibility with downstream editors and browsers.
+ * 4. When a batch processing script is required to prepare medical or satellite JPEG2000 images for printing or reporting by converting them to JPEG with an 80 percent quality factor.
+ * 5. When a CI/CD pipeline needs to automatically convert newly added JPEG2000 resources to JPEG during build time to keep the final product size predictable.
  */
