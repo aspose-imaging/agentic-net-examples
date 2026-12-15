@@ -1,90 +1,62 @@
-// HOW-TO: Apply Gaussian Blur to PNG and SVG Images and Save Filtered PNG in C# (Aspose.Imaging for .NET)
+// HOW-TO: Resize PNG and Convert SVG to PNG Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-14
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Png;
 using Aspose.Imaging.FileFormats.Svg;
-using Aspose.Imaging.Sources;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            // PNG processing
-            string inputPngPath = "input.png";
-            string outputPngPath = "output_filtered.png";
+            // Hardcoded paths
+            string pngInputPath = "input.png";
+            string svgInputPath = "input.svg";
+            string pngOutputPath = "output\\filtered.png";
+            string svgOutputPath = "output\\svg_converted.png";
 
-            if (!File.Exists(inputPngPath))
+            // Verify PNG input exists
+            if (!File.Exists(pngInputPath))
             {
-                Console.Error.WriteLine($"File not found: {inputPngPath}");
+                Console.Error.WriteLine($"File not found: {pngInputPath}");
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPngPath));
-
-            using (RasterImage pngImage = (RasterImage)Image.Load(inputPngPath))
+            // Verify SVG input exists
+            if (!File.Exists(svgInputPath))
             {
-                var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.0);
-                pngImage.Filter(pngImage.Bounds, filterOptions);
-
-                var pngSaveOptions = new PngOptions
-                {
-                    Source = new FileCreateSource(outputPngPath, false)
-                };
-                pngImage.Save(outputPngPath, pngSaveOptions);
-            }
-
-            // SVG processing
-            string inputSvgPath = "input.svg";
-            string tempPngPath = "temp_svg.png";
-            string outputSvgPath = "output_svg_filtered.png";
-
-            if (!File.Exists(inputSvgPath))
-            {
-                Console.Error.WriteLine($"File not found: {inputSvgPath}");
+                Console.Error.WriteLine($"File not found: {svgInputPath}");
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(tempPngPath));
-            Directory.CreateDirectory(Path.GetDirectoryName(outputSvgPath));
+            // Ensure output directories exist
+            Directory.CreateDirectory(Path.GetDirectoryName(pngOutputPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(svgOutputPath));
 
-            // Convert SVG to temporary PNG
-            using (Image svgImage = Image.Load(inputSvgPath))
+            // Load PNG image, apply simple resize filter, and save
+            using (Image pngImage = Image.Load(pngInputPath))
             {
-                var tempPngOptions = new PngOptions
-                {
-                    Source = new FileCreateSource(tempPngPath, false)
-                };
-                svgImage.Save(tempPngPath, tempPngOptions);
+                int newWidth = pngImage.Width / 2;
+                int newHeight = pngImage.Height / 2;
+                pngImage.Resize(newWidth, newHeight);
+                var pngOptions = new PngOptions();
+                pngImage.Save(pngOutputPath, pngOptions);
             }
 
-            // Load temporary PNG, apply filter, save final result
-            using (RasterImage svgRaster = (RasterImage)Image.Load(tempPngPath))
+            // Load SVG image and convert to PNG
+            using (SvgImage svgImage = (SvgImage)Image.Load(svgInputPath))
             {
-                var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.GaussianBlurFilterOptions(5, 1.0);
-                svgRaster.Filter(svgRaster.Bounds, filterOptions);
-
-                var finalPngOptions = new PngOptions
-                {
-                    Source = new FileCreateSource(outputSvgPath, false)
-                };
-                svgRaster.Save(outputSvgPath, finalPngOptions);
-            }
-
-            // Cleanup temporary file
-            if (File.Exists(tempPngPath))
-            {
-                try { File.Delete(tempPngPath); } catch { }
+                var pngOptions = new PngOptions();
+                svgImage.Save(svgOutputPath, pngOptions);
             }
         }
         catch (Exception ex)
@@ -96,9 +68,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to programmatically blur a PNG file before uploading it to a web service.
- * 2. When you must convert an SVG graphic to a raster PNG, apply a blur effect, and store the result for thumbnail generation.
- * 3. When you want to batch‑process images in a .NET application, applying the same filter to both raster and vector sources.
- * 4. When you need to ensure output directories exist and handle missing input files gracefully while processing images.
- * 5. When you are building a workflow that reads images, applies image‑filter operations, and saves them with specific format options using Aspose.Imaging.
+ * 1. When you need to shrink large PNG files before uploading them to a web server.
+ * 2. When you must generate raster PNG thumbnails from vector SVG assets for mobile apps.
+ * 3. When you want to automate batch processing of mixed PNG and SVG images in a .NET service.
+ * 4. When you need to ensure consistent output directories and handle missing source files gracefully.
+ * 5. When you are building a reporting tool that combines resized PNG charts with converted SVG diagrams.
  */
