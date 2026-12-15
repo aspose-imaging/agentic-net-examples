@@ -1,13 +1,14 @@
-// HOW-TO: Fill a Rectangle with a Repeating Pattern Using TextureBrush in C# (Aspose.Imaging for .NET)
+// HOW-TO: Fill a Rectangle with a Pattern Image Using TextureBrush in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.Brushes;
 using Aspose.Imaging.Shapes;
@@ -17,45 +18,43 @@ class Program
 {
     static void Main(string[] args)
     {
-        string patternPath = "pattern.png";
-        string outputPath = "output\\result.png";
-
-        if (!File.Exists(patternPath))
-        {
-            Console.Error.WriteLine($"File not found: {patternPath}");
-            return;
-        }
-
-        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
         try
         {
-            using (Aspose.Imaging.RasterImage patternImage = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(patternPath))
+            string patternPath = "pattern.png";
+            string outputPath = "output.png";
+
+            if (!File.Exists(patternPath))
             {
-                int width = 500;
-                int height = 500;
-                PngOptions options = new PngOptions();
-                options.Source = new FileCreateSource(outputPath, false);
+                Console.Error.WriteLine($"File not found: {patternPath}");
+                return;
+            }
 
-                using (Aspose.Imaging.RasterImage canvas = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Create(options, width, height))
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
+
+            int width = 300;
+            int height = 300;
+
+            BmpOptions bmpOptions = new BmpOptions();
+            bmpOptions.Source = new FileCreateSource(outputPath, false);
+
+            using (RasterImage canvas = (RasterImage)Image.Create(bmpOptions, width, height))
+            {
+                using (RasterImage pattern = (RasterImage)Image.Load(patternPath))
                 {
-                    Aspose.Imaging.Graphics graphics = new Aspose.Imaging.Graphics(canvas);
-                    graphics.Clear(Aspose.Imaging.Color.White);
-
-                    Aspose.Imaging.GraphicsPath path = new Aspose.Imaging.GraphicsPath();
-                    Aspose.Imaging.Figure figure = new Aspose.Imaging.Figure();
-                    Aspose.Imaging.RectangleF rect = new Aspose.Imaging.RectangleF(50, 50, 400, 400);
-                    RectangleShape rectangleShape = new RectangleShape(rect);
-                    figure.AddShape(rectangleShape);
-                    path.AddFigure(figure);
-
-                    using (TextureBrush textureBrush = new TextureBrush(patternImage))
+                    using (TextureBrush brush = new TextureBrush(pattern))
                     {
-                        graphics.FillPath(textureBrush, path);
-                    }
+                        GraphicsPath path = new GraphicsPath();
+                        Figure fig = new Figure();
+                        RectangleF rect = new RectangleF(50, 50, 200, 150);
+                        RectangleShape rectShape = new RectangleShape(rect);
+                        fig.AddShape(rectShape);
+                        path.AddFigure(fig);
 
-                    canvas.Save();
+                        Graphics graphics = new Graphics(canvas);
+                        graphics.FillPath(brush, path);
+                    }
                 }
+                canvas.Save();
             }
         }
         catch (Exception ex)
@@ -67,9 +66,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to create a decorative PNG where a small tile image repeats to fill a shape such as a rectangle.
- * 2. When generating custom UI assets that require a patterned background applied to vector paths using Aspose.Imaging in C#.
- * 3. When producing printable graphics that combine a high‑resolution canvas with a low‑resolution texture for artistic effects.
- * 4. When automating the creation of branded badges or logos that use a repeatable pattern inside geometric shapes.
- * 5. When building a server‑side image service that dynamically fills shapes with user‑supplied pattern images and returns PNG files.
+ * 1. Use this code to generate a PNG badge where the background rectangle is filled with a repeating texture pattern.
+ * 2. Apply a TextureBrush to programmatically create custom UI buttons or panels in C# that need a tiled image fill.
+ * 3. Create printable graphics such as flyers where a patterned rectangle area is rendered without manually tiling the image.
+ * 4. Automate game asset generation by applying a small texture repeatedly over larger shapes like terrain tiles using a GraphicsPath.
+ * 5. Produce decorative frames or watermarks by filling defined shapes with a pattern image in a raster PNG file.
  */
