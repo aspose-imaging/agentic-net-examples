@@ -1,9 +1,9 @@
-// HOW-TO: Asynchronously Convert WebP Images To GIF With Cancellation Support In C# (Aspose.Imaging for .NET)
+// HOW-TO: Asynchronously Convert WebP Files to GIF with Cancellation Token in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,8 +11,8 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using Aspose.Imaging;
-using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Webp;
+using Aspose.Imaging.ImageOptions;
 
 namespace WebpToGifBatch
 {
@@ -22,17 +22,33 @@ namespace WebpToGifBatch
         {
             try
             {
-                const string inputDirectory = "C:\\WebpInput";
-                const string outputDirectory = "C:\\GifOutput";
+                string inputDirectory = @"C:\Images\Input";
+                string outputDirectory = @"C:\Images\Output";
+
+                Directory.CreateDirectory(outputDirectory);
 
                 var cts = new CancellationTokenSource();
-                Console.CancelKeyPress += (s, e) =>
-                {
-                    e.Cancel = true;
-                    cts.Cancel();
-                };
 
-                await ProcessBatchAsync(inputDirectory, outputDirectory, cts.Token);
+                Task.Run(() =>
+                {
+                    Console.WriteLine("Press 'c' to cancel.");
+                    while (Console.ReadKey(true).KeyChar != 'c')
+                    {
+                    }
+                    cts.Cancel();
+                });
+
+                var token = cts.Token;
+
+                var webpFiles = Directory.GetFiles(inputDirectory, "*.webp", SearchOption.TopDirectoryOnly);
+                var tasks = new Task[webpFiles.Length];
+                int i = 0;
+                foreach (var inputPath in webpFiles)
+                {
+                    tasks[i++] = ProcessFileAsync(inputPath, outputDirectory, token);
+                }
+
+                await Task.WhenAll(tasks);
             }
             catch (Exception ex)
             {
@@ -40,21 +56,7 @@ namespace WebpToGifBatch
             }
         }
 
-        private static async Task ProcessBatchAsync(string inputDir, string outputDir, CancellationToken token)
-        {
-            var webpFiles = Directory.GetFiles(inputDir, "*.webp", SearchOption.TopDirectoryOnly);
-            var tasks = new Task[webpFiles.Length];
-
-            for (int i = 0; i < webpFiles.Length; i++)
-            {
-                string inputPath = webpFiles[i];
-                tasks[i] = Task.Run(() => ConvertWebpToGifAsync(inputPath, outputDir, token), token);
-            }
-
-            await Task.WhenAll(tasks);
-        }
-
-        private static async Task ConvertWebpToGifAsync(string inputPath, string outputDir, CancellationToken token)
+        static async Task ProcessFileAsync(string inputPath, string outputDirectory, CancellationToken token)
         {
             if (!File.Exists(inputPath))
             {
@@ -62,29 +64,32 @@ namespace WebpToGifBatch
                 return;
             }
 
-            token.ThrowIfCancellationRequested();
-
             string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
-            string outputPath = Path.Combine(outputDir, fileNameWithoutExt + ".gif");
+            string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".gif");
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (var image = (WebPImage)Image.Load(inputPath))
+            await Task.Run(() =>
             {
-                var gifOptions = new GifOptions();
-                await Task.Run(() => image.Save(outputPath, gifOptions), token);
-            }
+                token.ThrowIfCancellationRequested();
 
-            Console.WriteLine($"Converted: {inputPath} -> {outputPath}");
+                using (var webpImage = (WebPImage)Image.Load(inputPath))
+                {
+                    token.ThrowIfCancellationRequested();
+
+                    var gifOptions = new GifOptions();
+                    webpImage.Save(outputPath, gifOptions);
+                }
+            }, token);
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When building a desktop photo editor that lets users batch‑convert WebP assets to animated GIFs without freezing the UI, this code provides asynchronous processing with a cancel option.
- * 2. When creating a server‑side image pipeline that must quickly transform uploaded WebP files to GIF format while allowing an admin to abort the operation if it takes too long, the cancellation token ensures graceful termination.
- * 3. When developing a mobile app that downloads a collection of WebP stickers and needs to convert them to GIFs on‑device, the async batch conversion keeps the app responsive and lets users stop the conversion.
- * 4. When implementing a command‑line tool for content creators to mass‑convert WebP screenshots to GIFs, the code lets the user press Ctrl‑C to cancel the ongoing batch safely.
- * 5. When integrating Aspose.Imaging into a CI/CD workflow that processes WebP graphics into GIFs as part of asset optimization, the asynchronous pattern with cancellation helps prevent builds from hanging on large batches.
+ * 1. When you need to batch‑convert a folder of WebP images to GIFs without freezing a desktop UI, you can run the conversion asynchronously and let the user cancel if it takes too long.
+ * 2. When building a web service that processes user‑uploaded WebP pictures into GIFs on the server, you can use the cancellation token to abort the operation if the client disconnects.
+ * 3. When creating a background task in a desktop application that monitors a directory and converts new WebP files to GIFs, the token lets you stop the task gracefully when the app shuts down.
+ * 4. When implementing a responsive image‑processing pipeline that must respect user‑initiated cancellation (e.g., pressing a “Cancel” button) during large batch conversions, this code demonstrates the pattern.
+ * 5. When optimizing resource usage in a multi‑threaded batch job that converts many WebP files to GIF, the cancellation token prevents unnecessary CPU work if the operation is no longer needed.
  */

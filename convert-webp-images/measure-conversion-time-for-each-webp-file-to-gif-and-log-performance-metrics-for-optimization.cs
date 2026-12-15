@@ -1,9 +1,9 @@
-// HOW-TO: Measure WebP to GIF Conversion Time with Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Measure WebP to GIF Conversion Time and Log Performance in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,43 +18,43 @@ namespace WebPToGifConverter
     {
         static void Main()
         {
+            // Hardcoded input and output directories
+            string inputDirectory = "input";
+            string outputDirectory = "output";
+
             try
             {
-                // Hardcoded input and output directories
-                string inputDirectory = @"C:\WebPInput";
-                string outputDirectory = @"C:\GifOutput";
-
-                // Ensure output directory exists
-                Directory.CreateDirectory(outputDirectory);
-
-                // Get all .webp files in the input directory
-                string[] webpFiles = Directory.GetFiles(inputDirectory, "*.webp");
+                // Get all WebP files in the input directory (including subfolders)
+                string[] webpFiles = Directory.GetFiles(inputDirectory, "*.webp", SearchOption.AllDirectories);
 
                 foreach (string inputPath in webpFiles)
                 {
+                    // Verify input file exists
                     if (!File.Exists(inputPath))
                     {
                         Console.Error.WriteLine($"File not found: {inputPath}");
                         continue;
                     }
 
-                    string fileName = Path.GetFileNameWithoutExtension(inputPath);
-                    string outputPath = Path.Combine(outputDirectory, fileName + ".gif");
+                    // Determine relative path and corresponding output path with .gif extension
+                    string relativePath = Path.GetRelativePath(inputDirectory, inputPath);
+                    string outputPath = Path.Combine(outputDirectory, Path.ChangeExtension(relativePath, ".gif"));
 
-                    // Ensure the directory for the output file exists
+                    // Ensure the output directory exists
                     Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
+                    // Measure conversion time
                     Stopwatch sw = Stopwatch.StartNew();
 
                     using (Image image = Image.Load(inputPath))
                     {
-                        // Save as GIF using default options
                         image.Save(outputPath, new GifOptions());
                     }
 
                     sw.Stop();
 
-                    Console.WriteLine($"Converted '{inputPath}' to '{outputPath}' in {sw.ElapsedMilliseconds} ms");
+                    // Log performance metric
+                    Console.WriteLine($"Converted \"{inputPath}\" to \"{outputPath}\" in {sw.ElapsedMilliseconds} ms");
                 }
             }
             catch (Exception ex)
@@ -67,9 +67,9 @@ namespace WebPToGifConverter
 
 /*
  * Real-World Use Cases:
- * 1. When you need to batch convert a folder of WebP images to GIFs while tracking how long each conversion takes for performance tuning.
- * 2. When optimizing an image processing pipeline and you want to log the milliseconds spent converting each WebP file to GIF to identify bottlenecks.
- * 3. When generating animated GIF previews from WebP assets and need to ensure the conversion speed meets real‑time requirements.
- * 4. When monitoring server‑side image conversion workloads and require per‑file timing data to scale resources appropriately.
- * 5. When validating that Aspose.Imaging’s WebP‑to‑GIF conversion maintains acceptable latency in a CI/CD test suite.
+ * 1. When you need to batch‑convert a large collection of WebP images to GIFs and track the time each conversion takes for performance tuning.
+ * 2. When optimizing an image processing pipeline you must log the conversion latency of each WebP file to GIF to identify bottlenecks.
+ * 3. When deploying a service that handles user‑uploaded WebP files, you can use this code to measure and record processing time for each file.
+ * 4. When comparing different image‑conversion libraries, you can benchmark Aspose.Imaging’s WebP‑to‑GIF speed by logging the elapsed milliseconds.
+ * 5. When generating GIF previews from WebP assets on a server, you may need to ensure the conversion completes within acceptable time limits and record the metrics for monitoring.
  */

@@ -1,9 +1,9 @@
-// HOW-TO: Save EMF as PDF to Mapped Cloud Drive in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert EMF to PDF and Save to Mapped Cloud Drive in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -18,25 +18,20 @@ class Program
     {
         try
         {
-            // Hardcoded input and output paths
-            string inputPath = @"C:\Images\sample.emf";
-            string outputPath = @"Z:\CloudStorage\Converted\sample.pdf";
+            string inputPath = @"C:\Images\input.emf";
+            string outputPath = @"Z:\CloudFolder\output.pdf";
 
-            // Verify input file exists
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            // Ensure output directory exists
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            // Load EMF image and save as PDF
             using (EmfImage image = (EmfImage)Image.Load(inputPath))
             {
-                PdfOptions pdfOptions = new PdfOptions();
-                image.Save(outputPath, pdfOptions);
+                image.Save(outputPath, new PdfOptions());
             }
         }
         catch (Exception ex)
@@ -48,9 +43,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert legacy EMF vector graphics to PDF for archiving in a shared cloud folder accessed via a mapped drive.
- * 2. When an automated C# service must generate PDF reports from EMF diagrams and store them on a network‑mapped storage location for downstream workflows.
- * 3. When a desktop application processes user‑uploaded EMF files and saves the resulting PDFs directly to a cloud‑synced directory mapped as a drive letter.
- * 4. When a batch job validates the existence of EMF assets, creates the necessary output folders, and writes PDFs to a centralized cloud repository using Aspose.Imaging.
- * 5. When you want to handle conversion errors gracefully while converting EMF images to PDF and placing the files in a mapped cloud storage path for collaboration.
+ * 1. When a Windows desktop application needs to archive vector EMF drawings as PDF files in a shared cloud folder accessed via a mapped network drive.
+ * 2. When an automated reporting service converts generated EMF charts into PDF documents and stores them on a cloud‑synced drive for downstream review.
+ * 3. When a document management system must ingest legacy EMF assets, transform them to PDF, and place the results in a network‑mapped cloud repository for version control.
+ * 4. When a batch processing script runs on a server to migrate EMF files to PDF format and saves them to a mapped drive that synchronizes with cloud storage for remote team access.
+ * 5. When a C# utility needs to validate the existence of an EMF file, convert it to PDF, and ensure the output is written to a cloud‑mapped directory that all users can reach.
  */

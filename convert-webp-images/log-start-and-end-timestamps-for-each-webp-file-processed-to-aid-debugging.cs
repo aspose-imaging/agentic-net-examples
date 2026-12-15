@@ -1,9 +1,9 @@
-// HOW-TO: Log Timestamps While Converting WebP to BMP in C# (Aspose.Imaging for .NET)
+// HOW-TO: Log Timestamps While Converting WebP Images to PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -12,55 +12,65 @@ using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Webp;
 
-namespace WebPProcessor
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main()
+        try
         {
-            try
-            {
-                // Hardcoded input and output paths
-                string inputPath = "input.webp";
-                string outputPath = "output.bmp";
+            // Hardcoded input and output paths
+            string[] inputPaths = {
+                @"input\image1.webp",
+                @"input\image2.webp"
+            };
 
-                // Verify input file exists
+            string[] outputPaths = {
+                @"output\image1.png",
+                @"output\image2.png"
+            };
+
+            for (int i = 0; i < inputPaths.Length; i++)
+            {
+                string inputPath = inputPaths[i];
+                string outputPath = outputPaths[i];
+
+                // Log start timestamp
+                Console.WriteLine($"Processing started: {inputPath} at {DateTime.Now:O}");
+
+                // Input file existence check
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
 
-                // Ensure output directory exists
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                // Log start timestamp
-                Console.WriteLine($"Processing started: {DateTime.Now:O}");
-
                 // Load WebP image
                 using (WebPImage webpImage = (WebPImage)Image.Load(inputPath))
                 {
-                    // Save as BMP (or any other raster format)
-                    BmpOptions bmpOptions = new BmpOptions();
-                    webpImage.Save(outputPath, bmpOptions);
+                    // Ensure output directory exists
+                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                    // Save as PNG (or any desired raster format)
+                    PngOptions pngOptions = new PngOptions();
+                    webpImage.Save(outputPath, pngOptions);
                 }
 
                 // Log end timestamp
-                Console.WriteLine($"Processing finished: {DateTime.Now:O}");
+                Console.WriteLine($"Processing completed: {inputPath} at {DateTime.Now:O}");
             }
-            catch (Exception ex)
-            {
-                Console.Error.WriteLine($"Error: {ex.Message}");
-            }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to debug a batch conversion of WebP images to BMP and want to know exactly when each file starts and finishes processing.
- * 2. When you are building a server‑side service that logs processing times for image format conversions to monitor performance.
- * 3. When you must audit image transformation steps in a C# application to ensure compliance with timing requirements.
- * 4. When troubleshooting intermittent failures in WebP to BMP conversion and need timestamps to correlate errors with system events.
- * 5. When generating detailed logs for a CI/CD pipeline that processes WebP assets and requires start/end timestamps for each conversion.
+ * 1. When you need to track how long each WebP‑to‑PNG conversion takes for performance monitoring.
+ * 2. When debugging batch image processing pipelines and want to know exactly when each file started and finished.
+ * 3. When generating logs for audit trails to verify that specific WebP files were successfully transformed.
+ * 4. When integrating image conversion into an automated build or CI system that requires timestamped output for reporting.
+ * 5. When troubleshooting missing or corrupted PNG results by comparing start and end times of each WebP conversion.
  */
