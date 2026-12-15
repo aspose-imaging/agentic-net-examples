@@ -1,54 +1,64 @@
-// HOW-TO: Batch Resize Images To 400 Pixels Width And Convert To PNG In C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Resize Images to 400 Pixels Width and Save as PNG in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats;
+using Aspose.Imaging.Sources;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            // Hardcoded input files
-            string[] inputPaths = { "input1.jpg", "input2.jpg", "input3.png" };
-            // Hardcoded output directory
-            string outputDirectory = "output";
+            string baseDir = Directory.GetCurrentDirectory();
+            string inputDirectory = Path.Combine(baseDir, "Input");
+            string outputDirectory = Path.Combine(baseDir, "Output");
 
-            foreach (string inputPath in inputPaths)
+            if (!Directory.Exists(inputDirectory))
+            {
+                Directory.CreateDirectory(inputDirectory);
+                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
+                return;
+            }
+
+            if (!Directory.Exists(outputDirectory))
+            {
+                Directory.CreateDirectory(outputDirectory);
+            }
+
+            string[] files = Directory.GetFiles(inputDirectory, "*.*");
+
+            foreach (string inputPath in files)
             {
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
-                    continue;
+                    return;
                 }
 
                 string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
                 string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".png");
 
-                // Ensure output directory exists
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                 using (Image image = Image.Load(inputPath))
                 {
-                    int originalWidth = image.Width;
-                    int originalHeight = image.Height;
-
-                    int newWidth = 400;
-                    int newHeight = (int)Math.Round((double)originalHeight * newWidth / originalWidth);
-
-                    image.Resize(newWidth, newHeight, ResizeType.LanczosResample);
-
-                    PngOptions pngOptions = new PngOptions();
-                    image.Save(outputPath, pngOptions);
+                    image.ResizeWidthProportionally(400);
+                    using (PngOptions options = new PngOptions
+                    {
+                        Source = new FileCreateSource(outputPath, false)
+                    })
+                    {
+                        image.Save(outputPath, options);
+                    }
                 }
             }
         }
@@ -61,9 +71,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to create web‑ready thumbnails from mixed JPEG and PNG files, resizing each to a fixed 400‑pixel width while preserving the height ratio using Aspose.Imaging for .NET.
- * 2. When you must prepare a batch of product photos for an e‑commerce catalog that requires all images to be 400 px wide PNGs, and you want to automate the process in C#.
- * 3. When you are migrating legacy image assets to a content management system and need to standardize size and format (400 px width PNG) across dozens of files programmatically.
- * 4. When you want to reduce the dimensions of large photographs to a uniform width and save them as lossless PNGs for archival or printing workflows using a single C# script.
- * 5. When you need to process multiple images from a source folder, resize them proportionally, and write the resized PNGs to a separate output directory without manual intervention.
+ * 1. When you need to generate web‑ready thumbnails from a folder of mixed‑format photos by scaling each image to a uniform 400‑pixel width while keeping the original aspect ratio and outputting PNG files.
+ * 2. When an e‑commerce platform requires all product images to be resized to a consistent width for faster page loads, and the images must be stored as lossless PNGs for quality preservation.
+ * 3. When a desktop application must process a batch of user‑uploaded pictures, automatically adjusting their width to 400 pixels and converting them to PNG before saving them to a server directory.
+ * 4. When a content management system needs to standardize legacy image assets of various formats (JPEG, BMP, GIF) to a fixed width for responsive design, using C# and Aspose.Imaging to preserve proportions.
+ * 5. When a marketing automation script has to prepare a set of banner images for email campaigns, resizing each to 400 pixels wide and converting to PNG to ensure consistent rendering across email clients.
  */
