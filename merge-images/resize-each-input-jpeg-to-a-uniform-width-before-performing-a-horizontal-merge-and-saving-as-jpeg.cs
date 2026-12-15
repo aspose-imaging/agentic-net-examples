@@ -3,13 +3,14 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-24
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Linq;
 using System.Collections.Generic;
+using System.Linq;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Jpeg;
 using Aspose.Imaging.Sources;
@@ -20,81 +21,55 @@ class Program
     {
         try
         {
-            // Hardcoded paths
-            string inputDirectory = "Input";
-            string outputPath = "Output/merged.jpg";
+            string[] inputPaths = { "input1.jpg", "input2.jpg", "input3.jpg" };
+            string outputPath = "output/merged.jpg";
+            int uniformWidth = 300;
 
-            // Ensure output directory exists
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            // Validate input directory
-            if (!Directory.Exists(inputDirectory))
-            {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add JPEG files and rerun.");
-                return;
-            }
-
-            // Gather JPEG files
-            string[] inputFiles = Directory.GetFiles(inputDirectory, "*.jpg")
-                .Concat(Directory.GetFiles(inputDirectory, "*.jpeg"))
-                .ToArray();
-
-            if (inputFiles.Length == 0)
-            {
-                Console.WriteLine("No JPEG files found in the input directory.");
-                return;
-            }
-
-            const int uniformWidth = 200; // Desired width for each image
-
-            List<Aspose.Imaging.RasterImage> resizedImages = new List<Aspose.Imaging.RasterImage>();
-            List<(int width, int height)> sizes = new List<(int, int)>();
-
-            // Load, resize, and store images
-            foreach (string inputPath in inputFiles)
+            // Validate input files
+            foreach (string inputPath in inputPaths)
             {
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
                     return;
                 }
-
-                Aspose.Imaging.RasterImage img = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(inputPath);
-                double scale = (double)uniformWidth / img.Width;
-                int targetHeight = (int)(img.Height * scale);
-                img.Resize(uniformWidth, targetHeight, Aspose.Imaging.ResizeType.NearestNeighbourResample);
-
-                resizedImages.Add(img);
-                sizes.Add((img.Width, img.Height));
             }
 
-            // Calculate canvas size
-            int totalWidth = sizes.Sum(s => s.width);
-            int maxHeight = sizes.Max(s => s.height);
+            // Ensure output directory exists
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            // Create output JPEG canvas
-            FileCreateSource outSource = new FileCreateSource(outputPath, false);
-            JpegOptions jpegOptions = new JpegOptions() { Source = outSource, Quality = 90 };
-            using (JpegImage canvas = (JpegImage)Aspose.Imaging.Image.Create(jpegOptions, totalWidth, maxHeight))
+            // First pass: calculate sizes after resizing
+            List<Size> resizedSizes = new List<Size>();
+            foreach (string inputPath in inputPaths)
+            {
+                using (RasterImage img = (RasterImage)Image.Load(inputPath))
+                {
+                    int newHeight = (int)Math.Round((double)img.Height * uniformWidth / img.Width);
+                    resizedSizes.Add(new Size(uniformWidth, newHeight));
+                }
+            }
+
+            int totalWidth = resizedSizes.Sum(s => s.Width);
+            int maxHeight = resizedSizes.Max(s => s.Height);
+
+            // Create JPEG canvas bound to output file
+            Source source = new FileCreateSource(outputPath, false);
+            JpegOptions jpegOptions = new JpegOptions() { Source = source, Quality = 90 };
+            using (JpegImage canvas = (JpegImage)Image.Create(jpegOptions, totalWidth, maxHeight))
             {
                 int offsetX = 0;
-                for (int i = 0; i < resizedImages.Count; i++)
+                for (int i = 0; i < inputPaths.Length; i++)
                 {
-                    var img = resizedImages[i];
-                    Aspose.Imaging.Rectangle bounds = new Aspose.Imaging.Rectangle(offsetX, 0, img.Width, img.Height);
-                    canvas.SaveArgb32Pixels(bounds, img.LoadArgb32Pixels(img.Bounds));
-                    offsetX += img.Width;
+                    using (RasterImage img = (RasterImage)Image.Load(inputPaths[i]))
+                    {
+                        int newHeight = resizedSizes[i].Height;
+                        img.Resize(uniformWidth, newHeight, ResizeType.NearestNeighbourResample);
+                        Rectangle destRect = new Rectangle(offsetX, 0, uniformWidth, newHeight);
+                        canvas.SaveArgb32Pixels(destRect, img.LoadArgb32Pixels(img.Bounds));
+                        offsetX += uniformWidth;
+                    }
                 }
-
-                // Save the merged image (source is already bound)
                 canvas.Save();
-            }
-
-            // Dispose loaded images
-            foreach (var img in resizedImages)
-            {
-                img.Dispose();
             }
         }
         catch (Exception ex)
@@ -106,9 +81,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to create a single panoramic JPEG from several photos that must share a consistent width for a web gallery.
- * 2. When generating product catalog thumbnails where each JPEG is resized to a uniform width before being combined into a single strip for printing.
- * 3. When preparing a side‑by‑side comparison chart of screenshots, ensuring each JPEG has the same width for accurate visual alignment.
- * 4. When automating the creation of a banner composed of multiple JPEG advertisements that need identical widths to maintain layout consistency.
- * 5. When consolidating scanned document pages into one JPEG file while standardizing their width to simplify downstream processing.
+ * 1. When you need to create a single panoramic thumbnail by resizing several product photos to a consistent width and stitching them side‑by‑side for a web catalog.
+ * 2. When an e‑commerce platform must generate a combined image of multiple customer‑uploaded JPEGs, ensuring each image has the same width to maintain a uniform layout in email newsletters.
+ * 3. When a digital signage system requires merging various advertisement JPEGs into one horizontal banner while automatically adjusting heights after scaling to a fixed width.
+ * 4. When a photo‑sharing app wants to produce a side‑by‑side comparison view of user‑selected JPEGs, standardizing their widths before composing the final image.
+ * 5. When a reporting tool needs to embed several chart screenshots as a single JPEG strip, resizing each chart to the same width to keep the report layout consistent.
  */
