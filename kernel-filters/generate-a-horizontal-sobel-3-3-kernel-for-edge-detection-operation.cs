@@ -3,12 +3,15 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.ImageFilters.FilterOptions;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -27,17 +30,21 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            double[,] sobelKernel = new double[,]
+            using (RasterImage inputImage = (RasterImage)Image.Load(inputPath))
             {
-                { -1, 0, 1 },
-                { -2, 0, 2 },
-                { -1, 0, 1 }
-            };
+                double[,] sobelKernel = new double[,]
+                {
+                    { -1, 0, 1 },
+                    { -2, 0, 2 },
+                    { -1, 0, 1 }
+                };
 
-            using (Aspose.Imaging.RasterImage image = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(inputPath))
-            {
-                image.Filter(image.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(sobelKernel));
-                image.Save(outputPath, new PngOptions());
+                var filterOptions = new ConvolutionFilterOptions(sobelKernel);
+                inputImage.Filter(inputImage.Bounds, filterOptions);
+
+                Source outSource = new FileCreateSource(outputPath, false);
+                PngOptions pngOptions = new PngOptions() { Source = outSource };
+                inputImage.Save(outputPath, pngOptions);
             }
         }
         catch (Exception ex)
@@ -49,9 +56,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to highlight horizontal edges in PNG photos before feeding them into an OCR engine, you can use this Sobel filter to improve text recognition accuracy.
- * 2. When processing scanned engineering drawings, applying a horizontal Sobel kernel helps isolate line features for automated dimension extraction.
- * 3. When creating a visual effect that emphasizes road lane markings in traffic camera images, the code extracts horizontal edges to simplify downstream analysis.
- * 4. When preparing medical X‑ray images for edge‑based segmentation, the Sobel filter accentuates bone contours while preserving the original PNG format.
- * 5. When building a batch image‑processing pipeline that must quickly detect horizontal patterns across many PNG files, this Aspose.Imaging convolution example automates the task in C#.
+ * 1. When you need to highlight horizontal edges in a scanned document PNG before OCR processing.
+ * 2. When you want to preprocess product photos to detect lane markings or road edges for a computer‑vision pipeline.
+ * 3. When you must generate edge‑enhanced thumbnails of PNG graphics for a web gallery.
+ * 4. When you are building a C# desktop tool that automatically extracts structural outlines from architectural drawings saved as PNG.
+ * 5. When you need to apply a Sobel convolution filter to a PNG image to improve feature detection in a machine‑learning dataset.
  */
