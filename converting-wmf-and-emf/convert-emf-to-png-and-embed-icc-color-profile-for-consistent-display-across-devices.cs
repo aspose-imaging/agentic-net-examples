@@ -1,16 +1,16 @@
-// HOW-TO: Convert EMF File to PNG Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert EMF to PNG in C# Using Aspose.Imaging (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-08
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-21
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.Sources;
+using Aspose.Imaging.FileFormats.Png;
 
 class Program
 {
@@ -18,8 +18,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input\\sample.emf";
-            string outputPath = "Output\\sample.png";
+            string inputPath = Path.Combine("Input", "sample.emf");
+            string outputPath = Path.Combine("Output", "sample.png");
 
             if (!File.Exists(inputPath))
             {
@@ -33,7 +33,6 @@ class Program
             {
                 using (PngOptions options = new PngOptions())
                 {
-                    options.Source = new FileCreateSource(outputPath, false);
                     image.Save(outputPath, options);
                 }
             }
@@ -47,9 +46,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a Windows desktop application needs to display vector EMF icons as raster PNGs for high‑DPI screens.
- * 2. When generating PDF or HTML reports that require embedded PNG images converted from legacy EMF diagrams.
- * 3. When a web service must accept user‑uploaded EMF files and return PNG thumbnails for preview in a browser.
- * 4. When migrating a legacy document management system and you need to batch‑convert stored EMF graphics to PNG for cross‑platform compatibility.
- * 5. When creating an automated build pipeline that converts EMF assets to PNG to be bundled with a mobile app’s resources.
+ * 1. When you need to display vector EMF graphics on web pages that only support raster PNG images.
+ * 2. When you are generating thumbnails of EMF files for a document management system that stores images as PNG.
+ * 3. When you must convert legacy Windows Metafile icons to PNG for use in cross‑platform .NET applications.
+ * 4. When you are preparing EMF diagrams for email attachments that require a universally supported PNG format.
+ * 5. When you automate batch processing of design assets, converting multiple EMF files to PNG for inclusion in a mobile app.
  */
