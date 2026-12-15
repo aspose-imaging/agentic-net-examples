@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-27
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -13,45 +13,57 @@ using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Bmp;
 using Aspose.Imaging.Sources;
 
-namespace ImagingNet
+class Program
 {
-    class Program
+    static void Main(string[] args)
     {
-        static void Main(string[] args)
+        try
         {
-            try
+            string outputPath = "output/output.bmp";
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+            int width = 200;
+            int height = 100;
+
+            BmpOptions options = new BmpOptions();
+            options.Source = new FileCreateSource(outputPath, false);
+
+            using (Image image = Image.Create(options, width, height))
             {
-                string outputPath = "output.bmp";
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath) ?? ".");
-                BmpOptions bmpOptions = new BmpOptions();
-                bmpOptions.Source = new FileCreateSource(outputPath, false);
-                int width = 200;
-                int height = 100;
-                using (Image image = Image.Create(bmpOptions, width, height))
+                RasterImage raster = (RasterImage)image;
+
+                int[] pixels = new int[width * height];
+                int white = Aspose.Imaging.Color.White.ToArgb();
+                for (int i = 0; i < pixels.Length; i++)
                 {
-                    Graphics graphics = new Graphics(image);
-                    graphics.Clear(Aspose.Imaging.Color.White);
-                    Pen pen = new Pen(Aspose.Imaging.Color.Black);
-                    for (int y = 0; y < height; y += 10)
-                    {
-                        graphics.DrawLine(pen, 0, y, width - 1, y);
-                    }
-                    image.Save();
+                    pixels[i] = white;
                 }
+
+                raster.SaveArgb32Pixels(new Rectangle(0, 0, width, height), pixels);
+
+                Graphics graphics = new Graphics(image);
+                Pen pen = new Pen(Aspose.Imaging.Color.Black, 1);
+
+                for (int y = 0; y < height; y++)
+                {
+                    graphics.DrawLine(pen, 0, y, width - 1, y);
+                }
+
+                image.Save();
             }
-            catch (Exception ex)
-            {
-                Console.Error.WriteLine($"Error: {ex.Message}");
-            }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate a simple grid or ruler overlay on a BMP for a reporting tool.
- * 2. When creating test patterns with precise horizontal lines to validate image rendering pipelines.
- * 3. When producing printable forms that require exact pixel‑aligned separators in black and white.
- * 4. When generating background textures for games where each line must align to the bitmap’s pixel grid.
- * 5. When automating the creation of barcode or scan‑line mock‑ups that demand consistent line spacing in BMP files.
+ * 1. When you need to generate a blank BMP canvas and add crisp, one‑pixel‑wide horizontal grid lines for a custom UI overlay.
+ * 2. When creating printable forms or reports that require exact pixel alignment of separator lines in a BMP image.
+ * 3. When programmatically drawing scan‑line patterns for testing image‑processing algorithms that expect BMP input.
+ * 4. When building a simple barcode or ruler graphic where each row must be drawn as a solid black line on a white background.
+ * 5. When automating the production of sprite sheets where horizontal lines define frame boundaries in a BMP file.
  */
