@@ -1,25 +1,24 @@
-// HOW-TO: Convert EMF To PDF In Memory Stream Using C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert EMF File to PDF in Memory Stream Using C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Pdf;
 using Aspose.Imaging.FileFormats.Emf;
 
 class Program
 {
-    static void Main()
+    static void Main(string[] args)
     {
         try
         {
-            string inputPath = "input.emf";
-            string outputPath = "output\\output.pdf";
+            string inputPath = Path.Combine("Input", "sample.emf");
 
             if (!File.Exists(inputPath))
             {
@@ -27,19 +26,16 @@ class Program
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (EmfImage image = (EmfImage)Image.Load(inputPath))
+            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
             {
-                using (MemoryStream ms = new MemoryStream())
+                using (MemoryStream memoryStream = new MemoryStream())
                 {
-                    PdfOptions pdfOptions = new PdfOptions();
-                    image.Save(ms, pdfOptions);
+                    using (PdfOptions pdfOptions = new PdfOptions())
+                    {
+                        image.Save(memoryStream, pdfOptions);
+                    }
 
-                    Console.WriteLine($"PDF saved to memory stream, size: {ms.Length} bytes");
-
-                    // Optional: write the PDF to a file for verification
-                    File.WriteAllBytes(outputPath, ms.ToArray());
+                    Console.WriteLine($"PDF saved to memory stream, size: {memoryStream.Length} bytes");
                 }
             }
         }
@@ -52,9 +48,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to embed a vector EMF graphic into a PDF report without writing intermediate files.
- * 2. When a web service must receive an EMF upload and return a PDF stream for downstream APIs.
- * 3. When generating printable PDFs on the fly from EMF logos in a desktop application.
- * 4. When performing batch conversion of EMF files to PDF in memory to reduce I/O overhead.
- * 5. When integrating Aspose.Imaging into a workflow that sends PDF bytes to cloud storage or email attachments.
+ * 1. When you need to embed a vector EMF logo into a PDF report without writing intermediate files to disk.
+ * 2. When a web service must receive an EMF image, convert it to PDF, and send the PDF bytes over a network stream.
+ * 3. When generating printable invoices that include EMF graphics, you can convert them to PDF in memory for fast PDF merging.
+ * 4. When performing batch processing of EMF diagrams and storing the resulting PDFs directly in a database BLOB column.
+ * 5. When creating a PDF preview of an EMF file in a Windows application without creating temporary files on the file system.
  */
