@@ -3,17 +3,13 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Collections.Generic;
-using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Png;
-using Aspose.Imaging.FileFormats.Tiff;
-using Aspose.Imaging.FileFormats.Tiff.Enums;
+using Aspose.Imaging.FileFormats.Svg;
 
 class Program
 {
@@ -22,68 +18,67 @@ class Program
         try
         {
             string inputPath = "input.svg";
-            string outputPath = "output.tif";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+            string outputDir = "output";
+            Directory.CreateDirectory(outputDir);
 
-            using (Image image = Image.Load(inputPath))
+            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
             {
-                if (!(image is IMultipageImage multipage))
+                if (image is Aspose.Imaging.IMultipageImage multipageImage)
+                {
+                    for (int i = 0; i < multipageImage.PageCount; i++)
+                    {
+                        Aspose.Imaging.Image page = multipageImage.Pages[i];
+
+                        // Rasterize SVG page to PNG in memory
+                        PngOptions pngOptions = new PngOptions
+                        {
+                            VectorRasterizationOptions = new SvgRasterizationOptions
+                            {
+                                PageWidth = page.Width,
+                                PageHeight = page.Height,
+                                BackgroundColor = Aspose.Imaging.Color.White
+                            }
+                        };
+
+                        string tempPngPath = Path.Combine(outputDir, $"temp_page_{i + 1}.png");
+                        Directory.CreateDirectory(Path.GetDirectoryName(tempPngPath));
+                        page.Save(tempPngPath, pngOptions);
+
+                        using (Aspose.Imaging.RasterImage raster = (Aspose.Imaging.RasterImage)Aspose.Imaging.Image.Load(tempPngPath))
+                        {
+                            double[,] kernel = new double[,]
+                            {
+                                { 0, -1, 0 },
+                                { -1, 5, -1 },
+                                { 0, -1, 0 }
+                            };
+
+                            var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(kernel);
+                            raster.Filter(raster.Bounds, filterOptions);
+
+                            string outPath = Path.Combine(outputDir, $"page_{i + 1}.png");
+                            Directory.CreateDirectory(Path.GetDirectoryName(outPath));
+                            raster.Save(outPath);
+                        }
+
+                        // Clean up temporary file
+                        if (File.Exists(tempPngPath))
+                        {
+                            File.Delete(tempPngPath);
+                        }
+
+                        page.Dispose();
+                    }
+                }
+                else
                 {
                     Console.Error.WriteLine("The loaded image does not support multiple pages.");
-                    return;
-                }
-
-                List<RasterImage> processedPages = new List<RasterImage>();
-
-                for (int i = 0; i < multipage.PageCount; i++)
-                {
-                    Image page = multipage.Pages[i];
-                    using (MemoryStream ms = new MemoryStream())
-                    {
-                        var pngOptions = new PngOptions();
-                        page.Save(ms, pngOptions);
-                        ms.Position = 0;
-                        RasterImage raster = (RasterImage)Image.Load(ms);
-                        double[,] kernel = new double[,]
-                        {
-                            { 0, -1, 0 },
-                            { -1, 5, -1 },
-                            { 0, -1, 0 }
-                        };
-                        var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(kernel);
-                        raster.Filter(raster.Bounds, filterOptions);
-                        processedPages.Add(raster);
-                    }
-                    page.Dispose();
-                }
-
-                if (processedPages.Count == 0)
-                {
-                    Console.Error.WriteLine("No pages processed.");
-                    return;
-                }
-
-                using (TiffImage tiff = new TiffImage(new TiffFrame(processedPages[0])))
-                {
-                    for (int i = 1; i < processedPages.Count; i++)
-                    {
-                        tiff.AddPage(processedPages[i]);
-                    }
-
-                    var tiffOptions = new TiffOptions(TiffExpectedFormat.TiffLzwRgb);
-                    tiff.Save(outputPath, tiffOptions);
-                }
-
-                foreach (var raster in processedPages)
-                {
-                    raster.Dispose();
                 }
             }
         }
@@ -96,9 +91,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to sharpen every layer of a multi‑page SVG before converting it to a raster format such as TIFF.
- * 2. When you want to programmatically enhance vector graphics for printing by applying a custom filter to each page in C#.
- * 3. When you must batch‑process SVG diagrams and apply the same image‑processing kernel to maintain visual consistency across all pages.
- * 4. When you are building a server‑side service that receives multi‑page SVG files and needs to apply edge‑enhancement before storing them as raster images.
- * 5. When you require automated preprocessing of SVG assets for a PDF generation pipeline, applying a convolution filter to each page to improve clarity.
+ * 1. When you need to sharpen or enhance every page of a multi‑page SVG diagram before converting it to PNG for web publishing.
+ * 2. When you must batch‑process vector illustrations stored in a single SVG file, applying a custom filter to each page for consistent visual style.
+ * 3. When an application generates reports as multi‑page SVGs and you want to apply edge‑detection to each page prior to embedding them in PDFs.
+ * 4. When you are building a C# tool that converts multi‑page SVG assets into raster images while applying a custom convolution for noise reduction.
+ * 5. When you need to programmatically rasterize each page of a complex SVG and apply a user‑defined kernel to prepare the images for machine‑learning preprocessing.
  */
