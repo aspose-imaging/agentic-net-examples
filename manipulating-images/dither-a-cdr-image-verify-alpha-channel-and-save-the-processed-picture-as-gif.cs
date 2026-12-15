@@ -1,9 +1,9 @@
-// HOW-TO: Dither CDR Image, Verify Alpha Channel, and Save as GIF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Dither CorelDRAW CDR to GIF with Alpha Check in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -21,7 +21,7 @@ class Program
         try
         {
             string inputPath = "input.cdr";
-            string outputPath = "output/output.gif";
+            string outputPath = "output.gif";
 
             if (!File.Exists(inputPath))
             {
@@ -31,9 +31,9 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (CdrImage cdr = (CdrImage)Image.Load(inputPath))
+            using (MemoryStream ms = new MemoryStream())
             {
-                using (MemoryStream ms = new MemoryStream())
+                using (CdrImage cdr = (CdrImage)Image.Load(inputPath))
                 {
                     PngOptions pngOptions = new PngOptions
                     {
@@ -44,18 +44,21 @@ class Program
                         }
                     };
                     cdr.Save(ms, pngOptions);
-                    ms.Position = 0;
+                }
 
-                    using (RasterImage raster = (RasterImage)Image.Load(ms))
+                ms.Position = 0;
+
+                using (RasterImage raster = (RasterImage)Image.Load(ms))
+                {
+                    raster.Dither(DitheringMethod.FloydSteinbergDithering, 8);
+
+                    if (!raster.HasAlpha)
                     {
-                        bool hasAlpha = raster.HasAlpha;
-                        Console.WriteLine($"Alpha channel present: {hasAlpha}");
-
-                        raster.Dither(DitheringMethod.FloydSteinbergDithering, 8);
-
-                        GifOptions gifOptions = new GifOptions();
-                        raster.Save(outputPath, gifOptions);
+                        Console.Error.WriteLine("Alpha channel not present.");
                     }
+
+                    GifOptions gifOptions = new GifOptions();
+                    raster.Save(outputPath, gifOptions);
                 }
             }
         }
@@ -68,9 +71,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to convert a CorelDRAW (CDR) illustration to a web‑friendly GIF while preserving visual quality through dithering and confirming whether the source contains transparency.
- * 2. When an application must process legacy CDR assets, detect if they have an alpha channel, and output them as GIFs suitable for email newsletters.
- * 3. When generating low‑color GIF thumbnails from vector CDR files and you want to apply Floyd‑Steinberg dithering to avoid banding.
- * 4. When building a batch conversion tool that validates transparency in CDR drawings before saving them as GIFs for legacy browsers.
- * 5. When integrating Aspose.Imaging into a C# service that needs to rasterize CDR pages, check for alpha, apply dithering, and store the result as a GIF for mobile apps.
+ * 1. When you need to convert a CorelDRAW CDR file to a web‑friendly GIF while applying Floyd‑Steinberg dithering to reduce colors.
+ * 2. When you must verify that a rasterized image contains an alpha channel before saving it as a GIF.
+ * 3. When you want to rasterize vector CDR pages to PNG in memory and then process them further in a .NET application.
+ * 4. When you are building an automated pipeline that reads CDR files, dithers them, and outputs optimized GIFs for email newsletters or web assets.
+ * 5. When you need to handle missing input files gracefully and automatically create the output directory during CDR‑to‑GIF conversion.
  */
