@@ -1,9 +1,9 @@
-// HOW-TO: Batch Deskew TIFF Images and Convert to PDF in C# (Aspose.Imaging for .NET)
+// HOW-TO: How To Deskew TIFF Images And Save As PDF In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,48 +17,46 @@ class Program
     {
         try
         {
-            // Hardcoded input and output directories
+            // Hardcoded paths
             string inputFolder = @"C:\InputTiffFolder";
             string outputFolder = @"C:\OutputPdfFolder";
 
-            // Ensure output directory exists
+            // Ensure output root exists
             Directory.CreateDirectory(outputFolder);
 
-            // Get all TIFF files in the input folder
-            string[] tiffFiles = Directory.GetFiles(inputFolder, "*.*", SearchOption.TopDirectoryOnly);
-            foreach (string filePath in tiffFiles)
+            // Optional: set metered license (replace with real keys)
+            // var license = new Aspose.Imaging.License();
+            // license.SetMeteredKey("publicKey", "privateKey");
+
+            string[] files = Directory.GetFiles(inputFolder, "*.*", SearchOption.TopDirectoryOnly);
+            foreach (string inputPath in files)
             {
-                string extension = Path.GetExtension(filePath).ToLowerInvariant();
-                if (extension != ".tif" && extension != ".tiff")
+                string ext = Path.GetExtension(inputPath).ToLowerInvariant();
+                if (ext != ".tif" && ext != ".tiff")
                     continue;
 
-                // Verify input file exists
-                if (!File.Exists(filePath))
+                // Input file existence check
+                if (!File.Exists(inputPath))
                 {
-                    Console.Error.WriteLine($"File not found: {filePath}");
-                    continue;
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    return;
                 }
 
-                // Prepare output PDF path
-                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(filePath);
-                string outputPath = Path.Combine(outputFolder, fileNameWithoutExt + ".pdf");
-
-                // Ensure output directory exists
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                // Load, deskew, and save as PDF
-                using (Image image = Image.Load(filePath))
+                using (RasterImage image = (RasterImage)Image.Load(inputPath))
                 {
-                    if (image is RasterImage rasterImage)
-                    {
-                        rasterImage.NormalizeAngle();
-                        PdfOptions pdfOptions = new PdfOptions();
-                        rasterImage.Save(outputPath, pdfOptions);
-                    }
-                    else
-                    {
-                        Console.Error.WriteLine($"Unsupported image type for file: {filePath}");
-                    }
+                    // Deskew the image
+                    image.NormalizeAngle();
+
+                    // Prepare output path
+                    string outputFileName = Path.GetFileNameWithoutExtension(inputPath) + ".pdf";
+                    string outputPath = Path.Combine(outputFolder, outputFileName);
+
+                    // Ensure output directory exists
+                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+
+                    // Save as PDF
+                    var pdfOptions = new PdfOptions();
+                    image.Save(outputPath, pdfOptions);
                 }
             }
         }
@@ -71,9 +69,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically correct the orientation of scanned documents stored as TIFF files and produce PDF versions for archiving.
- * 2. When a batch of scanned invoices in a folder must be deskewed before converting them to PDF for electronic workflow integration.
- * 3. When a document management system requires converting multi‑page TIFF scans to PDF while ensuring each page is properly aligned using C#.
- * 4. When you want to preprocess a collection of TIFF images from a scanner, remove skew, and generate PDF files for easy distribution to clients.
- * 5. When a legal or medical records application must normalize the angle of TIFF scans and save them as PDFs for compliance and viewing on any device.
+ * 1. When you receive scanned TIFF documents that are slightly rotated and need to be corrected before archiving them as searchable PDFs.
+ * 2. When a batch of faxed TIFF files must be straightened automatically and converted to PDF for integration into a document management system.
+ * 3. When a medical imaging workflow requires deskewing scanned X‑ray TIFFs and exporting them as PDF reports for patient records.
+ * 4. When a legal office wants to normalize the orientation of scanned contracts in TIFF format and store them as PDF files for easy viewing.
+ * 5. When an automated nightly job must process a folder of TIFF scans, deskew each image, and generate PDF versions for downstream processing.
  */
