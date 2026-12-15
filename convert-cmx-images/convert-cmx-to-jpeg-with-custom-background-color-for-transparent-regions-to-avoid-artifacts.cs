@@ -1,74 +1,49 @@
-// HOW-TO: Convert CMX Files to JPEG with White Background in C# (Aspose.Imaging for .NET)
+// HOW-TO: Convert CMX to JPEG with Custom Background Color in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Cmx;
-using Aspose.Imaging.Sources;
+using Aspose.Imaging.FileFormats.Jpeg;
+using Aspose.Imaging;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string baseDir = Directory.GetCurrentDirectory();
-            string inputDirectory = Path.Combine(baseDir, "Input");
-            string outputDirectory = Path.Combine(baseDir, "Output");
+            string inputPath = "input.cmx";
+            string outputPath = "output.jpg";
 
-            if (!Directory.Exists(inputDirectory))
+            if (!File.Exists(inputPath))
             {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
+                Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            if (!Directory.Exists(outputDirectory))
-            {
-                Directory.CreateDirectory(outputDirectory);
-            }
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            string[] files = Directory.GetFiles(inputDirectory, "*.cmx");
-
-            foreach (string inputPath in files)
+            using (Image image = Image.Load(inputPath))
             {
-                if (!File.Exists(inputPath))
+                // Set a custom background color for transparent regions (e.g., white)
+                if (!image.HasBackgroundColor)
                 {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    continue;
+                    image.BackgroundColor = Color.White;
                 }
 
-                string fileName = Path.GetFileNameWithoutExtension(inputPath);
-                string outputPath = Path.Combine(outputDirectory, fileName + ".jpg");
-
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-                using (CmxImage cmxImage = (CmxImage)Image.Load(inputPath))
+                JpegOptions jpegOptions = new JpegOptions
                 {
-                    VectorRasterizationOptions vectorOptions = new VectorRasterizationOptions
-                    {
-                        BackgroundColor = Color.White,
-                        PageWidth = cmxImage.Width,
-                        PageHeight = cmxImage.Height
-                    };
+                    Quality = 90
+                };
 
-                    using (JpegOptions jpegOptions = new JpegOptions
-                    {
-                        Source = new FileCreateSource(outputPath, false),
-                        VectorRasterizationOptions = vectorOptions,
-                        Quality = 90
-                    })
-                    {
-                        cmxImage.Save(outputPath, jpegOptions);
-                    }
-                }
+                image.Save(outputPath, jpegOptions);
             }
         }
         catch (Exception ex)
@@ -80,9 +55,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to generate JPEG previews of CorelDRAW CMX drawings for web thumbnails, ensuring transparent areas appear white.
- * 2. When batch‑processing a folder of CMX files to create JPEG assets for email newsletters without unwanted background artifacts.
- * 3. When integrating a .NET service that converts legacy CMX vector graphics to JPEG for storage in a database that only supports raster images.
- * 4. When preparing CMX artwork for printing workflows that require JPEG input and a solid background to avoid color shifts.
- * 5. When automating the migration of old CMX design files to JPEG format in a CI pipeline, setting a consistent background color to maintain visual fidelity.
+ * 1. When you need to generate JPEG previews of CMX drawings for a web gallery and want transparent areas filled with a solid color to prevent visual artifacts.
+ * 2. When exporting legacy CorelDRAW CMX files to JPEG for email attachments and must replace transparency with a specific background hue to match branding guidelines.
+ * 3. When batch‑processing CMX assets for a content management system and require a custom background color to avoid jagged edges in the resulting JPEGs.
+ * 4. When integrating CMX‑to‑JPEG conversion into a C# application that creates thumbnails for a digital asset pipeline, ensuring transparent regions are rendered with a defined background color.
+ * 5. When converting CMX diagrams to JPEG for printing proofs, filling any transparent sections with a chosen color to simulate the paper background.
  */

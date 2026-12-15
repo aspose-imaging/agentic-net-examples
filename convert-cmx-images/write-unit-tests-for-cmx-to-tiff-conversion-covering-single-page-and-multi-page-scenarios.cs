@@ -1,19 +1,19 @@
-// HOW-TO: Convert CMX Files to Multi‑Page TIFF in C# Unit Tests (Aspose.Imaging for .NET)
+// HOW-TO: Convert CMX to TIFF with Single and Multi‑Page Support in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Cmx;
 using Aspose.Imaging.FileFormats.Tiff;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
+using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -21,46 +21,55 @@ class Program
     {
         try
         {
-            string baseDir = Directory.GetCurrentDirectory();
-            string inputDir = Path.Combine(baseDir, "Input");
-            string outputDir = Path.Combine(baseDir, "Output");
+            // Define paths
+            string inputSingle = Path.Combine("Input", "single.cmx");
+            string outputSingle = Path.Combine("Output", "single.tiff");
+            string inputMulti = Path.Combine("Input", "multi.cmx");
+            string outputMulti = Path.Combine("Output", "multi.tiff");
 
-            Directory.CreateDirectory(inputDir);
-            Directory.CreateDirectory(outputDir);
+            // Ensure output directories exist
+            Directory.CreateDirectory(Path.GetDirectoryName(outputSingle));
+            Directory.CreateDirectory(Path.GetDirectoryName(outputMulti));
 
-            var tests = new List<(string input, string output, string description)>
+            // Single‑page conversion
+            if (!File.Exists(inputSingle))
             {
-                (Path.Combine(inputDir, "single_page.cmx"), Path.Combine(outputDir, "single_page.tif"), "Single-page CMX to TIFF conversion"),
-                (Path.Combine(inputDir, "multi_page.cmx"), Path.Combine(outputDir, "multi_page.tif"), "Multi-page CMX to TIFF conversion")
-            };
-
-            foreach (var (inputPath, outputPath, description) in tests)
+                Console.Error.WriteLine($"File not found: {inputSingle}");
+            }
+            else
             {
-                if (!File.Exists(inputPath))
+                using (CmxImage cmx = (CmxImage)Image.Load(inputSingle))
                 {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
-                    continue;
+                    using (TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default))
+                    {
+                        cmx.Save(outputSingle, tiffOptions);
+                        Console.WriteLine("Single‑page CMX to TIFF conversion succeeded.");
+                    }
                 }
+            }
 
-                string outputDirPath = Path.GetDirectoryName(outputPath);
-                if (!string.IsNullOrWhiteSpace(outputDirPath))
+            // Multi‑page conversion
+            if (!File.Exists(inputMulti))
+            {
+                Console.Error.WriteLine($"File not found: {inputMulti}");
+            }
+            else
+            {
+                using (CmxImage cmx = (CmxImage)Image.Load(inputMulti))
                 {
-                    Directory.CreateDirectory(outputDirPath);
-                }
-
-                using (Image image = Image.Load(inputPath))
-                {
-                    TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default);
-                    image.Save(outputPath, tiffOptions);
-                }
-
-                if (File.Exists(outputPath))
-                {
-                    Console.WriteLine($"{description}: Passed");
-                }
-                else
-                {
-                    Console.WriteLine($"{description}: Failed - output not created");
+                    // Verify multi‑page
+                    if (cmx is IMultipageImage multipage && multipage.PageCount > 1)
+                    {
+                        using (TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default))
+                        {
+                            cmx.Save(outputMulti, tiffOptions);
+                            Console.WriteLine("Multi‑page CMX to TIFF conversion succeeded.");
+                        }
+                    }
+                    else
+                    {
+                        Console.Error.WriteLine("The provided CMX file is not multi‑page.");
+                    }
                 }
             }
         }
@@ -73,9 +82,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to verify that a single‑page CMX drawing converts correctly to a TIFF image using Aspose.Imaging in an automated test suite.
- * 2. When your application must ensure multi‑page CMX documents are transformed into multi‑frame TIFF files without data loss during continuous integration.
- * 3. When you want to confirm that missing input files are gracefully handled while converting CMX to TIFF in a C# build pipeline.
- * 4. When you require automated validation that the output directory structure is created and the resulting TIFF files are saved successfully after conversion.
- * 5. When you are testing the compatibility of Aspose.Imaging’s TiffOptions with default settings for both single‑page and multi‑page CMX conversions in .NET.
+ * 1. When a developer needs to batch‑convert legacy CMX vector drawings to TIFF for archival or printing.
+ * 2. When an application must preserve multi‑page CMX documents as multi‑page TIFF files for compatibility with document management systems.
+ * 3. When a service has to validate the existence of source CMX files and create missing output directories before conversion.
+ * 4. When a .NET program requires programmatic conversion of CMX images while handling both single‑page and multi‑page scenarios using Aspose.Imaging.
+ * 5. When a developer wants to log conversion results and errors to the console for monitoring automated image processing pipelines.
  */

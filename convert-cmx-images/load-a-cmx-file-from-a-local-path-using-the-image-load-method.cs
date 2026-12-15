@@ -1,9 +1,9 @@
-// HOW-TO: Load CMX File and Save as PNG Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
+// HOW-TO: Load CMX Image and Get Dimensions Using Aspose Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,19 +17,15 @@ class Program
         try
         {
             string inputPath = "input.cmx";
-            string outputPath = "output.png";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
-            using (Image image = Image.Load(inputPath))
+            using (var image = Image.Load(inputPath))
             {
-                image.Save(outputPath);
+                Console.WriteLine($"Loaded CMX image. Width: {image.Width}, Height: {image.Height}");
             }
         }
         catch (Exception ex)
@@ -41,9 +37,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to convert legacy CorelDRAW CMX drawings to PNG for web display.
- * 2. When an automated workflow must read a CMX file from disk and generate a raster PNG thumbnail.
- * 3. When integrating Aspose.Imaging into a C# application to transform vector CMX assets into PNG for printing previews.
- * 4. When a batch job processes multiple CMX files and saves each as PNG in a designated output folder.
- * 5. When troubleshooting image compatibility, a developer wants to load a CMX file and export it to PNG to verify rendering.
+ * 1. When a developer needs to read a CorelDRAW CMX file in a .NET application to display its size before further processing.
+ * 2. When an automated workflow must verify that a CMX vector file exists and retrieve its width and height for layout calculations.
+ * 3. When converting legacy CMX drawings to other formats, the first step is to load the file and inspect its dimensions using Aspose.Imaging.
+ * 4. When building a preview generator that shows basic metadata of CMX files, loading the image and reading its Width and Height is required.
+ * 5. When troubleshooting image import errors, developers can use this code to confirm that the CMX file can be opened and its dimensions are read correctly.
  */

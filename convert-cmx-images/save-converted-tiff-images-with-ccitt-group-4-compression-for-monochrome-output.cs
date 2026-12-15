@@ -1,13 +1,14 @@
-// HOW-TO: Convert TIFF to CCITT Group 4 Compressed TIFF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Save TIFF as Monochrome CCITT Group 4 Compressed Image in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
+using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Tiff;
 using Aspose.Imaging.FileFormats.Tiff.Enums;
@@ -18,8 +19,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input\\sample.tif";
-            string outputPath = "Output\\sample_ccitt.tif";
+            string inputPath = Path.Combine("Input", "input.tif");
+            string outputPath = Path.Combine("Output", "output.tif");
 
             if (!File.Exists(inputPath))
             {
@@ -29,10 +30,15 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                TiffOptions options = new TiffOptions(TiffExpectedFormat.TiffCcittFax4);
-                image.Save(outputPath, options);
+                using (TiffOptions options = new TiffOptions(TiffExpectedFormat.Default))
+                {
+                    options.Compression = TiffCompressions.CcittFax4;
+                    options.Photometric = TiffPhotometrics.MinIsWhite;
+                    options.BitsPerSample = new ushort[] { 1 };
+                    image.Save(outputPath, options);
+                }
             }
         }
         catch (Exception ex)
@@ -44,9 +50,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to reduce the file size of scanned black‑and‑white documents for fax transmission by saving them as CCITT Group 4 compressed TIFFs in a C# application.
- * 2. When archiving monochrome medical images or engineering drawings and require a lossless, fax‑compatible TIFF format using Aspose.Imaging in .NET.
- * 3. When generating printable PDFs from scanned pages and must first create a CCITT‑compressed TIFF to ensure fast rendering and small storage footprint.
- * 4. When integrating with legacy document management systems that only accept CCITT Group 4 TIFF files for OCR processing.
- * 5. When building a batch conversion tool that converts existing TIFF files to a standardized monochrome format with CCITT compression for long‑term digital preservation.
+ * 1. When you need to generate a small, black‑and‑white TIFF for fax transmission from a scanned document.
+ * 2. When archiving scanned legal papers and want lossless monochrome compression to reduce storage space.
+ * 3. When preparing images for OCR engines that require 1‑bit per pixel TIFF files with CCITT Group 4 compression.
+ * 4. When converting multi‑page TIFFs to a single‑page, white‑background, 1‑bit TIFF for legacy printing systems.
+ * 5. When creating compliant medical imaging files that must use CCITT Fax 4 compression for DICOM compatibility.
  */

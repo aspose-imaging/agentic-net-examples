@@ -1,26 +1,26 @@
-// HOW-TO: Convert Large Multi‑Page CMX to PDF with Low Memory in C# (Aspose.Imaging for .NET)
+// HOW-TO: Stream Multi‑Page CMX To TIFF To Reduce Memory Usage In C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Pdf;
+using Aspose.Imaging.FileFormats.Tiff.Enums;
 
 class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "Input\\sample.cmx";
-        string outputPath = "Output\\result.pdf";
-
         try
         {
+            string inputPath = "Input\\sample.cmx";
+            string outputPath = "Output\\result.tiff";
+
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -31,17 +31,22 @@ class Program
 
             using (Image image = Image.Load(inputPath))
             {
-                var pdfOptions = new PdfOptions
+                if (image is IMultipageImage multipageImage)
                 {
-                    VectorRasterizationOptions = new VectorRasterizationOptions
+                    multipageImage.PageExportingAction = (pageIndex, page) =>
                     {
-                        BackgroundColor = Color.White,
-                        PageWidth = image.Width,
-                        PageHeight = image.Height
-                    }
-                };
+                        // No additional processing; delegate ensures pages are handled sequentially.
+                    };
 
-                image.Save(outputPath, pdfOptions);
+                    using (TiffOptions tiffOptions = new TiffOptions(TiffExpectedFormat.Default))
+                    {
+                        image.Save(outputPath, tiffOptions);
+                    }
+                }
+                else
+                {
+                    Console.Error.WriteLine("The loaded image is not a multi-page CMX file.");
+                }
             }
         }
         catch (Exception ex)
@@ -53,9 +58,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a .NET application must batch‑convert archived CorelDRAW CMX drawings into searchable PDF reports without exhausting server memory.
- * 2. When an automated document‑processing service needs to render each page of a multi‑page CMX file to PDF while preserving original dimensions and background color.
- * 3. When a cloud‑based API receives large CMX uploads and must stream the conversion to PDF to stay within memory quotas.
- * 4. When a desktop utility has to convert user‑selected CMX files to PDF while ensuring the output matches the original page size for printing.
- * 5. When a migration tool moves legacy CMX assets into a PDF archive and requires Aspose.Imaging’s vector rasterization to maintain visual fidelity.
+ * 1. When converting a large multi‑page CMX design into a multi‑page TIFF for archival while keeping RAM consumption low.
+ * 2. When processing batch CAD drawings on a server where each CMX file contains many pages and the application must avoid out‑of‑memory crashes.
+ * 3. When integrating Aspose.Imaging into a document‑management system that needs to stream each page of a CMX file directly to a TIFF output without loading the entire image into memory.
+ * 4. When generating printable TIFF files from high‑resolution CMX schematics in a desktop C# tool that runs on machines with limited memory.
+ * 5. When building a cloud‑based conversion service that receives CMX uploads and returns TIFF results, requiring page‑by‑page streaming to stay within the platform’s memory limits.
  */

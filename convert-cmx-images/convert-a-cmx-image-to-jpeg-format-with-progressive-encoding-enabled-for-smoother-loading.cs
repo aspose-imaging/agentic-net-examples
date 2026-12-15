@@ -1,27 +1,26 @@
-// HOW-TO: Convert CMX Image to Progressive JPEG in C# Using Aspose.Imaging (Aspose.Imaging for .NET)
+// HOW-TO: Convert CMX to Progressive JPEG in C# with Aspose.Imaging (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-07
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-17
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Cmx;
 using Aspose.Imaging.FileFormats.Jpeg;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "Input/sample.cmx";
+        string outputPath = "Output/sample.jpg";
+
         try
         {
-            string inputPath = Path.Combine("Input", "sample.cmx");
-            string outputPath = Path.Combine("Output", "sample.jpg");
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -30,13 +29,13 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (CmxImage cmxImage = (CmxImage)Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
-                JpegOptions jpegOptions = new JpegOptions
+                using (JpegOptions jpegOptions = new JpegOptions())
                 {
-                    CompressionType = JpegCompressionMode.Progressive
-                };
-                cmxImage.Save(outputPath, jpegOptions);
+                    jpegOptions.CompressionType = JpegCompressionMode.Progressive;
+                    image.Save(outputPath, jpegOptions);
+                }
             }
         }
         catch (Exception ex)
@@ -48,9 +47,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display legacy CorelDRAW CMX graphics on web pages that require fast, progressive JPEG loading.
- * 2. When migrating a batch of CMX files to a more widely supported JPEG format for mobile applications.
- * 3. When generating thumbnail previews of CMX drawings that should load incrementally in browsers.
- * 4. When integrating Aspose.Imaging into a document conversion service that outputs progressive JPEGs for a smoother user experience.
- * 5. When automating a workflow that converts CMX artwork to JPEG with progressive compression to reduce perceived load time.
+ * 1. When a legacy CorelDRAW CMX file needs to be displayed on a website, converting it to a progressive JPEG reduces page load time while preserving visual quality.
+ * 2. When an automated batch process must transform CMX assets into web‑friendly JPEGs for a digital asset management system, using Aspose.Imaging ensures reliable conversion in C#.
+ * 3. When a mobile app requires smaller image downloads, converting CMX to a progressive JPEG enables the image to render gradually as the data arrives.
+ * 4. When integrating a document workflow that receives CMX diagrams, converting them to progressive JPEGs allows downstream services that only support JPEG to process the images.
+ * 5. When generating thumbnails for CMX drawings in a C# application, saving them as progressive JPEGs provides faster preview loading and better compression.
  */
