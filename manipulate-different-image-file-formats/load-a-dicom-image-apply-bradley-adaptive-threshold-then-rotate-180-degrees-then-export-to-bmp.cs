@@ -1,9 +1,9 @@
-// HOW-TO: Convert DICOM to BMP With Bradley Threshold And 180° Rotation In C# (Aspose.Imaging for .NET)
+// HOW-TO: Rotate DICOM Image 180 Degrees and Save as BMP in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -19,8 +19,8 @@ class Program
     {
         try
         {
-            string inputPath = "Input\\image.dcm";
-            string outputPath = "Output\\output.bmp";
+            string inputPath = Path.Combine("Input", "image.dcm");
+            string outputPath = Path.Combine("Output", "rotated.bmp");
 
             if (!File.Exists(inputPath))
             {
@@ -32,25 +32,11 @@ class Program
 
             using (DicomImage dicom = (DicomImage)Image.Load(inputPath))
             {
-                using (RasterImage raster = (RasterImage)dicom)
-                {
-                    if (!raster.IsCached)
-                    {
-                        raster.CacheData();
-                    }
+                // Rotate 180 degrees
+                dicom.RotateFlip(RotateFlipType.Rotate180FlipNone);
 
-                    // Apply Bradley Adaptive Threshold (windowSize: 15, brightnessDifference: 10)
-                    raster.BinarizeBradley(10.0, 15);
-
-                    // Rotate 180 degrees
-                    raster.RotateFlip(RotateFlipType.Rotate180FlipNone);
-
-                    // Save as BMP
-                    using (BmpOptions bmpOptions = new BmpOptions())
-                    {
-                        raster.Save(outputPath, bmpOptions);
-                    }
-                }
+                // Save as BMP
+                dicom.Save(outputPath, new BmpOptions());
             }
         }
         catch (Exception ex)
@@ -62,9 +48,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a medical imaging application needs to preprocess a DICOM scan by binarizing it with Bradley adaptive threshold, rotate it for correct orientation, and store the result as a BMP for legacy systems.
- * 2. When a radiology workflow requires converting DICOM images to a lossless BMP format after applying contrast‑enhancing thresholding and a 180° rotation to match the viewer’s coordinate system.
- * 3. When a diagnostic tool must generate a high‑contrast black‑and‑white BMP thumbnail from a DICOM file, applying Bradley thresholding and flipping the image upside down for patient‑specific display.
- * 4. When a healthcare integration project needs to automate the transformation of DICOM X‑ray images into BMP files after adaptive binarization and rotation to align with a non‑DICOM reporting platform.
- * 5. When a C# program processes DICOM images for machine‑learning preprocessing, using Bradley adaptive threshold to emphasize edges, rotating the image, and exporting to BMP for use in training pipelines.
+ * 1. When a medical imaging application needs to reorient a DICOM scan for correct display and store it as a BMP for compatibility with legacy systems.
+ * 2. When a developer wants to convert DICOM files to a widely supported bitmap format after applying a rotation to match patient positioning.
+ * 3. When integrating Aspose.Imaging into a C# workflow that processes radiology images and requires them to be saved as BMP for further analysis in non‑DICOM tools.
+ * 4. When building a batch script that normalizes the orientation of DICOM images and outputs them as BMP files for use in reporting or documentation.
+ * 5. When a healthcare software needs to rotate scanned DICOM images by 180° and export them to BMP to embed in PDFs or other document formats.
  */
