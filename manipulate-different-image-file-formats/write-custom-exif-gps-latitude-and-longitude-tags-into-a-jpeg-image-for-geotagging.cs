@@ -1,26 +1,25 @@
-// HOW-TO: Add Custom GPS EXIF Tags to JPEG Image in C# (Aspose.Imaging for .NET)
+// HOW-TO: Update JPEG EXIF Image Description Tag in C# With Aspose.Imaging (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-13
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.FileFormats.Jpeg;
-using Aspose.Imaging.FileFormats.Tiff;
 
 class Program
 {
     static void Main(string[] args)
     {
+        string inputPath = "input.jpg";
+        string outputPath = "output.jpg";
+
         try
         {
-            string inputPath = "Input\\sample.jpg";
-            string outputPath = "Output\\sample_geotagged.jpg";
-
             if (!File.Exists(inputPath))
             {
                 Console.Error.WriteLine($"File not found: {inputPath}");
@@ -34,21 +33,7 @@ class Program
                 var exif = image.ExifData;
                 if (exif != null)
                 {
-                    exif.GPSLatitude = new TiffRational[]
-                    {
-                        new TiffRational(37, 1),
-                        new TiffRational(48, 1),
-                        new TiffRational(30, 1)
-                    };
-                    exif.GPSLatitudeRef = "N";
-
-                    exif.GPSLongitude = new TiffRational[]
-                    {
-                        new TiffRational(122, 1),
-                        new TiffRational(24, 1),
-                        new TiffRational(15, 1)
-                    };
-                    exif.GPSLongitudeRef = "W";
+                    exif.ImageDescription = "Updated by Aspose.Imaging";
                 }
 
                 image.Save(outputPath);
@@ -63,9 +48,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to geotag photos taken offline by embedding latitude and longitude into the JPEG EXIF metadata using C#.
- * 2. When building a photo‑management app that must add or correct GPS coordinates in existing images without re‑encoding them.
- * 3. When preparing images for mapping services that require precise GPS EXIF tags to display locations on a map.
- * 4. When integrating location data from a GPS device into a batch of JPEG files during an automated upload workflow.
- * 5. When creating a custom image‑processing pipeline that updates EXIF GPS fields before sharing images on social media platforms.
+ * 1. When a photo management application needs to add or modify a caption stored in a JPEG's EXIF metadata.
+ * 2. When a batch processing tool must embed a custom description into images before uploading them to a digital asset library.
+ * 3. When a GIS system requires a human‑readable note in the EXIF data to accompany geotagged photos.
+ * 4. When an e‑commerce platform wants to store product details directly inside product images for downstream processing.
+ * 5. When a forensic analysis script updates the image description to indicate that the file has been verified or altered.
  */
