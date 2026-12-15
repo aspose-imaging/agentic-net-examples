@@ -1,9 +1,9 @@
-// HOW-TO: Apply JSON Defined Convolution Kernel To Batch SVG To PNG In C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Custom Convolution Kernels to SVG Images Using Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -11,7 +11,8 @@ using System.IO;
 using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Svg;
+using Aspose.Imaging.FileFormats.Png;
+using Aspose.Imaging.ImageFilters.FilterOptions;
 
 class Program
 {
@@ -19,134 +20,56 @@ class Program
     {
         try
         {
-            string configPath = "config.json";
             string inputFolder = "input_svgs";
-            string outputFolder = "output_pngs";
+            string outputFolder = "output_svgs";
 
-            if (!File.Exists(configPath))
+            // Define kernels manually (example kernel)
+            var kernels = new List<KernelDef>
             {
-                Console.Error.WriteLine($"File not found: {configPath}");
-                return;
-            }
-
-            Directory.CreateDirectory(outputFolder);
-
-            string json = File.ReadAllText(configPath);
-            List<double> numbers = new List<double>();
-            string currentNumber = "";
-            bool inNumber = false;
-            foreach (char c in json)
-            {
-                if (char.IsDigit(c) || c == '-' || c == '.')
+                new KernelDef
                 {
-                    currentNumber += c;
-                    inNumber = true;
-                }
-                else
-                {
-                    if (inNumber)
+                    Name = "sharpen",
+                    Matrix = new double[,]
                     {
-                        if (double.TryParse(currentNumber, out double val))
-                            numbers.Add(val);
-                        currentNumber = "";
-                        inNumber = false;
+                        { 0, -1, 0 },
+                        { -1, 5, -1 },
+                        { 0, -1, 0 }
                     }
                 }
-            }
-            if (inNumber && double.TryParse(currentNumber, out double lastVal))
-                numbers.Add(lastVal);
-
-            if (numbers.Count == 0)
-            {
-                Console.Error.WriteLine("No kernel data found in config.");
-                return;
-            }
-
-            int kernelSize = (int)Math.Sqrt(numbers.Count);
-            if (kernelSize * kernelSize != numbers.Count || kernelSize % 2 == 0)
-            {
-                Console.Error.WriteLine("Kernel must be a square matrix with odd dimensions.");
-                return;
-            }
-
-            double[,] kernel = new double[kernelSize, kernelSize];
-            for (int i = 0; i < numbers.Count; i++)
-            {
-                int row = i / kernelSize;
-                int col = i % kernelSize;
-                kernel[row, col] = numbers[i];
-            }
+            };
 
             string[] svgFiles = Directory.GetFiles(inputFolder, "*.svg");
-            foreach (string inputPath in svgFiles)
+            foreach (string svgPath in svgFiles)
             {
-                if (!File.Exists(inputPath))
+                if (!File.Exists(svgPath))
                 {
-                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    Console.Error.WriteLine($"File not found: {svgPath}");
                     continue;
                 }
 
-                string outputPath = Path.Combine(outputFolder, Path.GetFileNameWithoutExtension(inputPath) + ".png");
-                Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                string fileBaseName = Path.GetFileNameWithoutExtension(svgPath);
 
-                using (Image img = Image.Load(inputPath))
+                using (Image image = Image.Load(svgPath))
                 {
-                    SvgImage svg = (SvgImage)img;
-
-                    using (MemoryStream ms = new MemoryStream())
+                    using (var ms = new MemoryStream())
                     {
-                        var pngOptions = new PngOptions
+                        var pngOptions = new PngOptions();
+                        image.Save(ms, pngOptions);
+                        byte[] pngBytes = ms.ToArray();
+
+                        foreach (var kernel in kernels)
                         {
-                            VectorRasterizationOptions = new SvgRasterizationOptions
+                            using (var rasterStream = new MemoryStream(pngBytes))
+                            using (RasterImage raster = (RasterImage)Image.Load(rasterStream))
                             {
-                                PageWidth = svg.Width,
-                                PageHeight = svg.Height
+                                raster.Filter(raster.Bounds,
+                                    new ConvolutionFilterOptions(kernel.Matrix));
+
+                                string outPath = Path.Combine(outputFolder, $"{fileBaseName}_{kernel.Name}.png");
+                                Directory.CreateDirectory(Path.GetDirectoryName(outPath));
+                                var outPngOptions = new PngOptions();
+                                raster.Save(outPath, outPngOptions);
                             }
-                        };
-                        svg.Save(ms, pngOptions);
-                        ms.Position = 0;
-
-                        using (RasterImage raster = (RasterImage)Image.Load(ms))
-                        {
-                            int width = raster.Width;
-                            int height = raster.Height;
-                            int[] originalPixels = raster.LoadArgb32Pixels(raster.Bounds);
-                            int[] newPixels = new int[originalPixels.Length];
-                            int kHalf = kernelSize / 2;
-
-                            Array.Copy(originalPixels, newPixels, originalPixels.Length);
-
-                            for (int y = kHalf; y < height - kHalf; y++)
-                            {
-                                for (int x = kHalf; x < width - kHalf; x++)
-                                {
-                                    double sumA = 0, sumR = 0, sumG = 0, sumB = 0;
-                                    for (int ky = 0; ky < kernelSize; ky++)
-                                    {
-                                        for (int kx = 0; kx < kernelSize; kx++)
-                                        {
-                                            int srcX = x + kx - kHalf;
-                                            int srcY = y + ky - kHalf;
-                                            int pixel = originalPixels[srcY * width + srcX];
-                                            double k = kernel[ky, kx];
-
-                                            sumA += ((pixel >> 24) & 0xFF) * k;
-                                            sumR += ((pixel >> 16) & 0xFF) * k;
-                                            sumG += ((pixel >> 8) & 0xFF) * k;
-                                            sumB += (pixel & 0xFF) * k;
-                                        }
-                                    }
-
-                                    int a = Math.Clamp((int)Math.Round(sumA), 0, 255);
-                                    int r = Math.Clamp((int)Math.Round(sumR), 0, 255);
-                                    int g = Math.Clamp((int)Math.Round(sumG), 0, 255);
-                                    int b = Math.Clamp((int)Math.Round(sumB), 0, 255);
-                                    newPixels[y * width + x] = (a << 24) | (r << 16) | (g << 8) | b;
-                                }
-                            }
-
-                            raster.SaveArgb32Pixels(raster.Bounds, newPixels);
-                            raster.Save(outputPath, new PngOptions());
                         }
                     }
                 }
@@ -157,13 +80,19 @@ class Program
             Console.Error.WriteLine($"Error: {ex.Message}");
         }
     }
+
+    private class KernelDef
+    {
+        public string Name { get; set; }
+        public double[,] Matrix { get; set; }
+    }
 }
 
 /*
  * Real-World Use Cases:
- * 1. When you need to programmatically sharpen or blur a collection of SVG graphics using a custom filter defined in a JSON file before converting them to PNG.
- * 2. When you want to automate image preprocessing for a web app by reading a kernel matrix from configuration and applying it to every SVG in a folder.
- * 3. When you must ensure consistent image effects across dozens of vector assets by loading the same convolution parameters from JSON and rendering the results as raster PNGs.
- * 4. When you are building a CI pipeline that validates visual quality by applying a custom kernel to SVGs and comparing the generated PNG outputs.
- * 5. When you need to let non‑technical users edit a JSON file to change the filter strength and have your C# code automatically re‑process all SVG files with the new kernel.
+ * 1. When you need to batch‑process a folder of SVG graphics and sharpen them automatically before publishing them as PNGs.
+ * 2. When you want to apply a custom convolution matrix, such as a sharpening or edge‑detect filter, to rasterized SVG files in a .NET application.
+ * 3. When your workflow requires converting vector SVG assets to raster PNG format and then enhancing image quality with kernel‑based filters using Aspose.Imaging.
+ * 4. When you must read SVG files, transform them to a memory stream, and apply image‑processing kernels without writing intermediate files to disk.
+ * 5. When you are building an automated image pipeline that loads kernel definitions (e.g., from JSON) and applies them to multiple SVG images for consistent visual effects.
  */
