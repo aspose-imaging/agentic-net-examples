@@ -1,60 +1,57 @@
-// HOW-TO: How To Process Large PNG Batch Without Out Of Memory In C# (Aspose.Imaging for .NET)
+// HOW-TO: Process Large Batch of PNG Images with OutOfMemory Handling in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-09
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using Aspose.Imaging.ImageOptions;
-using Aspose.Imaging.FileFormats.Png;
-using Aspose.Imaging.Sources;
+using Aspose.Imaging;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
-            string inputDirectory = "Input";
-            string outputDirectory = "Output";
+            string inputFolder = "input";
+            string outputFolder = "output";
 
-            if (!Directory.Exists(inputDirectory))
-            {
-                Directory.CreateDirectory(inputDirectory);
-                Console.WriteLine($"Input directory created at: {inputDirectory}. Add files and rerun.");
-                return;
-            }
+            // Ensure the output directory exists
+            Directory.CreateDirectory(outputFolder);
 
-            if (!Directory.Exists(outputDirectory))
-            {
-                Directory.CreateDirectory(outputDirectory);
-            }
+            string[] pngFiles = Directory.GetFiles(inputFolder, "*.png");
 
-            string[] files = Directory.GetFiles(inputDirectory, "*.png");
-
-            foreach (var inputPath in files)
+            foreach (string inputPath in pngFiles)
             {
                 if (!File.Exists(inputPath))
                 {
                     Console.Error.WriteLine($"File not found: {inputPath}");
-                    return;
+                    continue;
                 }
 
-                string fileName = Path.GetFileName(inputPath);
-                string outputPath = Path.Combine(outputDirectory, fileName);
+                string outputPath = Path.Combine(outputFolder, Path.GetFileNameWithoutExtension(inputPath) + "_processed.png");
+
+                // Ensure the directory for the output file exists
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                var loadOptions = new Aspose.Imaging.LoadOptions { BufferSizeHint = 1024 * 1024 };
-                using (Aspose.Imaging.Image image = Aspose.Imaging.Image.Load(inputPath, loadOptions))
+                try
                 {
-                    using (var options = new PngOptions())
+                    using (Image image = Image.Load(inputPath))
                     {
-                        options.Source = new FileCreateSource(outputPath, false);
-                        image.Save(outputPath, options);
+                        // Example processing: simply save the image (could add resizing, etc.)
+                        image.Save(outputPath);
                     }
+                }
+                catch (OutOfMemoryException oome)
+                {
+                    Console.Error.WriteLine($"Out of memory processing file {inputPath}: {oome.Message}");
+                }
+                catch (Exception ex)
+                {
+                    Console.Error.WriteLine($"Error processing file {inputPath}: {ex.Message}");
                 }
             }
         }
@@ -67,9 +64,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a developer needs to convert a folder of high‑resolution PNG images to new files while preventing out‑of‑memory crashes.
- * 2. When an application must batch‑process PNGs on a server with limited RAM and ensure each image is saved with default PNG options.
- * 3. When a tool has to read large PNG files from an input directory, apply a custom buffer size hint, and write them to an output directory for further processing.
- * 4. When a background job has to safely load and re‑save many PNG assets without loading the entire image into memory at once.
- * 5. When a CI pipeline needs to verify that a set of PNG resources can be copied and saved programmatically without exhausting system memory.
+ * 1. When you need to convert or re‑save many high‑resolution PNG files without crashing your .NET application.
+ * 2. When you must ensure each processed image is saved to a specific output folder while automatically creating missing directories.
+ * 3. When you want to log missing source files and continue processing the rest of a large image collection.
+ * 4. When you need to catch and report out‑of‑memory exceptions for individual PNG files in a batch job.
+ * 5. When you are building a server‑side image pipeline that processes thousands of PNGs and must handle unexpected errors gracefully.
  */
