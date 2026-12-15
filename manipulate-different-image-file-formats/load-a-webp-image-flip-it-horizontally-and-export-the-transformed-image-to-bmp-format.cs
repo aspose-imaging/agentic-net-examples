@@ -3,18 +3,17 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
-using Aspose.Imaging.FileFormats.Webp;
 using Aspose.Imaging.ImageOptions;
 
 class Program
 {
-    static void Main(string[] args)
+    static void Main()
     {
         try
         {
@@ -29,11 +28,11 @@ class Program
 
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-            using (WebPImage image = (WebPImage)Image.Load(inputPath))
+            using (Image image = Image.Load(inputPath))
             {
                 image.RotateFlip(RotateFlipType.RotateNoneFlipX);
-                BmpOptions options = new BmpOptions();
-                image.Save(outputPath, options);
+                var bmpOptions = new BmpOptions();
+                image.Save(outputPath, bmpOptions);
             }
         }
         catch (Exception ex)
@@ -45,9 +44,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to display a mirrored version of a WebP graphic in a Windows application that only supports BMP files.
- * 2. When converting user‑uploaded WebP avatars to BMP for legacy printing systems while applying a horizontal flip for correct orientation.
- * 3. When preprocessing images for a game engine that requires BMP textures and the source assets must be flipped to match the engine’s coordinate system.
- * 4. When generating thumbnails in BMP format from WebP files and the design calls for a left‑right reversal of the image.
- * 5. When automating batch processing to transform WebP screenshots into flipped BMP files for archival in a format compatible with older software.
+ * 1. When you need to mirror a WebP graphic for UI layout and store it as a BMP for legacy Windows applications.
+ * 2. When converting user‑uploaded WebP avatars to BMP thumbnails while applying a horizontal flip for a mirrored preview.
+ * 3. When preparing assets for a game engine that only accepts BMP files and requires the image to be flipped horizontally.
+ * 4. When automating batch processing to correct orientation of scanned WebP documents and save them in BMP format for printing.
+ * 5. When integrating Aspose.Imaging in a C# service to transform WebP logos into BMP icons with a left‑right flip for branding consistency.
  */
