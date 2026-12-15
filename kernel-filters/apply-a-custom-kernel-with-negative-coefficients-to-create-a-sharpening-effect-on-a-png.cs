@@ -1,9 +1,9 @@
-// HOW-TO: Apply Custom Sharpening Kernel to PNG Image in C# (Aspose.Imaging for .NET)
+// HOW-TO: Apply Custom Sharpening Kernel to PNG Using Aspose.Imaging C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-14
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -17,36 +17,37 @@ class Program
 {
     static void Main(string[] args)
     {
-        string inputPath = "input.png";
-        string outputPath = "output/output.png";
-
-        if (!File.Exists(inputPath))
-        {
-            Console.Error.WriteLine($"File not found: {inputPath}");
-            return;
-        }
-
-        Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
-
         try
         {
-            double[,] customKernel = new double[,]
+            string inputPath = "input.png";
+            string outputPath = "output.png";
+
+            if (!File.Exists(inputPath))
             {
-                { 0, -1, 0 },
-                { -1, 5, -1 },
-                { 0, -1, 0 }
-            };
+                Console.Error.WriteLine($"File not found: {inputPath}");
+                return;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
             using (RasterImage raster = (RasterImage)Image.Load(inputPath))
             {
-                raster.Filter(raster.Bounds, new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(customKernel));
+                double[,] customKernel = new double[,]
+                {
+                    {  0, -1,  0 },
+                    { -1,  5, -1 },
+                    {  0, -1,  0 },
+                };
 
-                PngOptions options = new PngOptions
+                var filterOptions = new Aspose.Imaging.ImageFilters.FilterOptions.ConvolutionFilterOptions(customKernel);
+                raster.Filter(raster.Bounds, filterOptions);
+
+                var saveOptions = new PngOptions
                 {
                     Source = new FileCreateSource(outputPath, false)
                 };
 
-                raster.Save(outputPath, options);
+                raster.Save(outputPath, saveOptions);
             }
         }
         catch (Exception ex)
@@ -58,9 +59,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to enhance the details of a PNG photograph programmatically in a C# application using Aspose.Imaging.
- * 2. When you want to apply a custom convolution kernel with negative coefficients to sharpen images before uploading them to a web service.
- * 3. When you must process a batch of PNG files on a server and improve their visual clarity without using external image editors.
- * 4. When you are building an automated image‑processing pipeline that requires precise control over sharpening parameters via a user‑defined kernel.
- * 5. When you need to save the sharpened result back to PNG format while preserving transparency using Aspose.Imaging’s PngOptions.
+ * 1. When you need to programmatically sharpen a PNG photograph in C# using Aspose.Imaging before uploading it to a website.
+ * 2. When you want to improve OCR results by applying a custom convolution kernel to scanned PNG documents in a .NET application.
+ * 3. When you have to batch‑process a folder of product PNG images with a sharpening filter to enhance visual quality for an e‑commerce catalog.
+ * 4. When you are developing a Windows desktop tool that lets users adjust image sharpness on PNG files without leaving the C# environment.
+ * 5. When you integrate image preprocessing into a CI/CD pipeline to automatically sharpen PNG assets during build using Aspose.Imaging.
  */
