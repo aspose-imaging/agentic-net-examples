@@ -1,20 +1,18 @@
-// HOW-TO: Convert DjVu Pages 4 to 6 to BMP and Merge into PDF in C# (Aspose.Imaging for .NET)
+// HOW-TO: Extract DjVu Pages 4 to 6 as BMP and Merge into PDF in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
-using System.Collections.Generic;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
 using Aspose.Imaging.FileFormats.Djvu;
 using Aspose.Imaging.FileFormats.Bmp;
 using Aspose.Imaging.FileFormats.Pdf;
-using Aspose.Imaging.Sources;
 
 class Program
 {
@@ -22,82 +20,40 @@ class Program
     {
         try
         {
-            string inputDjvuPath = "input.djvu";
-            if (!File.Exists(inputDjvuPath))
+            string inputPath = "Input/sample.djvu";
+            if (!File.Exists(inputPath))
             {
-                Console.Error.WriteLine($"File not found: {inputDjvuPath}");
+                Console.Error.WriteLine($"File not found: {inputPath}");
                 return;
             }
 
-            string[] bmpPaths = new string[]
-            {
-                "page4.bmp",
-                "page5.bmp",
-                "page6.bmp"
-            };
+            string bmpPath4 = "Output/page4.bmp";
+            string bmpPath5 = "Output/page5.bmp";
+            string bmpPath6 = "Output/page6.bmp";
 
-            // Ensure output directories for BMP files exist
-            foreach (var bmpPath in bmpPaths)
+            Directory.CreateDirectory(Path.GetDirectoryName(bmpPath4));
+            Directory.CreateDirectory(Path.GetDirectoryName(bmpPath5));
+            Directory.CreateDirectory(Path.GetDirectoryName(bmpPath6));
+
+            using (DjvuImage djvu = (DjvuImage)Image.Load(inputPath))
             {
-                string bmpDir = Path.GetDirectoryName(bmpPath);
-                if (!string.IsNullOrWhiteSpace(bmpDir))
+                for (int i = 3; i <= 5; i++)
                 {
-                    Directory.CreateDirectory(bmpDir);
+                    string bmpPath = i == 3 ? bmpPath4 : i == 4 ? bmpPath5 : bmpPath6;
+                    BmpOptions bmpOptions = new BmpOptions();
+                    bmpOptions.MultiPageOptions = new DjvuMultiPageOptions(i);
+                    djvu.Save(bmpPath, bmpOptions);
                 }
             }
 
-            // Load DjVu and export pages 4-6 (0‑based indices 3,4,5) to BMP
-            using (DjvuImage djvu = (DjvuImage)Image.Load(inputDjvuPath))
+            string pdfPath = "Output/combined.pdf";
+            Directory.CreateDirectory(Path.GetDirectoryName(pdfPath));
+
+            using (Image firstBmp = Image.Load(bmpPath4))
             {
-                for (int i = 0; i < bmpPaths.Length; i++)
-                {
-                    int pageIndex = 3 + i; // pages 4,5,6
-                    if (pageIndex < 0 || pageIndex >= djvu.Pages.Length)
-                    {
-                        Console.Error.WriteLine($"Page index out of range: {pageIndex}");
-                        return;
-                    }
-
-                    BmpOptions bmpOptions = new BmpOptions
-                    {
-                        Source = new FileCreateSource(bmpPaths[i], false),
-                        MultiPageOptions = new DjvuMultiPageOptions(pageIndex)
-                    };
-                    djvu.Save(bmpPaths[i], bmpOptions);
-                }
-            }
-
-            // Load generated BMP images
-            List<Image> bmpImages = new List<Image>();
-            foreach (var bmpPath in bmpPaths)
-            {
-                if (!File.Exists(bmpPath))
-                {
-                    Console.Error.WriteLine($"File not found: {bmpPath}");
-                    return;
-                }
-                Image img = Image.Load(bmpPath);
-                bmpImages.Add(img);
-            }
-
-            // Create a multi‑page image from BMPs
-            using (Image multiPage = Image.Create(bmpImages.ToArray(), true))
-            {
-                string outputPdfPath = "output.pdf";
-                string pdfDir = Path.GetDirectoryName(outputPdfPath);
-                if (!string.IsNullOrWhiteSpace(pdfDir))
-                {
-                    Directory.CreateDirectory(pdfDir);
-                }
-
                 PdfOptions pdfOptions = new PdfOptions();
-                multiPage.Save(outputPdfPath, pdfOptions);
-            }
-
-            // Dispose BMP images
-            foreach (var img in bmpImages)
-            {
-                img.Dispose();
+                pdfOptions.MultiPageOptions = new MultiPageOptions(new string[] { bmpPath4, bmpPath5, bmpPath6 });
+                firstBmp.Save(pdfPath, pdfOptions);
             }
         }
         catch (Exception ex)
@@ -109,9 +65,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to extract specific pages from a multi‑page DjVu file and save them as high‑quality BMP images for further editing or OCR processing.
- * 2. When a legal or archival workflow requires converting selected DjVu pages into BMP format before embedding them into a PDF report.
- * 3. When an application must programmatically generate a PDF that contains only certain pages of a DjVu document, using BMP as an intermediate format for precise raster control.
- * 4. When you want to automate the creation of printable PDFs from DjVu manuals by extracting pages 4‑6 as BMPs and merging them into a single PDF file.
- * 5. When integrating Aspose.Imaging in a C# service that processes scanned documents, converting chosen DjVu pages to BMP and then packaging them into a PDF for distribution or storage.
+ * 1. When a developer needs to extract specific pages from a multi‑page DjVu document, convert them to high‑resolution BMP images for archival or further processing, and then bundle those pages into a single PDF report.
+ * 2. When an application must generate printable PDFs from selected DjVu pages by first converting them to lossless BMP files to preserve image quality before PDF creation.
+ * 3. When a workflow requires converting scanned DjVu pages (e.g., pages 4‑6) to BMP for OCR preprocessing and then delivering the OCR‑ready pages as a combined PDF to end users.
+ * 4. When a document management system needs to isolate a range of DjVu pages, store them as BMP thumbnails, and provide a consolidated PDF for easy sharing or download.
+ * 5. When a developer wants to automate the extraction of particular DjVu pages, save them as BMP assets for graphic editing, and finally create a single PDF portfolio containing those edited pages.
  */
