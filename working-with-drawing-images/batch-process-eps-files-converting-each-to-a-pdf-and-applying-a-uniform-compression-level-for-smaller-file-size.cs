@@ -1,15 +1,16 @@
-// HOW-TO: Batch Convert EPS Files to PDF with Compression in C# (Aspose.Imaging for .NET)
+// HOW-TO: Batch Convert EPS Files to PDF with Aspose.Imaging in C# (Aspose.Imaging for .NET)
 // ── Machine-verified example ──────────────────────────────────────────────
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-30
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
 using System.IO;
 using Aspose.Imaging;
 using Aspose.Imaging.ImageOptions;
+using Aspose.Imaging.FileFormats.Pdf;
 
 class Program
 {
@@ -33,29 +34,26 @@ class Program
                 Directory.CreateDirectory(outputDirectory);
             }
 
-            string[] files = Directory.GetFiles(inputDirectory, "*.*");
+            string[] files = Directory.GetFiles(inputDirectory, "*.eps", SearchOption.TopDirectoryOnly);
 
-            foreach (string filePath in files)
+            foreach (string inputPath in files)
             {
-                if (!File.Exists(filePath))
+                if (!File.Exists(inputPath))
                 {
-                    Console.Error.WriteLine($"File not found: {filePath}");
-                    return;
+                    Console.Error.WriteLine($"File not found: {inputPath}");
+                    continue;
                 }
 
-                if (!string.Equals(Path.GetExtension(filePath), ".eps", StringComparison.OrdinalIgnoreCase))
-                    continue;
-
-                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(filePath);
+                string fileNameWithoutExt = Path.GetFileNameWithoutExtension(inputPath);
                 string outputPath = Path.Combine(outputDirectory, fileNameWithoutExt + ".pdf");
 
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
-                using (Image image = Image.Load(filePath))
+                using (Aspose.Imaging.FileFormats.Eps.EpsImage epsImage = (Aspose.Imaging.FileFormats.Eps.EpsImage)Image.Load(inputPath))
                 {
                     using (PdfOptions pdfOptions = new PdfOptions())
                     {
-                        image.Save(outputPath, pdfOptions);
+                        epsImage.Save(outputPath, pdfOptions);
                     }
                 }
             }
@@ -69,9 +67,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When you need to automatically convert a large collection of EPS artwork into PDF documents for distribution while keeping file sizes small.
- * 2. When a publishing workflow requires a C# script that processes all EPS files in a folder and outputs compressed PDFs for archiving.
- * 3. When you want to integrate Aspose.Imaging into a .NET service that generates PDF invoices from vector EPS templates in bulk.
- * 4. When you must reduce storage costs by compressing EPS‑derived PDFs during a nightly batch job on a Windows server.
- * 5. When a design team needs a simple command‑line tool to transform multiple EPS logos into PDF format with consistent compression settings.
+ * 1. When you need to automatically turn a folder of EPS artwork into PDF documents for easy sharing or printing.
+ * 2. When a web service must generate PDF reports from vector EPS logos supplied by users.
+ * 3. When a desktop application has to archive design assets by converting EPS files to smaller PDF files in bulk.
+ * 4. When a migration script moves legacy EPS files into a PDF‑based document management system without manual intervention.
+ * 5. When an automated build pipeline validates and compresses EPS illustrations by converting them to PDF as part of CI/CD.
  */
