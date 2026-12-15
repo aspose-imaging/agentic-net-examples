@@ -3,7 +3,7 @@
 // Compiler-verified: built with `dotnet build` — 0 errors.
 // Run-tested: executed with `dotnet run` on net9.0 — exit code 0, no unhandled exceptions.
 // Exception handling: try/catch present in this example.
-// Package: Aspose.Imaging 26.10.0 | Verified: 2026-10-12
+// Package: Aspose.Imaging 26.11.0 | Verified: 2026-11-23
 // Generated and validated by an agentic workflow, not hand-written.
 // ─────────────────────────────────────────────────────────────────────────────
 using System;
@@ -44,9 +44,9 @@ class Program
 
 /*
  * Real-World Use Cases:
- * 1. When a medical imaging application needs to display a DICOM scan as an animated GIF after rotating it for proper orientation.
- * 2. When converting radiology images to a web‑friendly format for embedding in HTML reports while adjusting orientation.
- * 3. When preprocessing DICOM files for machine‑learning pipelines that require uniformly oriented GIF inputs.
- * 4. When generating thumbnail previews of DICOM studies for a PACS viewer that only supports GIF images.
- * 5. When automating batch processing of DICOM scans to rotate and archive them as lightweight GIF files for archival storage.
+ * 1. When a medical imaging viewer needs to show a DICOM scan as a GIF after rotating it to the correct orientation for web display.
+ * 2. When converting radiology DICOM files to a web‑compatible GIF format while applying a 90‑degree clockwise rotation for consistent presentation.
+ * 3. When generating thumbnail GIFs from DICOM images for a patient portal that only supports GIF thumbnails and requires proper orientation.
+ * 4. When preprocessing DICOM images for a machine‑learning model that expects GIF inputs rotated uniformly by 90 degrees.
+ * 5. When automating batch processing of DICOM studies to create rotated GIFs for archival reports or presentations.
  */
